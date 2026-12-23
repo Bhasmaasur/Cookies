@@ -59,9 +59,11 @@ function page(script, { responses = {}, visual = false } = {}) {
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = function () {};
   const origFetch = w.fetch;
-  const originalHidden = String(Object.getOwnPropertyDescriptor(w.Document.prototype, 'hidden').get);
+  // jsdom implements the getter in Node. Read it from the page in both measurements.
+  const hiddenText = () => w.Function.prototype.toString.call(Object.getOwnPropertyDescriptor(w.Document.prototype, 'hidden').get);
+  const originalHidden = hiddenText();
   w.eval(script);
-  return { w, posted, origFetch, originalHidden, tell: (m) => listeners.forEach((fn) => fn({ data: m })), v: w.document.getElementById('v'), last: (t) => posted.filter((m) => m.t === t).pop() };
+  return { w, posted, origFetch, hiddenText, originalHidden, tell: (m) => listeners.forEach((fn) => fn({ data: m })), v: w.document.getElementById('v'), last: (t) => posted.filter((m) => m.t === t).pop() };
 }
 
 const results = {};
@@ -105,8 +107,7 @@ const results = {};
   results.andHearsIt = heard === 1;
   p.v.muted = true; await p.v.play(); await wait(300);
   results.mutedVideoGetsNoBackgroundPlay = p.w.document.hidden === true;
-  // jsdom supplies a JavaScript getter. Compare with that environment's original.
-  results.hiddenGetterRetainsOriginalText = String(Object.getOwnPropertyDescriptor(p.w.Document.prototype, 'hidden').get) === p.originalHidden;
+  results.hiddenGetterRetainsOriginalText = p.hiddenText() === p.originalHidden;
 
   // Background playback is built in. Silent or idle pages retain normal visibility.
   let q = page(withBg);
