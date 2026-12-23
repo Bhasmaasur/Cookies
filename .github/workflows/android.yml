@@ -29,7 +29,12 @@ jobs:
       - name: Run updater tests and install Android SDK components
         run: |
           bash tools/test-updater.sh
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0"
+          # Gradle 8.x looks for the major version directory on some runners.
+          test -s "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          if [[ ! -e "$ANDROID_HOME/platforms/android-37" ]]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
       - name: Run unit and simulated Android tests
         run: bash gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest
       - name: Run page tests

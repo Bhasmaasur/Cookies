@@ -19,7 +19,7 @@ java -jar "Sign Cookies.jar"
 
 ## Local build
 
-Use JDK 17, Android SDK platform 37 and Android SDK Build Tools 35.0.0. Set ANDROID_HOME or use a private local.properties file. The wrapper pins Gradle 8.14.3. The original project uses Android Gradle Plugin 8.11.1 with the compile SDK support warning suppressed. The supplied APK records this plugin version. Validate the pairing on a fresh runner before shipping. If it fails, migrate the Android plugin and Kotlin together in a separate tested change.
+Use JDK 17, Android SDK platform 37.0 and Android SDK Build Tools 35.0.0. Set ANDROID_HOME or use a private local.properties file. The SDK Manager package name is `platforms;android-37.0`. If the older build tools expect `android-37`, follow the directory link step in the [build workflow](../.github/workflows/android.yml). The wrapper pins Gradle 8.14.3. The original project uses Android Gradle Plugin 8.11.1 with the compile SDK support warning suppressed.
 
 ```sh
 python3 tools/check-project.py
