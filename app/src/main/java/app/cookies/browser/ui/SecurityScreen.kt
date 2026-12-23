@@ -2,7 +2,6 @@ package app.cookies.browser.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,82 +14,36 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.NoPhotography
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
-import app.cookies.browser.security.SafetyCheck
 import app.cookies.browser.ui.theme.Cookies
 
-/** Settings > Security: whether this phone is ready for banking, and the protection for important sites. */
+/** Protection for important sites and access to the browser. */
 @Composable
 fun SecurityScreen(controller: BrowserController) {
     val c = Cookies.colors
     val s = controller.settings
-    val context = LocalContext.current
-    // Google's list answers a moment later.
-    var google by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(Unit) { SafetyCheck.askSafeBrowsing(context) { google = it } }
-    val lists = controller.shields.ready to s.filtersUpdatedAt
-    val items = remember(google, lists, s.httpsUpgrade, s.protectImportant, s.warnLookalikes) { SafetyCheck.run(controller, google) }
-    val bad = items.count { !it.ok }
 
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         TopBar("Security", onBack = { controller.closeScreen() })
         Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(22.dp)).background(c.surface).padding(vertical = 16.dp)) {
-                Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(46.dp).clip(CircleShape).background(if (bad == 0) c.accentSoft else c.danger.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-                        Icon(if (bad == 0) Icons.Rounded.VerifiedUser else Icons.Rounded.GppMaybe, null, tint = if (bad == 0) c.accent else c.danger, modifier = Modifier.size(25.dp))
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(if (bad == 0) "Device checks passed" else if (bad == 1) "One thing to fix" else "$bad things to fix", style = MaterialTheme.typography.titleMedium, color = c.text)
-                        Text("Device settings only. Always check the site address.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-                // What needs you comes first.
-                items.sortedBy { it.ok }.forEach { i ->
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (i.ok) Icons.Rounded.CheckCircle else Icons.Rounded.Error, if (i.ok) "Good" else "Needs attention",
-                            tint = if (i.ok) c.accent else c.danger, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(i.title, style = MaterialTheme.typography.bodyLarge, color = c.text)
-                            Text(i.detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                        }
-                        if (i.fix != null) { Spacer(Modifier.width(8.dp)); QuietPill(i.fix, { i.action?.invoke() }) }
-                    }
-                }
-            }
-
             SectionLabel("Banking and important sites")
             SwitchRow(
                 "Extra protection", "Require HTTPS, limit history to the site address and ask for your screen lock before filling a password. Cookies tries to clear session cookies on close. Sign out on the site too.",

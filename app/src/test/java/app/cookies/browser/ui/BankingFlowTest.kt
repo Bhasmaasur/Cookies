@@ -367,7 +367,12 @@ class BankingFlowTest {
         ui { ctl.sheet = Sheet.Shields }
         compose.onNodeWithText("This is HDFC Bank\u2019s own address").assertExists()
         ui { ctl.sheet = null; ctl.open(Screen.SECURITY) }
-        compose.onNodeWithText("Phishing and scam sites are blocked").assertExists()
+        compose.onNodeWithText("Device checks passed").assertDoesNotExist()
+        compose.onNodeWithText("Device settings only.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Phishing and scam sites are blocked").assertDoesNotExist()
+        compose.onNodeWithText("Block screenshots there").assertExists()
+        compose.onNodeWithText("Warn about fake copies").assertExists()
+        compose.onNodeWithText("Lock Cookies").assertExists()
         compose.onNodeWithText("Extra protection").assertExists()
         picture("security-screen")
     }

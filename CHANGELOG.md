@@ -1,6 +1,10 @@
 # Cookies changelog
 
-## 1.21.0 (in preparation)
+## 1.21.1 (private test)
+
+- Settings → Security opens directly to Banking and important sites. Removed the device status card and its checks from this screen. Your protection settings stay the same.
+
+## 1.21.0 (private test)
 
 - A new Cookies release certificate and Android application ID allow side-by-side installation with 1.20.0. See the [migration guide](docs/MIGRATION.md).
 - In-app updates with an optional daily check, download progress, digest and APK identity checks, and Android confirmation. Release builds no longer use a debug signing key. Media engine updates now come with the app.
