@@ -57,7 +57,11 @@ class ThreatList(private val hashes: LongArray) {
                 if (i.readInt() != MAGIC || i.readLong() != signature) return null
                 val n = i.readInt()
                 if (n !in 1..2_000_000) return null
-                ThreatList(LongArray(n) { i.readLong() })
+                // Reject incomplete and unsorted cache files so the original list is used instead.
+                if (file.length() != 16L + n * 8L) return null
+                val entries = LongArray(n) { i.readLong() }
+                for (index in 1 until n) if (entries[index] < entries[index - 1]) return null
+                ThreatList(entries)
             }
         }.getOrNull()
 

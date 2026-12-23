@@ -14,7 +14,11 @@ concurrency:
 
 jobs:
   android:
-    name: Android checks and owner kit
+    name: Android ${{ matrix.task }}
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [tests, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -36,16 +40,19 @@ jobs:
             ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
           fi
       - name: Run unit and simulated Android tests
+        if: matrix.task == 'tests'
         run: bash gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest
       - name: Run page tests
+        if: matrix.task == 'tests'
         working-directory: tools/page-script-tests
         run: |
           npm install --ignore-scripts --no-audit --no-fund --no-package-lock
           npm test
       - name: Build and lint the release
+        if: matrix.task == 'release'
         run: bash gradlew --no-daemon --max-workers=2 :app:assembleRelease :app:lintRelease :signing:kit
       - name: Check the app and bundle the matching source
-        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        if: matrix.task == 'release' && github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/35.0.0"
@@ -73,14 +80,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Cookies-test-reports
+          name: Cookies-${{ matrix.task }}-reports
           path: |
             app/build/reports/
             app/build/pictures/
           if-no-files-found: ignore
           retention-days: 7
       - name: Save owner kit
-        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        if: matrix.task == 'release' && github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Cookies-owner-kit

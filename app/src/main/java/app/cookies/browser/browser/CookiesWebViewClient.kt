@@ -241,6 +241,11 @@ class CookiesWebViewClient(
             // A form or a script sending you to your bank without encryption: never leaves the phone.
             if (u.scheme == "http" && controller.safety.mustBeSecure(h))
                 return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(blockedPage(h, "must open over an encrypted connection, and this address isn\u2019t.", "").toByteArray()))
+            if (!shields.readyForNavigation()) {
+                return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(blockedPage(h,
+                    "could not be checked because the local protection list isn’t ready.",
+                    "Wait a moment and reload. If this continues, restart Cookies.").toByteArray()))
+            }
             // Known scam, phishing and malware pages don't open at all.
             if (shields.blocksPage(u.toString(), h)) {
                 noteBlocked()

@@ -79,6 +79,17 @@ class SafeSitesTest {
         assertTrue("protected all the same", SafeSites.isImportant("secure-ebanking-login.example"))
     }
 
+    @Test fun incompleteOrUnsortedProtectionCachesAreIgnored() {
+        val file = File.createTempFile("protection", ".bin")
+        try {
+            ThreatList(longArrayOf(4L, 2L)).save(file, 7L)
+            assertNull(ThreatList.load(file, 7L))
+            ThreatList(longArrayOf(2L, 4L)).save(file, 7L)
+            java.io.RandomAccessFile(file, "rw").use { it.setLength(file.length() - 1) }
+            assertNull(ThreatList.load(file, 7L))
+        } finally { file.delete() }
+    }
+
     @Test fun theListOfScamSites() {
         val asset = listOf(File("src/main/assets/filters/threats.txt"), File("app/src/main/assets/filters/threats.txt")).first { it.exists() }
         val list = ThreatList.parse(asset.bufferedReader())

@@ -145,7 +145,7 @@ class BankingFlowTest {
         val listed = app.cookies.browser.CookiesApp.instance.assets.open("filters/threats.txt").bufferedReader().useLines { l -> l.first { it.startsWith("||") } }.removePrefix("||").removeSuffix("^")
         fun answer(url: String): String? { var r: String? = null; val t = Thread { r = client(tab.webView!!).shouldInterceptRequest(tab.webView!!, request(url))?.data?.bufferedReader()?.readText() }; t.start(); t.join(); return r }
         val page = answer("https://$listed/login")
-        assertTrue("$page", page!!.contains("phishing, scam and malware"))
+        assertTrue("Expected the local protection page, entries=${ctl.shields.threatCount}: $page", page?.contains("phishing, scam and malware") == true)
         assertNull(answer("https://$bad/"))
         // Also with ad blocking off.
         ui { ctl.settings.blockAds = false }

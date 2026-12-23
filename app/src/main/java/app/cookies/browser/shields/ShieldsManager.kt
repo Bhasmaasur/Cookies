@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.cookies.browser.data.Settings
+import app.cookies.browser.security.ThreatList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
@@ -83,25 +84,45 @@ class ShieldsManager(
     }
 
     private fun loadThreats() {
-        runCatching {
+        try {
             val (file, signature) = threatSource()
             val quick = File(dir, "threats.bin")
-            threats = app.cookies.browser.security.ThreatList.load(quick, signature)
-                ?: app.cookies.browser.security.ThreatList.parse((file?.inputStream() ?: context.assets.open("filters/${THREATS.first}")).bufferedReader())
-                    .also { runCatching { it.save(quick, signature) } }
-        }.onFailure { android.util.Log.e("CookiesShields", "Couldn't load the scam-site list", it) }
-        threatsReady.countDown()
+            val cached = ThreatList.load(quick, signature)?.takeIf { it.size >= MIN_THREAT_COUNT }
+            val updated = if (cached == null && file != null) runCatching {
+                file.bufferedReader().use { ThreatList.parse(it) }.takeIf { it.size >= MIN_THREAT_COUNT }
+            }.getOrNull() else null
+            val list = cached ?: updated ?: context.assets.open("filters/${THREATS.first}").bufferedReader().use {
+                ThreatList.parse(it)
+            }
+            check(list.size >= MIN_THREAT_COUNT)
+            // WebView can use the in-memory list immediately, before the optional disk write.
+            threats = list
+            threatsReady.countDown()
+            if (cached == null && (file == null || updated != null)) runCatching { list.save(quick, signature) }
+        } catch (failure: Exception) {
+            android.util.Log.e("CookiesShields", "Couldn't load the scam-site list", failure)
+        } finally {
+            threatsReady.countDown()
+        }
     }
 
     val threatCount: Int get() = threats?.size ?: 0
 
-    /** Whether [host] is on the list of phishing, scam and malware sites. Waits for the list, a moment, right after the app opens. */
+    /** Only the initial page request can wait. Never block Android's UI thread. */
+    internal fun readyForNavigation(): Boolean {
+        if (threats != null) return true
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return false
+        return try {
+            threatsReady.await(5, TimeUnit.SECONDS) && threats != null
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
+    }
+
     fun isThreat(host: String): Boolean {
-        val t = threats ?: (if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
-            runCatching { threatsReady.await(700, TimeUnit.MILLISECONDS) }
-            threats
-        } else null) ?: return false
-        // A mistake in the list can't keep you from your bank.
+        // Hold speculative connections and subrequests until the first list is available.
+        val t = threats ?: return true
         return t.contains(host) && app.cookies.browser.security.SafeSites.knownAt(host) == null && !app.cookies.browser.security.SafeSites.hasCheckedEnding(host)
     }
 
@@ -513,6 +534,7 @@ class ShieldsManager(
         private const val THREATS_DELAY_MS = 20_000L
         /** The scam-site list has 125,000 names: a much shorter file is a broken one. */
         private const val MIN_THREATS_BYTES = 400_000L
+        private const val MIN_THREAT_COUNT = 20_000
         private const val UPDATE_DELAY_MS = 45_000L
         private const val QUICK_MAGIC = 0x434B4832 // "CKH2"
         // Some of HaGeZi's phone-maker lists are only a few kilobytes.
