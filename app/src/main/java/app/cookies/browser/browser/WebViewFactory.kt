@@ -95,12 +95,6 @@ object WebViewFactory {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             runCatching { WebSettingsCompat.setAlgorithmicDarkeningAllowed(wv.settings, settings.darkenPages) }
         }
-        // WebView tells every site which app it is in (an X-Requested-With header). Google and Facebook
-        // refuse to sign people in when they see it ("disallowed_useragent", "browser not supported"),
-        // and no browser sends it, so Cookies doesn't either.
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-            runCatching { WebSettingsCompat.setRequestedWithHeaderOriginAllowList(wv.settings, emptySet()) }
-        }
         // Back and Forward show the page exactly as you left it (where you were, what you'd typed, the
         // video's position), as in Chrome, instead of building it again from the start.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) runCatching { keepPagesForBack(context, wv.settings) }
@@ -325,8 +319,14 @@ object WebViewFactory {
 
     private fun keepPagesForBack(context: Context, s: android.webkit.WebSettings) {
         WebSettingsCompat.setBackForwardCacheEnabled(s, true)
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE_SETTINGS)) runCatching { backForwardCacheSettings(context, s) }
+        if (supportsCacheSettings()) runCatching { backForwardCacheSettings(context, s) }
     }
+
+    // WebKit 1.18 exposes this documented feature but omits it from the lint StringDef.
+    // https://developer.android.com/reference/androidx/webkit/WebViewFeature#BACK_FORWARD_CACHE_SETTINGS
+    @SuppressLint("WrongConstant")
+    private fun supportsCacheSettings() =
+        WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE_SETTINGS)
 
     /**
      * Pages you leave stay ready for Back for [BACK_KEEP_SECONDS]: Chrome's 10 minutes were too short

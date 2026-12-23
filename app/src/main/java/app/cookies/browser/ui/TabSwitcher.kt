@@ -274,31 +274,32 @@ private fun SwitcherContent(controller: BrowserController) {
                     Text("Close", color = if (chosen.isNotEmpty()) c.danger else c.textTertiary)
                 }
             }
-        } else
-        // Bottom: new tab in the middle, more options on the right.
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            NewTabButton(Modifier.align(Alignment.Center)) { controller.openNewTab(); close() }
-            Box(Modifier.align(Alignment.CenterEnd)) {
-                RoundIconButton(Icons.Rounded.MoreVert, "More", { more = true }, tint = c.text)
-                DropdownMenu(more, { more = false }, containerColor = glassPopupColor(c.sheet), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
-                    DropdownMenuItem(
-                        { Text("Select tabs") },
-                        onClick = tapped { more = false; page = 0; selecting = true },
-                    )
-                    DropdownMenuItem(
-                        { Text("New tab group") },
-                        onClick = tapped {
-                            more = false
-                            val t = controller.newTab(select = false)
-                            val g = controller.newGroup(listOf(t), name = "Group ${controller.groups.size + 1}")
-                            controller.namingGroupId = g.id
-                            controller.switcherGroupId = g.id
-                        },
-                    )
-                    DropdownMenuItem(
-                        { Text("Close all tabs") },
-                        onClick = tapped { more = false; confirmCloseAll = true },
-                    )
+        } else {
+            // Bottom: new tab in the middle, more options on the right.
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                NewTabButton(Modifier.align(Alignment.Center)) { controller.openNewTab(); close() }
+                Box(Modifier.align(Alignment.CenterEnd)) {
+                    RoundIconButton(Icons.Rounded.MoreVert, "More", { more = true }, tint = c.text)
+                    DropdownMenu(more, { more = false }, containerColor = glassPopupColor(c.sheet), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
+                        DropdownMenuItem(
+                            { Text("Select tabs") },
+                            onClick = tapped { more = false; page = 0; selecting = true },
+                        )
+                        DropdownMenuItem(
+                            { Text("New tab group") },
+                            onClick = tapped {
+                                more = false
+                                val t = controller.newTab(select = false)
+                                val g = controller.newGroup(listOf(t), name = "Group ${controller.groups.size + 1}")
+                                controller.namingGroupId = g.id
+                                controller.switcherGroupId = g.id
+                            },
+                        )
+                        DropdownMenuItem(
+                            { Text("Close all tabs") },
+                            onClick = tapped { more = false; confirmCloseAll = true },
+                        )
+                    }
                 }
             }
         }

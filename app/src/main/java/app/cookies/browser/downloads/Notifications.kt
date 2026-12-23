@@ -33,6 +33,15 @@ object Notifications {
     private fun canNotify(context: Context) =
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    private fun post(context: Context, id: Int, notification: Notification) {
+        if (!canNotify(context)) return
+        try {
+            NotificationManagerCompat.from(context).notify(id, notification)
+        } catch (_: SecurityException) {
+            // Permission can change between the check and notify. Downloads still appear in the app.
+        }
+    }
+
     private fun openDownloads(context: Context) = PendingIntent.getActivity(
         context, 0,
         Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_DOWNLOADS, true)
@@ -89,7 +98,7 @@ object Notifications {
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(item.id.toInt(), n) }
+        post(context, item.id.toInt(), n)
     }
 
     fun failed(context: Context, item: DownloadItem) {
@@ -102,11 +111,10 @@ object Notifications {
             .setContentIntent(openDownloads(context))
             .setAutoCancel(true)
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(item.id.toInt(), n) }
+        post(context, item.id.toInt(), n)
     }
 
     fun update(context: Context, n: Notification) {
-        if (!canNotify(context)) return
-        runCatching { NotificationManagerCompat.from(context).notify(PROGRESS_ID, n) }
+        post(context, PROGRESS_ID, n)
     }
 }

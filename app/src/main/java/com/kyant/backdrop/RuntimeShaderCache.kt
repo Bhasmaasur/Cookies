@@ -13,7 +13,9 @@ internal class RuntimeShaderCacheImpl : RuntimeShaderCache {
     private val runtimeShaders = mutableMapOf<String, RuntimeShader>()
 
     override fun obtainRuntimeShader(key: String, string: String): RuntimeShader {
-        return runtimeShaders.getOrPut(key) { RuntimeShader(string) }
+        // Cookies only requests this effect on supported devices. Guard the actual creation too.
+        if (isRuntimeShaderSupported()) return runtimeShaders.getOrPut(key) { RuntimeShader(string) }
+        error("Runtime shaders require Android 13 or later")
     }
 
     fun clear() {
