@@ -498,7 +498,6 @@ class ShieldsManager(
             blockWebRtc = settings.useTor,
             longPressMs = android.view.ViewConfiguration.getLongPressTimeout(),
             passwords = settings.savePasswords || settings.fillPasswords,
-            backgroundPlay = settings.backgroundPlay.ordinal,
             adWalls = settings.blockAds && settings.passAdWalls,
         )
     )

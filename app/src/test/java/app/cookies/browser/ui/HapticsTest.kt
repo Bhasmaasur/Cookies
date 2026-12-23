@@ -36,16 +36,44 @@ class HapticsTest {
         while (left > 0) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)); compose.mainClock.advanceTimeBy(50); left -= 50 }
     }
 
-    @Test fun eachKindHasAFeedbackOnEveryAndroid() {
-        for (sdk in listOf(26, 29, 30, 33, 34, 36)) for (k in Buzz.entries) {
-            val c = HapticMap.constant(k, sdk)
-            assertTrue("$k on $sdk", c >= 0)
+    @Test fun everyEventUsesTheSameSoftPulse() {
+        for (sdk in listOf(29, 30, 31, 32, 33)) {
+            assertEquals(HapticFeedbackConstants.CLOCK_TICK, HapticMap.softTick(sdk))
         }
-        assertEquals(HapticFeedbackConstants.TOGGLE_ON, HapticMap.constant(Buzz.TOGGLE_ON, 34))
-        assertEquals(HapticFeedbackConstants.VIRTUAL_KEY, HapticMap.constant(Buzz.TOGGLE_ON, 33))
-        assertEquals(HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE, HapticMap.constant(Buzz.THRESHOLD, 34))
-        assertEquals(HapticFeedbackConstants.CONFIRM, HapticMap.constant(Buzz.CONFIRM, 30))
-        assertEquals(HapticFeedbackConstants.VIRTUAL_KEY, HapticMap.constant(Buzz.CONFIRM, 29))
+        for (sdk in listOf(34, 35, 36, 37)) {
+            assertEquals(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK, HapticMap.softTick(sdk))
+        }
+        var ms = 0L
+        val output = mutableListOf<Int>()
+        val buzzer = Buzzer({ true }, { output.add(it) }, { ms })
+        for (kind in Buzz.entries) {
+            buzzer.buzz(kind)
+            ms += 150
+        }
+        assertEquals(List(Buzz.entries.size) { HapticFeedbackConstants.SEGMENT_FREQUENT_TICK }, output)
+    }
+
+    @Test fun tabAndSystemFeedbackDoNotStack() {
+        val output = mutableListOf<Int>()
+        var on = true
+        var ms = 0L
+        val buzzer = Buzzer({ on }, { output.add(it) }, { ms })
+        buzzer.buzz(Buzz.TAP)
+        buzzer.buzz(Buzz.CONFIRM)
+        ms += 30
+        buzzer.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        ms += 30
+        buzzer.buzz(Buzz.DRAG_START)
+        assertEquals(1, output.size)
+        ms += 40
+        buzzer.buzz(Buzz.TOGGLE_OFF)
+        assertEquals(2, output.size)
+        assertEquals(output[0], output[1])
+        on = false
+        ms += 200
+        buzzer.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        buzzer.buzz(Buzz.REJECT)
+        assertEquals(2, output.size)
     }
 
     @Test fun buttonsAndCopiesAreFeltThroughTheApp() {

@@ -10,7 +10,6 @@ import androidx.webkit.JavaScriptReplyProxy
 import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.browser.CookiesWebView
-import app.cookies.browser.data.BackgroundPlay
 import app.cookies.browser.media.MediaPlaybackService
 import app.cookies.browser.media.NowPlaying
 import org.json.JSONObject
@@ -95,7 +94,7 @@ class BackgroundPlayFlowTest {
         s.close()
     }
 
-    @Test fun nothingKeptWithoutSoundOrWithBackgroundPlayOff() {
+    @Test fun onlyAudibleMediaIsKeptUntilThePageCloses() {
         val (s, ctl, wv) = start()
         s.onActivity { play(ctl, wv, 1, audible = 0) }
         assertFalse("a muted preview", wv.keepPlaying)
@@ -104,9 +103,9 @@ class BackgroundPlayFlowTest {
         wv.windowVisibility(View.VISIBLE)
         s.onActivity { play(ctl, wv, 1) }
         assertTrue(wv.keepPlaying)
-        s.onActivity { ctl.setBackgroundPlay(BackgroundPlay.OFF) }
+        s.onActivity { play(ctl, wv, 1, audible = 0) }
         assertFalse(wv.keepPlaying)
-        s.onActivity { ctl.setBackgroundPlay(BackgroundPlay.AUDIO); play(ctl, wv, 1) }
+        s.onActivity { play(ctl, wv, 1) }
         assertTrue(wv.keepPlaying)
         // Leaving the page lets go.
         s.onActivity { ctl.mediaGone(ctl.current!!) }

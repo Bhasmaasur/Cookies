@@ -1,11 +1,10 @@
 // Media that plays (PageScripts), in jsdom: what's playing and its controls, background play keeping
 // a page "in sight" while it plays with sound, the floating window's layout, and the sources a player
 // plays from, found by what the server says they are.
-// Usage: node media-test.js ../../app/build/cookies-page-script-bg.js ../../app/build/cookies-page-script.js
+// Usage: node media-test.js ../../app/build/cookies-page-script.js
 const fs = require('fs');
 const { JSDOM } = require('jsdom');
 const withBg = fs.readFileSync(process.argv[2], 'utf8');
-const withoutBg = fs.readFileSync(process.argv[3], 'utf8');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function page(script, { responses = {}, visual = false } = {}) {
@@ -60,8 +59,9 @@ function page(script, { responses = {}, visual = false } = {}) {
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = function () {};
   const origFetch = w.fetch;
+  const originalHidden = String(Object.getOwnPropertyDescriptor(w.Document.prototype, 'hidden').get);
   w.eval(script);
-  return { w, posted, origFetch, tell: (m) => listeners.forEach((fn) => fn({ data: m })), v: w.document.getElementById('v'), last: (t) => posted.filter((m) => m.t === t).pop() };
+  return { w, posted, origFetch, originalHidden, tell: (m) => listeners.forEach((fn) => fn({ data: m })), v: w.document.getElementById('v'), last: (t) => posted.filter((m) => m.t === t).pop() };
 }
 
 const results = {};
@@ -105,13 +105,15 @@ const results = {};
   results.andHearsIt = heard === 1;
   p.v.muted = true; await p.v.play(); await wait(300);
   results.mutedVideoGetsNoBackgroundPlay = p.w.document.hidden === true;
-  results.hiddenLooksNative = String(Object.getOwnPropertyDescriptor(p.w.Document.prototype, 'hidden').get).indexOf('[native code]') > 0;
+  // jsdom supplies a JavaScript getter. Compare with that environment's original.
+  results.hiddenGetterRetainsOriginalText = String(Object.getOwnPropertyDescriptor(p.w.Document.prototype, 'hidden').get) === p.originalHidden;
 
-  // Without background play nothing about visibility changes.
-  let q = page(withoutBg);
+  // Background playback is built in. Silent or idle pages retain normal visibility.
+  let q = page(withBg);
+  results.idlePageKeepsItsVisibility = q.w.document.hidden === true;
   await q.v.play();
-  results.offLeavesVisibilityAlone = q.w.document.hidden === true;
-  results.offStillReports = q.last('mp').s === 1;
+  results.playbackIsBuiltIn = q.w.document.hidden === false && q.last('mp').s === 1;
+  q.v.pause();
 
   // The floating window: the page says where its video is (in CSS pixels), and changes nothing else.
   p = page(withBg);

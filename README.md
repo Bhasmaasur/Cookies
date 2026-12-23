@@ -28,7 +28,8 @@ Use the latest **published stable release** for Android 10 or newer on an ARM ph
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
 | Group related pages | In the tab switcher, drag one tab onto another and hold. |
 | Choose a search engine | Open **Settings → Search engine**. Suggestions are optional. |
-| Change playback outside the browser | Open **Settings → Background play**. Support varies by site and phone. |
+| Play media outside the browser | Play a video or music with sound and leave Cookies. Use the media controls to pause or resume. Support varies by site and phone. |
+| Pick a colour | Open **Customize → Accent colour** and tap one of 20 colours. |
 
 ## Updating inside the app
 

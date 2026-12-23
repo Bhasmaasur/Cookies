@@ -49,20 +49,16 @@ class SpeedAndStabilityTest {
         assertTrue(!js.contains("pwfill:") || js.contains("&& false"))
         assertTrue("script is ${withPasswords.length / 1024} KB", withPasswords.length < 50_000)
         File("build/cookies-page-script-passwords.js").writeText(withPasswords)
-        // With background play on, for tools/page-script-tests/media-test.js.
-        val withBackgroundPlay = PageScripts.documentStart(
-            PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42, backgroundPlay = 2),
-        )
-        assertTrue(withBackgroundPlay.contains("var BG = 2"))
-        assertTrue(js.contains("var BG = 0"))
-        File("build/cookies-page-script-bg.js").writeText(withBackgroundPlay)
+        // The standard script includes playback support for audible media.
+        assertTrue(js.contains("function sounding()"))
+        assertFalse(js.contains("if (BG)"))
         // With the part about ad-blocker walls on, for tools/page-script-tests/adwall-test.js.
         File("build/cookies-page-script-walls.js").writeText(PageScripts.documentStart(
             PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42, adWalls = true),
         ))
         // On a protected site (banking), for tools/page-script-tests/banking-test.js.
         File("build/cookies-page-script-bank.js").writeText(PageScripts.documentStart(
-            PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42, adWalls = true, passwords = true, backgroundPlay = 2, safeHosts = listOf("bank.example")),
+            PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42, adWalls = true, passwords = true, safeHosts = listOf("bank.example")),
         ))
         File("build/cookies-quiet.js").writeText(PageScripts.quiet("_abcdefghij_q"))
         // Shipped without comments or indentation; the code itself is untouched.

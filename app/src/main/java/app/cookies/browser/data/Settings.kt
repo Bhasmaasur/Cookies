@@ -11,18 +11,16 @@ import kotlin.reflect.KProperty
 
 enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark"), NIGHT("Night") }
 
-/** What keeps playing when you leave the app or the screen turns off. */
-enum class BackgroundPlay(val label: String, val detail: String) {
-    OFF("Off", "Videos and music stop when you leave Cookies"),
-    AUDIO("Audio only", "The sound keeps playing when you leave Cookies or the screen turns off"),
-    VIDEO("Video and audio", "Videos keep playing in a small floating window over other apps; with the screen off, the sound plays on"),
-}
-
 enum class HomeShortcuts(val label: String) { BOOKMARKS_FIRST("Bookmarks, then most visited"), FREQUENT("Most visited"), OFF("Hidden") }
 
 /** App settings, persisted and observable from Compose. Exportable ones go into backups. */
 class Settings(context: Context) {
     private val prefs = open(context)
+
+    init {
+        // Playback is built in. Retire the old preference on upgrade, including an old Off choice.
+        if (prefs.contains("background_play")) prefs.edit().remove("background_play").apply()
+    }
 
     companion object {
         /** The settings file. */
@@ -78,10 +76,10 @@ class Settings(context: Context) {
             (it as? String)?.takeIf { v -> v.length <= maxLen && (allowed == null || v in allowed) }
         }
 
-    // Per-device choices. A restored backup cannot opt this phone into background requests.
+    // Per-device choices. Only use the defaults when no choice is saved on this phone.
     var checkAppUpdates by bool("check_app_updates", false, export = false)
     var lastAppCheck by long("last_app_check", 0L)
-    var predictConnections by bool("predict_connections", false, export = false)
+    var predictConnections by bool("predict_connections", true, export = false)
 
     // Search
     private var searchEngineName by string("search_engine", SearchEngine.DUCKDUCKGO.name, allowed = SearchEngine.entries.map { it.name }.toSet())
@@ -89,7 +87,7 @@ class Settings(context: Context) {
         get() = SearchEngine.entries.firstOrNull { it.name == searchEngineName } ?: SearchEngine.DUCKDUCKGO
         set(v) { searchEngineName = v.name }
     /** Suggestions from the chosen search engine while typing in the address bar. */
-    var searchSuggestions by bool("search_suggestions", false, export = false)
+    var searchSuggestions by bool("search_suggestions", true, export = false)
 
     // Shields
     var blockAds by bool("block_ads", true)
@@ -162,12 +160,6 @@ class Settings(context: Context) {
     var parallelDownloads by int("parallel_downloads", 2, 1..5)
     var askBeforeDownload by bool("ask_before_download", true, export = false)
 
-    // Media
-    private var backgroundPlayName by string("background_play", BackgroundPlay.VIDEO.name, allowed = BackgroundPlay.entries.map { it.name }.toSet())
-    var backgroundPlay: BackgroundPlay
-        get() = BackgroundPlay.entries.firstOrNull { it.name == backgroundPlayName } ?: BackgroundPlay.VIDEO
-        set(v) { backgroundPlayName = v.name }
-
     // Look & feel
     private var themeName by string("theme_mode", ThemeMode.NIGHT.name, allowed = ThemeMode.entries.map { it.name }.toSet())
     var themeMode: ThemeMode
@@ -186,7 +178,7 @@ class Settings(context: Context) {
         get() = HomeShortcuts.entries.firstOrNull { it.name == shortcutsName } ?: HomeShortcuts.BOOKMARKS_FIRST
         set(v) { shortcutsName = v.name }
     var showStats by bool("show_stats", false)
-    var showQuotes by bool("show_quotes", false, export = false)
+    var showQuotes by bool("show_quotes", true, export = false)
     // A new key, so the glass that 1.9.1 switched off comes back on now that the crash is fixed.
     var liquidGlass by bool("liquid_glass_v3", true)
     /** Bumped whenever the home photo changes, so screens reload it. 0 = no photo. */

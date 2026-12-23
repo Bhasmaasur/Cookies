@@ -42,7 +42,6 @@ import androidx.compose.material.icons.rounded.Https
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.RemoveModerator
@@ -148,14 +147,6 @@ fun SettingsScreen(controller: BrowserController) {
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
             )
 
-            SectionLabel("Media")
-            LinkRow(Icons.Rounded.PlayCircle, "Background play", s.backgroundPlay.label) { dialog = "bgplay" }
-            Text(
-                s.backgroundPlay.detail + if (s.backgroundPlay != app.cookies.browser.data.BackgroundPlay.OFF) ". Controls show in the notification and on the lock screen." else ".",
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            )
-
             SectionLabel("Downloads")
             SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
             SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
@@ -217,11 +208,6 @@ fun SettingsScreen(controller: BrowserController) {
     }
 
     when (dialog) {
-        "bgplay" -> ChoiceDialog(
-            "Background play", app.cookies.browser.data.BackgroundPlay.entries.map { it.label },
-            app.cookies.browser.data.BackgroundPlay.entries.indexOf(s.backgroundPlay),
-            onPick = { controller.setBackgroundPlay(app.cookies.browser.data.BackgroundPlay.entries[it]); dialog = null }, onDismiss = { dialog = null },
-        )
         "engine" -> ChoiceDialog(
             "Search engine", SearchEngine.entries.map { it.label }, SearchEngine.entries.indexOf(s.searchEngine),
             onPick = { s.searchEngine = SearchEngine.entries[it]; dialog = null }, onDismiss = { dialog = null },

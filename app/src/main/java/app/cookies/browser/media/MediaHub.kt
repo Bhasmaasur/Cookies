@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import app.cookies.browser.data.BackgroundPlay
 
 /**
  * The one piece of media Cookies is playing, whichever tab or frame it's in: what the media
@@ -17,7 +16,6 @@ import app.cookies.browser.data.BackgroundPlay
  */
 class MediaHub(
     private val context: Context,
-    private val mode: () -> BackgroundPlay,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     var now by mutableStateOf<NowPlaying?>(null)
@@ -84,11 +82,11 @@ class MediaHub(
     fun seekBy(seconds: Int) = command("seek:$seconds")
     fun seekTo(seconds: Double) = command("to:${"%.2f".format(java.util.Locale.US, seconds.coerceAtLeast(0.0))}")
 
-    /** The notification belongs up: background play is on and something with sound is playing (or just paused). */
+    /** Keep controls available for audible media while it plays or pauses. */
     val wantsService: Boolean
         get() {
             val n = now ?: return false
-            return mode() != BackgroundPlay.OFF && n.audible && !n.ended
+            return n.audible && !n.ended
         }
 
     fun refresh() {

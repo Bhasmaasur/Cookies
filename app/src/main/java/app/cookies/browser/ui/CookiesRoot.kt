@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.CompositionLocalProvider
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -91,8 +92,12 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
     // Screenshots, the recent apps and other apps' windows follow what's on screen.
     val safety = controller.safety
     LaunchedEffect(safety.screenSecret, safety.nothingOnTop, safety.protectedInFront, controller.settings.appLock) { controller.updateSecureWindow() }
-    if (safety.locked) { LockScreen(controller); return }
-    CompositionLocalProvider(LocalGlassOn provides glassOn, LocalBuzzer provides controller.buzzer) {
+    CompositionLocalProvider(
+        LocalGlassOn provides glassOn,
+        LocalBuzzer provides controller.buzzer,
+        LocalHapticFeedback provides controller.buzzer,
+    ) {
+    if (safety.locked) { LockScreen(controller); return@CompositionLocalProvider }
     if (!controller.inPip) AppUpdateDialog(controller)
     Box(Modifier.fillMaxSize().background(c.background)) {
       // Everything below is what the menu, messages and tab switcher see through their glass.

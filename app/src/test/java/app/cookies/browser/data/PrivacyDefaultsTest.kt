@@ -22,8 +22,33 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class PrivacyDefaultsTest {
+    @Test fun freshSettingsEnableTheThreeDefaultsAndPreserveOptOuts() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val first = Settings(context)
+        assertTrue(first.showQuotes && first.searchSuggestions && first.predictConnections)
+        assertFalse(first.checkAppUpdates || first.showStats)
+        first.showQuotes = false
+        first.searchSuggestions = false
+        first.predictConnections = false
+        val reopened = Settings(context)
+        assertFalse(reopened.showQuotes || reopened.searchSuggestions || reopened.predictConnections)
+    }
+
+    @Test fun backupsCannotSwitchOffBuiltInPlayback() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val prefs = Settings.open(context)
+        prefs.edit().putString("background_play", "OFF").apply()
+        val settings = Settings(context)
+        assertFalse(prefs.contains("background_play"))
+        assertEquals(0, settings.importJson(JSONObject().put("background_play", "OFF")))
+        assertFalse(settings.exportJson().has("background_play"))
+    }
+
     @Test fun perDeviceChoicesAreNotImported() {
         val settings = Settings(RuntimeEnvironment.getApplication())
+        settings.searchSuggestions = false
+        settings.predictConnections = false
+        settings.showQuotes = false
         val backup = JSONObject().put("search_suggestions", true).put("check_app_updates", true)
             .put("predict_connections", true).put("ask_before_download", false)
             .put("show_quotes", true).put("https_upgrade", false).put("block_3p_cookies", false)

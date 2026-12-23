@@ -66,7 +66,7 @@ class CookiesApp : Application() {
             java.io.File(filesDir, app.cookies.browser.data.PasswordStore.FILE), app.cookies.browser.data.KeystoreBox(), appScope,
         ).also { it.load() }
         accounts = app.cookies.browser.data.AccountStore(this)
-        media = app.cookies.browser.media.MediaHub(this, { settings.backgroundPlay })
+        media = app.cookies.browser.media.MediaHub(this)
         // With Tor on, the system media reader would fetch outside Tor, so only posters are used then.
         quotes = QuoteStore(this, http, appScope)
         grabNet = GrabNet(http, { url -> CookieManager.getInstance().getCookie(url) }, directMedia = { !settings.useTor })

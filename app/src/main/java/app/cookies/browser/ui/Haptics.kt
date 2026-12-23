@@ -2,11 +2,13 @@ package app.cookies.browser.ui
 
 import android.os.Build
 import android.view.HapticFeedbackConstants
-import android.view.View
+import android.os.SystemClock
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** The kinds of haptic feedback Cookies gives, named by what happened rather than by how it feels. */
+/** Interaction events. Every event requests the same soft pulse. */
 enum class Buzz {
     /** A button, a row, an icon. */
     TAP,
@@ -29,43 +31,45 @@ enum class Buzz {
     SEGMENT,
 }
 
-object HapticMap {
-    /**
-     * The Android feedback for [kind]. Newer Android versions have a feedback made for each of these
-     * (toggles and gesture thresholds since Android 14, confirm and reject since 11); older ones get
-     * the nearest one they have, so every kind is felt everywhere.
-     */
-    fun constant(kind: Buzz, sdk: Int = Build.VERSION.SDK_INT): Int = when (kind) {
-        Buzz.TAP -> HapticFeedbackConstants.VIRTUAL_KEY
-        Buzz.TICK -> HapticFeedbackConstants.CLOCK_TICK
-        Buzz.TOGGLE_ON -> if (sdk >= 34) HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.VIRTUAL_KEY
-        Buzz.TOGGLE_OFF -> if (sdk >= 34) HapticFeedbackConstants.TOGGLE_OFF else HapticFeedbackConstants.CLOCK_TICK
-        Buzz.LONG_PRESS -> HapticFeedbackConstants.LONG_PRESS
-        Buzz.CONFIRM -> if (sdk >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
-        Buzz.REJECT -> if (sdk >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
-        Buzz.THRESHOLD -> if (sdk >= 34) HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE else HapticFeedbackConstants.VIRTUAL_KEY
-        Buzz.THRESHOLD_BACK -> if (sdk >= 34) HapticFeedbackConstants.GESTURE_THRESHOLD_DEACTIVATE else HapticFeedbackConstants.CLOCK_TICK
-        Buzz.DRAG_START -> if (sdk >= 34) HapticFeedbackConstants.DRAG_START else HapticFeedbackConstants.LONG_PRESS
-        Buzz.SEGMENT -> if (sdk >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
-    }
+internal object HapticMap {
+    // Prefer silence over a heavy fallback on phones without the delicate tick.
+    fun softTick(sdk: Int = Build.VERSION.SDK_INT): Int =
+        if (sdk >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
 }
 
-/**
- * Gives haptic feedback through the app's window, when Customize → Haptic feedback is on. It goes
- * through Android's own haptics, so it also follows the phone's "Touch feedback" setting.
- */
-class Buzzer(private val view: () -> View?, private val enabled: () -> Boolean) {
+/** One output for gesture handlers, controls and Compose's automatic long-press feedback. */
+class Buzzer(
+    private val enabled: () -> Boolean,
+    private val deliver: (Int) -> Unit,
+    private val uptime: () -> Long = SystemClock::uptimeMillis,
+) : HapticFeedback {
+    private var lastPulse: Long? = null
+
     fun buzz(kind: Buzz) {
         if (!enabled()) return
         heard?.invoke(kind)
-        runCatching { view()?.performHapticFeedback(HapticMap.constant(kind)) }
+        pulse()
+    }
+
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+        if (enabled()) pulse()
+    }
+
+    // A single gesture can trigger a button, a system long press, and a tab action in one frame.
+    @Synchronized
+    private fun pulse() {
+        val now = uptime()
+        val last = lastPulse
+        if (last != null && now - last in 0L until 100L) return
+        lastPulse = now
+        runCatching { deliver(HapticMap.softTick()) }
     }
 
     companion object {
-        /** Tests listen here for the feedback the app gave. */
+        /** Lets UI tests observe intent independently of physical pulse coalescing. */
         @VisibleForTesting @Volatile var heard: ((Buzz) -> Unit)? = null
 
-        val Off = Buzzer({ null }, { false })
+        val Off = Buzzer({ false }, {})
     }
 }
 

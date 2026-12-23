@@ -1,7 +1,6 @@
 package app.cookies.browser.media
 
 import androidx.test.core.app.ApplicationProvider
-import app.cookies.browser.data.BackgroundPlay
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,11 +14,10 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class MediaHubTest {
     private var clock = 1_000L
-    private var mode = BackgroundPlay.VIDEO
     private val sent = ArrayList<String>()
     private val calls = ArrayList<String>()
 
-    private val hub = MediaHub(ApplicationProvider.getApplicationContext(), { mode }, { clock }).also { h ->
+    private val hub = MediaHub(ApplicationProvider.getApplicationContext(), { clock }).also { h ->
         h.service = object : MediaHub.Service {
             var on = false
             override val running get() = on
@@ -64,18 +62,13 @@ class MediaHubTest {
         assertEquals("ended", "stop", calls.last())
     }
 
-    @Test fun mutedMediaAndOffGetNoNotification() {
+    @Test fun mutingAndUnmutingUpdateTheControlsAutomatically() {
         hub.appVisible = true
         hub.report(report(playing.replace("\"a\":1", "\"a\":0"))) { true }
         assertTrue(calls.isEmpty())
-        mode = BackgroundPlay.OFF
         hub.report(report(playing)) { true }
-        assertTrue(calls.isEmpty())
-        mode = BackgroundPlay.AUDIO
-        hub.refresh()
         assertEquals(listOf("start"), calls)
-        mode = BackgroundPlay.OFF
-        hub.refresh()
+        hub.report(report(playing).copy(audible = false)) { true }
         assertEquals("stop", calls.last())
     }
 

@@ -3,7 +3,7 @@
   "private": true,
   "description": "Runs the start-of-page script in a simulated page (jsdom). Build it first with ./gradlew testDebugUnitTest.",
   "scripts": {
-    "test": "node surveyor-test.js ../../app/build/cookies-page-script.js && node longpress-test.js ../../app/build/cookies-page-script.js && node passwords-test.js ../../app/build/cookies-page-script-passwords.js && node grabber-test.js ../../app/build/cookies-grab-scan.js && node youtube-test.js ../../app/build && node page-download-test.js ../../app/build/cookies-page-script.js && node back-forward-test.js ../../app/build/cookies-page-script.js && node preconnect-test.js ../../app/build/cookies-page-script.js"
+    "test": "node surveyor-test.js ../../app/build/cookies-page-script.js && node longpress-test.js ../../app/build/cookies-page-script.js && node passwords-test.js ../../app/build/cookies-page-script-passwords.js && node grabber-test.js ../../app/build/cookies-grab-scan.js && node youtube-test.js ../../app/build && node page-download-test.js ../../app/build/cookies-page-script.js && node back-forward-test.js ../../app/build/cookies-page-script.js && node preconnect-test.js ../../app/build/cookies-page-script.js && node media-test.js ../../app/build/cookies-page-script.js"
   },
   "devDependencies": { "jsdom": "^24.0.0" }
 }

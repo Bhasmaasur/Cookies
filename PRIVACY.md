@@ -18,10 +18,10 @@ manager handles saved files. Avoid saving sensitive files from a private session
 | Feature | What leaves the device |
 | --- | --- |
 | Browsing, search and sign-in | The destination receives your request and data you submit. Your network address is visible to services you contact directly. A website can keep its own records. |
-| Suggestions and early connections | Both start off. Suggestions send eligible text to the selected search engine. Early connections can contact a site before you open it. Both are disabled for private tabs and Tor. |
+| Suggestions and early connections | Both start on. You can turn them off in Settings. Suggestions send eligible text to the selected search engine. Early connections can contact a site before you open it. Both are disabled for private tabs and Tor. |
 | WebView and blocking | WebView may use Safe Browsing and other system services. Filter updates contact GitHub and EasyList. Filtering uses local lists. |
 | App updates | A manual check or opt-in daily check contacts GitHub. Web browsing cookies and history are not included. The APK is fetched only after you tap Download. Automatic checks skip private tabs and Tor. |
-| Home quotes | When enabled, new quotes are fetched in batches from ZenQuotes. |
+| Home quotes | Quotes start on. Cookies fetches them in batches from ZenQuotes and saves them on your phone. Turn them off in Customize. |
 | Downloads and media | The app contacts the selected site and its media hosts. Some downloads need your existing website sign-in. The media engine is included with app releases. |
 | Tor | Turning this on starts Tor connections. This app does not provide the full protections of Tor Browser. |
 | Voice input and sharing | Android passes the requested information to your chosen voice or sharing app. |

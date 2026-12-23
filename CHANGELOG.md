@@ -1,5 +1,12 @@
 # Cookies changelog
 
+## 1.22.0 (private test)
+
+- Quotes, Search suggestions and Connect to sites early start on. Cookies respects any choice you already saved. Suggestions and early connections stay off in private tabs and Tor.
+- Choose from 20 accent colours in Customize, including 12 new ones. Each colour has a name and a high-contrast check mark when selected.
+- Background playback is automatic on supported sites and phones. The old playback setting is gone. You can still pause and resume from the media controls.
+- Tabs, buttons, switches and gestures use the same gentle haptic feedback. Overlapping taps are combined into one.
+
 ## 1.21.1 (private test)
 
 - Settings → Security opens directly to Banking and important sites. Removed the device status card and its checks from this screen. Your protection settings stay the same.

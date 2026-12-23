@@ -109,6 +109,8 @@ object WebViewFactory {
         wv.setDownloadListener { url, ua, contentDisposition, mime, length ->
             controller.onDownloadRequested(tab, url, ua, contentDisposition, mime, length)
         }
+        // Cookies handles link and image holds. Avoid a second, stronger native long-press pulse.
+        wv.isHapticFeedbackEnabled = false
         wv.setOnLongClickListener { controller.onLongPress(tab, wv) }
         // Only noted, never consumed: the page gets every touch as before.
         wv.setOnTouchListener { _, ev ->

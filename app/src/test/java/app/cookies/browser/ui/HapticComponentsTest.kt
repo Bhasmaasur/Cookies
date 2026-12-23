@@ -39,7 +39,7 @@ class HapticComponentsTest {
 
     private fun show() = compose.setContent {
         CookiesTheme(dark = false) {
-            CompositionLocalProvider(LocalBuzzer provides remember { Buzzer({ null }, { on }) }) {
+            CompositionLocalProvider(LocalBuzzer provides remember { Buzzer({ on }, {}) }) {
                 Column {
                     var checked by remember { mutableStateOf(false) }
                     SwitchRow("Switch me", null, checked, { checked = it })

@@ -15,7 +15,11 @@ Treat an unchecked item as pending. Use test accounts and public test data. Reco
 - [ ] Test an ARM phone running Android 10 and a current Android phone. Include an ARM64 device with 16 KB pages if available. Verify launch, keyboard, rotation, light and dark themes, and relaunch.
 - [ ] Install beside 1.20.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
-- [ ] Check that suggestions, early connections, quotes and scheduled update checks start off. Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
+- [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that scheduled update checks start off.
+- [ ] Select one of the 20 accent colours in Customize. Reopen Cookies and check that it stays selected. Test portrait and landscape with light and dark themes.
+- [ ] Play audio or a video with sound, switch tabs, leave Cookies and lock the screen. Confirm pause and resume still work. Check for a floating video on supported phones and sites. Confirm a muted preview stays silent and there is no background play setting.
+- [ ] Compare tapping a switch with opening, holding, moving and closing tabs. Expect gentle feedback without stacked pulses. Turn off haptic feedback in Customize and repeat.
+- [ ] Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
 - [ ] Use private tabs, close them and start a new session. Confirm they show no normal suggestions, previews or restored site data. Verify the unavailable message on an unsupported WebView.
 - [ ] Clear data and restart immediately. Confirm history and previous searches stay cleared. Check that saved bookmarks and explicit downloads remain available.
 - [ ] Test app lock, access to the saved-password list and the website permission prompts with dummy data. Test optional Tor and media controls. Confirm graceful behavior when offline.

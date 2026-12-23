@@ -35,12 +35,27 @@ val SansFamily = FontFamily(
 
 /** The accent colours people can pick in Customize. */
 enum class Accent(val key: String, val label: String, val color: Color) {
+    CRIMSON("crimson", "Crimson", Color(0xFFBE354D)),
     TERRACOTTA("terracotta", "Terracotta", Color(0xFFD97757)),
+    APRICOT("apricot", "Apricot", Color(0xFFF39C56)),
     HONEY("honey", "Honey", Color(0xFFC8912F)),
+    LEMON("lemon", "Lemon", Color(0xFFF0CC47)),
+
+    OLIVE("olive", "Olive", Color(0xFF909A39)),
     SAGE("sage", "Sage", Color(0xFF6E9168)),
+    FOREST("forest", "Forest", Color(0xFF237454)),
+    MINT("mint", "Mint", Color(0xFF44B899)),
     LAGOON("lagoon", "Lagoon", Color(0xFF3F8C9A)),
+
+    SKY("sky", "Sky", Color(0xFF58B6E8)),
+    OCEAN("ocean", "Ocean", Color(0xFF1476C4)),
+    COBALT("cobalt", "Cobalt", Color(0xFF4759CD)),
     IRIS("iris", "Iris", Color(0xFF7A6FBF)),
+    VIOLET("violet", "Violet", Color(0xFF9444CE)),
+
+    ORCHID("orchid", "Orchid", Color(0xFFC347A0)),
     ROSE("rose", "Rose", Color(0xFFC2607A)),
+    MOCHA("mocha", "Mocha", Color(0xFF98654F)),
     GRAPHITE("graphite", "Graphite", Color(0xFF6B6A65)),
     WHITE("white", "White", Color(0xFFF4F4F1));
 
@@ -49,8 +64,13 @@ enum class Accent(val key: String, val label: String, val color: Color) {
     }
 }
 
-/** Dark text and icons on a pale accent such as White, white ones on everything else. */
-fun onAccentFor(accent: Color): Color = if (accent.luminance() > 0.55f) Color(0xFF1A1A18) else Color(0xFFFFFFFF)
+/** Choose the higher-contrast foreground for each swatch, button and icon. */
+fun onAccentFor(accent: Color): Color {
+    val luminance = accent.luminance()
+    val whiteContrast = 1.05f / (luminance + 0.05f)
+    val blackContrast = (luminance + 0.05f) / 0.05f
+    return if (blackContrast > whiteContrast) Color.Black else Color.White
+}
 
 /**
  * White can't show on the light theme's near-white background, so there it becomes a soft

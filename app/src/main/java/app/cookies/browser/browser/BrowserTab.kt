@@ -81,7 +81,7 @@ class BrowserTab(
     internal var redditTriedAt = 0L
     /** The site this tab was opened again on because it asked to turn off the ad blocker: once per visit. */
     internal var wallReloadedFor: String? = null
-    /** Its page process is kept important while it plays with background play on (see onMediaReport). */
+    /** Its page process is kept important while it plays with sound (see onMediaReport). */
     internal var keptForMedia = false
     /** Lets go of background play a few minutes after a pause (see onMediaReport). */
     internal var mediaExpiry: Runnable? = null

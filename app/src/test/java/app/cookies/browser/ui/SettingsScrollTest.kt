@@ -3,6 +3,10 @@ package app.cookies.browser.ui
 import android.os.Looper
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -10,6 +14,9 @@ import androidx.test.core.app.ActivityScenario
 import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.Screen
+import app.cookies.browser.data.ThemeMode
+import app.cookies.browser.ui.theme.Accent
+import app.cookies.browser.ui.theme.onAccentFor
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -57,6 +64,32 @@ class SettingsScrollTest {
 
     /** The row's place over the next [frames] frames. */
     private fun follow(frames: Int) = List(frames) { frame(); row().first }
+
+    @Test fun builtInPlaybackAndAccessibleAccentChoices() {
+        open()
+        compose.onNodeWithText("Search suggestions").assertExists()
+        compose.onNodeWithText("Connect to sites early").assertExists()
+        compose.onNodeWithText("Background play").assertDoesNotExist()
+        scenario.onActivity {
+            ctl.settings.themeMode = ThemeMode.LIGHT
+            ctl.open(Screen.CUSTOMIZE)
+        }
+        repeat(90) { frame() }
+        compose.onNodeWithText("Quotes").assertExists()
+        assertEquals(20, Accent.entries.map { it.key }.distinct().size)
+        assertEquals(20, Accent.entries.map { it.color }.distinct().size)
+        for (accent in Accent.entries) {
+            compose.onNodeWithContentDescription(accent.label).assertExists()
+            val a = accent.color.luminance()
+            val b = onAccentFor(accent.color).luminance()
+            assertTrue(accent.label, (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
+        }
+        compose.onNodeWithContentDescription("Cobalt").performClick()
+        repeat(45) { frame() }
+        compose.onNodeWithContentDescription("Cobalt").assertIsSelected()
+        assertEquals("cobalt", ctl.settings.accent)
+        scenario.saveScreen("accent-colours")
+    }
 
     @Test fun everyFlickMovesItAndNothingJumps() {
         open()

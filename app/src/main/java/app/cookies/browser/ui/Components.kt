@@ -228,7 +228,7 @@ const val ROW_PRESS = 0.985f
 /**
  * Every tap in the app goes through here: the surface presses in a little and springs back, the
  * ripple shows, and the phone gives a light tap (Customize → Haptic feedback; [buzz] says which
- * kind). A long press, when there is one, gets a firmer buzz.
+ * kind of action was taken). Long presses have the same gentle feedback.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable

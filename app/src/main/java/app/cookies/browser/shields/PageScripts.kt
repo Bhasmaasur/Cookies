@@ -25,8 +25,6 @@ object PageScripts {
         val longPressMs: Int = 500,
         /** The built-in password manager watches sign-in and sign-up forms (see the passwords part). */
         val passwords: Boolean = false,
-        /** Background play: 0 off, 1 audio only, 2 video and audio. Media with sound keeps playing out of sight. */
-        val backgroundPlay: Int = 0,
         /** Close walls that ask to turn off the ad blocker (see the part about walls). */
         val adWalls: Boolean = false,
         /** Banking and other protected sites: only the password manager's part runs there. */
@@ -945,7 +943,7 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
   // is ("/play?id=…" names nothing), not only by the address. Protected (DRM) media is left alone.
   if (bridge && !safe) (function () {
     function send(o) { try { bridge.postMessage(JSON.stringify(o)); } catch (e) {} }
-    var BG = ${o.backgroundPlay}, cur = null, acts = {}, last = '', told = {}, nTold = 0, watched = new WeakSet(), peek = new WeakSet();
+    var cur = null, acts = {}, last = '', told = {}, nTold = 0, watched = new WeakSet(), peek = new WeakSet();
     var M = HTMLMediaElement.prototype;
     function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return ''; } }
     function on(el) { return el && !el.paused && !el.ended; }
@@ -1025,7 +1023,7 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     });
     // Background play: while something plays with sound, the page is told it's still in sight, so it
     // doesn't stop when you leave the app or the screen turns off.
-    if (BG) try {
+    try {
       var D = Document.prototype;
       [['hidden', false], ['webkitHidden', false], ['visibilityState', 'visible'], ['webkitVisibilityState', 'visible']].forEach(function (p) {
         var g = Object.getOwnPropertyDescriptor(D, p[0]);

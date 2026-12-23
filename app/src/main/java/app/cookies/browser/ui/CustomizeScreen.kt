@@ -14,8 +14,13 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +78,6 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.Accent
 import app.cookies.browser.ui.theme.onAccentFor
-import androidx.compose.ui.graphics.luminance
 import app.cookies.browser.ui.theme.Cookies
 import kotlin.math.roundToInt
 
@@ -105,15 +109,11 @@ fun CustomizeScreen(controller: BrowserController) {
                 )
             }
 
-            SectionLabel("Accent colour")
-            if (controller.homePhoto != null && s.matchPhotoColors) {
-                Text(
-                    "Using colours from your photo. Pick a colour below to use it instead.",
-                    style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-                )
+            val usingPhoto = controller.homePhoto != null && s.matchPhotoColors
+            AccentPicker(if (usingPhoto) null else Accent.of(s.accent)) {
+                s.accent = it.key
+                s.matchPhotoColors = false
             }
-            AccentPicker(Accent.of(s.accent)) { s.accent = it.key; s.matchPhotoColors = false }
 
             SectionLabel("Layout")
             SwitchRow("Address bar at the top", "Easier to reach with a big phone held in two hands", s.toolbarOnTop, { s.toolbarOnTop = it }, Icons.Rounded.VerticalAlignTop)
@@ -132,12 +132,11 @@ fun CustomizeScreen(controller: BrowserController) {
             Spacer(Modifier.height(14.dp))
             SwitchRow("Privacy stats", "What Shields blocked, on the home page", s.showStats, { s.showStats = it }, Icons.Rounded.BarChart)
             SwitchRow(
-                "Quotes", "A new quote under the greeting each time you open Cookies",
-                s.showQuotes, { s.showQuotes = it; if (it) controller.app.quotes.onAppOpened(true) }, Icons.Rounded.FormatQuote,
+                "Quotes", "Show a quote under your greeting",
+                s.showQuotes, { s.showQuotes = it; if (it && controller.front?.isPrivate == false) controller.app.quotes.onAppOpened(true) }, Icons.Rounded.FormatQuote,
             )
             Text(
-                "Quotes come from ZenQuotes (zenquotes.io), fifty at a time, and are kept on your phone. " +
-                    "Fetching them is the only request Cookies makes on its own; it goes through Tor when Tor is on.",
+                "Cookies saves quotes from ZenQuotes on your phone in batches. Built-in quotes are available offline.",
                 style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
             )
@@ -153,7 +152,7 @@ fun CustomizeScreen(controller: BrowserController) {
 
             SectionLabel("Feel")
             SwitchRow("Reduce motion", "Fewer animations and no glow", s.reduceMotion, { s.reduceMotion = it }, Icons.Rounded.Animation)
-            SwitchRow("Haptic feedback", "A light tap on buttons, switches and menus, and a tick when a pull to refresh or a swipe goes far enough", s.haptics, { s.haptics = it }, Icons.Rounded.Vibration)
+            SwitchRow("Haptic feedback", "A gentle tap for buttons, switches, tabs and gestures", s.haptics, { s.haptics = it }, Icons.Rounded.Vibration)
             SwitchRow("Reopen tabs on start", "Otherwise Cookies starts on a fresh home page", s.restoreTabs, { s.restoreTabs = it }, Icons.Rounded.Restore)
             Spacer(Modifier.height(28.dp))
         }
@@ -254,28 +253,48 @@ fun Segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit) {
     }
 }
 
+/** Always show the entire palette, including the current colour at the end of a row. */
 @Composable
-fun AccentPicker(current: Accent, onPick: (Accent) -> Unit) {
+fun AccentPicker(current: Accent?, onPick: (Accent) -> Unit) {
     val c = Cookies.colors
-    Column {
-        Row(
-            Modifier.fillMaxWidth().elastic(vertical = false).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Accent.entries.forEach { a ->
-                val on = a == current
-                Box(
-                    Modifier.size(46.dp).clip(CircleShape).tap(buzz = Buzz.TICK) { onPick(a) }
-                        .border(2.dp, if (on) (if (a.color.luminance() > 0.8f) c.textTertiary else a.color) else c.background, CircleShape).padding(5.dp).clip(CircleShape).background(a.color)
-                        // A pale swatch (White) gets a thin outline so it shows on light backgrounds.
-                        .then(if (a.color.luminance() > 0.8f) Modifier.border(1.dp, c.border, CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (on) Icon(Icons.Rounded.Check, a.label, tint = onAccentFor(a.color), modifier = Modifier.size(18.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        SectionLabel("Accent colour", Modifier.weight(1f))
+        Text(
+            current?.label ?: "From photo", style = MaterialTheme.typography.bodySmall,
+            color = c.textSecondary, modifier = Modifier.padding(top = 22.dp, bottom = 6.dp, end = 20.dp),
+        )
+    }
+    BoxWithConstraints(Modifier.padding(horizontal = 14.dp).widthIn(max = 600.dp).fillMaxWidth()) {
+        val columns = when {
+            maxWidth >= 520.dp -> 10
+            maxWidth >= 240.dp -> 5
+            else -> (maxWidth.value / 48f).toInt().coerceIn(1, 4)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Accent.entries.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    row.forEach { accent ->
+                        val on = current == accent
+                        Box(
+                            Modifier.size(48.dp).clip(CircleShape)
+                                .semantics {
+                                    contentDescription = accent.label
+                                    selected = on
+                                    role = Role.RadioButton
+                                }
+                                .tap(buzz = Buzz.TICK) { onPick(accent) }
+                                .border(2.dp, if (on) c.text else Color.Transparent, CircleShape)
+                                .padding(6.dp).clip(CircleShape).background(accent.color)
+                                .border(1.dp, c.text.copy(alpha = 0.14f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (on) Icon(Icons.Rounded.Check, null, tint = onAccentFor(accent.color), modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.size(48.dp)) }
                 }
             }
         }
-        Text(current.label, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(start = 22.dp, top = 6.dp))
     }
 }
 

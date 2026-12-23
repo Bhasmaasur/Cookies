@@ -17,7 +17,6 @@ import android.print.PrintAttributes
 import android.print.PrintManager
 import android.app.UiModeManager
 import android.util.Base64
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -76,7 +75,6 @@ import app.cookies.browser.media.NowPlaying
 import app.cookies.browser.browser.CookiesWebView
 import app.cookies.browser.media.MediaPlaybackService
 import androidx.lifecycle.coroutineScope
-import app.cookies.browser.data.BackgroundPlay
 import app.cookies.browser.media.MediaDetector
 import app.cookies.browser.media.MediaKind
 import app.cookies.browser.tor.TorState
@@ -758,7 +756,10 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     /** The app's haptic feedback (Customize → Haptic feedback); see ui/Haptics.kt. */
-    val buzzer = Buzzer({ runCatching { activity.window?.decorView }.getOrNull() }, { settings.haptics })
+    val buzzer = Buzzer(
+        enabled = { settings.haptics },
+        deliver = { effect -> activity.window?.decorView?.performHapticFeedback(effect) },
+    )
 
     fun buzz(kind: Buzz) = buzzer.buzz(kind)
 
@@ -771,7 +772,7 @@ class BrowserController(internal val activity: ComponentActivity) {
             passwords.dismissOffer()
             current?.let {
                 captureThumbnail(it)
-                // One that's playing with background play on plays on while you look at another tab.
+                // Audible media can continue while you look at another tab.
                 if (!it.keptForMedia) it.webView?.onPause()
                 windows.forEach { w -> if (tabUnder(w) == it.id) w.webView?.onPause() }
             }
@@ -894,7 +895,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (!Preconnector.canWarm(host) || !warmed.add(host)) return
         synchronized(warmed) { if (warmed.size > 64) warmed.remove(warmed.first()) }
         app.appScope.launch(Dispatchers.IO) {
-            if (!settings.useTor && settings.predictConnections) runCatching { java.net.InetAddress.getAllByName(host) }
+            if (predictionAllowed()) runCatching { java.net.InetAddress.getAllByName(host) }
         }
     }
 
@@ -2695,7 +2696,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     /** A page (or a frame in it) reported its media; [send] reaches that frame. */
     fun onMediaReport(tab: BrowserTab, np: NowPlaying, wv: WebView, send: (String) -> Boolean) {
         app.media.report(np, send)
-        val on = settings.backgroundPlay != BackgroundPlay.OFF && np.audible && !np.ended
+        val on = np.audible && !np.ended
         tab.mediaExpiry?.let(main::removeCallbacks)
         tab.mediaExpiry = null
         when {
@@ -2748,21 +2749,11 @@ class BrowserController(internal val activity: ComponentActivity) {
         keepForMedia(tab, false)
     }
 
-    fun setBackgroundPlay(mode: BackgroundPlay) {
-        if (settings.backgroundPlay == mode) return
-        settings.backgroundPlay = mode
-        if (mode == BackgroundPlay.OFF) tabs.forEach { keepForMedia(it, false) }
-        shields.invalidate()
-        app.media.refresh()
-        updatePipParams()
-        if (app.media.now != null) showMessage("Reload the page that's playing for this to apply to it")
-    }
-
-    /** Leaving with a video playing and Video and audio chosen: it goes on in a floating window. */
+    /** Let Android show the current audible video in a floating window where supported. */
     private fun pipWanted(): Boolean {
         val n = app.media.now ?: return false
         val tab = current ?: return false
-        return settings.backgroundPlay == BackgroundPlay.VIDEO && n.playing && n.video && n.audible &&
+        return n.playing && n.video && n.audible &&
             n.tabId == tab.id && !tab.showingHome && activity.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 
