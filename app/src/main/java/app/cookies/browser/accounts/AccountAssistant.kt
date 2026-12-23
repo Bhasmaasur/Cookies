@@ -1,0 +1,247 @@
+package app.cookies.browser.accounts
+
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.SystemClock
+import android.webkit.WebView
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import app.cookies.browser.BrowserController
+import app.cookies.browser.browser.BrowserTab
+import app.cookies.browser.browser.UrlUtils
+import app.cookies.browser.data.Account
+import app.cookies.browser.data.AccountStore
+import app.cookies.browser.passwords.PasswordAssistant
+import app.cookies.browser.ui.Buzz
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * Accounts in browsing. Adding one opens the service's own sign-in page in a window over the screen
+ * you're on: you sign in there (Cookies never sees that password unless you save it in Passwords), and
+ * it closes by itself once you have. The service then keeps you signed in inside Cookies, so other sites' "Sign in with Google / Microsoft /
+ * Apple" only ask which account to use, and your addresses are offered above the keyboard in
+ * sites' sign-in and sign-up forms.
+ *
+ * Cookies notices a sign-in the way you'd see it: the tab was on the service's sign-in page, then
+ * moved on to the service's own site (or back to the site that asked) with no password box left.
+ * When you sign in to one of these services anywhere, it offers once to add that account.
+ */
+class AccountAssistant(private val controller: BrowserController, val store: AccountStore) {
+
+    /** A tab on a service's sign-in page: for an account being added ([accountId]), or by itself. */
+    private class Watch(val accountId: String?, val provider: AccountProvider, var sawSignIn: Boolean, var at: Long)
+
+    private val watches = HashMap<Long, Watch>()
+
+    /** Whether the page in [view] still asks for a password (a wrong one, or another step). Tests replace it. */
+    internal var stillAsking: (WebView, (Boolean) -> Unit) -> Unit = { v, then ->
+        runCatching { v.evaluateJavascript(PasswordAssistant.HAS_PASSWORD_FIELD) { then(it == "true") } }.onFailure { then(false) }
+    }
+
+    // ---------------------------------------------------------------- adding and signing in
+
+    /**
+     * Adds an account and opens its service's sign-in page in a window (or, for an address from
+     * another service, its webmail when there is one). An address typed under "Other email" that
+     * belongs to a known service (a Gmail address) is taken as that service's.
+     */
+    fun add(provider: AccountProvider, email: String, name: String = "", webmail: String? = null): Account {
+        val e = email.trim().lowercase()
+        val p = if (provider == AccountProvider.OTHER && e.isNotEmpty()) AccountProvider.forEmail(e) else provider
+        val mail = if (p == AccountProvider.OTHER) webmail?.trim()?.takeIf { it.startsWith("https://") } ?: AccountProvider.webmailFor(e) else null
+        val already = store.find(p, e)?.takeIf { e.isNotEmpty() }
+        val a = store.add(p, e, name, mail)
+        controller.buzz(Buzz.CONFIRM)
+        if (already?.signedIn == true) {
+            controller.sheet = null
+            controller.showMessage("${a.title} is already added")
+        } else signIn(a)
+        return a
+    }
+
+    /** Opens the account's service to sign in: its sign-in page, or for other addresses their webmail. */
+    fun signIn(a: Account) {
+        controller.sheet = null
+        if (a.provider == AccountProvider.OTHER) {
+            val inbox = a.inbox
+            if (inbox == null) { controller.showMessage("Added ${a.title}"); return }
+            controller.newTab(inbox, select = true)
+            return
+        }
+        // A second account of a service that's already signed in needs its "add another account" page.
+        val another = store.items.any { it.id != a.id && it.provider == a.provider && it.signedIn }
+        val tab = controller.openOver(if (another) a.provider.addAnotherUrl() else a.provider.signInUrl)
+        watches[tab.id] = Watch(a.id, a.provider, false, SystemClock.uptimeMillis())
+    }
+
+    fun openInbox(a: Account) {
+        val url = a.inbox ?: return
+        controller.sheet = null
+        controller.newTab(url, select = true)
+    }
+
+    fun manage(a: Account) {
+        val url = a.provider.manageUrl ?: a.inbox ?: return
+        controller.sheet = null
+        controller.newTab(url, select = true)
+    }
+
+    /**
+     * Signs out of the account's service in Cookies. Google and Microsoft have a page that does it
+     * (for every account of theirs in this browser); for the others, their account page opens, with
+     * its Sign out.
+     */
+    fun signOut(a: Account) {
+        controller.sheet = null
+        val out = a.provider.signOutUrl
+        if (out != null) {
+            controller.newTab(out, select = true)
+            store.markAllSignedOut(a.provider)
+            controller.showMessage("Signing out of ${a.provider.label} in Cookies")
+        } else {
+            (a.provider.manageUrl ?: a.inbox)?.let { controller.newTab(it, select = true) }
+            store.markSignedIn(a.id, false)
+            controller.showMessage("Use Sign out on ${a.provider.label}'s page")
+        }
+    }
+
+    /** Takes the account out of Cookies. Signing out of the service is separate (see [signOut]). */
+    fun remove(a: Account) {
+        controller.sheet = null
+        store.remove(a.id) ?: return
+        photos.remove(a.id)
+        if (a.signedIn && a.provider.signOutUrl != null) {
+            controller.showMessage("Removed. You're still signed in to ${a.provider.label} in Cookies", "Sign out") { signOut(a) }
+        } else controller.showMessage("Removed ${a.title}")
+    }
+
+    // ---------------------------------------------------------------- noticing sign-ins
+
+    /** A page finished in [tab], or a site changed its address by itself. */
+    fun onPage(tab: BrowserTab, view: WebView, url: String) {
+        if (tab.isPrivate || !url.startsWith("https://")) return
+        val now = SystemClock.uptimeMillis()
+        AccountProvider.signInPageOf(url)?.let { p ->
+            val w = watches[tab.id]
+            if (w != null && w.provider == p) { w.sawSignIn = true; w.at = now }
+            else watches[tab.id] = Watch(null, p, true, now)
+            return
+        }
+        val w = watches[tab.id] ?: return
+        if (now - w.at > WATCH_MS) { watches.remove(tab.id); return }
+        if (!w.sawSignIn) return
+        val host = UrlUtils.host(url)
+        val typed = controller.passwords.typedBy(tab.id)
+        // On another site (the one that asked, after "Sign in with…"): only when something was typed
+        // into the sign-in page, so just leaving it isn't taken for signing in.
+        if (!w.provider.ownsHost(host) && typed == null) return
+        stillAsking(view) { asking -> if (!asking && watches[tab.id] === w) signedIn(w, typed) }
+    }
+
+    /** A sign-in window closes itself once it's [done]: that counts as signed in, if something was typed. */
+    fun onTabClosed(tab: BrowserTab, done: Boolean = true) {
+        val w = watches.remove(tab.id) ?: return
+        if (!done) return
+        val typed = controller.passwords.typedBy(tab.id) ?: return
+        if (w.sawSignIn && SystemClock.uptimeMillis() - w.at < WATCH_MS) signedIn(w, typed)
+    }
+
+    /** You typed a new address in [tab]: whatever sign-in page it showed was left. */
+    fun onTyped(tab: BrowserTab) { watches.remove(tab.id) }
+
+    private fun signedIn(w: Watch, typed: String?) {
+        val tabId = watches.entries.firstOrNull { it.value === w }?.key
+        watches.entries.removeAll { it.value === w }
+        val p = w.provider
+        val email = typed?.let { p.emailFrom(it) }
+        if (w.accountId != null) {
+            var a = store.get(w.accountId) ?: return
+            if (a.email.isBlank() && email != null && store.find(p, email) == null) a = a.copy(email = email)
+            store.update(a.copy(signedIn = true, signedInAt = System.currentTimeMillis()))
+            controller.buzz(Buzz.CONFIRM)
+            controller.showMessage("Signed in to ${p.label}" + if (a.email.isNotBlank()) " as ${a.email}" else "")
+            // Done with it: back to where you were, once its page has shown that it worked.
+            controller.windows.firstOrNull { it.id == tabId }?.let { win ->
+                controller.mainHandler.postDelayed({ controller.closeTab(win, byPage = true) }, 900)
+            }
+            return
+        }
+        if (email == null) return
+        store.find(p, email)?.let { store.markSignedIn(it.id, true); return }
+        if (store.isDeclined(email)) return
+        store.decline(email) // asked once: adding takes it back off the list
+        controller.whenCalm {
+            controller.showMessage("Add $email to your accounts in Cookies?", "Add") {
+                store.add(p, email, signedIn = true)
+                controller.buzz(Buzz.CONFIRM)
+                controller.showMessage("Added. Sites will offer it when they ask you to sign in")
+            }
+        }
+    }
+
+    /** Site data was cleared: every service signed you out. */
+    fun onSiteDataCleared() = store.markAllSignedOut()
+
+    // ---------------------------------------------------------------- pictures
+
+    val photos = mutableStateMapOf<String, ImageBitmap>()
+    /** Picture files already asked for (loaded, loading, or unreadable): each is read once. */
+    private val asked = HashSet<String>()
+
+    /** The account's picture, loading it the first time (null until then, or when it has none). */
+    fun photoOf(a: Account): ImageBitmap? {
+        val name = a.photo ?: return null
+        photos[a.id]?.let { return it }
+        if (!asked.add(name)) return null
+        controller.app.appScope.launch {
+            val bmp = withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(File(controller.app.filesDir, name).absolutePath)?.asImageBitmap() }.getOrNull()
+            }
+            if (bmp != null) photos[a.id] = bmp
+        }
+        return null
+    }
+
+    /** Uses a picture from the gallery for the account (made small: it's only ever an avatar). */
+    fun setPhoto(id: String, uri: Uri) {
+        val a = store.get(id) ?: return
+        val ctx = controller.app
+        controller.app.appScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val src = android.graphics.ImageDecoder.createSource(ctx.contentResolver, uri)
+                    val bmp = android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
+                        val side = minOf(info.size.width, info.size.height).coerceAtLeast(1)
+                        val scale = PHOTO_PX.toFloat() / side
+                        if (scale < 1f) d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+                        d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                    }
+                    val name = "account_${a.id.take(12)}_${System.currentTimeMillis()}.jpg"
+                    File(ctx.filesDir, name).outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+                    a.photo?.let { File(ctx.filesDir, it).delete() }
+                    name to bmp.asImageBitmap()
+                }.getOrNull()
+            }
+            if (ok == null) { controller.showMessage("Couldn't use that picture"); return@launch }
+            store.get(id)?.let { store.update(it.copy(photo = ok.first)) }
+            photos[id] = ok.second
+        }
+    }
+
+    fun removePhoto(id: String) {
+        val a = store.get(id) ?: return
+        a.photo?.let { File(controller.app.filesDir, it).delete() }
+        photos.remove(id)
+        store.update(a.copy(photo = null))
+    }
+
+    companion object {
+        /** How long after a sign-in page a tab's next page still counts as its outcome. */
+        const val WATCH_MS = 20 * 60_000L
+        const val PHOTO_PX = 256
+    }
+}

@@ -1,0 +1,83 @@
+name: Build Cookies
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cookies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android checks and owner kit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check project and release identity
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          python3 tools/check-project.py
+      - name: Run updater tests and install Android SDK components
+        run: |
+          bash tools/test-updater.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;35.0.0"
+      - name: Run unit and simulated Android tests
+        run: bash gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest
+      - name: Run page tests
+        working-directory: tools/page-script-tests
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+          npm test
+      - name: Build and lint the release
+        run: bash gradlew --no-daemon --max-workers=2 :app:assembleRelease :app:lintRelease :signing:kit
+      - name: Check the app and bundle the matching source
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='io.github.bhasmaasur.cookies'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'Cookies'" "$RUNNER_TEMP/badging.txt"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
+          "$tools/zipalign" -c 4 "$apk"
+          kit=signing/build/kit
+          version=$(sed -n 's/^ *versionName = "\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -F "versionCode='$code' versionName='$version'" "$RUNNER_TEMP/badging.txt"
+          cp "$apk" "$kit/unsigned.apk"
+          echo "$version" > "$kit/version.txt"
+          git archive --format=zip --prefix="Cookies-$version/" -o "$kit/Cookies-$version-source.zip" HEAD
+          sha256sum "$kit/unsigned.apk" | cut -d' ' -f1 > "$kit/unsigned.sha256"
+          sha256sum "$kit/Cookies-$version-source.zip" | cut -d' ' -f1 > "$kit/source.sha256"
+          echo "$GITHUB_SHA" > "$kit/revision.txt"
+          test -s "$kit/Sign Cookies.jar"
+          test -n "$(find "$kit/lib" -name 'apksig-*.jar')"
+      - name: Save test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Cookies-test-reports
+          path: |
+            app/build/reports/
+            app/build/pictures/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Save owner kit
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Cookies-owner-kit
+          path: signing/build/kit/
+          if-no-files-found: error
+          retention-days: 14

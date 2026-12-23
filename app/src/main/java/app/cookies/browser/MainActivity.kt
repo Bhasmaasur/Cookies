@@ -1,0 +1,168 @@
+package app.cookies.browser
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import app.cookies.browser.ui.CookiesRoot
+import app.cookies.browser.ui.theme.CookiesTheme
+import app.cookies.browser.ui.theme.Accent
+import app.cookies.browser.data.ThemeMode
+import androidx.compose.foundation.isSystemInDarkTheme
+
+class MainActivity : ComponentActivity() {
+    private lateinit var controller: BrowserController
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
+        super.onCreate(savedInstanceState)
+        showIconInRecents()
+        // If Cookies crashed last time, show the report first, in a screen of its own, before
+        // anything here can crash again.
+        val report = app.cookies.browser.data.CrashLog.take(this)
+        if (report != null) {
+            startActivity(Intent(this, CrashReportActivity::class.java).putExtra(CrashReportActivity.EXTRA_TEXT, report))
+            finish()
+            return
+        }
+        start(savedInstanceState)
+    }
+
+    /**
+     * The name and picture Recents shows for Cookies, given outright. Left to find the app's icon by
+     * itself, the Recents screen on some phones (and in app cloners) shows Android's stand-in icon.
+     * The picture fills its square, on the icon's own black, so it fits whatever shape it's cut to.
+     */
+    private fun showIconInRecents() {
+        runCatching {
+            val px = getSystemService(android.app.ActivityManager::class.java).launcherLargeIconSize.coerceIn(96, 256)
+            val black = getColor(R.color.cookies_logo_bg)
+            val icon = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(icon)
+            canvas.drawColor(black)
+            // The cookie is 44 of its drawing's 108 across: drawn to take 70% of the picture.
+            val half = (px * 0.70f * 108f / 44f / 2f).toInt()
+            getDrawable(R.drawable.cookies_icon_fg)!!.apply { setBounds(px / 2 - half, px / 2 - half, px / 2 + half, px / 2 + half); draw(canvas) }
+            // The newer builder only takes a resource, which is what those Recents screens fail to load.
+            @Suppress("DEPRECATION")
+            setTaskDescription(android.app.ActivityManager.TaskDescription(getString(R.string.app_name), icon, black))
+        }.onFailure { android.util.Log.w("Cookies", "No icon for Recents", it) }
+    }
+
+    private fun start(savedInstanceState: Bundle?) {
+        controller = BrowserController(this)
+        if (savedInstanceState == null && CookiesApp.instance.settings.clearOnExit) controller.clearBrowsingData(includeHistory = true)
+        controller.restoreSession()
+        if (savedInstanceState == null) controller.handleIntent(intent)
+        controller.applyThemeMode()
+        // Paint the window in the theme's colour right away, so nothing light flashes before the first frame.
+        run {
+            val s = CookiesApp.instance.settings
+            val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val bg = when (s.themeMode) {
+                ThemeMode.NIGHT -> 0xFF000000.toInt()
+                ThemeMode.DARK -> 0xFF262624.toInt()
+                ThemeMode.LIGHT -> 0xFFFAF9F5.toInt()
+                ThemeMode.SYSTEM -> if (night) 0xFF262624.toInt() else 0xFFFAF9F5.toInt()
+            }
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg))
+        }
+        setContent {
+            val s = CookiesApp.instance.settings
+            val dark = when (s.themeMode) {
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK, ThemeMode.NIGHT -> true
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+            val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
+            CookiesTheme(
+                dark = dark, night = s.themeMode == ThemeMode.NIGHT, accent = Accent.of(s.accent), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
+                photoAccent = if (photo) androidx.compose.ui.graphics.Color(s.photoAccent) else null,
+                photoTint = if (photo) androidx.compose.ui.graphics.Color(s.photoTint) else null,
+            ) {
+                CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+            }
+        }
+        // Once the first screen is up and the app is idle, warm the web engine for the first page.
+        window.decorView.post {
+            android.os.Looper.myQueue().addIdleHandler { if (::controller.isInitialized) controller.warmUp(); false }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (::controller.isInitialized) controller.handleIntent(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        CookiesApp.instance.downloads.resumeInterrupted()
+        if (::controller.isInitialized) controller.onStart()
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // With the System theme, a switch between light and dark changes how web pages should look.
+        if (::controller.isInitialized) controller.refreshWebViews()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::controller.isInitialized) controller.onResume()
+    }
+
+    override fun onPause() {
+        if (::controller.isInitialized) controller.onPause()
+        super.onPause()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::controller.isInitialized) controller.forgetCopiedSecret()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Leaving with a video playing: the floating window (Android 12 and later enter it by themselves).
+        if (::controller.isInitialized) controller.onUserLeaveHint()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (::controller.isInitialized) controller.onPipChanged(isInPictureInPictureMode)
+    }
+
+    override fun onStop() {
+        if (::controller.isInitialized) controller.onStop()
+        super.onStop()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::controller.isInitialized) controller.trimMemory(level)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        @Suppress("DEPRECATION")
+        if (::controller.isInitialized) controller.trimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+    }
+
+    override fun onDestroy() {
+        if (::controller.isInitialized) controller.onDestroy(isFinishing)
+        super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_OPEN_DOWNLOADS = "open_downloads"
+        /** From the media notification: the tab that's playing. */
+        const val EXTRA_OPEN_TAB = "open_tab"
+    }
+}

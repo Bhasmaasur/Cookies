@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- A browser must be able to open plain-http sites (Cookies upgrades to HTTPS first and
+         only falls back when a site has no HTTPS). Only system certificate authorities are
+         trusted: user-installed CAs cannot intercept Cookies' traffic. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

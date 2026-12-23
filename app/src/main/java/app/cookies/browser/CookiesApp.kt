@@ -1,0 +1,90 @@
+package app.cookies.browser
+
+import android.app.Application
+import android.webkit.CookieManager
+import android.webkit.WebView
+import app.cookies.browser.data.BookmarkStore
+import app.cookies.browser.data.HistoryStore
+import app.cookies.browser.data.QuoteStore
+import app.cookies.browser.data.Settings
+import app.cookies.browser.downloads.CookieStore
+import app.cookies.browser.downloads.DownloadRepository
+import app.cookies.browser.downloads.WebViewCookieJar
+import app.cookies.browser.downloads.Notifications
+import app.cookies.browser.grabber.GrabNet
+import app.cookies.browser.shields.ShieldsManager
+import app.cookies.browser.tor.TorManager
+import app.cookies.browser.downloads.SiteEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
+
+class CookiesApp : Application() {
+    internal val updater by lazy { app.cookies.browser.updates.AppUpdater(this) }
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    lateinit var settings: Settings; private set
+    lateinit var shields: ShieldsManager; private set
+    lateinit var downloads: DownloadRepository; private set
+    lateinit var history: HistoryStore; private set
+    lateinit var bookmarks: BookmarkStore; private set
+    lateinit var grabNet: GrabNet; private set
+    lateinit var http: OkHttpClient; private set
+    /** [http] with the browser's cookies: for downloads and checking links, never for the app's own requests. */
+    lateinit var webHttp: OkHttpClient; private set
+    /** Downloads that pages fetch for the app (see PageDownloads). */
+    val pageDownloads by lazy {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        app.cookies.browser.downloads.PageDownloads(appScope, { f -> main.post(f) })
+    }
+    lateinit var tor: TorManager; private set
+    lateinit var site: SiteEngine; private set
+    lateinit var quotes: QuoteStore; private set
+    lateinit var passwords: app.cookies.browser.data.PasswordStore; private set
+    /** The accounts added to Cookies (Google, Microsoft, Apple, Proton, Tuta, Zoho, Yahoo, other email). */
+    lateinit var accounts: app.cookies.browser.data.AccountStore; private set
+    /** What's playing, its notification and the floating window (see media/MediaHub). */
+    lateinit var media: app.cookies.browser.media.MediaHub; private set
+
+    override fun onCreate() {
+        super.onCreate()
+        app.cookies.browser.data.CrashLog.install(this, BuildConfig.VERSION_NAME)
+        instance = this
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        settings = Settings(this)
+        tor = TorManager(this, settings, appScope)
+        http = OkHttpClient.Builder()
+            .proxySelector(tor.proxySelector)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(40, TimeUnit.SECONDS)
+            .build()
+        history = HistoryStore(this, appScope)
+        bookmarks = BookmarkStore(this, appScope)
+        passwords = app.cookies.browser.data.PasswordStore(
+            java.io.File(filesDir, app.cookies.browser.data.PasswordStore.FILE), app.cookies.browser.data.KeystoreBox(), appScope,
+        ).also { it.load() }
+        accounts = app.cookies.browser.data.AccountStore(this)
+        media = app.cookies.browser.media.MediaHub(this, { settings.backgroundPlay })
+        // With Tor on, the system media reader would fetch outside Tor, so only posters are used then.
+        quotes = QuoteStore(this, http, appScope)
+        grabNet = GrabNet(http, { url -> CookieManager.getInstance().getCookie(url) }, directMedia = { !settings.useTor })
+        // Downloads and link checks carry the browser's cookies, host by host, as the browser would.
+        webHttp = http.newBuilder().cookieJar(WebViewCookieJar(object : CookieStore {
+            override fun get(url: String): String? = CookieManager.getInstance().getCookie(url)
+            override fun set(url: String, setCookie: String) = CookieManager.getInstance().setCookie(url, setCookie)
+        })).build()
+        shields = ShieldsManager(this, settings, appScope, http)
+        site = SiteEngine(this) { tor.socksUrl }
+        downloads = DownloadRepository(this, settings, appScope, webHttp, site)
+        Notifications.createChannels(this)
+        shields.start()
+        tor.restore()
+    }
+
+    companion object {
+        lateinit var instance: CookiesApp
+            private set
+    }
+}

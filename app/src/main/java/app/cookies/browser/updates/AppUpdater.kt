@@ -1,0 +1,232 @@
+package app.cookies.browser.updates
+
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
+import app.cookies.browser.BuildConfig
+import app.cookies.browser.CookiesApp
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.CookieJar
+import okhttp3.Request
+import okhttp3.Response
+
+class UpdateFileProvider : FileProvider()
+
+internal sealed interface UpdateState {
+    data object Idle : UpdateState
+    data object Checking : UpdateState
+    data object Current : UpdateState
+    data class Available(val release: Release) : UpdateState
+    data class Downloading(val release: Release, val percent: Int) : UpdateState
+    data class Verified(val release: Release, val apk: File) : UpdateState
+    data class Problem(val message: String) : UpdateState
+}
+
+/** App-scoped. No WebView, account, browsing cookies, unattended downloads or automatic installs. */
+internal class AppUpdater(private val app: CookiesApp) {
+    var state by mutableStateOf<UpdateState>(UpdateState.Idle)
+        private set
+    private val dir = File(app.cacheDir, "verified-updates")
+    private var task: Job? = null
+    @Volatile private var call: Call? = null
+    private val client by lazy {
+        app.http.newBuilder().cookieJar(CookieJar.NO_COOKIES)
+            .followRedirects(false).followSslRedirects(false)
+            .callTimeout(15, TimeUnit.MINUTES).build()
+    }
+
+    init {
+        // A previous process may have been stopped while an installer still needed its file.
+        app.appScope.launch(Dispatchers.IO) {
+            val expired = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+            dir.listFiles()?.filter { it.lastModified() < expired }?.forEach { it.delete() }
+        }
+    }
+
+    fun checkForUpdate(automatic: Boolean = false) {
+        if (task?.isCompleted == false || state is UpdateState.Verified) return
+        if (!BuildConfig.DEBUG && app.packageName != "io.github.bhasmaasur.cookies") {
+            state = UpdateState.Problem("This build uses a different app ID.")
+            return
+        }
+        val settings = app.settings
+        val now = System.currentTimeMillis()
+        if (automatic && (!settings.checkAppUpdates || settings.useTor || BuildConfig.DEBUG ||
+                now - settings.lastAppCheck in 0L until TimeUnit.DAYS.toMillis(1))) return
+        if (BuildConfig.DEBUG) {
+            state = UpdateState.Problem("App updates are available only in the signed release of Cookies.")
+            return
+        }
+        settings.lastAppCheck = now
+        state = UpdateState.Checking
+        task = app.appScope.launch {
+            try {
+                val release = withContext(Dispatchers.IO) {
+                    request(UpdatePolicy.LATEST, metadata = true).use { response ->
+                        when (response.code) {
+                            404 -> throw IOException("No public release yet.")
+                            403, 429 -> throw IOException("Please wait before checking again.")
+                        }
+                        check(response.code == 200)
+                        val max = 512L * 1024
+                        val bytes = response.peekBody(max + 1).bytes()
+                        require(bytes.size.toLong() <= max)
+                        Release.parse(String(bytes, Charsets.UTF_8), BuildConfig.VERSION_NAME)
+                    }
+                }
+                state = if (release == null) UpdateState.Current else UpdateState.Available(release)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val detail = when (e.message) {
+                    "No public release yet." -> "No public release is available yet. Try again later."
+                    "Please wait before checking again." -> "GitHub is busy. Try again in an hour."
+                    else -> "Couldn’t check for a verified release. Check your connection and try again."
+                }
+                state = UpdateState.Problem(detail)
+            } finally { call = null }
+        }
+    }
+
+    private suspend fun request(url: String, metadata: Boolean): Response {
+        var next = Request.Builder().url(url).header("User-Agent", "Cookies-Android")
+            .header("Accept", if (metadata) "application/vnd.github+json" else "application/octet-stream")
+            .build()
+        repeat(4) {
+            val active = client.newCall(next)
+            call = active
+            currentCoroutineContext().ensureActive()
+            if (metadata) active.timeout().timeout(20, TimeUnit.SECONDS)
+            val response = active.execute()
+            if (!response.isRedirect) return response
+            response.use {
+                require(!metadata)
+                val target = requireNotNull(next.url.resolve(requireNotNull(it.header("Location"))))
+                require(UpdatePolicy.permitsRedirect(target.toUri()))
+                next = next.newBuilder().url(target).build()
+            }
+        }
+        throw IOException("Too many redirects")
+    }
+
+    fun download() {
+        val release = (state as? UpdateState.Available)?.release ?: return
+        if (task?.isCompleted == false) return
+        state = UpdateState.Downloading(release, 0)
+        task = app.appScope.launch {
+            var temporary: File? = null
+            var keep = false
+            try {
+                val apk = withContext(Dispatchers.IO) {
+                    check(dir.isDirectory || dir.mkdirs())
+                    check(dir.usableSpace > release.size + 16L * 1024 * 1024)
+                    val file = File.createTempFile("cookies-", ".apk", dir)
+                    temporary = file
+                    val context = currentCoroutineContext()
+                    request(release.url, metadata = false).use { response ->
+                        check(response.code == 200)
+                        val body = requireNotNull(response.body)
+                        val length = body.contentLength()
+                        require(length == -1L || length == release.size)
+                        file.outputStream().buffered().use { output ->
+                            UpdatePolicy.copyVerified(body.byteStream(), output, release.size, release.digest) { n ->
+                                context.ensureActive()
+                                app.appScope.launch {
+                                    if ((state as? UpdateState.Downloading)?.release === release)
+                                        state = UpdateState.Downloading(release, n)
+                                }
+                            }
+                        }
+                    }
+                    context.ensureActive()
+                    verifyPackage(file, release)
+                    file
+                }
+                keep = true
+                state = UpdateState.Verified(release, apk)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                state = UpdateState.Problem("Download or verification failed. Nothing was installed. Check your connection and free space, then try again.")
+            } finally {
+                call = null
+                if (!keep) temporary?.delete()
+            }
+        }
+    }
+
+    fun cancel() {
+        if (state !is UpdateState.Downloading && state !is UpdateState.Checking) return
+        task?.cancel()
+        call?.cancel()
+        state = UpdateState.Idle
+    }
+
+    fun discard() {
+        (state as? UpdateState.Verified)?.apk?.delete()
+        state = UpdateState.Idle
+    }
+
+    @Suppress("DEPRECATION")
+    private fun verifyPackage(file: File, release: Release) {
+        val pm = app.packageManager
+        val flags = PackageManager.GET_SIGNING_CERTIFICATES
+        val installed = pm.getPackageInfo(app.packageName, flags)
+        val apk = requireNotNull(pm.getPackageArchiveInfo(file.absolutePath, flags))
+        fun signer(info: PackageInfo) = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()
+        val info = requireNotNull(apk.applicationInfo)
+        require((info.flags and (ApplicationInfo.FLAG_DEBUGGABLE or ApplicationInfo.FLAG_TEST_ONLY)) == 0)
+        require(info.minSdkVersion <= android.os.Build.VERSION.SDK_INT)
+        require(UpdatePolicy.acceptsPackage(
+            installed.packageName, installed.longVersionCode, installed.versionName, signer(installed),
+            release.version, apk.packageName, apk.longVersionCode, apk.versionName, signer(apk),
+        ))
+    }
+
+    /** Called only by the Install button. The platform enforces signing and asks the user. */
+    fun install(activity: Activity): String? {
+        val verified = state as? UpdateState.Verified ?: return null
+        if (verified.apk.length() != verified.release.size) {
+            discard()
+            return "The cached file has expired. Please check again."
+        }
+        return try {
+            if (!activity.packageManager.canRequestPackageInstalls()) {
+                activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + app.packageName)))
+                "Allow this source for Cookies, return here and tap Install again."
+            } else {
+                val uri = FileProvider.getUriForFile(app, app.packageName + ".updates", verified.apk)
+                val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                @Suppress("DEPRECATION")
+                val installer = activity.packageManager.queryIntentActivities(intent, PackageManager.MATCH_SYSTEM_ONLY or PackageManager.MATCH_DEFAULT_ONLY)
+                    .mapNotNull { it.activityInfo }
+                    .firstOrNull { it.exported && it.packageName != app.packageName }
+                    ?: return "Android’s system installer is unavailable on this phone."
+                intent.setClassName(installer.packageName, installer.name)
+                activity.startActivity(intent)
+                null
+            }
+        } catch (_: Exception) {
+            "Android couldn’t open the installer. Check whether installation is allowed for Cookies."
+        }
+    }
+}

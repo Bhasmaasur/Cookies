@@ -1,0 +1,40 @@
+# Release checks for Cookies
+
+Treat an unchecked item as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+
+## Build and distribution
+
+- [ ] GitHub Actions completes the Android build, unit and UI tests, page tests, and lint. Review failures before release.
+- [ ] Verify the production APK with Android Build Tools. Review package ID, version name and code, supported processors and signing certificate. Confirm the APK has no debug flag.
+- [ ] Confirm that the signed APK, source, licenses, native dependency source and build instructions correspond to the same revision.
+- [ ] Check the published source for private files and verify the privacy guide against actual requests.
+- [ ] Enable private reporting in the repository security settings and review issue templates before opening the project.
+
+## Real phone tests
+
+- [ ] Test an ARM phone running Android 10 and a current Android phone. Include an ARM64 device with 16 KB pages if available. Verify launch, keyboard, rotation, light and dark themes, and relaunch.
+- [ ] Install beside 1.20.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
+- [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
+- [ ] Check that suggestions, early connections, quotes and scheduled update checks start off. Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
+- [ ] Use private tabs, close them and start a new session. Confirm they show no normal suggestions, previews or restored site data. Verify the unavailable message on an unsupported WebView.
+- [ ] Clear data and restart immediately. Confirm history and previous searches stay cleared. Check that saved bookmarks and explicit downloads remain available.
+- [ ] Test app lock, access to the saved-password list and the website permission prompts with dummy data. Test optional Tor and media controls. Confirm graceful behavior when offline.
+
+## Updating
+
+- [ ] Verify behavior before the first public release, when offline, and when the installed version is current.
+- [ ] On a controlled test channel, install two consecutive builds with the same ID and certificate. Confirm the initial prompt, download progress, cancel, retry, insufficient storage, source permission, Android confirmation and preservation of settings.
+- [ ] Check that an older build or an APK with a different signer is never offered for installation. Confirm automatic checks do not download files or interrupt private tabs.
+- [ ] Confirm the public latest-release API lists the correct tag, asset name, byte count and SHA-256 digest. Check the APK and source links without logging in.
+
+## Performance comparisons
+
+Use one phone, identical pages, stable Wi-Fi and equal thermal conditions. Record browser and WebView versions. Run nine cold launches and nine warm page opens for each browser. Compare medians and the slowest run. Measure memory with ten tabs, battery over a fixed video session, and completed download time using the same server and file. Record page failures separately. Avoid ranking claims until measured results are reproducible.
+
+| Measure | Cookies | Brave | Chrome |
+| --- | --- | --- | --- |
+| Cold start to usable search field | Pending | Pending | Pending |
+| Page open to first meaningful content | Pending | Pending | Pending |
+| Memory with ten tabs | Pending | Pending | Pending |
+| Fixed download with successful checksum | Pending | Pending | Pending |
+| Battery during 30 minutes of playback | Pending | Pending | Pending |

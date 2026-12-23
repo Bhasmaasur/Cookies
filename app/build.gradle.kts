@@ -1,0 +1,150 @@
+import java.util.Properties
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.cert.CertificateFactory
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Only the public Cookies certificate belongs in source control. Unknown keys stop the build.
+val signingCertificate = rootProject.file("signing/Cookies.crt").inputStream().use { stream ->
+    CertificateFactory.getInstance("X.509").generateCertificate(stream)
+}
+val certificateId = MessageDigest.getInstance("SHA-256").digest(signingCertificate.encoded)
+    .joinToString("") { "%02x".format(it) }
+require(certificateId == rootProject.file("signing/certificate.sha256").readText().trim()) {
+    "The public Cookies certificate and its fingerprint disagree."
+}
+val keystoreProps = Properties().apply {
+    val config = rootProject.file("keystore.properties")
+    if (config.exists()) {
+        config.inputStream().use { load(it) }
+        val file = rootProject.file(getProperty("storeFile"))
+        val store = KeyStore.getInstance("PKCS12")
+        file.inputStream().use { store.load(it, getProperty("storePassword").toCharArray()) }
+        require(store.isKeyEntry("cookies") && store.getCertificate("cookies") == signingCertificate) {
+            "Use the Cookies release keystore matching signing/Cookies.crt."
+        }
+    }
+}
+
+android {
+    namespace = "app.cookies.browser"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "io.github.bhasmaasur.cookies"
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 86
+        versionName = "1.21.0"
+        vectorDrawables { useSupportLibrary = true }
+        // Tor, Python and FFmpeg ship a native library per CPU type; phones are ARM, so only those are packed.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                storeType = "PKCS12"
+                keyAlias = "cookies"
+                keyPassword = keystoreProps.getProperty("storePassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (keystoreProps.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/*.kotlin_module")
+        // yt-dlp's Python and FFmpeg run as programs from the app's library folder, so they must be unpacked on install.
+        jniLibs.useLegacyPackaging = true
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            // The normal build can fetch Robolectric's Android runtimes on a fresh machine.
+            val offlineDir = System.getenv("ROBOLECTRIC_DEPENDENCY_DIR")
+            if (!offlineDir.isNullOrBlank()) {
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", offlineDir)
+            } else {
+                it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            }
+            it.maxHeapSize = "3g"
+            // Every test starts a new copy of the app (with its filter lists), and its threads outlive
+            // the test: start over before they fill the memory.
+            it.setForkEvery(12)
+        }
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
+    implementation("androidx.webkit:webkit:1.18.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
+    implementation("androidx.palette:palette-ktx:1.0.0")
+    // Tor itself, built by the Guardian Project (the makers of Orbot).
+    implementation("info.guardianproject:tor-android:0.4.9.18.1")
+
+    // Page-link downloads (the VRKA feature): yt-dlp with its own Python, and FFmpeg to join and convert.
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("org.json:json:20240303")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+}

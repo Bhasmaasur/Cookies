@@ -1,0 +1,27 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+# Signing secrets: keep these private and backed up
+keystore.properties
+keystore/
+*.jks
+*.p12
+*.pfx
+*.pem
+*.keystore
+*.key
+*.apk
+*.aab
+*.idsig
+*.env
+.env.*
+*.log
+.DS_Store
+node_modules/
+dist/
+Cookies-Encrypted-Backup*
+Cookies-Recovery*
+owner-only/

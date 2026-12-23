@@ -1,0 +1,85 @@
+! Title: Cookies extra blocks
+! Ad and tracking hosts the big lists miss, found with ad-block test pages.
+||udc.yahoo.com^
+||appmetrica.yandex.com^
+||appmetrica.yandex.ru^
+||adfstat.yandex.ru^
+||metrika.yandex.ru^
+||mc.yandex.ru^
+||adtago.s3.amazonaws.com^
+||analyticsengine.s3.amazonaws.com^
+||analytics.s3.amazonaws.com^
+||advice-ads.s3.amazonaws.com^
+||api-hotjar.com^$important
+! Facebook's pixel on other sites. Facebook Login (its sdk.js, sign-in dialog and the Graph API
+! calls after it) stays working, as in Brave and uBlock Origin.
+||connect.facebook.net^*/fbevents.js$important
+||connect.facebook.net/signals/$important
+||connect.facebook.net^*/fbds.js$important
+||analytics.twitter.com^$important
+||snap.licdn.com^$third-party,important
+||adservice.google.$important
+||analytics.google.com^$important
+||adservice.google.co.in^$important
+! From superadblocktest.com's "reachable" list (Brave blocks these).
+! Ad networks and video ads
+||ironsource.mobi^$important
+||fwmrm.net^$important
+||vid.connatix.com^$important
+||dai.google.com^$important
+! YouTube's tracking and redirector, outside YouTube itself
+||s.youtube.com^$domain=~youtube.com|~youtube-nocookie.com,important
+||redirector.googlevideo.com^$domain=~youtube.com|~youtube-nocookie.com,important
+||tagmanager.google.com^$important
+! Product analytics
+||posthog.com^$third-party,important
+||rudderstack.com^$third-party,important
+||bnc.lt^$third-party,important
+||clientstream.launchdarkly.com^$third-party,important
+||cdn.dynamicyield.com^$third-party,important
+||static.klaviyo.com^$third-party,important
+||click.mailchimp.com^$third-party,important
+||api.onesignal.com^$third-party,important
+||widget.intercom.io^$third-party,important
+||ngfts.lge.com^$important
+! Social trackers on other sites (Facebook, Instagram, Pinterest)
+||graph.facebook.com^*/activities$domain=~facebook.com|~instagram.com|~messenger.com|~threads.net,important
+||graph.facebook.com^*/user_properties$domain=~facebook.com|~instagram.com|~messenger.com|~threads.net,important
+||graph.instagram.com^$domain=~facebook.com|~instagram.com|~threads.net,important
+||i.instagram.com^$domain=~facebook.com|~instagram.com|~threads.net,important
+||widgets.pinterest.com^$third-party,important
+! Cookie-consent pop-up services
+||cdn.cookielaw.org^$third-party,important
+||onetrust.com^$third-party,important
+||cookiebot.com^$third-party,important
+||consent.trustarc.com^$third-party,important
+||sdk.privacy-center.org^$third-party,important
+||cdn.privacy-mgmt.com^$third-party,important
+||app.usercentrics.eu^$third-party,important
+||cmp.osano.com^$third-party,important
+! JW Player's CDN: block its analytics, ad and other add-ons, but keep the player itself so
+! videos still play (as Brave's lists do with the jwpsrv analytics plugin).
+||ssl.p.jwpcdn.com^
+@@||ssl.p.jwpcdn.com/player/*/jwplayer.js
+@@||ssl.p.jwpcdn.com/player/*/jwplayer.core
+@@||ssl.p.jwpcdn.com/player/*/jwplayer.controls
+@@||ssl.p.jwpcdn.com/player/*/provider.
+@@||ssl.p.jwpcdn.com/player/*/polyfills.
+@@||ssl.p.jwpcdn.com/player/*/related.js
+@@||ssl.p.jwpcdn.com/player/*/translations/
+@@||ssl.p.jwpcdn.com/player/*/skins/
+@@||ssl.p.jwpcdn.com/player/*/jwplayer.amp
+! DuckDuckGo's "Try the DuckDuckGo Browser / app" banners (from AdGuard's annoyance lists).
+duckduckgo.com##div[data-testid="serp-atb-btn"]
+duckduckgo.com##div[data-mobile-app-banner-root]
+duckduckgo.com##.js-atb-banner
+duckduckgo.com##.atb-banner
+duckduckgo.com###browser-promo
+duckduckgo.com###popover-browser-promo
+duckduckgo.com##[data-testid=serp-popover-promo]
+duckduckgo.com##section[class^="mobile-badge-banner_"]
+duckduckgo.com##div[class^="mobile-homepage_atbBadge"]
+duckduckgo.com##.nav-menu__promo
+duckduckgo.com##a:has-text(/^Try the DuckDuckGo (Browser|app)/i):upward(1)
+! Brave Search's "Get Brave Browser" box over the results.
+search.brave.com##+js(cookies-hide-promo, /^(Get|Download|Try) (the )?Brave( Browser| app)?$/)

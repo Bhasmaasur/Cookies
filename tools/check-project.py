@@ -1,0 +1,69 @@
+"""Check publishing inputs without a network connection, Android SDK or private key."""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+import hashlib
+import re
+import ssl
+import subprocess
+import zipfile
+
+root = Path(__file__).resolve().parents[1]
+main = root / "app/src/main"
+src = main / "java/app/cookies/browser"
+android = "{http://schemas.android.com/apk/res/android}"
+
+
+def check(condition, problem):
+    if not condition:
+        raise SystemExit("Check failed — " + problem)
+
+
+def sha(path):
+    return hashlib.sha256((root / path).read_bytes()).hexdigest()
+
+
+def tracked():
+    if (root / ".git").exists():
+        names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
+        return [Path(n) for n in names if n]
+    return [f.relative_to(root) for f in root.rglob("*") if f.is_file()
+            and not set(f.relative_to(root).parts) & {"build", ".gradle", "node_modules", ".idea"}]
+
+
+for f in tracked():
+    check(f.name not in {"keystore.properties", "local.properties", ".env"} and
+          not f.name.startswith(("Cookies-Recovery", "Cookies-Encrypted-Backup")) and
+          f.suffix.lower() not in {".apk", ".aab", ".jks", ".keystore", ".p12", ".pfx", ".key", ".pem"},
+          "Remove the private or generated file " + str(f))
+    if f.suffix in {".kt", ".kts", ".java", ".xml", ".py", ".md", ".sh", ".yml"}:
+        content = (root / f).read_text()
+        check(not re.search(r"-----BEGIN (?:RSA |EC |ENCRYPTED )?PRIVATE KEY-----", content),
+              "Key material must stay outside the project")
+
+public = (root / "signing/Cookies.crt").read_text()
+pin = (root / "signing/certificate.sha256").read_text().strip()
+check(hashlib.sha256(ssl.PEM_cert_to_DER_cert(public)).hexdigest() == pin, "public certificate")
+check(pin in (root / "signing/src/main/java/SigningFiles.java").read_text(), "owner tool certificate")
+config = (root / "app/build.gradle.kts").read_text()
+policy = (src / "updates/UpdatePolicy.java").read_text()
+check('applicationId = "io.github.bhasmaasur.cookies"' in config and '"io.github.bhasmaasur.cookies"' in policy, "app ID")
+check('"Bhasmaasur/Cookies"' in policy, "release location")
+check('signingConfigs.getByName("debug")' not in config, "release signing")
+check(sha("gradle/wrapper/gradle-wrapper.jar") == "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172", "Gradle wrapper")
+check(sha("app/src/main/res/raw/ytdlp") == "64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf", "bundled media tool")
+with zipfile.ZipFile(root/"gradle/wrapper/gradle-wrapper.jar") as jar:
+    check(jar.testzip() is None, "wrapper integrity")
+for xml in main.rglob("*.xml"):
+    ET.parse(xml)
+manifest = ET.parse(main / "AndroidManifest.xml").getroot()
+application = manifest.find("application")
+check(application.get(android+"allowBackup") == "false", "system backups")
+check(ET.parse(main/"res/values/strings.xml").find("string[@name='app_name']").text == "Cookies", "app label")
+providers = application.findall("provider")
+check(len(providers) == 1 and providers[0].get(android+"exported") == "false" and
+      providers[0].get(android+"authorities") == "${applicationId}.updates" and
+      providers[0].get(android+"grantUriPermissions") == "true", "update provider")
+paths = list(ET.parse(main/"res/xml/update_paths.xml").getroot())
+check(len(paths) == 1 and paths[0].tag == "cache-path" and paths[0].get("path") == "verified-updates/", "shared path")
+check((root/"docs/cookies-android.png").read_bytes().startswith(b"\x89PNG"), "mockup")
+print("PASS project structure, XML, public identity, update provider and pinned files")

@@ -1,0 +1,230 @@
+package app.cookies.browser.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import app.cookies.browser.data.Quote
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.cookies.browser.BrowserController
+import app.cookies.browser.ui.theme.Cookies
+import app.cookies.browser.ui.theme.SerifFamily
+import java.time.LocalTime
+
+fun greeting(hour: Int = LocalTime.now().hour) = when (hour) {
+    in 5..11 -> "Morning"
+    in 12..16 -> "Afternoon"
+    in 17..21 -> "Evening"
+    else -> "Night"
+}
+
+@Composable
+fun HomePage(controller: BrowserController) {
+    val st = controller.settings
+    // Your own greeting name, or else your main account's first name.
+    val accountName = controller.accounts.store.main?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
+    val private = controller.current?.isPrivate == true
+    val who = if (private) "" else st.greetingName.trim().ifBlank { accountName }
+    val hello = if (private) "Private tab" else greeting() + if (who.isNotBlank()) ", $who" else ""
+    val sh = controller.shields
+    val tabId = controller.current?.id
+    // Plays once, on the tab the person just opened; switching back to it later shows it still.
+    val intro = remember(tabId) { tabId != null && controller.introTabId == tabId }
+    HomeContent(
+        intro = intro,
+        onLanded = {
+            if (controller.introTabId == tabId) controller.introTabId = -1L
+            controller.buzz(Buzz.TICK)
+        },
+        greeting = hello,
+        quote = if (!private && st.showQuotes) controller.app.quotes.current else null,
+        photo = if (private) null else controller.homePhoto,
+        blocked = sh.blockedTotal, upgrades = sh.upgradesTotal, popups = sh.popupsTotal,
+        showStats = !private && st.showStats,
+    )
+}
+
+@Composable
+fun HomeContent(
+    greeting: String,
+    quote: Quote? = null,
+    photo: ImageBitmap? = null,
+    blocked: Long,
+    upgrades: Long,
+    popups: Long,
+    showStats: Boolean = true,
+    intro: Boolean = false,
+    onLanded: () -> Unit = {},
+) {
+    val c = Cookies.colors
+    val onPhoto = photo != null
+    val play = intro && !Cookies.reduceMotion
+    // The opening: the page grows up from the + like a card, the cookie spins in, then the words rise.
+    val page = remember { Animatable(if (play) 0f else 1f) }
+    val mark = remember { Animatable(if (play) 0f else 1f) }
+    val words = remember { Animatable(if (play) 0f else 1f) }
+    val rest = remember { Animatable(if (play) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (!play) { if (intro) onLanded(); return@LaunchedEffect }
+        delay(40)
+        launch { page.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 320f)) }
+        launch { delay(110); mark.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 260f)) }
+        launch { delay(230); onLanded() }
+        launch { delay(190); words.animateTo(1f, tween(380, easing = FastOutSlowInEasing)) }
+        launch { delay(300); rest.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
+    }
+    val density = LocalDensity.current
+    val rise = with(density) { 18.dp.toPx() }
+    Box(Modifier.fillMaxSize().drawBehind {
+        // A brief dim behind the growing card, so it reads as a page arriving.
+        val dim = (1f - page.value).coerceIn(0f, 1f)
+        if (dim > 0f) drawRect(Color.Black.copy(alpha = 0.28f * dim))
+    }) {
+    BoxWithConstraints(
+        Modifier.fillMaxSize().graphicsLayer {
+            val p = page.value
+            val s = 0.86f + 0.14f * p
+            scaleX = s; scaleY = s
+            alpha = p.coerceIn(0f, 1f)
+            transformOrigin = TransformOrigin(0.5f, 0.94f)
+            val r = with(density) { (30.dp * (1f - p).coerceIn(0f, 1f)).toPx() }
+            shape = RoundedCornerShape(r)
+            clip = p < 1f
+            shadowElevation = with(density) { (18.dp * (1f - p).coerceIn(0f, 1f)).toPx() }
+        }.background(c.background),
+    ) {
+        val minH = maxHeight
+        if (photo != null) {
+            Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            // A soft shade so the greeting and quote stay readable on any photo.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.18f), Color.Black.copy(alpha = 0.45f))),
+                ),
+            )
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .elastic()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = minH)
+                .padding(horizontal = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // The cookie, greeting and quote sit in the middle of the page; the address bar is the only search field.
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
+            Box(Modifier.graphicsLayer {
+                val m = mark.value
+                val sc = 0.35f + 0.65f * m
+                scaleX = sc; scaleY = sc
+                alpha = m.coerceIn(0f, 1f)
+                rotationZ = -50f * (1f - m)
+            }) { CookieMark(52.dp, breathing = true) }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                modifier = Modifier.graphicsLayer { alpha = words.value; translationY = rise * (1f - words.value) },
+                text = greeting, style = MaterialTheme.typography.headlineMedium.copy(shadow = if (onPhoto) TextShadow else null),
+                color = if (onPhoto) Color.White else c.text, textAlign = TextAlign.Center,
+            )
+            AnimatedContent(quote, modifier = Modifier.graphicsLayer { alpha = rest.value; translationY = rise * (1f - rest.value) }, transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(200)) }, label = "quote") { q ->
+                if (q != null) {
+                    Column(Modifier.widthIn(max = 480.dp).padding(top = 10.dp, start = 8.dp, end = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "\u201c${q.text}\u201d",
+                            fontFamily = SerifFamily, fontStyle = FontStyle.Italic,
+                            style = MaterialTheme.typography.bodyLarge.copy(shadow = if (onPhoto) TextShadow else null),
+                            color = if (onPhoto) Color.White.copy(alpha = 0.92f) else c.textSecondary,
+                            textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "\u2014 ${q.author}",
+                            style = MaterialTheme.typography.labelMedium.copy(shadow = if (onPhoto) TextShadow else null),
+                            color = if (onPhoto) Color.White.copy(alpha = 0.8f) else c.textTertiary,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
+            if (showStats) Box(Modifier.graphicsLayer { alpha = rest.value; translationY = rise * (1f - rest.value) }) { PrivacyStats(blocked, upgrades, popups) }
+            Spacer(Modifier.height(18.dp))
+        }
+    }
+    }
+}
+
+private val TextShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 2f), 8f)
+
+@Composable
+private fun PrivacyStats(blocked: Long, upgrades: Long, popups: Long) {
+    val c = Cookies.colors
+    Row(
+        Modifier
+            .widthIn(max = 560.dp)
+            .fillMaxWidth()
+            .glassSurface(RoundedCornerShape(20.dp), c.surface)
+            .padding(vertical = 14.dp, horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        Stat(formatCount(blocked), "ads & trackers\nblocked")
+        Stat(formatCount(upgrades), "upgraded\nto HTTPS")
+        Stat(formatCount(popups), "pop-ups\nstopped")
+    }
+}
+
+@Composable
+private fun Stat(value: String, label: String) {
+    val c = Cookies.colors
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
+        Text(value, fontFamily = SerifFamily, style = MaterialTheme.typography.titleLarge, color = c.text)
+        Spacer(Modifier.height(2.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, textAlign = TextAlign.Center)
+    }
+}

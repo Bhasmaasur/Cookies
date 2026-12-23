@@ -1,0 +1,27 @@
+name: Report a problem
+description: Tell us what happened without sharing private data.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leave out personal links, passwords, account names, cookies and raw crash reports.
+        For anything sensitive, see SECURITY.md before posting.
+  - type: input
+    id: version
+    attributes:
+      label: Cookies version
+      description: Find this near the bottom of Settings.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model, Android version and WebView version
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce on a public example
+      description: What did you tap, what did you expect, and what happened instead?
+    validations:
+      required: true

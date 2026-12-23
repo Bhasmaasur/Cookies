@@ -1,0 +1,301 @@
+package app.cookies.browser.data
+
+import android.content.Context
+import androidx.compose.runtime.mutableStateOf
+import app.cookies.browser.browser.SearchEngine
+import app.cookies.browser.browser.UrlUtils
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+
+enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark"), NIGHT("Night") }
+
+/** What keeps playing when you leave the app or the screen turns off. */
+enum class BackgroundPlay(val label: String, val detail: String) {
+    OFF("Off", "Videos and music stop when you leave Cookies"),
+    AUDIO("Audio only", "The sound keeps playing when you leave Cookies or the screen turns off"),
+    VIDEO("Video and audio", "Videos keep playing in a small floating window over other apps; with the screen off, the sound plays on"),
+}
+
+enum class HomeShortcuts(val label: String) { BOOKMARKS_FIRST("Bookmarks, then most visited"), FREQUENT("Most visited"), OFF("Hidden") }
+
+/** App settings, persisted and observable from Compose. Exportable ones go into backups. */
+class Settings(context: Context) {
+    private val prefs = open(context)
+
+    companion object {
+        /** The settings file. */
+        const val FILE = "cookies_settings"
+        /** How long a site you signed in to with another site's account keeps third-party cookies. */
+        const val SIGN_IN_DAYS = 30
+
+        fun open(context: Context): android.content.SharedPreferences {
+            return context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        }
+    }
+
+    private class Entry(val get: () -> Any, val set: (Any?) -> Boolean)
+    private val exportable = LinkedHashMap<String, Entry>()
+
+    private inner class Pref<T : Any>(
+        private val key: String,
+        default: T,
+        read: (String, T) -> T,
+        private val write: (String, T) -> Unit,
+        export: Boolean,
+        fromJson: (Any?) -> T?,
+    ) : ReadWriteProperty<Any?, T> {
+        private val state = mutableStateOf(read(key, default))
+
+        init {
+            if (export) exportable[key] = Entry({ state.value }) { raw ->
+                val v = fromJson(raw)
+                if (v != null) { state.value = v; write(key, v); true } else false
+            }
+        }
+
+        override fun getValue(thisRef: Any?, property: KProperty<*>): T = state.value
+        override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+            state.value = value
+            write(key, value)
+        }
+    }
+
+    private fun bool(key: String, d: Boolean, export: Boolean = true) =
+        Pref(key, d, prefs::getBoolean, { k, v -> prefs.edit().putBoolean(k, v).apply() }, export) { it as? Boolean }
+
+    private fun int(key: String, d: Int, range: IntRange, export: Boolean = true) =
+        Pref(key, d, { k, dv -> prefs.getInt(k, dv).coerceIn(range) }, { k, v -> prefs.edit().putInt(k, v).apply() }, export) {
+            (it as? Number)?.toInt()?.takeIf { v -> v in range }
+        }
+
+    private fun long(key: String, d: Long, export: Boolean = false) =
+        Pref(key, d, prefs::getLong, { k, v -> prefs.edit().putLong(k, v).apply() }, export) { (it as? Number)?.toLong() }
+
+    private fun string(key: String, d: String, export: Boolean = true, allowed: Set<String>? = null, maxLen: Int = 200) =
+        Pref(key, d, { k, dv -> prefs.getString(k, dv) ?: dv }, { k, v -> prefs.edit().putString(k, v).apply() }, export) {
+            (it as? String)?.takeIf { v -> v.length <= maxLen && (allowed == null || v in allowed) }
+        }
+
+    // Per-device choices. A restored backup cannot opt this phone into background requests.
+    var checkAppUpdates by bool("check_app_updates", false, export = false)
+    var lastAppCheck by long("last_app_check", 0L)
+    var predictConnections by bool("predict_connections", false, export = false)
+
+    // Search
+    private var searchEngineName by string("search_engine", SearchEngine.DUCKDUCKGO.name, allowed = SearchEngine.entries.map { it.name }.toSet())
+    var searchEngine: SearchEngine
+        get() = SearchEngine.entries.firstOrNull { it.name == searchEngineName } ?: SearchEngine.DUCKDUCKGO
+        set(v) { searchEngineName = v.name }
+    /** Suggestions from the chosen search engine while typing in the address bar. */
+    var searchSuggestions by bool("search_suggestions", false, export = false)
+
+    // Shields
+    var blockAds by bool("block_ads", true)
+    /** Send all traffic through Tor (and open .onion sites). Not part of backups: it's a per-phone choice. */
+    var useTor by bool("use_tor", false, export = false)
+    var hideAdLeftovers by bool("cosmetic", true)
+    var httpsUpgrade by bool("https_upgrade", true, export = false)
+    var blockThirdPartyCookies by bool("block_3p_cookies", true, export = false)
+    var fingerprintGuard by bool("fingerprint_guard", true)
+    var blockPopups by bool("block_popups", true)
+    var globalPrivacyControl by bool("gpc", true)
+    /** The built-in password manager: offer to save passwords typed into sign-in and sign-up forms. */
+    var savePasswords by bool("pw_offer_save", true)
+    /** Offer saved passwords (and strong new ones) above the keyboard in sign-in forms. */
+    var fillPasswords by bool("pw_fill", true)
+    /** Ask for the fingerprint, face or screen lock before filling a saved password. */
+    var authBeforeFill by bool("pw_auth_fill", false, export = false)
+    var filtersUpdatedAt by long("filters_updated_at", 0L)
+
+    // Security. None of it in backups: a backup file from elsewhere must not be able to switch it off.
+    /** Extra protection for banking and other important sites (see security/SafetyGuard). */
+    var protectImportant by bool("protect_important", true, export = false)
+    /** No screenshots or screen recording while one of those is showing. */
+    var blockScreenshots by bool("protect_no_screenshots", true, export = false)
+    /** Warn before opening an address that imitates a bank's or another important site's. */
+    var warnLookalikes by bool("warn_lookalikes", true, export = false)
+    /** Ask for the fingerprint, face or screen lock when you open Cookies. */
+    var appLock by bool("app_lock", false, export = false)
+    /** Said once: what the extra protection is. */
+    var protectionExplained by bool("protection_explained", false, export = false)
+
+    // Sites you gave the extra protection to, or took it from: "site|1" or "site|0".
+    private val siteProt = mutableStateOf(readProtection(prefs.getStringSet("site_protection", emptySet())!!))
+    val siteProtection: Map<String, Boolean> get() = siteProt.value
+    private fun readProtection(raw: Set<String>) = raw.filter { '|' in it }.associate { it.substringBefore('|') to it.endsWith("|1") }
+
+    /** [on] null: whatever Cookies does by itself. */
+    fun setSiteProtection(site: String, on: Boolean?) {
+        val next = if (on == null) siteProt.value - site else siteProt.value + (site to on)
+        siteProt.value = next
+        prefs.edit().putStringSet("site_protection", next.map { (k, v) -> "$k|${if (v) 1 else 0}" }.toSet()).apply()
+    }
+
+    // Sites without encryption you chose to open anyway: "host|until".
+    private val plainHosts = mutableStateOf(prefs.getStringSet("http_allowed", emptySet())!!.toSet())
+
+    fun httpAllowed(host: String, now: Long = System.currentTimeMillis()): Boolean =
+        plainHosts.value.any { it.substringBefore('|') == host && (it.substringAfter('|').toLongOrNull() ?: 0L) > now }
+
+    fun allowHttp(host: String, now: Long = System.currentTimeMillis()) {
+        val next = plainHosts.value.filter { it.substringBefore('|') != host && (it.substringAfter('|').toLongOrNull() ?: 0L) > now }.toSet() +
+            "$host|${now + app.cookies.browser.security.SafetyGuard.PLAIN_DAYS * 86_400_000L}"
+        plainHosts.value = next
+        prefs.edit().putStringSet("http_allowed", next).apply()
+    }
+
+    fun forgetHttpAllowed() {
+        plainHosts.value = emptySet()
+        prefs.edit().remove("http_allowed").apply()
+    }
+
+    // Privacy
+    var clearOnExit by bool("clear_on_exit", false)
+    /** Offer your accounts' addresses above the keyboard in sites' sign-in and sign-up forms. */
+    var offerAccountEmails by bool("offer_account_emails", true)
+
+    // Downloads
+    // Conservative defaults for a phone. The sliders still allow 32 connections and five files.
+    var connectionsPerDownload by int("connections_v2", 8, 1..32)
+    var parallelDownloads by int("parallel_downloads", 2, 1..5)
+    var askBeforeDownload by bool("ask_before_download", true, export = false)
+
+    // Media
+    private var backgroundPlayName by string("background_play", BackgroundPlay.VIDEO.name, allowed = BackgroundPlay.entries.map { it.name }.toSet())
+    var backgroundPlay: BackgroundPlay
+        get() = BackgroundPlay.entries.firstOrNull { it.name == backgroundPlayName } ?: BackgroundPlay.VIDEO
+        set(v) { backgroundPlayName = v.name }
+
+    // Look & feel
+    private var themeName by string("theme_mode", ThemeMode.NIGHT.name, allowed = ThemeMode.entries.map { it.name }.toSet())
+    var themeMode: ThemeMode
+        get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
+        set(v) { themeName = v.name }
+    var accent by string("accent", "white", maxLen = 24)
+    var toolbarOnTop by bool("toolbar_top", true)
+    var showNavButtons by bool("nav_buttons", false)
+    /** Pull down at the top of a page to reload it. */
+    var pullToRefresh by bool("pull_to_refresh", true)
+    var hideBarOnScroll by bool("hide_bar_on_scroll", true)
+    var serifHeadings by bool("serif_headings", true)
+    var greetingName by string("greeting_name", "", maxLen = 30)
+    private var shortcutsName by string("home_shortcuts", HomeShortcuts.BOOKMARKS_FIRST.name, allowed = HomeShortcuts.entries.map { it.name }.toSet())
+    var homeShortcuts: HomeShortcuts
+        get() = HomeShortcuts.entries.firstOrNull { it.name == shortcutsName } ?: HomeShortcuts.BOOKMARKS_FIRST
+        set(v) { shortcutsName = v.name }
+    var showStats by bool("show_stats", false)
+    var showQuotes by bool("show_quotes", false, export = false)
+    // A new key, so the glass that 1.9.1 switched off comes back on now that the crash is fixed.
+    var liquidGlass by bool("liquid_glass_v3", true)
+    /** Bumped whenever the home photo changes, so screens reload it. 0 = no photo. */
+    var homePhotoVersion by long("home_photo_version", 0L)
+    /** Colours taken from the home photo (ARGB), and whether the app uses them. */
+    var photoAccent by int("photo_accent", 0, Int.MIN_VALUE..Int.MAX_VALUE, export = false)
+    var photoTint by int("photo_tint", 0, Int.MIN_VALUE..Int.MAX_VALUE, export = false)
+    var matchPhotoColors by bool("match_photo_colors", false)
+    var textZoom by int("text_zoom", 100, 70..200)
+    var darkenWebsites by bool("darken_websites", false)
+    /** uBO's Cookie Notices and Annoyances lists. */
+    var blockAnnoyances by bool("block_annoyances", true)
+    /** Night makes everything dark, websites included. */
+    val darkenPages: Boolean get() = darkenWebsites || themeMode == ThemeMode.NIGHT
+    var reduceMotion by bool("reduce_motion", false)
+    var haptics by bool("haptics", true)
+    var restoreTabs by bool("restore_tabs", true)
+
+    // Totals shown on the home page (kept out of backups)
+    var statBlocked by long("stat_blocked", 0L)
+    var statUpgrades by long("stat_upgrades", 0L)
+    var statPopups by long("stat_popups", 0L)
+
+    // Sites where the person turned Shields down
+    private val offHosts = mutableStateOf(prefs.getStringSet("shields_off", emptySet())!!.toSet())
+    val shieldsOffHosts: Set<String> get() = offHosts.value
+
+    fun setShields(host: String, on: Boolean) {
+        val h = host.removePrefix("www.").lowercase()
+        if (h.isEmpty()) return
+        val next = if (on) offHosts.value - h else offHosts.value + h
+        offHosts.value = next
+        prefs.edit().putStringSet("shields_off", next).apply()
+    }
+
+    fun shieldsOn(host: String): Boolean = blockAds && host.removePrefix("www.").lowercase() !in offHosts.value
+
+    /** Close walls that ask to turn off the ad blocker, and hide it from the sites that show them. */
+    var passAdWalls by bool("pass_ad_walls", true)
+
+    // Sites that check for ad blockers (kept out of backups; cleared with browsing data)
+    private val adWalls = mutableStateOf(prefs.getStringSet("ad_wall_sites", emptySet())!!.toSet())
+    val adWallSites: Set<String> get() = adWalls.value
+
+    fun setAdWallSite(site: String, on: Boolean) {
+        if (site.isEmpty()) return
+        val next = if (on) (adWalls.value + site).let { if (it.size > 400) it.drop(it.size - 400).toSet() else it } else adWalls.value - site
+        adWalls.value = next
+        prefs.edit().putStringSet("ad_wall_sites", next).apply()
+    }
+
+    fun forgetAdWalls() {
+        adWalls.value = emptySet()
+        prefs.edit().remove("ad_wall_sites").apply()
+    }
+
+    // Sites you signed in to with another site's account: "site|until" (kept out of backups)
+    private val signIns = mutableStateOf(prefs.getStringSet("signin_sites", emptySet())!!.toSet())
+
+    fun signedInWithProvider(host: String, now: Long = System.currentTimeMillis()): Boolean {
+        if (host.isEmpty()) return false
+        val site = UrlUtils.site(host.lowercase())
+        return signIns.value.any { it.substringBefore('|') == site && (it.substringAfter('|').toLongOrNull() ?: 0L) > now }
+    }
+
+    /** Returns true if [host]'s site wasn't remembered yet (so its pages need the new cookie policy). */
+    fun rememberSignIn(host: String, now: Long = System.currentTimeMillis()): Boolean {
+        val site = UrlUtils.site(host.lowercase())
+        if (site.isEmpty()) return false
+        val wasNew = !signedInWithProvider(site, now)
+        val next = signIns.value.filter { it.substringBefore('|') != site && (it.substringAfter('|').toLongOrNull() ?: 0L) > now }.toSet() +
+            "$site|${now + SIGN_IN_DAYS * 86_400_000L}"
+        signIns.value = next
+        prefs.edit().putStringSet("signin_sites", next).apply()
+        return wasNew
+    }
+
+    fun forgetSignIns() {
+        signIns.value = emptySet()
+        prefs.edit().remove("signin_sites").apply()
+    }
+
+    // Session (kept out of backups)
+    var sessionJson by string("session", "", export = false, maxLen = Int.MAX_VALUE)
+    /** The WhatsApp statuses folder the person gave Cookies access to (a document tree address). */
+    var statusFolder by string("status_folder", "", export = false, maxLen = 2000)
+
+    // ------------------------------------------------------------- backups
+
+    fun exportJson(): JSONObject = JSONObject().apply { exportable.forEach { (k, e) -> put(k, e.get()) } }
+
+    fun exportShieldsOff(): JSONArray = JSONArray(offHosts.value.sorted())
+
+    /** Applies known, valid values; ignores everything else. Returns how many were applied. */
+    fun importJson(o: JSONObject): Int {
+        var n = 0
+        val keys = o.keys()
+        while (keys.hasNext()) {
+            val k = keys.next()
+            if (exportable[k]?.set?.invoke(o.opt(k)) == true) n++
+        }
+        return n
+    }
+
+    fun importShieldsOff(arr: JSONArray): Int {
+        val hosts = (0 until arr.length()).mapNotNull { arr.optString(it).trim().lowercase().takeIf { h -> h.matches(Regex("^[a-z0-9.-]{1,253}$")) } }
+        val next = offHosts.value + hosts
+        offHosts.value = next
+        prefs.edit().putStringSet("shields_off", next).apply()
+        return hosts.size
+    }
+}

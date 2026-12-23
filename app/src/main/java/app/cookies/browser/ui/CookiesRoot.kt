@@ -1,0 +1,217 @@
+package app.cookies.browser.ui
+
+import android.graphics.Color as AndroidColor
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
+import android.app.Activity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import app.cookies.browser.BrowserController
+import app.cookies.browser.Screen
+import app.cookies.browser.Sheet
+import app.cookies.browser.ui.theme.Cookies
+
+@Composable
+fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
+    val c = Cookies.colors
+    val reduce = Cookies.reduceMotion
+    BackHandler { if (!controller.handleBack()) onExit() }
+    LaunchedEffect(controller.shields.scriptVersion) { controller.refreshWebViews() }
+
+    // Status and navigation bar icons follow the app's own light/dark choice, not just the system's.
+    val view = LocalView.current
+    LaunchedEffect(c.isDark) {
+        (view.context as? Activity)?.window?.let { w ->
+            WindowCompat.getInsetsController(w, view).apply {
+                isAppearanceLightStatusBars = !c.isDark
+                isAppearanceLightNavigationBars = !c.isDark
+            }
+        }
+    }
+
+    // With every tab closed, the tab switcher shows an empty list; leaving it opens a fresh tab.
+    LaunchedEffect(controller.sheet, controller.tabs.size) {
+        if (controller.sheet != Sheet.Tabs && controller.tabs.isEmpty()) controller.newTab()
+    }
+    val glassOn = controller.settings.liquidGlass && glassSupported()
+    val appBackdrop = rememberLayerBackdrop()
+    // A live web page is never recorded into the glass layer. Recording it (and drawing it a second
+    // time, blurred, under a menu) made WebView skip frames: pages opened from the address bar or
+    // with a menu open could stay blank, or half drawn, until they were reloaded. Over a web page,
+    // menus and sheets use their solid look; the home page keeps the full glass.
+    val webShowing = controller.front?.let { !it.showingHome } == true
+    val recordApp = glassOn && !webShowing
+    // Screenshots, the recent apps and other apps' windows follow what's on screen.
+    val safety = controller.safety
+    LaunchedEffect(safety.screenSecret, safety.nothingOnTop, safety.protectedInFront, controller.settings.appLock) { controller.updateSecureWindow() }
+    if (safety.locked) { LockScreen(controller); return }
+    CompositionLocalProvider(LocalGlassOn provides glassOn, LocalBuzzer provides controller.buzzer) {
+    if (!controller.inPip) AppUpdateDialog(controller)
+    Box(Modifier.fillMaxSize().background(c.background)) {
+      // Everything below is what the menu, messages and tab switcher see through their glass.
+      Box(Modifier.fillMaxSize().then(if (recordApp) Modifier.layerBackdrop(appBackdrop) else Modifier)) {
+        // The browser stays composed underneath, so pages keep their state while screens slide over it.
+        BrowserScreen(controller)
+        AnimatedContent(
+            targetState = controller.topScreen,
+            transitionSpec = {
+                when {
+                    reduce -> fadeIn(tween(90)) togetherWith fadeOut(tween(90))
+                    controller.navForward ->
+                        (slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it / 5 } + fadeIn(tween(200))) togetherWith
+                            fadeOut(tween(160))
+                    else -> fadeIn(tween(160)) togetherWith (slideOutHorizontally(tween(220)) { it / 6 } + fadeOut(tween(180)))
+                }
+            },
+            label = "screens",
+        ) { screen ->
+            StaggerScope(screen) { when (screen) {
+                null -> Box(Modifier)
+                Screen.DOWNLOADS -> DownloadsScreen(controller)
+                Screen.SETTINGS -> SettingsScreen(controller)
+                Screen.HISTORY -> HistoryScreen(controller)
+                Screen.BOOKMARKS -> BookmarksScreen(controller)
+                Screen.CUSTOMIZE -> CustomizeScreen(controller)
+                Screen.PASSWORDS -> PasswordsScreen(controller)
+                Screen.SECURITY -> SecurityScreen(controller)
+                Screen.GRABBER -> controller.grab?.let { GrabberScreen(controller, it) } ?: Box(Modifier)
+            } }
+        }
+      }
+      if (!controller.inPip) CompositionLocalProvider(LocalGlassBackdrop provides if (recordApp) appBackdrop else null) {
+        SiteWindow(controller)
+        FindBar(controller)
+        PasswordBar(controller)
+        AddressEditor(controller)
+        SheetHost(controller)
+        TabSwitcher(controller)
+        MenuPopup(controller)
+        ImportDialog(controller)
+        controller.editingBookmark?.let { b ->
+            EditBookmarkDialog(
+                b, onDismiss = { controller.editingBookmark = null },
+                onDelete = { controller.bookmarks.remove(b.id); controller.editingBookmark = null; controller.showMessage("Bookmark removed") },
+            ) { url, title -> controller.bookmarks.update(b.id, url, title); controller.editingBookmark = null }
+        }
+        val onBrowser = controller.topScreen == null && !controller.editingAddress
+        MessageHost(
+            controller,
+            Modifier.align(if (onBrowser && controller.settings.toolbarOnTop) Alignment.BottomCenter else Alignment.BottomCenter)
+                .navigationBarsPadding()
+                // Above the group bar, when it's there.
+                .padding(bottom = if (onBrowser && controller.sheet != Sheet.Tabs && controller.groupBarShowing && controller.current?.barHidden != true) 60.dp else 0.dp)
+                .padding(bottom = if (controller.sheet == Sheet.Tabs) 92.dp /* clear of the switcher's + and ⋮ */ else if (onBrowser && !controller.settings.toolbarOnTop) (if (glassOn) 92.dp else 76.dp) else if (controller.topScreen == Screen.GRABBER) 96.dp else 24.dp),
+        )
+      }
+        FullscreenHost(controller)
+    }
+    }
+}
+
+@Composable
+private fun ImportDialog(controller: BrowserController) {
+    val p = controller.importPreview ?: return
+    val c = Cookies.colors
+    var settingsToo by remember(p) { mutableStateOf(p.settings != null) }
+    var bookmarksToo by remember(p) { mutableStateOf(p.bookmarks.isNotEmpty()) }
+    var historyToo by remember(p) { mutableStateOf(p.history.isNotEmpty()) }
+    AlertDialog(
+        onDismissRequest = { controller.importPreview = null },
+        containerColor = glassPopupColor(c.raised),
+        modifier = Modifier.glassDialog(),
+        title = { Text("Import backup?", style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            Column {
+                Text(
+                    "This file has ${p.summary}" + if (p.exportedAt > 0) ", saved ${dayLabel(p.exportedAt).lowercase()}." else ".",
+                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
+                )
+                Spacer(Modifier.height(10.dp))
+                if (p.settings != null) CheckRow("Settings, look and site Shields (replaces current)", settingsToo) { settingsToo = it }
+                if (p.bookmarks.isNotEmpty()) CheckRow("Bookmarks (adds new ones)", bookmarksToo) { bookmarksToo = it }
+                if (p.history.isNotEmpty()) CheckRow("History (adds new entries)", historyToo) { historyToo = it }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = settingsToo || bookmarksToo || historyToo, onClick = tapped { controller.applyImport(p, settingsToo, bookmarksToo, historyToo) }) {
+                Text("Import", color = c.accent)
+            }
+        },
+        dismissButton = { TextButton(onClick = tapped { controller.importPreview = null }) { Text("Cancel", color = c.textSecondary) } },
+    )
+}
+
+@Composable
+fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val c = Cookies.colors
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).tap(buzz = if (checked) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = ROW_PRESS) { onChange(!checked) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(checked, toggled(onChange), colors = CheckboxDefaults.colors(checkedColor = c.accent, checkmarkColor = c.onAccent, uncheckedColor = c.textTertiary))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = c.text)
+    }
+}
+
+@Composable
+private fun FullscreenHost(controller: BrowserController) {
+    val view = controller.fullscreenView ?: return
+    key(view) {
+        AndroidView(
+            factory = { ctx -> FrameLayout(ctx).apply { setBackgroundColor(AndroidColor.BLACK) } },
+            update = { frame ->
+                if (view.parent !== frame) {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    frame.removeAllViews()
+                    frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                }
+            },
+            onRelease = { it.removeAllViews() },
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+        )
+    }
+}

@@ -1,0 +1,16 @@
+COOKIES FOR ANDROID    /    OWNER BUILD KIT
+
+1. Extract this entire folder. Only use a kit built from your checked
+   project in GitHub Actions. You need Java 17 or later on a computer.
+2. Open “Sign Cookies.jar” and choose your encrypted backup ZIP.
+   Enter the keystore password from your recovery record. This tool
+   works offline. You can disconnect from the internet first.
+3. A Ready folder appears next to the tool. It contains your signed
+   Android app, matching source and checksums. Test the APK on an Android
+   phone before putting those three files on GitHub Releases.
+
+Never share your backup, recovery record or a password. Keep them out
+of this build folder. The file unsigned.apk is for the signing tool only.
+
+The signing library in lib is Android Open Source Project apksig,
+licensed under Apache 2.0. See apksig-APACHE-2.0.txt.

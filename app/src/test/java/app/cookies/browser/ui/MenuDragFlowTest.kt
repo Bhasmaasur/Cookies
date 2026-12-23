@@ -1,0 +1,195 @@
+package app.cookies.browser.ui
+
+import android.os.Looper
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ActivityScenario
+import app.cookies.browser.BrowserController
+import app.cookies.browser.MainActivity
+import app.cookies.browser.Screen
+import app.cookies.browser.Sheet
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/** Sliding from ⋮ onto something in the menu and letting go, through the real app; and the home page's stretch. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w400dp-h880dp-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class MenuDragFlowTest {
+    @get:Rule val compose = createEmptyComposeRule()
+    private lateinit var scenario: ActivityScenario<MainActivity>
+    private lateinit var ctl: BrowserController
+    private val felt = mutableListOf<Buzz>()
+
+    private fun idle(ms: Int = 1000) {
+        compose.mainClock.autoAdvance = false
+        repeat(ms / 50) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50)); compose.mainClock.advanceTimeBy(50) }
+    }
+
+    private fun start(top: Boolean = true, page: Boolean = false) {
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        idle()
+        scenario.onActivity { a -> ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController }
+        ui { ctl.settings.toolbarOnTop = top; if (page) ctl.load(ctl.current!!, "https://a.example/") }
+        Buzzer.heard = { felt += it }
+    }
+
+    private fun ui(block: () -> Unit) { scenario.onActivity { block() }; idle() }
+    @After fun close() { Buzzer.heard = null; runCatching { scenario.close() } }
+
+    // The finger, in the window's coordinates.
+    private val menuAt get() = compose.onNodeWithContentDescription("Menu").fetchSemanticsNode().boundsInRoot.center
+    private fun at(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.center
+    private fun down(p: Offset) { compose.onRoot().performTouchInput { down(p) } }
+    private fun to(p: Offset) { compose.onRoot().performTouchInput { moveTo(p) }; idle(100) }
+    private fun up() { compose.onRoot().performTouchInput { up() }; idle() }
+    private val hovering get() = ctl.menuDrag.hovered != null
+
+    @Test fun slideOntoAnItemAndLetGo() {
+        start()
+        down(menuAt)
+        idle(50)
+        assertNull("a finger just resting opens nothing yet", ctl.sheet)
+        to(menuAt + Offset(0f, 40f))
+        assertEquals("sliding off it opens the menu, with the finger still down", Sheet.Menu, ctl.sheet)
+        assertTrue(ctl.menuDrag.active)
+        idle(500)
+        felt.clear()
+        // Down the list: each item lights up with a tick, lines and greyed-out items don't.
+        to(at("New tab")); assertTrue(hovering)
+        val first = ctl.menuDrag.hovered
+        to(at("History")); assertTrue(hovering && ctl.menuDrag.hovered !== first)
+        idle(400)
+        picture("menu-slide")
+        assertEquals("a tick for each", listOf(Buzz.TICK, Buzz.TICK), felt)
+        to(at("Find in page")); assertFalse("greyed out on the home page", hovering)
+        to(at("Settings")); assertTrue("the last one is reached without scrolling", hovering)
+        to(at("History"))
+        assertTrue("nothing happens until the finger lifts", ctl.screens.isEmpty())
+        up()
+        assertEquals(listOf(Screen.HISTORY), ctl.screens.toList())
+        assertNull("the menu is gone", ctl.sheet)
+        assertFalse(ctl.menuDrag.active || hovering)
+    }
+
+    @Test fun lettingGoOutsideClosesIt() {
+        start()
+        val m = menuAt
+        down(m); to(m + Offset(0f, 60f)); idle(500)
+        to(at("Bookmarks")); assertTrue(hovering)
+        to(Offset(60f, at("Bookmarks").y)); assertFalse(hovering)
+        assertEquals("still open while the finger is down", Sheet.Menu, ctl.sheet)
+        up()
+        assertNull(ctl.sheet)
+        assertTrue(ctl.screens.isEmpty())
+    }
+
+    @Test fun lettingGoOnSomethingGreyedOutLeavesItOpen() {
+        start()
+        val m = menuAt
+        down(m); to(m + Offset(0f, 60f)); idle(500)
+        to(at("Grabber")); up()
+        assertEquals(Sheet.Menu, ctl.sheet)
+        compose.onNodeWithText("Downloads").performClick(); idle()
+        assertEquals("and works by tapping, as ever", listOf(Screen.DOWNLOADS), ctl.screens.toList())
+    }
+
+    @Test fun holdingOpensItAndATapStillDoes() {
+        start()
+        down(menuAt)
+        repeat(8) { compose.onRoot().performTouchInput { advanceEventTime(60) }; idle(60) }
+        assertEquals("held: it opens by itself", Sheet.Menu, ctl.sheet)
+        assertTrue(Buzz.LONG_PRESS in felt)
+        up()
+        assertEquals("let go without moving: it stays, nothing picked", Sheet.Menu, ctl.sheet)
+        assertTrue(ctl.screens.isEmpty())
+        ui { ctl.handleBack(); ctl.sheet = null }
+        compose.onNodeWithContentDescription("Menu").performClick(); idle()
+        assertEquals(Sheet.Menu, ctl.sheet)
+        assertFalse(ctl.menuDrag.active)
+        // What screen readers press.
+        assertNotNull(compose.onNodeWithContentDescription("Menu").fetchSemanticsNode().config.getOrNull(SemanticsActions.OnClick)
+            ?: compose.onNodeWithContentDescription("Menu").fetchSemanticsNode().parent?.config?.getOrNull(SemanticsActions.OnClick))
+    }
+
+    @Test fun upwardsFromAToolbarAtTheBottomOnAPage() {
+        start(top = false, page = true)
+        val m = menuAt
+        assertTrue(m.y > 1500f)
+        down(m); to(m - Offset(0f, 60f)); idle(500)
+        assertEquals(Sheet.Menu, ctl.sheet)
+        to(at("Settings")); assertTrue(hovering)
+        to(at("Desktop site")); assertTrue("not greyed out on a page", hovering)
+        up()
+        assertTrue(ctl.current!!.desktopMode)
+        assertNull(ctl.sheet)
+    }
+
+    @Test @Config(qualifiers = "w400dp-h480dp-xhdpi")
+    fun aMenuTallerThanTheScreenMovesAlong() {
+        start()
+        val m = menuAt
+        down(m); to(m + Offset(0f, 100f)); idle(400)
+        val bottom = compose.onRoot().fetchSemanticsNode().boundsInRoot.bottom
+        val before = at("Downloads").y
+        to(Offset(m.x - 100f, bottom / 2)); to(Offset(m.x - 100f, bottom - 30f))
+        idle(2000)
+        assertTrue("it moved up under the finger", compose.onNodeWithText("Settings").fetchSemanticsNode().boundsInRoot.let { it.height > 0 && it.bottom <= bottom })
+        assertTrue(before > 0)
+        to(at("Settings")); up()
+        assertEquals(listOf(Screen.SETTINGS), ctl.screens.toList())
+    }
+
+    @Test fun theHomePageStretches() {
+        start()
+        ui { ctl.settings.showStats = true }
+        val stats = { compose.onNodeWithText("upgraded\nto HTTPS").fetchSemanticsNode().boundsInRoot }
+        val rest = stats()
+        down(Offset(400f, 700f))
+        repeat(10) { compose.onRoot().performTouchInput { moveBy(Offset(0f, 45f)) }; idle(50) }
+        val pulled = stats()
+        assertTrue("$rest -> $pulled", pulled.top > rest.top + 30f)
+        picture("home-stretched")
+        up()
+        assertEquals(rest.top, stats().top, 1f)
+    }
+
+    private fun picture(name: String) = scenario.onActivity { a ->
+        val v = a.window.decorView
+        val node = android.graphics.RenderNode("p").apply { setPosition(0, 0, v.width, v.height) }
+        v.draw(node.beginRecording()); node.endRecording()
+        val reader = android.media.ImageReader.newInstance(v.width, v.height, android.graphics.PixelFormat.RGBA_8888, 1,
+            android.hardware.HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or android.hardware.HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        val r = android.graphics.HardwareRenderer()
+        r.setSurface(reader.surface); r.setContentRoot(node)
+        r.createRenderRequest().setWaitForPresent(true).syncAndDraw()
+        reader.acquireNextImage()?.use { image ->
+            val p = image.planes[0]
+            val bmp = android.graphics.Bitmap.createBitmap(p.rowStride / p.pixelStride, v.height, android.graphics.Bitmap.Config.ARGB_8888)
+            bmp.copyPixelsFromBuffer(p.buffer)
+            java.io.File("build/pictures").mkdirs()
+            java.io.FileOutputStream("build/pictures/$name.png").use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        r.destroy(); reader.close()
+    }
+}

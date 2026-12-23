@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overlays for each tab's WebView. WebView only darkens pages, and only tells sites the
+         reader prefers dark, when its own context theme is dark, so this follows Cookies' settings
+         rather than the app's light or dark window theme. -->
+    <style name="Cookies.WebDark" parent="">
+        <item name="android:isLightTheme">false</item>
+    </style>
+    <style name="Cookies.WebLight" parent="">
+        <item name="android:isLightTheme">true</item>
+    </style>
+</resources>

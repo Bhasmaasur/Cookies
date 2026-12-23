@@ -1,0 +1,368 @@
+package app.cookies.browser.downloads
+
+import android.content.Context
+import android.webkit.CookieManager
+import com.yausername.ffmpeg.FFmpeg
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLException
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.URI
+
+/** One video in a playlist. */
+data class SiteEntry(val url: String, val title: String, val thumbnail: String? = null)
+
+/** A quality the person can pick, with the size it will roughly take (or -1 when unknown). */
+data class SiteOption(val spec: String, val label: String, val detail: String?, val bytes: Long)
+
+/** What yt-dlp found behind a page link. */
+data class SiteInfo(
+    val url: String,
+    val title: String,
+    val site: String?,
+    val uploader: String?,
+    val thumbnail: String?,
+    val durationSec: Long,
+    val video: List<SiteOption>,
+    val audio: List<SiteOption>,
+    val entries: List<SiteEntry>,
+) {
+    val isPlaylist get() = entries.isNotEmpty()
+}
+
+/** One line of yt-dlp's progress output, read into numbers. */
+data class SiteProgress(val percent: Float, val totalBytes: Long, val speed: Long)
+
+/** The link could not be read as a media page. */
+class SiteException(message: String, val unsupported: Boolean = false) : Exception(message)
+
+/**
+ * Page-link downloads, the way VRKA does them: yt-dlp reads the page (YouTube, Instagram,
+ * X, Reddit, Vimeo and over a thousand other sites), and FFmpeg joins the video and audio
+ * or turns them into an audio file. Both run on the phone, from the youtubedl-android
+ * packaging. Nothing goes to any server but the site itself.
+ */
+class SiteEngine(private val context: Context, private val torProxy: () -> String?) {
+    private val initLock = Mutex()
+    @Volatile private var ready = false
+    val isReady: Boolean get() = ready
+    private val workDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "site")
+
+    /** Unpacks Python, yt-dlp and FFmpeg the first time; a few seconds once, instant after. */
+    suspend fun ensureReady() {
+        if (ready) return
+        // Copies of cookies earlier versions left behind.
+        runCatching { context.cacheDir.listFiles { f -> f.name.startsWith("site-cookies-") }?.forEach { it.delete() } }
+        initLock.withLock {
+            if (ready) return
+            withContext(Dispatchers.IO) {
+                try {
+                    YoutubeDL.getInstance().init(context)
+                    FFmpeg.getInstance().init(context)
+                } catch (e: Throwable) {
+                    android.util.Log.e("CookiesSite", "Engine start failed", e)
+                    throw SiteException("The download engine couldn't start: ${describe(e)}")
+                }
+            }
+            ready = true
+        }
+    }
+
+    /** Reads the page behind [url]: title, picture, and the qualities on offer. */
+    suspend fun probe(url: String): SiteInfo {
+        ensureReady()
+        return withContext(Dispatchers.IO) {
+            var cookies: File? = null
+            val req = YoutubeDLRequest(url).apply {
+                cookies = common(this, url)
+                addOption("--dump-single-json")
+                addOption("--flat-playlist")
+                addOption("--playlist-end", MAX_PLAYLIST)
+                addOption("--socket-timeout", 20)
+            }
+            val out = try {
+                YoutubeDL.getInstance().execute(req, "probe-${System.nanoTime()}").out
+            } catch (e: YoutubeDL.CanceledException) {
+                throw SiteException("Stopped")
+            } catch (e: YoutubeDLException) {
+                throw friendlyError(e.message)
+            } finally {
+                cookies?.delete()
+            }
+            val json = out.lineSequence().map { it.trim() }.lastOrNull { it.startsWith("{") }
+                ?: throw SiteException("Nothing to download was found on that page", unsupported = true)
+            parseInfo(JSONObject(json), url)
+        }
+    }
+
+    /**
+     * Downloads [url] in the quality [spec] into a folder of its own, and returns the finished file.
+     * Blocks until done; [pause] stops it, and the next call carries on from the partial file.
+     */
+    suspend fun download(id: Long, url: String, spec: String, connections: Int, onLine: (String) -> Unit): File {
+        ensureReady()
+        return withContext(Dispatchers.IO) {
+            val dir = dirFor(id).apply { mkdirs() }
+            var cookies: File? = null
+            val req = YoutubeDLRequest(url).apply {
+                cookies = common(this, url)
+                addOption("--newline")
+                addOption("--progress")
+                addOption("--no-mtime")
+                addOption("--continue")
+                addOption("--no-playlist")
+                addOption("--windows-filenames")
+                addOption("--embed-metadata")
+                // Many short pieces at once is where HLS and DASH speed comes from.
+                addOption("--concurrent-fragments", connections.coerceIn(1, 16))
+                // Sites like YouTube slow down long single requests; asking in 10 MB slices avoids that.
+                addOption("--http-chunk-size", "10M")
+                addOption("--retries", 10)
+                addOption("--fragment-retries", 10)
+                addOption("-o", File(dir, "%(title).150B.%(ext)s").absolutePath)
+                formatArgs(spec).forEach { (k, v) -> if (v == null) addOption(k) else addOption(k, v) }
+            }
+            try {
+                YoutubeDL.getInstance().execute(req, id.toString()) { _, _, line -> onLine(line) }
+            } catch (e: YoutubeDL.CanceledException) {
+                throw kotlinx.coroutines.CancellationException("Paused")
+            } catch (e: YoutubeDLException) {
+                throw friendlyError(e.message)
+            } finally {
+                cookies?.delete()
+            }
+            finishedFile(dir) ?: throw SiteException("yt-dlp finished but no file was made")
+        }
+    }
+
+    /** Stops a running download; its partial file stays for resuming. */
+    fun pause(id: Long) {
+        runCatching { YoutubeDL.getInstance().destroyProcessById(id.toString()) }
+    }
+
+    fun dirFor(id: Long) = File(workDir, id.toString())
+
+    fun version(): String = runCatching { YoutubeDL.getInstance().versionName(context) }.getOrNull()
+        ?.takeIf { it.isNotBlank() } ?: BUNDLED_VERSION
+
+    // --------------------------------------------------------------- helpers
+
+    /** Returns the copy of your cookies made for this run, to delete after it. */
+    private fun common(req: YoutubeDLRequest, url: String): File? {
+        req.addOption("--ignore-config")
+        req.addOption("--no-warnings")
+        if (isWatchWithList(url)) req.addOption("--no-playlist")
+        val proxy = torProxy()
+        if (proxy != null) {
+            req.addOption("--proxy", proxy)
+            // FFmpeg can't use the SOCKS proxy, so it never fetches anything while Tor is on.
+            req.addOption("--downloader", "native")
+        } else {
+            return cookieFile(url)?.also { req.addOption("--cookies", it.absolutePath) }
+        }
+        return null
+    }
+
+    /** The browser's cookies for the link's site, so pages you're signed in to work the same here. */
+    private fun cookieFile(url: String): File? = runCatching {
+        // Never a bank's (this is for video pages).
+        if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) return null
+        val raw = CookieManager.getInstance().getCookie(url)?.takeIf { it.isNotBlank() } ?: return null
+        val uri = URI(url)
+        val host = uri.host ?: return null
+        val file = File(context.cacheDir, "site-cookies-${System.nanoTime()}.txt")
+        file.writeText(netscapeCookies(host, raw, System.currentTimeMillis() / 1000 + 86_400, secure = url.startsWith("https://")))
+        file
+    }.getOrNull()
+
+    private fun finishedFile(dir: File): File? = dir.listFiles()
+        ?.filter { f -> f.isFile && LEFTOVER.none { f.name.endsWith(it) } && !f.name.contains(".part-Frag") }
+        ?.maxByOrNull { it.length() }
+
+    companion object {
+        const val BUNDLED_VERSION = "2026.12.12"
+        const val MAX_PLAYLIST = 200
+        private val LEFTOVER = listOf(".part", ".ytdl", ".json", ".temp", ".tmp", ".jpg", ".webp", ".png")
+        private val STANDARD = listOf(4320, 2160, 1440, 1080, 720, 480, 360, 240, 144)
+
+        /** The whole cause chain in one line, e.g. "ExceptionInInitializerError ← InstantiationException: …". */
+        fun describe(e: Throwable): String = generateSequence(e) { it.cause?.takeIf { c -> c !== it } }
+            .take(4)
+            .joinToString(" ← ") { t -> t.javaClass.simpleName + (t.message?.takeIf { it.isNotBlank() }?.let { ": " + it.take(160) } ?: "") }
+
+        /** yt-dlp options for a quality picked in the sheet: "v:best", "v:720", "a:mp3", "a:m4a", "a:opus". */
+        fun formatArgs(spec: String): List<Pair<String, String?>> {
+            val (kind, value) = spec.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "best" } }
+            return if (kind == "a") {
+                val fmt = when (value) { "m4a" -> "ba[ext=m4a]/ba/b"; "opus" -> "ba[acodec^=opus]/ba/b"; else -> "ba/b" }
+                listOf("-f" to fmt, "-x" to null, "--audio-format" to value.ifBlank { "mp3" }, "--audio-quality" to "0")
+            } else {
+                val h = value.toIntOrNull()
+                val fmt = if (h == null) "bv*+ba/b" else "bv*[height<=$h]+ba/b[height<=$h]/bv*+ba/b"
+                listOf("-f" to fmt, "-S" to "res,fps,vcodec:h264,acodec:aac", "--merge-output-format" to "mp4")
+            }
+        }
+
+        fun labelFor(spec: String): String {
+            val (kind, value) = spec.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "best" } }
+            return if (kind == "a") value.uppercase() + " audio" else if (value == "best") "Best quality" else "${value}p"
+        }
+
+        fun mimeFor(name: String): String? = when (name.substringAfterLast('.', "").lowercase()) {
+            "mp4", "m4v" -> "video/mp4"
+            "webm" -> "video/webm"
+            "mkv" -> "video/x-matroska"
+            "mp3" -> "audio/mpeg"
+            "m4a" -> "audio/mp4"
+            "opus", "ogg" -> "audio/ogg"
+            else -> null
+        }
+
+        /** YouTube watch links that also name a playlist: take the one video, like the page shows. */
+        fun isWatchWithList(url: String): Boolean =
+            Regex("""(youtube\.com/(watch\?|shorts/)|youtu\.be/[\w-]+)""").containsMatchIn(url)
+
+        /** [secure]: they came over an encrypted connection, and may only go over one. */
+        fun netscapeCookies(host: String, raw: String, expiry: Long, secure: Boolean = true): String = buildString {
+            append("# Netscape HTTP Cookie File\n")
+            val domain = "." + host.removePrefix("www.").removePrefix("m.")
+            raw.split(';').map { it.trim() }.filter { it.contains('=') }.forEach { pair ->
+                val name = pair.substringBefore('=').trim()
+                val value = pair.substringAfter('=').trim()
+                if (name.isNotEmpty() && name.none { it == '\t' || it == '\n' } && value.none { it == '\t' || it == '\n' }) {
+                    append(domain).append("\tTRUE\t/\t").append(if (secure) "TRUE" else "FALSE").append('\t').append(expiry).append('\t').append(name).append('\t').append(value).append('\n')
+                }
+            }
+        }
+
+        private val PROGRESS = Regex("""\[download]\s+([\d.]+)%\s+of\s+~?\s*([\d.]+)\s*([KMGT]?i?B)(?:\s+at\s+([\d.]+)\s*([KMGT]?i?B)/s)?""")
+
+        /** Reads "[download]  42.0% of ~ 12.34MiB at 3.21MiB/s ETA 00:05" into numbers. */
+        fun parseProgress(line: String): SiteProgress? {
+            val m = PROGRESS.find(line) ?: return null
+            val pct = m.groupValues[1].toFloatOrNull() ?: return null
+            val total = toBytes(m.groupValues[2], m.groupValues[3])
+            val speed = if (m.groupValues[4].isNotEmpty()) toBytes(m.groupValues[4], m.groupValues[5]) else 0L
+            return SiteProgress(pct / 100f, total, speed)
+        }
+
+        /** True for the steps after downloading, when FFmpeg joins or converts the file. */
+        fun isPostProcessing(line: String): Boolean =
+            line.startsWith("[Merger]") || line.startsWith("[ExtractAudio]") || line.startsWith("[VideoConvertor]") ||
+                line.startsWith("[VideoRemuxer]") || line.startsWith("[Metadata]") || line.startsWith("[FixupM")
+
+        fun isNewFile(line: String): Boolean = line.startsWith("[download] Destination:")
+
+        private fun toBytes(num: String, unit: String): Long {
+            val n = num.toDoubleOrNull() ?: return -1
+            val mul = when (unit.uppercase().firstOrNull()) {
+                'K' -> 1024.0; 'M' -> 1024.0 * 1024; 'G' -> 1024.0 * 1024 * 1024; 'T' -> 1024.0 * 1024 * 1024 * 1024
+                else -> 1.0
+            }
+            return (n * mul).toLong()
+        }
+
+        fun friendlyError(raw: String?): SiteException {
+            val msg = raw.orEmpty()
+            val error = msg.lineSequence().map { it.trim() }.lastOrNull { it.startsWith("ERROR:") }
+                ?.removePrefix("ERROR:")?.trim()?.replace(Regex("""^\[[^\]]+]\s*[^:]*:\s*"""), "")
+                ?: msg.lineSequence().lastOrNull { it.isNotBlank() }?.trim().orEmpty()
+            return when {
+                msg.contains("Unsupported URL", true) -> SiteException("This page has no video or audio Cookies can read", unsupported = true)
+                msg.contains("Sign in to confirm", true) || msg.contains("login required", true) ||
+                    (msg.contains("cookies", true) && msg.contains("authenticat", true)) ->
+                    SiteException("The site wants you signed in. Sign in on the page in Cookies, then try again.")
+                msg.contains("Private video", true) -> SiteException("This video is private")
+                msg.contains("DRM", false) -> SiteException("This video is copy-protected (DRM), so it can't be saved")
+                msg.contains("Unable to download webpage", true) || msg.contains("Failed to resolve", true) ||
+                    msg.contains("Connection refused", true) || msg.contains("timed out", true) ->
+                    SiteException("Couldn't reach the site. Check the connection" + " (or Tor) and try again.")
+                error.isNotBlank() -> SiteException(error.take(240))
+                else -> SiteException("The download engine couldn't read that link")
+            }
+        }
+
+        fun parseInfo(o: JSONObject, url: String): SiteInfo {
+            val title = o.optString("title").ifBlank { o.optString("id").ifBlank { "Video" } }
+            val site = o.optString("extractor_key").ifBlank { o.optString("extractor") }.ifBlank { null }
+                ?.takeUnless { it.equals("generic", true) }
+            val entriesJson = o.optJSONArray("entries")
+            if (o.optString("_type") == "playlist" || entriesJson != null) {
+                val entries = buildList {
+                    val arr = entriesJson ?: JSONArray()
+                    for (i in 0 until arr.length()) {
+                        val e = arr.optJSONObject(i) ?: continue
+                        val u = e.optString("webpage_url").ifBlank { e.optString("url") }
+                        if (u.startsWith("http")) add(SiteEntry(u, e.optString("title").ifBlank { "Item ${i + 1}" }, thumbnailOf(e)))
+                    }
+                }
+                if (entries.isEmpty()) throw SiteException("This playlist is empty, or its videos can't be listed")
+                val thumb = thumbnailOf(o) ?: entriesJson?.optJSONObject(0)?.let { thumbnailOf(it) }
+                val video = listOf("v:best", "v:1080", "v:720", "v:480", "v:360").map { SiteOption(it, labelFor(it), null, -1) }
+                val audio = listOf("a:mp3", "a:m4a", "a:opus").map { SiteOption(it, labelFor(it), null, -1) }
+                return SiteInfo(url, title, site, o.optString("uploader").ifBlank { null }, thumb, 0, video, audio, entries)
+            }
+            val duration = o.optDouble("duration", 0.0).toLong()
+            val formats = o.optJSONArray("formats") ?: JSONArray().put(o)
+            data class F(val h: Int, val video: Boolean, val audio: Boolean, val bytes: Long, val tbr: Double, val ext: String, val acodec: String)
+            val fs = buildList {
+                for (i in 0 until formats.length()) {
+                    val f = formats.optJSONObject(i) ?: continue
+                    val proto = f.optString("protocol")
+                    if (proto.startsWith("mhtml")) continue // storyboards
+                    val v = f.optString("vcodec", "unknown")
+                    val a = f.optString("acodec", "unknown")
+                    val hasV = v != "none" && (f.optInt("height", 0) > 0 || v != "unknown")
+                    val hasA = a != "none"
+                    if (!hasV && !hasA) continue
+                    val tbr = f.optDouble("tbr", 0.0).takeUnless { it.isNaN() } ?: 0.0
+                    val size = f.optLong("filesize", 0).takeIf { it > 0 } ?: f.optLong("filesize_approx", 0).takeIf { it > 0 }
+                        ?: if (tbr > 0 && duration > 0) (tbr * 125 * duration).toLong() else -1
+                    add(F(f.optInt("height", 0), hasV, hasA, size, tbr, f.optString("ext"), a))
+                }
+            }
+            val audioOnly = fs.filter { !it.video && it.audio }
+            val bestAudio = audioOnly.maxByOrNull { it.tbr }
+            val heights = fs.filter { it.video && it.h > 0 }.map { it.h }.distinct()
+            val maxH = heights.maxOrNull() ?: 0
+            val rungs = STANDARD.filter { s -> heights.any { it in (s * 0.85).toInt()..s } || s == maxH }.ifEmpty { heights.sortedDescending() }
+            fun sizeFor(h: Int?): Long {
+                val pool = fs.filter { it.video && (h == null || it.h <= h) }
+                val top = pool.maxOfOrNull { it.h } ?: return -1
+                val best = pool.filter { it.h == top }.maxByOrNull { it.tbr } ?: return -1
+                if (best.bytes <= 0) return -1
+                return if (best.audio) best.bytes else best.bytes + (bestAudio?.bytes?.coerceAtLeast(0) ?: 0)
+            }
+            val video = buildList {
+                add(SiteOption("v:best", "Best quality", if (maxH > 0) "${maxH}p" else null, sizeFor(null)))
+                rungs.filter { it < maxH }.take(5).forEach { add(SiteOption("v:$it", "${it}p", null, sizeFor(it))) }
+            }.takeIf { fs.any { it.video } }.orEmpty()
+            val m4a = audioOnly.filter { it.ext == "m4a" }.maxByOrNull { it.tbr }
+            val opus = audioOnly.filter { it.acodec.startsWith("opus") }.maxByOrNull { it.tbr }
+            val mp3Size = if (duration > 0) duration * 245 * 125 else -1
+            val audio = if (fs.any { it.audio }) listOf(
+                SiteOption("a:mp3", "MP3", "best quality", mp3Size),
+                SiteOption("a:m4a", "M4A", "original sound", m4a?.bytes ?: bestAudio?.bytes ?: -1),
+                SiteOption("a:opus", "Opus", "smallest", opus?.bytes ?: -1),
+            ) else emptyList()
+            if (video.isEmpty() && audio.isEmpty()) throw SiteException("Nothing to download was found on that page", unsupported = true)
+            return SiteInfo(url, title, site, o.optString("uploader").ifBlank { o.optString("channel") }.ifBlank { null },
+                thumbnailOf(o), duration, video, audio, emptyList())
+        }
+
+        private fun thumbnailOf(o: JSONObject): String? {
+            o.optString("thumbnail").takeIf { it.startsWith("http") }?.let { return it }
+            val arr = o.optJSONArray("thumbnails") ?: return null
+            for (i in arr.length() - 1 downTo 0) {
+                arr.optJSONObject(i)?.optString("url")?.takeIf { it.startsWith("http") }?.let { return it }
+            }
+            return null
+        }
+    }
+}
