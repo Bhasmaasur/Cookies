@@ -99,7 +99,7 @@ object GrabScript {
       if (v.mediaKeys) return; // protected (DRM)
       g = 'v' + n;
       add(v.currentSrc || v.src, 'video', v.videoWidth, v.videoHeight, document.title, v.poster);
-      v.querySelectorAll('source').forEach(function (s) { 
+      v.querySelectorAll('source').forEach(function (s) {
         var res = s.getAttribute && (s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label'));
         var match = /(?:^|\s)(\d{3,4})p?(?:\s|$)/i.exec(res || '');
         add(s.src, 'video', 0, match ? +match[1] : 0, document.title, v.poster);

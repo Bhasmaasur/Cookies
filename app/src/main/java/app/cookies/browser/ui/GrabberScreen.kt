@@ -13,7 +13,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -286,7 +284,9 @@ private fun FilterRow(session: GrabSession, shown: List<GrabGroup>) {
         Box(Modifier.width(1.dp).height(22.dp).background(c.border))
         Chip("Hide small", session.hideSmall, icon = Icons.Rounded.FilterList) { session.hideSmall = !session.hideSmall }
         if (session.multipleOnly) Chip("Multiple versions", true) { session.multipleOnly = false }
-        if (session.selectedOnly || session.selected.isNotEmpty()) Chip("Selected", session.selectedOnly) { session.selectedOnly = !session.selectedOnly }
+        if (session.selectedOnly || session.selected.isNotEmpty()) Chip("Selected", session.selectedOnly) {
+            if (session.selectedOnly) session.selectedOnly = false else session.reviewSelected()
+        }
     }
 }
 
@@ -621,7 +621,7 @@ private fun SelectionBar(actions: GrabActions, session: GrabSession, selectedIte
     val count = selectedItems.size
     val amounts = selectedItems.map { (session.sizes[it.url] ?: it.sizeHint).coerceAtLeast(0L) }
     val bytes = amounts.sum()
-    val prefix = if (amounts.any { it == 0L }) "At least " else "About "
+    val prefix = if (amounts.any { it == 0L }) "Partial " else "About "
     Row(
         Modifier
             .fillMaxWidth()
@@ -632,7 +632,9 @@ private fun SelectionBar(actions: GrabActions, session: GrabSession, selectedIte
             .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).tap(onClickLabel = "Review selected items") {
+            session.reviewSelected()
+        }.heightIn(min = 44.dp), verticalArrangement = Arrangement.Center) {
             Text("$count selected", style = MaterialTheme.typography.titleSmall, color = c.background)
             if (bytes > 0) Text(prefix + formatBytes(bytes), style = MaterialTheme.typography.bodySmall, color = c.background.copy(alpha = 0.7f))
         }

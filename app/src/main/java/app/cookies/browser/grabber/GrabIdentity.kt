@@ -17,7 +17,7 @@ internal object GrabIdentity {
         "size", "sz", "s", "res", "resolution", "bitrate", "br", "fps", "codec", "itag", "mime",
         "auto", "imwidth", "maxwidth", "maxheight", "max-w", "max-h", "resize", "scale", "rect",
     )
-    private val imageTransforms = setOf("v", "f", "ixid", "ixlib")
+    private val imageTransforms = setOf("f", "ixid", "ixlib")
     private val generic = setOf("video", "audio", "download", "file", "get", "stream", "play", "media",
         "image", "proxy", "thumbnail", "asset", "index", "videoplayback", "photo", "display", "view")
     private val sharded = Regex("""^(cdn|img|images|media|video|static)[-]?[0-9]{1,3}\.(.+\..+)$""")
@@ -50,7 +50,7 @@ internal object GrabIdentity {
                 named && n in changing -> false
                 kind == GrabKind.FILE || !family -> true
                 n in transforms -> false
-                kind == GrabKind.IMAGE && n in imageTransforms -> false
+                kind == GrabKind.IMAGE && path !in generic && n in imageTransforms -> false
                 kind == GrabKind.IMAGE && n == "name" && uri.host == "pbs.twimg.com" -> false
                 else -> true
             }

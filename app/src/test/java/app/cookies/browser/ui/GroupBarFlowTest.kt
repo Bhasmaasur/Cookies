@@ -146,6 +146,39 @@ class GroupBarFlowTest {
     }
 
 
+    @Test fun grabberSelectBestOnlyMarksMatchingItemsAndReviewShowsAllPicks() {
+        val ctl = start()
+        ui { ctl.load(ctl.current!!, "https://films.example/") }
+        ui { ctl.openGrabber() }
+        val s = ctl.grab!!
+        val base = "https://films.example/"
+        val items = listOf("River-480p.mp4", "River-1080p.mp4", "River-1080p.mp4?sig=two", "Hill-720p.mp4").map {
+            GrabItem(base + it, GrabKind.VIDEO)
+        }
+        ui {
+            s.scanning = false
+            items.forEachIndexed { i, v -> s.sizes[v.url] = listOf(5L, 20L, 20L, 10L)[i] * 1000000 }
+            s.replaceResults(items)
+            s.searchOpen = true
+            s.search = "river"
+        }
+        compose.onNodeWithText("Select best").performClick()
+        idle()
+        assertEquals(1, s.selectedItems().size)
+        assertTrue(s.selectedItems().single().url.contains("1080p"))
+        compose.onNodeWithContentDescription("Close search").performClick()
+        idle()
+        compose.onNodeWithText("Select best").performClick()
+        idle()
+        assertEquals(2, s.selectedItems().size)
+        picture("grabber")
+        compose.onNodeWithText("2 selected").performClick()
+        idle()
+        assertTrue(s.selectedOnly)
+        assertEquals("", s.search)
+        assertEquals(2, s.selectedItems().size)
+    }
+
     @Test fun backFromAPreviewReturnsToTheGrabber() {
         val ctl = start()
         ui { ctl.load(ctl.current!!, "https://films.example/") }

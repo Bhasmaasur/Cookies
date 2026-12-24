@@ -206,4 +206,23 @@ class GrabGroupsTest {
         val video = groups(vid("https://x.test/clip-720p.mp4"), vid("https://x.test/clip.1920x1080.h264.mp4")).single()
         assertEquals(1080, GrabGroups.resolution(video.best))
     }
+
+    @Test fun aPreviewMustNotBringBackDuplicates() {
+        val a = img("https://cdn1.site.test/sunset.jpg?sig=aaa")
+        val b = img("https://cdn2.site.test/sunset.jpg?sig=bbb")
+        val other = img("https://mirror.test/sea.jpg")
+        val items = listOf(a,b,other)
+        val loaded = mapOf(a.url to "abc")
+        assertEquals(1, GrabGroups.group(items, imageDigests = loaded).first().count)
+        assertEquals(1, GrabGroups.group(items, imageDigests = loaded + (other.url to "abc")).single().count)
+        assertEquals(2, GrabGroups.group(items, imageDigests = loaded + (b.url to "xyz")).first().count)
+        assertEquals(2, groups(img("https://site.test/image?v=42"), img("https://site.test/image?v=43")).size)
+    }
+
+    @Test fun numberedPlaylistsKeepTheirOwnResolution() {
+        val a = GrabItem("https://site.test/movie/playlist-360.m3u8", GrabKind.STREAM)
+        val b = a.copy(url = "https://site.test/movie/playlist-1080.m3u8")
+        assertEquals(b, groups(a,b).single().best)
+        assertTrue(!GrabGroups.master(a))
+    }
 }

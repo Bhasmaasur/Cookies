@@ -198,6 +198,13 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     fun pickBest(groups: List<GrabGroup>) = groups.forEach { choose(it, null) }
     fun selectedItems(groups: List<GrabGroup> = groups()) = groups.filter(::isSelected).map(::pick).distinctBy { it.url }
     fun clearSelection() { selected.clear(); selectedOnly = false }
+    fun reviewSelected() {
+        search = ""
+        searchOpen = false
+        filter = GrabFilter.ALL
+        multipleOnly = false
+        selectedOnly = true
+    }
 
     fun replaceResults(results: List<GrabItem>) {
         val old = groups().filter(::isSelected)

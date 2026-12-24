@@ -51,18 +51,32 @@ object GrabGroups {
         items.forEachIndexed { i, item -> members.getOrPut(find(i)) { ArrayList() }.add(item) }
         val order = bestFirst(sizes, dims)
         return members.values.map { list ->
-            val distinct = LinkedHashMap<String, GrabItem>()
-            if (list.size > 1) for (item in list) {
-                val id = imageDigests[item.url]?.let { "bytes:" + it } ?: GrabIdentity.copyKey(item)
-                val prior = distinct[id]
-                distinct[id] = if (prior == null) item else GrabIdentity.preferred(prior, item)
-            }
-            val sorted = if (list.size == 1) list else distinct.values.map { it to order(it) }
+            val sorted = if (list.size == 1) list else distinctCopies(list, imageDigests).map { it to order(it) }
                 .sortedWith(compareBy<Pair<GrabItem, Score>> { it.second }).map { it.first }
             val kind = sorted.first().kind
             // Ranking changes as metadata arrives. The identity must never depend on rank.
             GrabGroup(sectionOf(kind) + ":" + list.minOf { keyOf(it) }, kind, sorted, list.map { it.url })
         }
+    }
+
+    // A visible tile gets its byte fingerprint before its other aliases. Give the whole
+    // rendition the same identity while keeping copies whose measured bytes actually differ.
+    private fun distinctCopies(list: List<GrabItem>, digests: Map<String, String>): Collection<GrabItem> {
+        val ids = list.map { GrabIdentity.copyKey(it) }
+        val known = HashMap<String, String>()
+        if (list.first().kind == GrabKind.IMAGE && digests.isNotEmpty()) {
+            list.forEachIndexed { index, item ->
+                digests[item.url]?.let { digest -> known[ids[index]] = digest }
+            }
+        }
+        val distinct = LinkedHashMap<String, GrabItem>()
+        list.forEachIndexed { index, item ->
+            val digest = if (item.kind == GrabKind.IMAGE) digests[item.url] ?: known[ids[index]] else null
+            val id = if (digest == null) ids[index] else "bytes:$digest"
+            val prior = distinct[id]
+            distinct[id] = if (prior == null) item else GrabIdentity.preferred(prior, item)
+        }
+        return distinct.values
     }
 
     private fun sectionOf(k: GrabKind) = when (k) {
@@ -195,7 +209,8 @@ object GrabGroups {
         else -> 0
     }
     fun master(item: GrabItem) = item.kind == GrabKind.STREAM &&
-        Regex("""(?:^|/)(?:master|playlist|manifest)(?:[._-]|$)""", RegexOption.IGNORE_CASE).containsMatchIn(item.url.substringBefore('?'))
+        resolution(item) == 0 && Regex("""(?:^|/)(?:master|playlist|manifest)\.(?:m3u8|mpd)$""",
+            RegexOption.IGNORE_CASE).containsMatchIn(item.url.substringBefore('?').substringBefore('#'))
 
     /** The width an image address asks for (w=800, -800x600, =s1600, 800px-, _1600w), or 0. */
     fun widthHint(url: String): Int {
@@ -271,7 +286,7 @@ object GrabGroups {
         val size = when (item.kind) {
             GrabKind.IMAGE -> (if (item.width > 0 && item.height > 0) item.width to item.height else dims)?.let { "${it.first}×${it.second}" }
                 ?: resolution(item).takeIf { it > 0 }?.let { "$it px wide" }
-            GrabKind.STREAM -> if (isMaster) "Every quality" else heightOf(item.url).takeIf { it > 0 }?.let { "${it}p" }
+            GrabKind.STREAM -> if (isMaster) "Every quality" else resolution(item).takeIf { it > 0 }?.let { "${it}p" }
             GrabKind.AUDIO -> bitrateOf(item.url).takeIf { it > 0 }?.let { "$it kbps" }
             else -> resolution(item).takeIf { it > 0 }?.let { "${it}p" }
         }
