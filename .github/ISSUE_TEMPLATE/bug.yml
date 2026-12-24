@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Leave out personal links, passwords, account names, cookies and raw crash reports.
-        For anything sensitive, see SECURITY.md before posting.
+        This report is public. Leave out personal links, passwords, account names, cookies, status photos and raw crash reports.
+        For sensitive concerns, read the [security reporting guide](https://github.com/Bhasmaasur/Cookies/blob/main/SECURITY.md) before posting.
   - type: input
     id: version
     attributes:

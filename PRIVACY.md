@@ -24,6 +24,12 @@ Closing a tab does not remove files you downloaded, text you copied, bookmarks
 you made or records kept by websites and network operators. A shared download
 manager handles saved files. Avoid saving sensitive files from a private session.
 
+### WhatsApp Status and downloaded files
+
+When you tap **Download from a link → Status**, Android asks you to choose a folder. Select only WhatsApp’s `.Statuses` folder. Cookies remembers the folder you grant access to and reads its photos and videos on your phone. It doesn’t sign in to WhatsApp or send those files to the developer.
+
+Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy can remain after the status disappears from WhatsApp. Delete unwanted copies from your phone’s file manager.
+
 ## When the app connects
 
 | Feature | What leaves the device |
@@ -34,13 +40,13 @@ manager handles saved files. Avoid saving sensitive files from a private session
 | Blocking | Cookies checks requests against local filter lists. Updates to these lists contact GitHub and EasyList. |
 | App updates | A manual check or opt-in daily check contacts GitHub. Web browsing cookies and history are not included. The APK is fetched only after you tap Download. Automatic checks skip private tabs and Tor. |
 | Home quotes | Quotes start on. Cookies fetches them in batches from ZenQuotes and saves them on your phone. Turn them off in **Customize → Quotes**. |
-| Downloads and media | The app contacts the selected site and its media hosts. Some downloads need your existing website sign-in. The media engine is included with app releases. |
+| Downloads and media | Pasting a link and tapping **Find**, loading Grabber previews or starting a download can contact the site and its media hosts. Some requests use existing site cookies. Downloads use a shared manager, including from private tabs. The media engine ships with the app. |
 | Tor | Turning this on starts Tor connections. This app does not provide the full protections of Tor Browser. |
 | Voice input and sharing | Android passes the requested information to your chosen voice or sharing app. |
 
 ## Control your data
 
-- **Settings → Privacy** clears normal browsing data. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
+- Use **Settings → Privacy → Clear browsing data now** to clear normal browsing data. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
 - **Settings → Back up & restore** can export names, email addresses, bookmarks, preferences, site choices and optionally history to a readable file. It excludes passwords and signed-in sessions. Store backups privately.
 - A password CSV export is readable by anyone with access to the file.
 - App installations require Android approval. After an update you can revoke the permission to install unknown apps for Cookies in Android Settings.

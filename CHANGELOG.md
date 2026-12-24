@@ -1,6 +1,6 @@
 # Cookies changelog
 
-## 1.22.0 (private test)
+## 1.22.0 (pre-release)
 
 - Quotes, Search suggestions and Connect to sites early start on. Cookies respects any choice you already saved. Suggestions and early connections stay off in private tabs and Tor.
 - Choose from 20 accent colours in Customize, including 12 new ones. Each colour has a name and a high-contrast check mark when selected.

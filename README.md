@@ -5,18 +5,31 @@
 <h1 align="center">Cookies for Android</h1>
 
 <p align="center">
-  Browse in private tabs, organise downloads and keep listening when you switch apps.<br>
-  <strong><a href="#your-privacy">No developer tracking</a> · No Cookies account required</strong>
+  Block trackers, save media and keep listening when you switch apps.<br>
+  <strong><a href="#your-privacy">No developer tracking</a> · No Cookies account needed</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.22.0 APK"></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0"><img src="docs/badges/test-build.svg" alt="Test build 1.22.0"></a>
+  <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
+  <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
+</p>
+
+<p align="center">
+  <a href="#installing-cookies"><strong>Install</strong></a> ·
+  <a href="#downloads">Downloads</a> ·
+  <a href="#your-privacy">Privacy</a> ·
+  <a href="#updating-inside-the-app">Updates</a>
+</p>
+
 <!-- The test count is tied to the linked run for 1.22.0. Update the count, version and link together. -->
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873"><img src="docs/badges/android-tests.svg" alt="Cookies 1.22.0 passed 300 Android tests"></a>
-  <a href="PRIVACY.md#when-the-app-connects"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873"><img src="docs/badges/android-tests.svg" alt="Cookies 1.22.0 passed 300 automated Android tests"></a>
+  <a href="#your-privacy"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
   <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Customize with 20 accent colours"></a>
 </p>
 
@@ -26,48 +39,29 @@
   <a href="#whatsapp-status-downloads"><img src="docs/badges/whatsapp-status.svg" alt="WhatsApp Status downloads — save photos and videos you’ve viewed"></a>
 </p>
 
-<p align="center">
-  <a href="CHANGELOG.md"><img src="docs/badges/test-build.svg" alt="Test build 1.22.0"></a>
-  <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
-  <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
-</p>
-
-<p align="center">
-  <a href="build.gradle.kts"><img src="docs/badges/kotlin.svg" alt="Kotlin 2.1.21"></a>
-  <a href="app/src/main/java/app/cookies/browser/ui/CustomizeScreen.kt"><img src="docs/badges/compose.svg" alt="Jetpack Compose UI"></a>
-  <a href="#what-to-expect"><img src="docs/badges/webview.svg" alt="Android System WebView"></a>
-</p>
-
-<p align="center">
-  <a href="#installing-cookies"><strong>Install</strong></a> ·
-  <a href="PRIVACY.md">Privacy</a> ·
-  <a href="SECURITY.md">Security</a> ·
-  <a href="docs/BUILD.md">Build&nbsp;guide</a>
-</p>
-
 ![Pencil sketch of Bhasmaasur drawing the Cookies Browser icon on an Android phone, with a ringed cookie planet above the title.](docs/cookies-android.png)
-
-## Your privacy
-
-**Cookies doesn’t report your identity, searches or browsing history to its developer, Bhasmaasur.** The app doesn’t tell the developer how many people use it, how often you open it or how long you browse.
-
-The sketch shows sample counts. Your own **Privacy stats** stay on your phone. Turn on **Customize → Privacy stats** to see what Cookies blocked.
-
-Websites and search providers still receive requests. The [privacy guide](PRIVACY.md) explains what stays on your phone, which services Cookies contacts and how to change those settings.
 
 ## Installing Cookies
 
-[**Download Cookies-1.22.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk) · [Release notes](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0) · [Checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/SHA256SUMS.txt)
+[**Download Cookies-1.22.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
 
-This signed test build supports ARM phones running Android 10 or newer. You can install it over Cookies 1.21.x without uninstalling the app.
+**1.22.0 is a pre-release** for ARM phones running Android 10 or newer. The download is about 119 MB. It can update a signed Cookies 1.21.x installation in place.
 
-1. Sign in to GitHub with an account that has access to this private repository.
-2. Tap **Download APK** above. If the link opens in a browser where you’re signed out, sign in there or open the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0) and select **Assets → Cookies-1.22.0.apk**. The ZIP files contain source code.
-3. Open the downloaded APK and review Android’s installation prompt. Tap **Install** or **Update**. If you granted permission to install apps from this source, you can revoke it afterwards.
+1. Tap **Download APK** above. If you’re on the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0), choose **Assets → Cookies-1.22.0.apk**. The ZIP files contain source code.
+2. Open the APK from your phone’s Downloads folder and tap **Install** or **Update**. If Android asks for permission to install from this source, you can turn it off again afterwards.
+3. To open links in Cookies, go to **Settings → Make Cookies your default browser**.
 
-To open links in Cookies by default, choose **Settings → Make Cookies your default browser**.
+**Coming from 1.20.0?** Keep your old copy while you [move your bookmarks and settings](docs/MIGRATION.md). The newer app has a different Android ID and signing certificate.
 
-**Moving from 1.20.0?** Keep your old copy while you [transfer your bookmarks and settings](docs/MIGRATION.md). Cookies 1.21.0 and later use a different Android app ID and signing certificate.
+## Your privacy
+
+**Cookies doesn’t tell its developer, Bhasmaasur, who you are, what you browse, how often you open the app or how long you use it.** GitHub counts file downloads. Cookies sends no active-user counts or usage reports.
+
+- The **Shields** feature blocks ads and trackers using local filter lists. Tap the shield in the address bar to change blocking for a site. The counts in the sketch are examples. Turn on **Customize → Privacy stats** to see your own counts, which stay on your phone.
+- **Search suggestions** can send text to your search engine as you type. **Connect to sites early** can contact sites before you open them. Both start on in normal tabs. Turn them off under **Settings → Search**.
+- **Private tabs** use separate browser storage on supported devices. Downloads, bookmarks and copied text can remain after you close a tab.
+
+See the [privacy guide](PRIVACY.md) for details about websites, Tor, quotes, crash reports, backups and permissions.
 
 ## Downloads
 
@@ -95,22 +89,35 @@ Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap *
 | Tune blocking for a site | Tap the shield in the address bar. |
 | Open an isolated tab | Choose **New private tab** on supported WebView versions. |
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
-| Group related pages | In the tab switcher, drag one tab onto another and hold. |
-| Choose a search engine | Open **Settings → Search engine**. Suggestions are optional. |
+| Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
+| Choose a search engine | Open **Settings → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Play a video or music with sound and leave Cookies. Use the media controls to pause or resume. Support varies by site and phone. |
+| Check protections for important sites | Open **Settings → Security** to review extra protection, screenshot blocking and warnings about lookalike sites. |
 | Pick a colour | Open **Customize → Accent colour** and tap one of 20 colours. |
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
 
 ## Updating inside the app
 
-Private test builds are available from [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases). The in-app updater checks for public stable releases.
+Cookies checks for **stable releases**. While only pre-releases are available, the app can say “No public release is available yet.” Find test builds on [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases).
 
-Once a stable release is public, open **Settings → Cookies → Check for updates**. A newer version shows its download size. Tap **Download**, wait for the signature check, then tap **Install** and follow Android’s prompts. You can turn on **Check daily for app updates** to see an alert on the home screen. Daily checks never download a new app automatically.
+When a newer stable version is available, open **Settings → Cookies → Check for updates**, tap **Download**, then **Install**. Cookies checks the file size, SHA-256 checksum, app ID, version and signing certificate. Android asks you to approve installation.
 
-Before offering installation, Cookies checks the file size, SHA-256 digest, Android app ID, version and signing certificate. [Public signing certificate](signing/Cookies.crt)
+**Check daily for app updates** is off by default. Turn it on for a home page alert. Daily checks skip private tabs and Tor. You still choose when to download.
 
 ## What to expect
 
-Cookies uses Android System WebView to display sites. Keep WebView up to date. Some sites limit sign-in or playback in embedded browsers. Site protections and local blocklists cannot guarantee safety or anonymity. Performance varies by device, connection and site.
+Cookies uses Android System WebView. Keep Android and WebView up to date. Some websites limit sign-in, media downloads or background playback. Filtering and private tabs cannot guarantee safety or anonymity.
 
-See the [build and release guide](docs/BUILD.md), [test checklist](docs/TESTING.md) and [third-party notices](licenses/THIRD_PARTY.md). The project’s original distribution notes specify GPL version 3 for distribution with the linked components. [GPL version 3 text](licenses/GPL-3.0.txt)
+[Report a bug](https://github.com/Bhasmaasur/Cookies/issues/new?template=bug.yml) with your Cookies, Android and WebView versions. Leave out personal details. For sensitive concerns, follow the [security reporting guide](SECURITY.md).
+
+## Build and test
+
+<p align="center">
+  <a href="build.gradle.kts"><img src="docs/badges/kotlin.svg" alt="Kotlin 2.1.21"></a>
+  <a href="app/src/main/java/app/cookies/browser/ui/CustomizeScreen.kt"><img src="docs/badges/compose.svg" alt="Jetpack Compose UI"></a>
+  <a href="#what-to-expect"><img src="docs/badges/webview.svg" alt="Android System WebView"></a>
+</p>
+
+[Build guide](docs/BUILD.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
+
+The [1.22.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873) passed 300 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.

@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-Treat an unchecked item as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [1.22.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -8,7 +8,7 @@ Treat an unchecked item as pending. Use test accounts and public test data. Reco
 - [ ] Verify the production APK with Android Build Tools. Review package ID, version name and code, supported processors and signing certificate. Confirm the APK has no debug flag.
 - [ ] Confirm that the signed APK, source, licenses, native dependency source and build instructions correspond to the same revision.
 - [ ] Check the published source for private files and verify the privacy guide against actual requests.
-- [ ] Enable private reporting in the repository security settings and review issue templates before opening the project.
+- [ ] Review the public issue template. Enable private reporting in the security settings once the repository is public and check that the reporting form is available.
 
 ## Real phone tests
 
