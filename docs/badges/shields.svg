@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="238" height="68" viewBox="0 0 238 68" role="img" aria-label="Shields block ads and trackers">
+  <title>Shields block ads and trackers</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #201b2e; stroke: #a586e5; }
+      .label { fill: #cab4ff; }
+      .title { fill: #f0eaff; }
+    }
+  </style>
+  <rect class="tile" x="1" y="1" width="236" height="63" rx="12" stroke="#7651b7" stroke-width="1.6" fill="#FCFAFF"/>
+  <g transform="translate(33 32)" stroke-linejoin="round">
+      <path d="m0-21 17 7v12Q17 12 0 22Q-17 12-17-2v-12Z" fill="#D7F6E8" stroke="#177963" stroke-width="1.7"/>
+      <path d="m0-16 12.5 5v9Q12.5 9 0 17Q-12.5 9-12.5-2v-9Z" fill="#17866d"/>
+      <path d="M0-16 12.5-11v9Q12.5 9 0 17Z" fill="#0D715D"/>
+      <path d="m-6.4-1 4.4 4.5 8-9" stroke="white" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+      <path d="m17-20 1.2-4L20-20l4 1.4-4 1.3-1.8 4-1.2-4-4-1.3Zm-37 28 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z" fill="#8656C5"/>
+    </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text class="label" x="64" y="25" font-size="10.5" font-weight="bold" letter-spacing="1.15" fill="#7041ac">SHIELDS</text>
+    <text class="title" x="63" y="47" font-weight="bold" font-size="18" letter-spacing="-0.35" fill="#402074">Tracker blocking</text>
+  </g>
+</svg>

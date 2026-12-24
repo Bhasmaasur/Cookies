@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="127" height="23" viewBox="0 0 127 23" role="img" aria-label="Jetpack Compose UI">
+  <title>Jetpack Compose UI</title>
+  <rect width="127" height="23" fill="#41424c"/>
+  <rect x="48" width="79" height="23" fill="#146296"/>
+  <g transform="translate(4 4.5) scale(0.7)" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="m1 6 9-4 9 4-9 4ZM1 10l9 4 9-4M1 14l9 4 9-4"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="white" letter-spacing="0.35">
+    <text x="24" y="16">UI</text>
+    <text x="87.5" y="16" font-weight="bold" text-anchor="middle">Compose</text>
+  </g>
+</svg>

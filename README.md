@@ -1,22 +1,52 @@
+<p align="center">
+  <img src="app/src/main/res/drawable-xxxhdpi/cookies_app_icon.png" alt="Cookies" width="92">
+</p>
+
+<h1 align="center">Cookies for Android</h1>
+
+<p align="center">Browse in private tabs, organise downloads and keep listening when you switch apps.</p>
+
+<!-- The test count is tied to the linked run for 1.22.0. Update the count, version and link together. -->
+<p align="center">
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873"><img src="docs/badges/android-tests.svg" alt="Cookies 1.22.0 passed 300 Android tests"></a>
+  <a href="PRIVACY.md#when-the-app-connects"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
+  <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Customize with 20 accent colours"></a>
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="docs/badges/test-build.svg" alt="Test build 1.22.0"></a>
+  <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
+  <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
+</p>
+
+<p align="center">
+  <a href="build.gradle.kts"><img src="docs/badges/kotlin.svg" alt="Kotlin 2.1.21"></a>
+  <a href="app/src/main/java/app/cookies/browser/ui/CustomizeScreen.kt"><img src="docs/badges/compose.svg" alt="Jetpack Compose UI"></a>
+  <a href="#what-to-expect"><img src="docs/badges/webview.svg" alt="Android System WebView"></a>
+</p>
+
+<p align="center">
+  <a href="#installing-cookies"><strong>Install</strong></a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="docs/BUILD.md">Build&nbsp;guide</a>
+</p>
+
 ![Pencil sketch of Bhasmaasur drawing the Cookies Browser icon on an Android phone, with a ringed cookie planet above the title.](docs/cookies-android.png)
 
-# Cookies for Android
-
-Cookies is an Android browser with tracker blocking, private tabs, tab groups and a download manager. It renders websites with Android System WebView. Choose a light, dark or black theme and move the address bar within thumb reach.
-
-[Releases](https://github.com/Bhasmaasur/Cookies/releases) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Version history](CHANGELOG.md) · [Build guide](docs/BUILD.md)
-
-*The illustrated home page shows sample counts with Privacy stats turned on.*
+<p align="center"><em>The sketch shows sample counts. Turn on <strong>Customize → Privacy stats</strong> to see yours.</em></p>
 
 ## Installing Cookies
 
-Use the latest **published stable release** for Android 10 or newer on an ARM phone. If there is no stable APK on the Releases page, the build is still being prepared. A source ZIP cannot be installed as an app.
+[**Cookies 1.22.0**](CHANGELOG.md) is a private test build for ARM phones running Android 10 or newer. If you have the signed test APK, open it on your phone. You can install it over 1.21.x without uninstalling Cookies.
 
-1. Open **Releases**, select the stable version and download the file named **Cookies** ending in **.apk**.
-2. Open that file and review Android’s installation prompt. Only allow a source you trust. You can revoke the install permission afterwards.
+For public releases, use [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases). If no stable APK is listed, a public download is not available yet.
+
+1. Select the latest stable release and download the file named **Cookies** ending in **.apk**. The source ZIP is for developers.
+2. Open the APK and review Android’s installation prompt. Only allow a source you trust. You can revoke the install permission afterwards.
 3. Open Cookies. To make it the browser for links, choose **Settings → Make Cookies your default browser**.
 
-**Moving from 1.20.0?** This release starts a new signing identity. Keep your old copy while you [transfer your bookmarks and settings](docs/MIGRATION.md). Future updates within the new release line use the same Cookies certificate.
+**Moving from 1.20.0?** Keep your old copy while you [transfer your bookmarks and settings](docs/MIGRATION.md). Cookies 1.21.0 and later use a different Android app ID and signing certificate.
 
 ## Try these first
 
@@ -30,15 +60,16 @@ Use the latest **published stable release** for Android 10 or newer on an ARM ph
 | Choose a search engine | Open **Settings → Search engine**. Suggestions are optional. |
 | Play media outside the browser | Play a video or music with sound and leave Cookies. Use the media controls to pause or resume. Support varies by site and phone. |
 | Pick a colour | Open **Customize → Accent colour** and tap one of 20 colours. |
+| Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
 
 ## Updating inside the app
 
-Open **Settings → Cookies → Check for updates**. A newer version shows its download size. Tap **Download**, wait for the signature check, then tap **Install** and follow Android’s prompts. You can turn on **Check daily for app updates** to see an alert on the home screen. Daily checks never download a new app automatically.
+Once a stable release is public, open **Settings → Cookies → Check for updates**. A newer version shows its download size. Tap **Download**, wait for the signature check, then tap **Install** and follow Android’s prompts. You can turn on **Check daily for app updates** to see an alert on the home screen. Daily checks never download a new app automatically.
 
-The updater reads the latest stable release from this public repository. Before offering installation, it checks the file size, SHA-256 digest, Android app ID, version, and signing certificate. [Public signing certificate](signing/Cookies.crt)
+Before offering installation, Cookies checks the file size, SHA-256 digest, Android app ID, version and signing certificate. [Public signing certificate](signing/Cookies.crt)
 
 ## What to expect
 
-Keep Android System WebView current. Some sites limit sign-in or playback in embedded browsers. Site protections and local blocklists cannot guarantee safety or anonymity. Save media only when you have permission. Performance varies by device, connection and site.
+Cookies uses Android System WebView to display sites. Keep WebView up to date. Some sites limit sign-in or playback in embedded browsers. Site protections and local blocklists cannot guarantee safety or anonymity. Save media only when you have permission. Performance varies by device, connection and site.
 
 See the [build and release guide](docs/BUILD.md), [test checklist](docs/TESTING.md) and [third-party notices](licenses/THIRD_PARTY.md). The project’s original distribution notes specify GPL version 3 for distribution with the linked components. [GPL version 3 text](licenses/GPL-3.0.txt)

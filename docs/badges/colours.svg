@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="238" height="68" viewBox="0 0 238 68" role="img" aria-label="Customize with 20 accent colours">
+  <title>Customize with 20 accent colours</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #201b2e; stroke: #a586e5; }
+      .label { fill: #cab4ff; }
+      .title { fill: #f0eaff; }
+    }
+  </style>
+  <rect class="tile" x="1" y="1" width="236" height="63" rx="12" stroke="#7651b7" stroke-width="1.6" fill="#FCFAFF"/>
+  <g transform="translate(33 32)">
+      <path d="M1-20C-12-21-21-12-21 0s9 20 19 20c5 0 7-3 5-7C1 9 4 5 9 6c8 2 13-1 12-8C20-13 12-20 1-20Z" fill="#efe8ff" stroke="#683AA0" stroke-width="1.8"/>
+      <circle cx="-10.5" cy="8.3" r="3.9" fill="#1476C4"/>
+      <circle cx="-13" cy="-2" r="3.9" fill="#269E80"/>
+      <circle cx="-6.3" cy="-10.2" r="3.9" fill="#E5A91B"/>
+      <circle cx="4.4" cy="-11" r="3.9" fill="#D74A70"/>
+      <circle cx="12.4" cy="-3.7" r="3.9" fill="#9444CE"/>
+      <path d="m16 12 1.6-5 1.6 5 5 1.5-5 1.5-1.6 5-1.6-5-5-1.5Z" fill="#8053c5"/>
+    </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text class="label" x="64" y="25" font-size="10.5" font-weight="bold" letter-spacing="1.15" fill="#7041ac">CUSTOMIZE</text>
+    <text class="title" x="63" y="47" font-weight="bold" font-size="18" letter-spacing="-0.35" fill="#402074">20 accent colours</text>
+  </g>
+</svg>

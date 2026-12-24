@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="23" viewBox="0 0 156 23" role="img" aria-label="Android System WebView">
+  <title>Android System WebView</title>
+  <rect width="156" height="23" fill="#41424c"/>
+  <rect x="75" width="81" height="23" fill="#AB471E"/>
+  <g transform="translate(4 4.5) scale(0.7)" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="10" cy="10" r="8.25"/><ellipse cx="10" cy="10" rx="3.6" ry="8.25"/><path d="M2 10h16"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="white" letter-spacing="0.35">
+    <text x="24" y="16">Engine</text>
+    <text x="115.5" y="16" font-weight="bold" text-anchor="middle">WebView</text>
+  </g>
+</svg>

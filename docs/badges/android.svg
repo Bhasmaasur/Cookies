@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="28" viewBox="0 0 142 28" role="img" aria-label="Android 10 and newer">
+  <title>Android 10 and newer</title>
+  <rect width="142" height="28" fill="#41424c"/>
+  <rect x="96" width="46" height="28" fill="#14764A"/>
+  <g transform="translate(4.699999999999999 6.2) scale(0.78)" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="m4 3 2.2 3M16 3l-2.2 3"/><path fill="white" stroke="none" d="M1 14a9 9 0 0 1 18 0v1H1Z"/><g stroke="none" fill="#41424c"><circle cx="6.2" cy="10.7" r="1.05"/><circle cx="13.8" cy="10.7" r="1.05"/></g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="10.8" fill="white" letter-spacing="1.05">
+    <text x="27" y="18">ANDROID</text>
+    <text x="119" y="18" font-weight="bold" text-anchor="middle">10+</text>
+  </g>
+</svg>
