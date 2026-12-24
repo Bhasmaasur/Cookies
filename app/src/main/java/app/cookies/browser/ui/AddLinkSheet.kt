@@ -75,6 +75,7 @@ import app.cookies.browser.downloads.PageFile
 import app.cookies.browser.downloads.SiteException
 import app.cookies.browser.downloads.SiteInfo
 import app.cookies.browser.media.MediaDetector
+import app.cookies.browser.media.MediaKind
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
