@@ -1,0 +1,50 @@
+name: Verify public downloads
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        type: string
+        required: true
+        default: v1.22.0
+  release:
+    types: [published]
+
+# Read exactly what a visitor can download. No repository token or checkout.
+permissions: {}
+
+jobs:
+  verify:
+    if: github.repository == 'Bhasmaasur/Cookies' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Download the APK, matching project and checksums as a visitor
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          stem="Cookies-${TAG#v}"
+          for file in SHA256SUMS.txt "$stem.apk" "$stem-source.zip"; do
+            curl --disable --fail --silent --show-error --location --proto '=https' \
+              --max-redirs 3 --max-time 160 --retry 2 --max-filesize 268435456 \
+              --output "$file" "$base/$file"
+          done
+          sha256sum "$stem.apk" "$stem-source.zip" > downloaded.txt
+          diff -u SHA256SUMS.txt downloaded.txt
+          echo "Public APK and source archive match the published SHA-256 checksums."
+      - name: Verify Cookies identity, Android signature and release version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="Cookies-${TAG#v}.apk"
+          "$tools/apksigner" verify --print-certs "$apk" > certificates.txt
+          test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' certificates.txt)" = 1
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 18318b8b8cd891c804bfb86f412c9cf7aed04b509d6f04c3d6a4f88daf20bc1d' certificates.txt
+          "$tools/aapt" dump badging "$apk" > package.txt
+          grep -F "package: name='io.github.bhasmaasur.cookies' " package.txt | grep -F "versionName='${TAG#v}'"
+          if grep -q '^application-debuggable' package.txt; then exit 1; fi

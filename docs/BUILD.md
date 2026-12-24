@@ -32,6 +32,10 @@ These steps are for the release maintainer. Version 1.22.0 already exists as a p
 6. Under **Releases → Draft a new release**, tag the exact revision from `revision.txt`. For a version `X.Y.Z`, use tag `vX.Y.Z` and attach `Cookies-X.Y.Z.apk`, `Cookies-X.Y.Z-source.zip` and `SHA256SUMS.txt` from the Ready folder. Update the README, version badges and verification record to match.
 7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous version.
 
+## Verifying public downloads
+
+[Verify public downloads](https://github.com/Bhasmaasur/Cookies/actions/workflows/public-downloads.yml) runs when a release is published. To repeat the check, open **Actions → Verify public downloads → Run workflow** and enter the release tag. The check downloads the three files without signing in, compares the file checksums and verifies the APK signer, app ID and version. It never installs the app or changes the release.
+
 ## How the updater finds releases
 
 Keep the application ID, signing key, GitHub project name, tag format and APK filename pattern stable. Do not replace an existing version with different bytes. If a published release needs a fix, publish a newer signed version.
