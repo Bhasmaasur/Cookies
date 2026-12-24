@@ -2693,7 +2693,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     var inPip by mutableStateOf(false)
         private set
 
-    fun onStart() { app.media.appVisible = true; safety.onStart() }
+    fun onStart() { app.quotes.onStart(); app.media.appVisible = true; safety.onStart() }
 
     fun onStop() { app.media.appVisible = false; safety.onStop() }
 
@@ -2884,7 +2884,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
         updateSecureWindow()
         if (front?.isPrivate == false && !safety.locked) {
-            app.quotes.onAppOpened(settings.showQuotes)
+            app.quotes.showIfPending(settings.showQuotes)
         }
     }
 

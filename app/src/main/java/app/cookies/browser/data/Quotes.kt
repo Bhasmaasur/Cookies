@@ -12,7 +12,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Quote(val text: String, val author: String)
+data class Quote(val text: String, val author: String, val meaning: String? = null, val lesson: Boolean = false)
 
 /**
  * A fresh quote under the home greeting each time the app is opened.
@@ -25,18 +25,35 @@ data class Quote(val text: String, val author: String)
 class QuoteStore(context: Context, private val http: OkHttpClient, private val scope: CoroutineScope) {
     private val prefs = context.getSharedPreferences("cookies_quotes", Context.MODE_PRIVATE)
     var current by mutableStateOf<Quote?>(null); private set
-    private var shownAt = 0L
     @Volatile private var fetching = false
+    private var pending = true
 
-    /** Call when the app comes to the front; picks a new quote if the last one is a few minutes old. */
-    fun onAppOpened(enabled: Boolean, now: Long = System.currentTimeMillis()) {
+    fun onStart() { pending = true }
+
+    /** One reading per foreground visit, including a return from private or locked mode. */
+    fun showIfPending(enabled: Boolean) {
+        if (pending && enabled) onAppOpened(true)
+    }
+
+    @Synchronized fun onAppOpened(enabled: Boolean) {
         if (!enabled) return
-        if (current != null && now - shownAt < REFRESH_AFTER_MS) return
+        pending = false
+        val step = prefs.getLong("reading", 0L).coerceAtLeast(0L)
+        val round = step / 3L
         val queue = load().toMutableList()
-        current = if (queue.isNotEmpty()) queue.removeAt(0) else builtIn.filter { it != current }.random()
-        shownAt = now
-        save(queue)
+        fun pick(options: List<Quote>) = options[(round % options.size).toInt()]
+        current = when (step % 3L) {
+            0L -> pick(HomeReadings.verses)
+            1L -> pick(HomeReadings.lessons)
+            else -> if (queue.isNotEmpty()) queue.removeAt(0) else pick(builtIn)
+        }
+        prefs.edit().putLong("reading", step + 1L).apply()
+        if (step % 3L == 2L) save(queue)
         if (queue.size < 10) refill()
+    }
+
+    @Synchronized private fun merge(fresh: List<Quote>) {
+        save((load() + fresh.shuffled()).distinct().take(120))
     }
 
     private fun refill() {
@@ -49,8 +66,7 @@ class QuoteStore(context: Context, private val http: OkHttpClient, private val s
                     http.newCall(req).execute().use { resp -> if (resp.isSuccessful) parse(resp.body?.string() ?: "") else emptyList() }
                 }.getOrDefault(emptyList())
                 if (fresh.isNotEmpty()) {
-                    val merged = (load() + fresh.shuffled()).distinct().take(120)
-                    save(merged)
+                    merge(fresh)
                 }
             } finally {
                 fetching = false
@@ -73,7 +89,6 @@ class QuoteStore(context: Context, private val http: OkHttpClient, private val s
     companion object {
         const val SOURCE = "https://zenquotes.io/api/quotes"
         private const val KEY = "queue"
-        private const val REFRESH_AFTER_MS = 5 * 60_000L
 
         /** Reads ZenQuotes' [{"q": text, "a": author}, …], dropping its rate-limit notices and very long quotes. */
         fun parse(json: String): List<Quote> {

@@ -219,7 +219,8 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
             )
             if (background) Text(
                 if (reset) "The background will follow your theme again."
-                else "Your chosen colour stays the same in every theme. Default restores the theme background.",
+                else if (night) "Only Night uses this colour. Choose Default for pure black."
+                else "System, Light and Dark share this colour. Night has its own background.",
                 color = c.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp),
             ) else if (photo) Text(
                 "Applying a new accent turns off photo matching.",

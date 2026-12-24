@@ -30,3 +30,6 @@
 # Keep the glass code's names readable, so a crash in it is recognised (and glass turned off).
 -keepnames class com.kyant.backdrop.** { *; }
 -keepnames class app.cookies.browser.ui.GlassKt { *; }
+
+# Icon names are launcher component names in the manifest.
+-keep enum app.cookies.browser.ui.CookieIcon { *; }

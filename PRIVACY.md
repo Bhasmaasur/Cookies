@@ -2,7 +2,7 @@
 
 ## What the developer can see
 
-**Cookies 1.25.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
+**Cookies 1.26.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
 
 - **Identity and browsing.** Cookies doesn’t send the developer your name, email address, searches or browsing history. If you sign in to a website, that site can identify you.
 - **App use.** Cookies doesn’t report active user counts, how often you open the app or how long you browse. [GitHub shows download totals for release files](https://docs.github.com/en/rest/releases/releases). One person can download the same file several times without ever opening the app.
@@ -39,7 +39,8 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 | Android System WebView | WebView may use Safe Browsing. If you opt in to sharing usage and diagnostics with Google, [WebView may send usage statistics and crash reports to Google](https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy). |
 | Blocking | Cookies checks requests against local filter lists. Updates to these lists contact GitHub and EasyList. |
 | App updates | Cookies checks GitHub for a stable release while the app is open. Daily checks start on unless you previously saved a different choice. Automatic checks skip private tabs and Tor. Turn them off or check manually in **Settings → About Cookies**. After a failed check, Cookies can retry after an hour. The request excludes browsing cookies and history. Release details and reminder times stay on this device. Only tapping **Update** downloads the APK. In F-Droid builds these checks start off, and Cookies asks before it contacts GitHub. |
-| Home quotes | Quotes start on. Cookies fetches them in batches from ZenQuotes and saves them on your phone. Turn them off in **Customize → Quotes**. |
+| Profile photos | When you visit a supported account page in a regular tab, Cookies can save a thumbnail labelled with your saved email address. For a Google image on a separate host, it may request the displayed public thumbnail from Google without cookies or a referrer. Cookies does not send your email to an avatar directory. Choosing a gallery photo or **Use initials instead** stops syncing that picture. Photos stay out of backups. |
+| Home quotes | Home readings start on. Cookies fetches quotes in batches from ZenQuotes. Sanskrit passages and lessons come with the app. The rotation is saved locally. Turn them off in **Customize → Quotes**. |
 | Downloads and media | Pasting a link and tapping **Find**, loading Grabber previews or starting a download can contact the site and its media hosts. Some requests use existing site cookies. Downloads use a shared manager, including from private tabs. The media engine ships with the app. |
 | Tor | Turning this on starts Tor connections. This app does not provide the full protections of Tor Browser. |
 | Voice input and sharing | Android passes the requested information to your chosen voice or sharing app. |

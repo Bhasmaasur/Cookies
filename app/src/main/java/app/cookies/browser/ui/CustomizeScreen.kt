@@ -99,6 +99,9 @@ fun CustomizeScreen(controller: BrowserController) {
                 )
             }
 
+            SectionLabel("App icon")
+            IconPicker(controller)
+
             SectionLabel("Background photo")
             PhotoRow(controller)
             if (controller.homePhoto != null) {
@@ -127,11 +130,11 @@ fun CustomizeScreen(controller: BrowserController) {
             Spacer(Modifier.height(14.dp))
             SwitchRow("Privacy stats", "What Shields blocked, on the home page", s.showStats, { s.showStats = it }, Icons.Rounded.BarChart)
             SwitchRow(
-                "Quotes", "Show a quote under your greeting",
+                "Quotes", "Rotate quotes, Sanskrit verses and short lessons",
                 s.showQuotes, { s.showQuotes = it; if (it && controller.front?.isPrivate == false) controller.app.quotes.onAppOpened(true) }, Icons.Rounded.FormatQuote,
             )
             Text(
-                "Cookies saves quotes from ZenQuotes on your phone in batches. Built-in quotes are available offline.",
+                "Verses with English meanings and short lessons work offline. Cookies also saves quotes from ZenQuotes on your phone.",
                 style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
             )

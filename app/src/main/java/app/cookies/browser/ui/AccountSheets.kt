@@ -418,7 +418,11 @@ fun AccountSheet(controller: BrowserController, id: String) {
         else AccountAction(Icons.Rounded.Star, "Your main account", "Shown on the home page and offered first", enabled = false) {}
         if (!editing) AccountAction(Icons.Rounded.Edit, "Edit name and address", null) { editing = true }
         AccountAction(Icons.Rounded.PhotoLibrary, if (a.photo != null) "Change picture" else "Choose a picture", null) { controller.pickAccountPhoto(a.id) }
-        if (a.photo != null) AccountAction(Icons.Rounded.AccountCircle, "Use initials instead", null) { controller.accounts.removePhoto(a.id) }
+        if (a.provider != AccountProvider.OTHER && a.signedIn && a.email.isNotBlank()) {
+            AccountAction(Icons.Rounded.AccountCircle, "Sync profile photo",
+                "Open the account page. A matching photo can replace your current one.") { controller.accounts.refreshPicture(a) }
+        }
+        if (a.photo != null || (a.syncPhoto && a.provider != AccountProvider.OTHER)) AccountAction(Icons.Rounded.AccountCircle, "Use initials instead", "Stop syncing this picture") { controller.accounts.removePhoto(a.id) }
         AccountAction(Icons.Rounded.DeleteOutline, "Remove from Cookies", "Doesn't sign you out", tint = c.danger) { confirmRemove = true }
         Spacer(Modifier.height(16.dp))
     }

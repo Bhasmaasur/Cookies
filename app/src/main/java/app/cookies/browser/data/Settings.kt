@@ -191,7 +191,13 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
         set(v) { themeName = v.name }
-    var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
+    // The old shared colour stays available outside Night. Both the startup window and
+    // the live theme read this same selection. Editing Night explicitly has its own slot.
+    private var regularBackground by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
+    private var nightBackground by string("night_background", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
+    var backgroundName: String
+        get() = if (themeMode == ThemeMode.NIGHT) nightBackground else regularBackground
+        set(v) { if (themeMode == ThemeMode.NIGHT) nightBackground = v else regularBackground = v }
     var backgroundTone: BackgroundTone
         get() = BackgroundTone.entries.firstOrNull { it.name == backgroundName } ?: BackgroundTone.DEFAULT
         set(v) { backgroundName = v.name }
@@ -310,6 +316,11 @@ class Settings(context: Context) {
         while (keys.hasNext()) {
             val k = keys.next()
             if (exportable[k]?.set?.invoke(o.opt(k)) == true) n++
+        }
+        // Older partial colour imports apply to the active picker. Full backups before
+        // 1.26 used one shared background, which now belongs to the regular themes.
+        if (!o.has("night_background") && !o.has("theme_mode") && themeMode == ThemeMode.NIGHT) {
+            (o.opt("background_tone") as? String)?.takeIf(ColourCode::validBackground)?.let { nightBackground = it }
         }
         return n
     }

@@ -140,6 +140,9 @@ class CookiesWebViewClient(
         if (tab.webView === view && tab.error == null && url.startsWith("http")) {
             controller.onPageLoaded(tab, url)
             controller.accounts.onPage(tab, view, url)
+            if (settings.blockAnnoyances && PublicInstagram.applies(url) && shields.isOn(UrlUtils.host(url))) {
+                view.evaluateJavascript(PublicInstagram.SCRIPT, null)
+            }
         }
         tab.loading = false
         tab.progress = 1f

@@ -91,6 +91,11 @@ import kotlinx.coroutines.delay
 fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = false, color: Color = Color.Unspecified) {
     val logo = color == Color.Unspecified
     val dark = Cookies.colors.isDark
+    val style = LocalCookieIcon.current
+    if (logo && style != CookieIcon.Classic) {
+        CookieTile(style, size, modifier)
+        return
+    }
     val glowColor = if (logo) Color.White else color
     val glow = if (breathing && !Cookies.reduceMotion) {
         val t = rememberInfiniteTransition(label = "cookie")

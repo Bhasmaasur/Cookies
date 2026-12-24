@@ -68,6 +68,10 @@ fun HomePage(controller: BrowserController) {
     // Your own greeting name, or else your main account's first name.
     val accountName = controller.accounts.store.main?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
     val private = controller.current?.isPrivate == true
+    val showReading = st.showQuotes && !private && controller.front?.isPrivate == false && !controller.safety.locked && controller.resumed
+    androidx.compose.runtime.LaunchedEffect(showReading) {
+        if (showReading) controller.app.quotes.showIfPending(true)
+    }
     val who = if (private) "" else st.greetingName.trim().ifBlank { accountName }
     val hello = if (private) "Private tab" else greeting() + if (who.isNotBlank()) ", $who" else ""
     val sh = controller.shields
@@ -176,15 +180,21 @@ fun HomeContent(
                 if (q != null) {
                     Column(Modifier.widthIn(max = 480.dp).padding(top = 10.dp, start = 8.dp, end = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "\u201c${q.text}\u201d",
-                            fontFamily = SerifFamily, fontStyle = FontStyle.Italic,
+                            if (q.meaning != null || q.lesson) q.text else "“${q.text}”",
+                            fontFamily = if (q.lesson) null else SerifFamily,
+                            fontStyle = if (q.meaning != null || q.lesson) FontStyle.Normal else FontStyle.Italic,
                             style = MaterialTheme.typography.bodyLarge.copy(shadow = if (onPhoto) TextShadow else null),
                             color = if (onPhoto) Color.White.copy(alpha = 0.92f) else c.textSecondary,
-                            textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
                         )
+                        q.meaning?.let { meaning ->
+                            Spacer(Modifier.height(8.dp))
+                            Text(meaning, style = MaterialTheme.typography.bodyMedium.copy(shadow = if (onPhoto) TextShadow else null),
+                                textAlign = TextAlign.Center, color = if (onPhoto) Color.White else c.textSecondary)
+                        }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "\u2014 ${q.author}",
+                            if (q.lesson) q.author else "— ${q.author}", textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelMedium.copy(shadow = if (onPhoto) TextShadow else null),
                             color = if (onPhoto) Color.White.copy(alpha = 0.8f) else c.textTertiary,
                         )

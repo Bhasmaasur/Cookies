@@ -124,6 +124,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
     /** A page finished in [tab], or a site changed its address by itself. */
     fun onPage(tab: BrowserTab, view: WebView, url: String) {
         if (tab.isPrivate || !url.startsWith("https://")) return
+        schedulePicture(tab, view, url)
         val now = SystemClock.uptimeMillis()
         AccountProvider.signInPageOf(url)?.let { p ->
             val w = watches[tab.id]
@@ -166,7 +167,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
             controller.showMessage("Signed in to ${p.label}" + if (a.email.isNotBlank()) " as ${a.email}" else "")
             // Done with it: back to where you were, once its page has shown that it worked.
             controller.windows.firstOrNull { it.id == tabId }?.let { win ->
-                controller.mainHandler.postDelayed({ controller.closeTab(win, byPage = true) }, 900)
+                controller.mainHandler.postDelayed({ controller.closeTab(win, byPage = true) }, 1700)
             }
             return
         }
@@ -188,6 +189,65 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
 
     // ---------------------------------------------------------------- pictures
 
+    private val syncing = mutableSetOf<String>()
+    private val refreshed = mutableMapOf<String, Long>()
+
+    private fun schedulePicture(tab: BrowserTab, view: WebView, url: String) {
+        val p = ProfilePicture.provider(url) ?: return
+        if (tab.isPrivate || store.items.none { it.provider == p && it.syncPhoto }) return
+        fun current() = tab.webView === view && controller.front === tab && !controller.safety.locked &&
+            tab.error == null && view.url == url && !tab.isPrivate
+        // Some providers render the account button after the document is loaded.
+        for (delay in listOf(300L, 1200L, 3100L)) controller.mainHandler.postDelayed({
+            if (current() && store.items.any { ProfilePicture.matches(it, p, it.email) && due(it.id) }) {
+                view.evaluateJavascript(ProfilePicture.SCRIPT) { raw ->
+                    if (!current() || raw == null || raw.length > 67000) return@evaluateJavascript
+                    val result = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return@evaluateJavascript
+                    val address = result.optString("email")
+                    val account = store.find(p, address) ?: return@evaluateJavascript
+                    if (ProfilePicture.matches(account, p, address) && due(account.id))
+                        saveFromProvider(account, result.optString("picture"))
+                }
+            }
+        }, delay)
+    }
+
+    private fun due(id: String): Boolean = id !in syncing &&
+        (refreshed[id]?.let { SystemClock.elapsedRealtime() - it >= 6 * 60 * 60_000L } ?: true)
+
+    private fun saveFromProvider(a: Account, src: String) {
+        if (!syncing.add(a.id)) return
+        val app = controller.app
+        app.appScope.launch {
+            try {
+                val item = withContext(Dispatchers.IO) {
+                    val bmp = ProfilePicture.decode(a.provider, src, app.http) ?: return@withContext null
+                    val file = File(app.filesDir, "avatar_" + java.util.UUID.randomUUID() + ".jpg")
+                    runCatching {
+                        file.outputStream().use { check(bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)) }
+                        file to bmp.asImageBitmap()
+                    }.onFailure { file.delete() }.getOrNull()
+                } ?: return@launch
+                val latest = store.get(a.id)
+                if (latest == null || !ProfilePicture.matches(latest, a.provider, a.email) || latest.photo != a.photo) {
+                    item.first.delete()
+                    return@launch
+                }
+                store.update(latest.copy(photo = item.first.name))
+                photos[a.id] = item.second
+                refreshed[a.id] = SystemClock.elapsedRealtime()
+                a.photo?.let { File(app.filesDir, it).delete() }
+            } finally { syncing.remove(a.id) }
+        }
+    }
+
+    fun refreshPicture(a: Account) {
+        refreshed.remove(a.id)
+        store.update(a.copy(syncPhoto = true))
+        manage(a)
+        controller.showMessage("Looking for a profile photo labelled with your email")
+    }
+
     val photos = mutableStateMapOf<String, ImageBitmap>()
     /** Picture files already asked for (loaded, loading, or unreadable): each is read once. */
     private val asked = HashSet<String>()
@@ -201,7 +261,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
             val bmp = withContext(Dispatchers.IO) {
                 runCatching { BitmapFactory.decodeFile(File(controller.app.filesDir, name).absolutePath)?.asImageBitmap() }.getOrNull()
             }
-            if (bmp != null) photos[a.id] = bmp
+            if (bmp != null && store.get(a.id)?.photo == name) photos[a.id] = bmp
         }
         return null
     }
@@ -227,7 +287,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
                 }.getOrNull()
             }
             if (ok == null) { controller.showMessage("Couldn't use that picture"); return@launch }
-            store.get(id)?.let { store.update(it.copy(photo = ok.first)) }
+            store.get(id)?.let { store.update(it.copy(photo = ok.first, syncPhoto = false)) }
             photos[id] = ok.second
         }
     }
@@ -236,7 +296,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
         val a = store.get(id) ?: return
         a.photo?.let { File(controller.app.filesDir, it).delete() }
         photos.remove(id)
-        store.update(a.copy(photo = null))
+        store.update(a.copy(photo = null, syncPhoto = false))
     }
 
     companion object {

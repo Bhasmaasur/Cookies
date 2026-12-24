@@ -2,6 +2,12 @@
 
 ## 1.26.0
 
+- Choose Classic, Christmas, New Year, Orbit or Matcha in **Customize → App icon**. The launcher and the browser use the same design.
+- Home rotates Sanskrit passages with English meanings, short lessons and quotes. The new readings are bundled for offline use.
+- Night starts black even if System has a custom background. You can set a separate Night background.
+- Accounts can pick up a matching profile picture on supported provider pages. Choose **Sync profile photo** to retry, or use initials or your own picture.
+- Shields can hide the floating sign-up banner on public Instagram posts and profiles. Instagram still controls what needs a login.
+
 - Cookies is now licensed under the GNU GPL, version 3. The license texts of bundled components are included.
 - Builds made for F-Droid ask before checking GitHub for updates, and daily checks start off there. The version from GitHub works as before.
 - The bundled yt-dlp can be built from source with `tools/build-ytdlp.sh`.

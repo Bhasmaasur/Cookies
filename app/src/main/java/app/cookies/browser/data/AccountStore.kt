@@ -27,6 +27,7 @@ data class Account(
     val signedIn: Boolean = false,
     val addedAt: Long = System.currentTimeMillis(),
     val signedInAt: Long = 0L,
+    val syncPhoto: Boolean = photo == null,
 ) {
     /** What it's called on screen: the name if there is one, else the address, else the service. */
     val title: String get() = name.ifBlank { email.ifBlank { "${provider.label} account" } }
@@ -199,7 +200,7 @@ class AccountStore(private val file: File) {
                 list.forEach { a ->
                     put(JSONObject().put("id", a.id).put("provider", a.provider.name).put("email", a.email).put("name", a.name)
                         .put("webmail", a.webmail ?: "").put("photo", a.photo ?: "").put("color", a.color)
-                        .put("signedIn", a.signedIn).put("addedAt", a.addedAt).put("signedInAt", a.signedInAt))
+                        .put("syncPhoto", a.syncPhoto).put("signedIn", a.signedIn).put("addedAt", a.addedAt).put("signedInAt", a.signedInAt))
                 }
             }).toString()
 
@@ -213,6 +214,7 @@ class AccountStore(private val file: File) {
                     id = a.optString("id").ifEmpty { UUID.randomUUID().toString() }, provider = p,
                     email = a.optString("email"), name = a.optString("name"), webmail = a.optString("webmail").ifBlank { null },
                     photo = a.optString("photo").ifBlank { null }, color = a.optInt("color").coerceIn(0, COLORS.size - 1),
+                    syncPhoto = a.optBoolean("syncPhoto", a.optString("photo").isBlank()),
                     signedIn = a.optBoolean("signedIn"), addedAt = a.optLong("addedAt"), signedInAt = a.optLong("signedInAt"),
                 )
             }

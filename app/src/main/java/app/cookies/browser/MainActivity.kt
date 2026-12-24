@@ -2,6 +2,10 @@ package app.cookies.browser
 
 import android.content.Intent
 import android.os.Bundle
+import app.cookies.browser.ui.CookieIcon
+import app.cookies.browser.ui.LocalCookieIcon
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -17,6 +21,19 @@ import androidx.compose.ui.graphics.toArgb
 import app.cookies.browser.ui.theme.Cookies
 
 class MainActivity : ComponentActivity() {
+    private val appIcon by lazy { mutableStateOf(CookieIcon.active(this)) }
+
+    internal fun chooseIcon(style: CookieIcon) {
+        if (style == appIcon.value) return
+        if (runCatching { style.activate(this) }.isFailure) {
+            controller.showMessage("Couldn’t change the icon on this phone")
+            return
+        }
+        appIcon.value = style
+        showIconInRecents()
+        controller.showMessage("Icon changed. Your launcher may take a moment to refresh.")
+    }
+
     private lateinit var controller: BrowserController
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,7 +68,12 @@ class MainActivity : ComponentActivity() {
             canvas.drawColor(black)
             // The cookie is 44 of its drawing's 108 across: drawn to take 70% of the picture.
             val half = (px * 0.70f * 108f / 44f / 2f).toInt()
-            getDrawable(R.drawable.cookies_icon_fg)!!.apply { setBounds(px / 2 - half, px / 2 - half, px / 2 + half, px / 2 + half); draw(canvas) }
+            val style = appIcon.value
+            if (style == CookieIcon.Classic) {
+                getDrawable(R.drawable.cookies_icon_fg)!!.apply { setBounds(px / 2 - half, px / 2 - half, px / 2 + half, px / 2 + half); draw(canvas) }
+            } else {
+                getDrawable(style.art)!!.apply { setBounds(0, 0, px, px); draw(canvas) }
+            }
             // The newer builder only takes a resource, which is what those Recents screens fail to load.
             @Suppress("DEPRECATION")
             setTaskDescription(android.app.ActivityManager.TaskDescription(getString(R.string.app_name), icon, black))
@@ -91,7 +113,9 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(background) {
                     window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb()))
                 }
-                CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                CompositionLocalProvider(LocalCookieIcon provides appIcon.value) {
+                    CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                }
             }
         }
         // Once the first screen is up and the app is idle, warm the web engine for the first page.
