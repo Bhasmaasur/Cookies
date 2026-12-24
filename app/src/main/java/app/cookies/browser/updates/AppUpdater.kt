@@ -68,7 +68,32 @@ internal class AppUpdater(private val app: CookiesApp) {
         }
     }
 
-    fun checkForUpdate(automatic: Boolean = false) {
+    private class Limited(val retryAt: Long) : IOException()
+
+    private fun respectLimit(response: Response) {
+        if (response.code != 403 && response.code != 429) return
+        val now = System.currentTimeMillis()
+        val seconds = response.header("Retry-After")?.toLongOrNull()
+            ?: response.header("X-RateLimit-Reset")?.toLongOrNull()?.let { it - now / 1000 }
+            ?: 3600L
+        throw Limited(now + seconds.coerceIn(60L, 86400L) * 1000)
+    }
+
+    /** Only read the public tag redirect. No page body, cookies or third-party push service. */
+    private suspend fun latestTag(): String? {
+        val req = Request.Builder().url(UpdatePolicy.LATEST_PAGE).head()
+            .header("User-Agent", "Cookies-Android").header("Cache-Control", "no-cache").build()
+        val active = client.newCall(req)
+        call = active
+        currentCoroutineContext().ensureActive()
+        active.timeout().timeout(12, TimeUnit.SECONDS)
+        return active.execute().use { response ->
+            respectLimit(response)
+            if (response.isRedirect) UpdatePolicy.releaseHint(response.header("Location")) else null
+        }
+    }
+
+    fun checkForUpdate(automatic: Boolean = false, foregroundAt: Long = 0L) {
         if (task?.isCompleted == false || state is UpdateState.Verified) return
         if (!BuildConfig.DEBUG && app.packageName != "io.github.bhasmaasur.cookies.browser") {
             state = UpdateState.Problem("This build uses a different app ID.")
@@ -76,20 +101,29 @@ internal class AppUpdater(private val app: CookiesApp) {
         }
         val now = System.currentTimeMillis()
         if (automatic && (!settings.checkAppUpdates || settings.useTor || BuildConfig.DEBUG ||
-                UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, now) > 0)) return
+                UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, now, foregroundAt, settings.appCheckRetryAfter) > 0)) return
         if (BuildConfig.DEBUG) {
             state = UpdateState.Problem("App updates are available only in the signed release of Cookies.")
             return
         }
+        val pending = state as? UpdateState.Available
         settings.lastAppAttempt = now
         state = UpdateState.Checking
         task = app.appScope.launch {
             try {
                 val release = withContext(Dispatchers.IO) {
+                    // Only a complete verified release response can trigger a new offer.
+                    // Fall back to the API if GitHub does not provide a recognised redirect.
+                    if (automatic) {
+                        val tag = try { latestTag() } catch (e: Limited) { throw e } catch (_: IOException) { null }
+                        currentCoroutineContext().ensureActive()
+                        if (tag == BuildConfig.VERSION_NAME) return@withContext null
+                        if (pending != null && pending.release.version == tag) return@withContext pending.release
+                    }
                     request(UpdatePolicy.LATEST, metadata = true).use { response ->
+                        respectLimit(response)
                         when (response.code) {
                             404 -> throw IOException("No public release yet.")
-                            403, 429 -> throw IOException("Please wait before checking again.")
                         }
                         check(response.code == 200)
                         val max = 512L * 1024
@@ -98,24 +132,26 @@ internal class AppUpdater(private val app: CookiesApp) {
                         Release.parse(String(bytes, Charsets.UTF_8), BuildConfig.VERSION_NAME)
                     }
                 }
+                settings.appCheckRetryAfter = 0L
                 settings.cachedUpdate = release?.cache().orEmpty()
                 settings.lastAppCheck = System.currentTimeMillis()
                 state = if (release == null) UpdateState.Current else UpdateState.Available(release)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val detail = when (e.message) {
+                if (e is Limited) settings.appCheckRetryAfter = e.retryAt
+                val detail = if (e is Limited) "GitHub is busy. Please try again later." else when (e.message) {
                     "No public release yet." -> "No public release is available yet. Try again later."
-                    "Please wait before checking again." -> "GitHub is busy. Try again in an hour."
                     else -> "Couldn’t check for a verified release. Check your connection and try again."
                 }
-                state = UpdateState.Problem(detail)
+                state = if (automatic && pending != null) pending else UpdateState.Problem(detail)
             } finally { call = null }
         }
     }
 
     private suspend fun request(url: String, metadata: Boolean): Response {
         var next = Request.Builder().url(url).header("User-Agent", "Cookies-Android")
+            .apply { if (metadata) header("Cache-Control", "no-cache") }
             .header("Accept", if (metadata) "application/vnd.github+json" else "application/octet-stream")
             .build()
         repeat(4) {

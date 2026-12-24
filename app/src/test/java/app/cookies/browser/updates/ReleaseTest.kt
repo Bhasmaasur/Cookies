@@ -39,17 +39,30 @@ class ReleaseTest {
         assertNull(Release.restore("not JSON", "1.21.0"))
     }
 
-    @Test fun checksWaitADayAfterSuccessAndBackOffAfterNetworkFailure() {
+    @Test fun onReturnAndDuringBrowsingCheckPromptly() {
         val now = 2_000_000_000_000L
-        val hour = 3_600_000L
-        val day = hour * 24
         assertEquals(0L, UpdateTiming.untilCheck(0L, 0L, now))
-        assertEquals(day, UpdateTiming.untilCheck(now, now, now))
-        assertEquals(1L, UpdateTiming.untilCheck(now, now, now + day - 1))
-        assertEquals(0L, UpdateTiming.untilCheck(now, now, now + day))
-        assertEquals(hour, UpdateTiming.untilCheck(now - day, now, now))
-        assertEquals(0L, UpdateTiming.untilCheck(now - day, now, now + hour))
-        assertEquals(0L, UpdateTiming.untilCheck(now + day, now + day, now))
+        assertEquals(60_000L, UpdateTiming.untilCheck(now, now, now))
+        assertEquals(1L, UpdateTiming.untilCheck(now, now, now + 59_999))
+        assertEquals(0L, UpdateTiming.untilCheck(now, now, now + 60_000))
+        assertEquals(0L, UpdateTiming.untilCheck(now, now, now + 15_000, now + 15_000))
+        assertEquals(8_000L, UpdateTiming.untilCheck(now, now, now + 2_000, now + 2_000))
+        assertEquals(0L, UpdateTiming.untilCheck(now + 1, now + 1, now))
+    }
+
+    @Test fun failuresAndLimitsApplyEvenOnResume() {
+        val now = 2_000_000_000_000L
+        assertEquals(40_000L, UpdateTiming.untilCheck(now - 1, now, now + 20_000, now + 20_000))
+        assertEquals(0L, UpdateTiming.untilCheck(now - 1, now, now + 60_000))
+        assertEquals(90_000L, UpdateTiming.untilCheck(0, now, now + 10_000, now + 10_000, now + 100_000))
+    }
+
+    @Test fun onlyRecogniseTheOfficialStableTagForFastChecks() {
+        val url = "https://github.com/Bhasmaasur/Cookies/releases/tag/v1.27.0"
+        assertEquals("1.27.0", UpdatePolicy.releaseHint(url))
+        assertNull(UpdatePolicy.releaseHint(url + "-beta"))
+        assertNull(UpdatePolicy.releaseHint(url.replace("Cookies", "AnotherApp")))
+        assertNull(UpdatePolicy.releaseHint(null))
     }
 
     @Test fun laterOnlyDelaysTheSameVersionForOneDay() {

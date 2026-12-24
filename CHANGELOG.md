@@ -1,5 +1,12 @@
 # Cookies changelog
 
+## 1.27.0
+
+- Grabber groups repeated links and identical image previews. Search by name, format, quality or site. Sort results, review selected items and preview versions. **Select best** chooses one recommended version per visible result. Downloading remains a separate step.
+- The GitHub build checks for stable updates when you open or return to Cookies and about every minute during normal browsing. The prompt waits for a clear screen. Automatic checks skip private tabs and Tor.
+- Nine new app icons bring the total to 14. Try Holi, Diwali, Glacier, Lava, Sakura, Pirate, Ghost, Honey or Neon in **Customize → App icon**.
+- A shorter About page keeps credits under **Licences**. Downloads now shows only controls and their hints.
+
 ## 1.26.0
 
 - Choose Classic, Christmas, New Year, Orbit or Matcha in **Customize → App icon**. The launcher and the browser use the same design.

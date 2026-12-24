@@ -44,7 +44,7 @@ internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean 
         UpdateState.Checking -> "Checking…"
         else -> null
     }
-    // Only in F-Droid builds: a yes turns on daily checks, or allows the one check that was tapped.
+    // Only in F-Droid builds: a yes turns on automatic checks, or allows the one check that was tapped.
     var consentFor by remember { mutableStateOf<(() -> Unit)?>(null) }
     val started = status is UpdateState.Downloading || status is UpdateState.Checking || status is UpdateState.Verified
     fun withConsent(action: () -> Unit) {
@@ -57,8 +57,8 @@ internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean 
         }
     }
     SwitchRow(
-        "Check daily for app updates",
-        "Check GitHub for a new version and show a pop-up. Skips private tabs and Tor. Only downloads when you tap Update.",
+        "Automatic update alerts",
+        "Checks GitHub on open and every minute while browsing. Skips private tabs and Tor.",
         settings.checkAppUpdates,
         { on -> if (on) withConsent { settings.checkAppUpdates = true } else settings.checkAppUpdates = false },
         enabled = !BuildConfig.DEBUG,
@@ -101,14 +101,7 @@ internal fun AppUpdateDialog(controller: BrowserController) {
     val canCheck = automatic && !BuildConfig.DEBUG && !busy && status !is UpdateState.Verified &&
         !controller.updateDialogOpen
 
-    // The timer only exists while normal browsing is in front. Unlocking or leaving a private
-    // tab starts it again, including when a page was restored instead of showing the home page.
-    LaunchedEffect(canCheck, settings.lastAppCheck, settings.lastAppAttempt) {
-        if (!canCheck) return@LaunchedEffect
-        delay(UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, System.currentTimeMillis()))
-        if (controller.resumed && controller.front?.isPrivate == false && !controller.safety.locked &&
-            !controller.inPip && !controller.updateDialogOpen) updater.checkForUpdate(automatic = true)
-    }
+    val foregroundAt = remember(automatic) { System.currentTimeMillis() }
 
     val version = when (status) {
         is UpdateState.Available -> status.release.version
@@ -127,8 +120,19 @@ internal fun AppUpdateDialog(controller: BrowserController) {
     LaunchedEffect(version, unobstructed, deferred, deferredAt) {
         if (version == null || !unobstructed) return@LaunchedEffect
         delay(UpdateTiming.untilReminder(version, deferred, deferredAt, System.currentTimeMillis()))
-        delay(650L) // Let the screen settle before placing a button under a finger.
+        delay(350L) // Let the screen settle before placing a button under a finger.
         showPrompt = true
+    }
+    // A foreground transition starts a new check. Do not replace an offer underneath a tap.
+    val poll = canCheck && !showPrompt
+    LaunchedEffect(poll, foregroundAt, settings.lastAppCheck, settings.lastAppAttempt, settings.appCheckRetryAfter) {
+        if (!poll) return@LaunchedEffect
+        delay(UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, System.currentTimeMillis(),
+            foregroundAt, settings.appCheckRetryAfter))
+        if (controller.resumed && controller.front?.isPrivate == false && !controller.safety.locked &&
+            !controller.inPip && !controller.updateDialogOpen && !showPrompt) {
+            updater.checkForUpdate(automatic = true, foregroundAt = foregroundAt)
+        }
     }
     if (!controller.updateDialogOpen && !showPrompt) return
 

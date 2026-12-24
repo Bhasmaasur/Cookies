@@ -8,7 +8,7 @@ import java.util.Locale
  * formats (srcset, <picture>, a CDN's ?w=… and ?format=…), the same video as MP4 and WebM or in 360p
  * and 1080p, a stream's master playlist and the playlist of each quality. [variants] are best first.
  */
-data class GrabGroup(val key: String, val kind: GrabKind, val variants: List<GrabItem>) {
+data class GrabGroup(val key: String, val kind: GrabKind, val variants: List<GrabItem>, val sources: List<String> = variants.map { it.url }) {
     val best: GrabItem get() = variants.first()
     val count: Int get() = variants.size
 
@@ -26,6 +26,7 @@ object GrabGroups {
         items: List<GrabItem>,
         sizes: Map<String, Long> = emptyMap(),
         dims: Map<String, Pair<Int, Int>> = emptyMap(),
+        imageDigests: Map<String, String> = emptyMap(),
     ): List<GrabGroup> {
         // Union of two ways to know copies belong together: the page said so (the same <video> or
         // <picture>), or their addresses are the same once sizes, formats and qualities are taken out.
@@ -34,9 +35,13 @@ object GrabGroups {
         fun join(a: Int, b: Int) { val ra = find(a); val rb = find(b); if (ra != rb) parent[maxOf(ra, rb)] = minOf(ra, rb) }
         val byKey = HashMap<String, Int>()
         val byElement = HashMap<String, Int>()
+        val byDigest = HashMap<String, Int>()
         items.forEachIndexed { i, item ->
             val k = sectionOf(item.kind) + ":" + keyOf(item)
             byKey[k]?.let { join(it, i) } ?: run { byKey[k] = i }
+            if (item.kind == GrabKind.IMAGE) imageDigests[item.url]?.let { digest ->
+                byDigest[digest]?.let { join(it, i) } ?: run { byDigest[digest] = i }
+            }
             if (item.group.isNotEmpty()) {
                 val g = sectionOf(item.kind) + ":" + item.group
                 byElement[g]?.let { join(it, i) } ?: run { byElement[g] = i }
@@ -46,9 +51,17 @@ object GrabGroups {
         items.forEachIndexed { i, item -> members.getOrPut(find(i)) { ArrayList() }.add(item) }
         val order = bestFirst(sizes, dims)
         return members.values.map { list ->
-            val sorted = if (list.size == 1) list else list.map { it to order(it) }.sortedWith(compareBy<Pair<GrabItem, Score>> { it.second }).map { it.first }
+            val distinct = LinkedHashMap<String, GrabItem>()
+            if (list.size > 1) for (item in list) {
+                val id = imageDigests[item.url]?.let { "bytes:" + it } ?: GrabIdentity.copyKey(item)
+                val prior = distinct[id]
+                distinct[id] = if (prior == null) item else GrabIdentity.preferred(prior, item)
+            }
+            val sorted = if (list.size == 1) list else distinct.values.map { it to order(it) }
+                .sortedWith(compareBy<Pair<GrabItem, Score>> { it.second }).map { it.first }
             val kind = sorted.first().kind
-            GrabGroup(sectionOf(kind) + ":" + keyOf(sorted.first()), kind, sorted)
+            // Ranking changes as metadata arrives. The identity must never depend on rank.
+            GrabGroup(sectionOf(kind) + ":" + list.minOf { keyOf(it) }, kind, sorted, list.map { it.url })
         }
     }
 
@@ -74,14 +87,6 @@ object GrabGroups {
         return k
     }
 
-    /** Query parameters that say which thing it is (kept); every other one is a size, format, quality or signature. */
-    private val identity = setOf(
-        "id", "v", "vid", "video", "video_id", "videoid", "file", "fileid", "f", "src", "url", "u", "path", "key", "hash",
-        "item", "media", "mid", "cid", "pid", "photo", "photoid", "img", "image", "imageid", "track", "episode", "doc", "docid",
-    )
-    /** …except these, which are always about the size or format, whatever they're called on that site. */
-    private val transform = setOf("f", "v") // "f" is a format on many image CDNs, "v" a version: only identity for media
-
     private val cloudinaryParam = "(?:w|h|c|f|q|g|x|y|z|e|r|a|o|b|t|l|dpr|ar|fl|bo|co)_[a-z0-9.:-]+"
     private val cloudinary = Regex("^$cloudinaryParam(?:,$cloudinaryParam)*$")
     /** Widths image sites put at the end of a name ("hero-1600", "card_800w"). */
@@ -95,16 +100,14 @@ object GrabGroups {
     /** The address with everything that differs between copies of one thing taken out. */
     fun familyKey(item: GrabItem): String {
         val uri = runCatching { URI(item.url) }.getOrNull() ?: return item.url.substringBefore('#')
-        val host = (uri.host ?: "").lowercase(Locale.ROOT).removePrefix("www.")
-        var path = uri.rawPath ?: ""
-        if (item.kind == GrabKind.FILE) return host + path + (uri.rawQuery?.let { "?$it" } ?: "")
-        val media = item.kind != GrabKind.IMAGE
-        val keep = (uri.rawQuery ?: "").split('&').mapNotNull { p ->
-            val name = p.substringBefore('=').lowercase(Locale.ROOT)
-            if (name.isEmpty() || name !in identity || (!media && name in transform)) null else p
-        }.sorted()
-        path = if (media) mediaPath(path, item.kind == GrabKind.STREAM) else imagePath(path)
-        return host + path + if (keep.isEmpty()) "" else "?" + keep.joinToString("&")
+        val host = GrabIdentity.host(uri)
+        val path = uri.rawPath.orEmpty()
+        val family = when (item.kind) {
+            GrabKind.FILE -> path
+            GrabKind.IMAGE -> imagePath(path)
+            else -> mediaPath(path, item.kind == GrabKind.STREAM)
+        }
+        return host + family + GrabIdentity.query(uri, item.kind, true)
     }
 
     private fun imagePath(raw: String): String {
@@ -154,10 +157,11 @@ object GrabGroups {
             val dir = "/" + segs.dropLast(1).joinToString("/")
             return if (genericPlaylist.matches(name)) "$dir/*.stream" else "$dir/$name.stream"
         }
-        val name = segs.last().lowercase(Locale.ROOT)
+        var name = segs.last().lowercase(Locale.ROOT)
             .replace(Regex("\\.(mp4|m4v|webm|mkv|mov|3gp|ogv|mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$"), "")
-            .replace(Regex("[-_.](($heights)p?|$qualityWord|\\d{3,5}k)$"), "")
-            .replace(Regex("[-_.](($heights)p?|$qualityWord|\\d{3,5}k)$"), "")
+        repeat(4) {
+            name = name.replace(Regex("""[-_.](?:($heights)p?(?:30|60)?|$qualityWord|[0-9]{2,5}k(?:bps)?|[0-9]{2,5}x[0-9]{2,5}|h26[45]|avc|hevc|vp9|av1|[0-9]{2}fps)$"""), "")
+        }
         return "/" + (segs.dropLast(1) + name).joinToString("/")
     }
 
@@ -165,10 +169,33 @@ object GrabGroups {
 
     /** How tall a video copy says it is ("720p", "_1080.", "/480/"), or 0. */
     fun heightOf(url: String): Int {
-        val path = url.substringBefore('?').lowercase(Locale.ROOT)
-        val m = Regex("(?:^|[/_.\\-x])($heights)p?(?=$|[/_.\\-])").findAll(path).lastOrNull() ?: return 0
-        return m.groupValues[1].toInt()
+        val lower = url.lowercase(Locale.ROOT)
+        val query = Regex("""[?&](?:height|h|quality|res|resolution|size)=(?:[0-9]{2,5}x)?([0-9]{2,4})p?(?:&|#|$)""")
+            .find(lower)?.groupValues?.get(1)?.toIntOrNull()
+        if (query != null && query in 90..8640) return query
+        val path = lower.substringBefore('?')
+        Regex("""(?:^|[/_.-])([0-9]{3,5})x([0-9]{2,4})(?=$|[/_.-])""").find(path)?.let { return it.groupValues[2].toInt() }
+        val m = Regex("""(?:^|[/_.-])($heights)p?(?:30|60)?(?=$|[/_.-])""").findAll(path).lastOrNull()
+        if (m != null) return m.groupValues[1].toInt()
+        val word = Regex("""(?:[?&]quality=|^|[/_.-])(4k|uhd|2k|fhd|hd|sd)(?=$|[/_.&-])""").find(lower)?.groupValues?.get(1)
+        return when (word) { "4k", "uhd" -> 2160; "2k" -> 1440; "fhd" -> 1080; "hd" -> 720; "sd" -> 480; else -> 0 }
     }
+
+    fun bitrateOf(url: String): Int {
+        val lower = url.lowercase(Locale.ROOT)
+        val kb = Regex("""(?:[/_.-])([0-9]{2,5})k(?:bps)?(?=[/_.-]|$)""").find(lower)?.groupValues?.get(1)?.toIntOrNull()
+        if (kb != null) return kb
+        val rate = Regex("""[?&](?:br|bitrate)=([0-9]{2,9})(?:k|kbps)?(?:&|$)""").find(lower)?.groupValues?.get(1)?.toIntOrNull() ?: return 0
+        return if (rate > 50_000) rate / 1000 else rate
+    }
+
+    fun resolution(item: GrabItem) = when (item.kind) {
+        GrabKind.VIDEO, GrabKind.STREAM -> item.height.takeIf { it > 0 } ?: heightOf(item.url)
+        GrabKind.IMAGE -> maxOf(item.width, item.height).takeIf { it > 0 } ?: widthHint(item.url)
+        else -> 0
+    }
+    fun master(item: GrabItem) = item.kind == GrabKind.STREAM &&
+        Regex("""(?:^|/)(?:master|playlist|manifest)(?:[._-]|$)""", RegexOption.IGNORE_CASE).containsMatchIn(item.url.substringBefore('?'))
 
     /** The width an image address asks for (w=800, -800x600, =s1600, 800px-, _1600w), or 0. */
     fun widthHint(url: String): Int {
@@ -212,17 +239,15 @@ object GrabGroups {
         fun pixels(i: GrabItem): Long {
             if (i.width > 0 && i.height > 0) return i.width.toLong() * i.height
             dims[i.url]?.let { return it.first.toLong() * it.second }
-            val w = widthHint(i.url)
+            val w = i.width.takeIf { it > 0 } ?: widthHint(i.url)
             if (w > 0) return w.toLong() * w * 9 / 16
             return if (isPlain(i)) PLAIN_PIXELS else 0
         }
-        fun height(i: GrabItem) = heightOf(i.url).takeIf { it > 0 } ?: i.height
-        fun master(i: GrabItem) = Regex("master|playlist|manifest").containsMatchIn(i.url.lowercase(Locale.ROOT))
         return { it ->
             Score(
-                notMaster = if (it.kind == GrabKind.STREAM && master(it)) 0 else 1,
-                size = if (it.kind == GrabKind.IMAGE) pixels(it) else height(it).toLong(),
-                bytes = sizes[it.url]?.takeIf { s -> s > 0 } ?: 0L,
+                notMaster = if (master(it)) 0 else 1,
+                size = if (it.kind == GrabKind.IMAGE) pixels(it) else resolution(it).toLong() * 100_000L + bitrateOf(it.url).coerceAtMost(99_999),
+                bytes = sizes[it.url]?.takeIf { s -> s > 0 } ?: it.sizeHint.coerceAtLeast(0),
                 format = formatRank(it),
                 network = if (it.fromNetwork) 1 else 0,
             )
@@ -244,10 +269,11 @@ object GrabGroups {
             else -> null
         }
         val size = when (item.kind) {
-            GrabKind.IMAGE -> (if (item.width > 0) item.width to item.height else dims)?.let { "${it.first}×${it.second}" }
-                ?: widthHint(item.url).takeIf { it > 0 }?.let { "$it px wide" }
+            GrabKind.IMAGE -> (if (item.width > 0 && item.height > 0) item.width to item.height else dims)?.let { "${it.first}×${it.second}" }
+                ?: resolution(item).takeIf { it > 0 }?.let { "$it px wide" }
             GrabKind.STREAM -> if (isMaster) "Every quality" else heightOf(item.url).takeIf { it > 0 }?.let { "${it}p" }
-            else -> (heightOf(item.url).takeIf { it > 0 } ?: item.height.takeIf { it > 0 })?.let { "${it}p" }
+            GrabKind.AUDIO -> bitrateOf(item.url).takeIf { it > 0 }?.let { "$it kbps" }
+            else -> resolution(item).takeIf { it > 0 }?.let { "${it}p" }
         }
         return listOfNotNull(size, fmt).joinToString(" · ").ifEmpty { "Copy" }
     }
@@ -255,7 +281,7 @@ object GrabGroups {
     /** "3 sizes", "2 formats", "4 qualities": what the badge on a grouped thing says. */
     fun countLabel(group: GrabGroup): String = when (group.kind) {
         GrabKind.IMAGE -> "${group.count} sizes"
-        GrabKind.STREAM -> "${group.count} qualities"
+        GrabKind.STREAM, GrabKind.VIDEO -> "${group.count} qualities"
         else -> "${group.count} formats"
     }
 }

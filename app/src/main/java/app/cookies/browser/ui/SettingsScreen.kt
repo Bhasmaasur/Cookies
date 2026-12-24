@@ -189,11 +189,6 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
                     SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
                     SwitchRow("Confirm before downloading", "Lets you rename a file before it starts", s.askBeforeDownload, { s.askBeforeDownload = it }, Icons.Rounded.TaskAlt)
-                    Text(
-                        "Download engine · yt-dlp ${remember(controller) { controller.app.site.version() }}\nIncluded with signed Cookies updates.",
-                        style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-                    )
                 }
                 Screen.LIBRARY_SETTINGS -> {
                     SectionLabel("Library")
@@ -220,7 +215,11 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Text("Cookies", style = MaterialTheme.typography.titleMedium, color = c.text)
-                            Text("Version ${app.cookies.browser.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                            Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        TextButton(onClick = tapped { dialog = "licences" }) {
+                            Text("Licences", color = c.accentStrong)
                         }
                     }
                     AppUpdateSettings(controller)
@@ -231,20 +230,6 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                             runCatching { context.startActivity(Intent(AndroidSettings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
-                        CookieMark(22.dp)
-                        Spacer(Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                "History stays on this phone unless you export it. Sites and enabled services receive network requests. " +
-                                    "App update checks contact GitHub without your browsing cookies. " +
-                                    "Cookies is free software under the GNU GPL, version 3, with no warranty. " +
-                                    "Ad and tracker blocking uses EasyList and EasyPrivacy (CC BY-SA 3.0), uBlock filters and HaGeZi’s lists (GPL-3.0), and Peter Lowe’s blocklist (McRae GPL, non-commercial). " +
-                                    "Type: Source Serif 4 and DM Sans (SIL Open Font License).",
-                                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                            )
-                        }
-                    }
                 }
                 else -> Unit // Customize and Security have their own screens.
             }
@@ -253,6 +238,19 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
     }
 
     when (dialog) {
+        "licences" -> AlertDialog(
+            onDismissRequest = { dialog = null },
+            title = { Text("Licences") },
+            text = {
+                Text("Cookies is free software under the GNU GPL, version 3, with no warranty.\n\n" +
+                    "EasyList and EasyPrivacy (CC BY-SA 3.0), uBlock filters and HaGeZi’s lists (GPL-3.0), " +
+                    "Peter Lowe’s blocklist (McRae GPL, non-commercial).\n\n" +
+                    "Source Serif 4 and DM Sans (SIL Open Font License).",
+                    modifier = Modifier.verticalScroll(rememberScrollState()))
+            },
+            confirmButton = { TextButton(onClick = tapped { dialog = null }) { Text("Done") } },
+            containerColor = c.sheet,
+        )
         "engine" -> ChoiceDialog(
             "Search engine", SearchEngine.entries.map { it.label }, SearchEngine.entries.indexOf(s.searchEngine),
             onPick = { s.searchEngine = SearchEngine.entries[it]; dialog = null }, onDismiss = { dialog = null },

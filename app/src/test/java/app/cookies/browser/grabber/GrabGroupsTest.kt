@@ -158,6 +158,52 @@ class GrabGroupsTest {
         }
         val g = GrabGroups.group(items, dims = items.filterIndexed { i, _ -> i % 7 == 0 }.associate { it.url to (it.url.length to 10) })
         assertEquals(1, g.size)
-        assertEquals(200, g[0].count)
+        assertEquals(items.distinctBy { it.url }.size, g[0].count)
+    }
+
+    @Test fun oneFullLinkPerQualityAcrossTemporaryLinksAndRanges() {
+        val full = vid("https://cdn2.example.org/reel.mp4?quality=1080p&sig=1")
+        val group = groups(
+            vid("https://cdn1.example.org/reel.mp4?sig=2&quality=1080p&bytestart=0&byteend=12"),
+            full, vid("https://cdn3.example.org/reel.mp4?quality=480p&sig=4")
+        ).single()
+        assertEquals(2, group.count)
+        assertEquals(full, group.best)
+        assertEquals(3, group.sources.size)
+        assertEquals(2160, GrabGroups.heightOf("https://site.org/o-4k.mp4"))
+    }
+
+    @Test fun keepIdentifiersEvenWhenSizesAndHostsMatch() {
+        fun file(s: String) = GrabItem("https://example.org/$s", GrabKind.FILE)
+        assertEquals(2, groups(file("download?token=a"), file("download?token=b")).size)
+        assertEquals(2, groups(file("book.pdf?id=7"), file("book.pdf?id=8")).size)
+        assertEquals(1, groups(file("book.pdf?signature=aa"), file("book.pdf?signature=bb")).single().count)
+        assertEquals(2, groups(vid("https://video.example/play?id=101"), vid("https://video.example/play?id=102")).size)
+    }
+
+    @Test fun identicalPictureBytesCollapseEvenWhenRenamed() {
+        val items = listOf("a", "b", "c").map { img("https://site.org/$it.jpg", 1024, 720) }
+        val groups = GrabGroups.group(items, items.associate { it.url to 89999L },
+            imageDigests = items.associate { it.url to if (it == items.last()) "other" else "same" })
+        assertEquals(2, groups.size)
+        assertEquals(1, groups.first().count)
+        assertEquals(2, groups.first().sources.size)
+    }
+
+    @Test fun groupIdentitySurvivesRankingChanges() {
+        val a = vid("https://x.test/clipA.mp4", "v1")
+        val b = vid("https://x.test/clipB.webm", "v1")
+        val updated = GrabGroups.group(listOf(a,b), mapOf(b.url to 9000L)).single()
+        assertEquals(groups(a,b).single().key, updated.key)
+        assertEquals(b, updated.best)
+    }
+
+    @Test fun preferHigherAudioBitrateAndRecogniseResolutionLabels() {
+        val a = GrabItem("https://site.test/song-96k.mp3", GrabKind.AUDIO)
+        val b = a.copy(url = "https://site.test/song-320kbps.mp3")
+        assertEquals(b, groups(a,b).single().best)
+        assertEquals("320 kbps · MP3", GrabGroups.describe(b, null))
+        val video = groups(vid("https://x.test/clip-720p.mp4"), vid("https://x.test/clip.1920x1080.h264.mp4")).single()
+        assertEquals(1080, GrabGroups.resolution(video.best))
     }
 }

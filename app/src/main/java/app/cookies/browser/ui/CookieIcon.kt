@@ -31,7 +31,16 @@ internal enum class CookieIcon(val label: String, val art: Int) {
     Christmas("Christmas", R.drawable.biscuit_christmas),
     NewYear("New Year", R.drawable.biscuit_newyear),
     Orbit("Orbit", R.drawable.biscuit_orbit),
-    Matcha("Matcha", R.drawable.biscuit_matcha);
+    Matcha("Matcha", R.drawable.biscuit_matcha),
+    Holi("Holi", R.drawable.biscuit_holi),
+    Diwali("Diwali", R.drawable.biscuit_diwali),
+    Glacier("Glacier", R.drawable.biscuit_glacier),
+    Lava("Lava", R.drawable.biscuit_lava),
+    Sakura("Sakura", R.drawable.biscuit_sakura),
+    Pirate("Pirate", R.drawable.biscuit_pirate),
+    Ghost("Ghost", R.drawable.biscuit_ghost),
+    Honey("Honey", R.drawable.biscuit_honey),
+    Neon("Neon", R.drawable.biscuit_neon);
 
     fun component(context: Context) = ComponentName(context, "app.cookies.browser.launcher." + name)
     fun activate(context: Context) {
@@ -77,17 +86,25 @@ internal fun IconPicker(controller: BrowserController) {
     val current = LocalCookieIcon.current
     val c = Cookies.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            CookieIcon.entries.forEach { style ->
-                val chosen = current == style
-                Box(
-                    Modifier.weight(1f).height(60.dp)
-                        .semantics { contentDescription = style.label; selected = chosen; role = Role.RadioButton }
-                        .tap(onClickLabel = "Use " + style.label) { (controller.activity as? MainActivity)?.chooseIcon(style) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(Modifier.size(53.dp).then(if (chosen) Modifier.border(2.dp, c.accentStrong, RoundedCornerShape(32)) else Modifier),
-                        contentAlignment = Alignment.Center) { CookieTile(style, 43.dp) }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth < 278.dp) 4 else 5
+            Column {
+                CookieIcon.entries.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        row.forEach { style ->
+                            val chosen = current == style
+                            Box(
+                                Modifier.weight(1f).height(60.dp)
+                                    .semantics { contentDescription = style.label; selected = chosen; role = Role.RadioButton }
+                                    .tap(onClickLabel = "Use " + style.label) { (controller.activity as? MainActivity)?.chooseIcon(style) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Box(Modifier.size(53.dp).then(if (chosen) Modifier.border(2.dp, c.accentStrong, RoundedCornerShape(32)) else Modifier),
+                                    contentAlignment = Alignment.Center) { CookieTile(style, 43.dp) }
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }

@@ -22,12 +22,14 @@ const dom = new JSDOM(`<!doctype html><html><head><title>Yesteryear | Caro Clair
   <picture><source type="image/avif" srcset="/img/hero.avif 1x, /img/hero@2x.avif 2x"><source type="image/webp" srcset="/img/hero.webp">
     <img src="/img/hero.jpg" srcset="/img/hero-800.jpg 800w, /img/hero-1600.jpg 1600w" alt="Hero"></picture>
   <img src="/img/other.jpg" alt="Other">
-  <video poster="/img/poster.jpg"><source src="/v/clip.webm" type="video/webm"><source src="/v/clip.mp4" type="video/mp4"></video>
+  <video poster="/img/poster.jpg"><source src="/v/clip.webm" type="video/webm"><source src="/v/clip.mp4" label="1080p" type="video/mp4"></video>
 </body></html>`, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://books.example/book/abc' });
 
 const out = JSON.parse(dom.window.eval(scan));
 const byUrl = Object.fromEntries(out.map((o) => [o.u.replace('https://books.example', ''), o]));
 const results = {
+  declaredWidths: byUrl['/img/hero-800.jpg']?.w === 800 && byUrl['/img/hero-1600.jpg']?.w === 1600,
+  declaredHeight: byUrl['/v/clip.mp4']?.h === 1080,
   buttonFound: byUrl['/dl/d5g6bQlQqB/x1'] && byUrl['/dl/d5g6bQlQqB/x1'].k === 'file' && byUrl['/dl/d5g6bQlQqB/x1'].f === 'epub',
   buttonLabelKept: byUrl['/dl/d5g6bQlQqB/x1'] && /545 KB/.test(byUrl['/dl/d5g6bQlQqB/x1'].l),
   hiddenFormatsFound: byUrl['/dl/d5g6bQlQqB/x1?convertedTo=pdf']?.f === 'pdf' && byUrl['/dl/d5g6bQlQqB/x1?convertedTo=mobi']?.f === 'mobi',

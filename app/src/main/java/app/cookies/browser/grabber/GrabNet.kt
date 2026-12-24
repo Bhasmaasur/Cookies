@@ -248,6 +248,8 @@ class GrabNet(
     }
 
     /** Original pixel size of a picture whose thumbnail was loaded. */
+    private val digests = LruCache<String, String>(2000)
+    fun cachedDigest(url: String): String? = digests.get(url)
     fun cachedDims(url: String): Pair<Int, Int>? = dims[url]
 
     /** A downsampled thumbnail (about [targetPx] on its short side), or null if it can't be shown. */
@@ -269,7 +271,11 @@ class GrabNet(
                             src.buffer.readByteArray()
                         }
                         sizes[url] = bytes.size.toLong()
-                        decode(url, bytes, targetPx)
+                        decode(url, bytes, targetPx)?.also {
+                            // Compare only complete pictures already fetched for visible tiles.
+                            if (resp.code == 200) digests.put(url, android.util.Base64.encodeToString(
+                                java.security.MessageDigest.getInstance("SHA-256").digest(bytes), android.util.Base64.NO_WRAP))
+                        }
                     }
                 }.getOrNull()
                 if (bmp != null) thumbs.put(url, bmp) else failedThumbs.add(url)

@@ -64,6 +64,8 @@ import app.cookies.browser.data.Backup
 import app.cookies.browser.data.BookmarkCodec
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.downloads.ContentDisposition
+import app.cookies.browser.grabber.GrabGroup
+import app.cookies.browser.grabber.GrabGroups
 import app.cookies.browser.grabber.GrabItem
 import app.cookies.browser.grabber.GrabKind
 import app.cookies.browser.grabber.GrabScript
@@ -147,6 +149,8 @@ sealed interface Sheet {
     ) : Sheet
 }
 
+enum class GrabSort(val label: String) { QUALITY("Quality"), SIZE("File size"), NAME("Name"), PAGE("Page order") }
+
 enum class GrabFilter(val label: String) { ALL("All"), VIDEO("Video"), AUDIO("Audio"), IMAGES("Pictures"), FILES("Files") }
 
 /** One Grabber scan of one page, with the person's filters and selection. */
@@ -162,9 +166,53 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     var preview by mutableStateOf<String?>(null)
     var filter by mutableStateOf(GrabFilter.ALL)
     var hideSmall by mutableStateOf(true)
-    var largestFirst by mutableStateOf(true)
-    /** For a thing the page offers in several sizes or formats: the copy picked in its format list (by group key). */
-    val chosen = mutableStateMapOf<String, String>()
+    var sort by mutableStateOf(GrabSort.QUALITY)
+    var search by mutableStateOf("")
+    var searchOpen by mutableStateOf(false)
+    var selectedOnly by mutableStateOf(false)
+    var multipleOnly by mutableStateOf(false)
+    var scanGeneration = 0
+    val imageDigests = mutableStateMapOf<String, String>()
+    private val chosen = mutableStateMapOf<String, String>()
+
+    fun groups() = GrabGroups.group(items, sizes, dims, imageDigests)
+    fun isSelected(g: GrabGroup) = g.sources.any { selected[it] == true }
+    fun pick(g: GrabGroup): GrabItem {
+        val explicit = chosen[g.key] ?: g.sources.firstNotNullOfOrNull { chosen[it] }
+        return g.pick(explicit)
+    }
+    fun select(g: GrabGroup, on: Boolean) {
+        g.sources.forEach { selected.remove(it) }
+        if (on) selected[pick(g).url] = true
+        if (selected.isEmpty()) selectedOnly = false
+    }
+    fun choose(g: GrabGroup, item: GrabItem?) {
+        chosen.remove(g.key)
+        g.sources.forEach { chosen.remove(it) }
+        if (item != null) {
+            chosen[g.key] = item.url
+            chosen[item.url] = item.url
+        }
+        select(g, true)
+    }
+    fun pickBest(groups: List<GrabGroup>) = groups.forEach { choose(it, null) }
+    fun selectedItems(groups: List<GrabGroup> = groups()) = groups.filter(::isSelected).map(::pick).distinctBy { it.url }
+    fun clearSelection() { selected.clear(); selectedOnly = false }
+
+    fun replaceResults(results: List<GrabItem>) {
+        val old = groups().filter(::isSelected)
+        val keys = old.mapTo(HashSet()) { it.key }
+        val sources = old.flatMapTo(HashSet()) { it.sources }
+        items.clear()
+        items.addAll(results)
+        val current = groups()
+        val live = results.mapTo(HashSet()) { it.url }
+        chosen.keys.filter { chosen[it] !in live }.forEach { chosen.remove(it) }
+        selected.clear()
+        current.filter { it.key in keys || it.sources.any(sources::contains) }.forEach { select(it, true) }
+        if (selected.isEmpty()) selectedOnly = false
+    }
+
     /** How far down the list you were, for coming back from a preview. */
     val scroll = androidx.compose.foundation.lazy.grid.LazyGridState()
 }
@@ -2185,13 +2233,12 @@ class BrowserController(internal val activity: ComponentActivity) {
     private fun scan(session: GrabSession) {
         val tab = tabs.firstOrNull { it.id == session.tabId }
         session.scanning = true
-        val finish = { scanned: List<GrabItem> ->
+        val generation = ++session.scanGeneration
+        val finish = finish@{ scanned: List<GrabItem> ->
+            if (generation != session.scanGeneration) return@finish
             val merged = Grabber.merge(scanned, tab?.media?.toList() ?: emptyList(), tab?.sniffedImages?.toList() ?: emptyList())
             session.preview = Grabber.pagePreview(scanned) ?: session.preview
-            session.items.clear()
-            session.items.addAll(merged)
-            val keep = merged.map { it.url }.toSet()
-            session.selected.keys.filter { it !in keep }.forEach { session.selected.remove(it) }
+            session.replaceResults(merged)
             session.scanning = false
         }
         val wv = tab?.webView
@@ -2209,7 +2256,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     fun downloadGrabbed(session: GrabSession) {
-        val chosen = session.items.filter { session.selected[it.url] == true }
+        val chosen = session.selectedItems()
         if (chosen.isEmpty()) { buzz(Buzz.REJECT); return }
         buzz(Buzz.CONFIRM)
         askNotificationPermission()
@@ -2228,7 +2275,7 @@ class BrowserController(internal val activity: ComponentActivity) {
                 singleRequest = item.byLabel,
             )
         }
-        session.selected.clear()
+        session.clearSelection()
     }
 
     // ------------------------------------------------------------- bookmarks

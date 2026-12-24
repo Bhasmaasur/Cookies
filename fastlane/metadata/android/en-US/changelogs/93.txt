@@ -1,0 +1,1 @@
+Grabber now groups duplicate links, shows quality and bitrate, and lets you search, filter, sort and select the best versions. Try nine new app icons in Customize. About and Downloads are simpler. When enabled, automatic update alerts check on return and about every minute during normal browsing. They stay off by default in F-Droid builds.

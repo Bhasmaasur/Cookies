@@ -14,6 +14,7 @@ public final class UpdatePolicy {
     private UpdatePolicy() {}
     public static final String PROJECT = "Bhasmaasur/Cookies";
     public static final String LATEST = "https://api.github.com/repos/" + PROJECT + "/releases/latest";
+    public static final String LATEST_PAGE = "https://github.com/" + PROJECT + "/releases/latest";
     public static final long MAX_BYTES = 256L * 1024 * 1024;
     private static final String PART = "(0|[1-9][0-9]{0,8})";
     private static final Pattern VERSION = Pattern.compile(PART + "\\." + PART + "\\." + PART);
@@ -28,6 +29,14 @@ public final class UpdatePolicy {
             if (a != b) return a > b;
         }
         return false;
+    }
+
+    /** A redirect is a version hint only. It can never provide a download URL. */
+    public static String releaseHint(String location) {
+        String prefix = "https://github.com/" + PROJECT + "/releases/tag/v";
+        if (location == null || !location.startsWith(prefix)) return null;
+        String version = location.substring(prefix.length());
+        return VERSION.matcher(version).matches() ? version : null;
     }
 
     public static String fileName(String version) { return "Cookies-" + version + ".apk"; }

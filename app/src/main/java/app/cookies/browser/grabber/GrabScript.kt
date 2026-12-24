@@ -34,12 +34,20 @@ object GrabScript {
     u = abs(u.trim());
     if (!u || !/^https?:/i.test(u)) return;
     var key = u.split('#')[0];
-    if (seen[key]) return;
-    seen[key] = 1;
+    if (seen[key]) {
+      var prior = seen[key];
+      if (prior.k === k) {
+        if (w && !prior.w) prior.w = w;
+        if (h && !prior.h) prior.h = h;
+        if (g && !prior.g) prior.g = g;
+      }
+      return;
+    }
     var o = {u: u, k: k, w: w || 0, h: h || 0, l: (label || '').replace(/\s+/g, ' ').trim().slice(0, 120)};
     if (poster) { var p = abs(poster); if (p && /^https?:/i.test(p)) o.p = p; }
     if (format) o.f = format;
     if (g) o.g = g;
+    seen[key] = o;
     out.push(o);
   }
   function best(srcset) {
@@ -54,9 +62,12 @@ object GrabScript {
     });
     return pick;
   }
-  function all(srcset) {
-    if (!srcset) return [];
-    return srcset.split(/,\s+(?=[^,\s])/).map(function (p) { return p.trim().split(/\s+/)[0]; }).filter(Boolean).slice(0, 8);
+  function imageSet(srcset, label) {
+    (srcset || '').split(/,\s+(?=[^,\s])/).slice(0, 8).forEach(function (part) {
+      var bits = part.trim().split(/\s+/);
+      var w = /^\d{2,5}w$/.test(bits[1] || '') ? parseInt(bits[1], 10) : 0;
+      add(bits[0], 'image', w, 0, label);
+    });
   }
   function lazy(el) {
     return el.getAttribute('data-src') || el.getAttribute('data-original') || el.getAttribute('data-lazy-src') ||
@@ -74,9 +85,9 @@ object GrabScript {
       add(src, 'image', exact ? im.naturalWidth : 0, exact ? im.naturalHeight : 0, im.alt || im.title);
       if (im.currentSrc && abs(im.currentSrc) !== abs(src)) add(im.currentSrc, 'image', im.naturalWidth, im.naturalHeight, im.alt || im.title);
       if (im.getAttribute('src')) add(im.getAttribute('src'), 'image', 0, 0, im.alt || im.title);
-      all(im.getAttribute('srcset')).forEach(function (u) { add(u, 'image', 0, 0, im.alt || im.title); });
+      imageSet(im.getAttribute('srcset') || im.getAttribute('data-srcset'), im.alt || im.title);
       var pic = im.parentElement && im.parentElement.tagName === 'PICTURE' ? im.parentElement : null;
-      if (pic) pic.querySelectorAll('source').forEach(function (s) { all(s.getAttribute('srcset') || s.getAttribute('data-srcset')).forEach(function (u) { add(u, 'image', 0, 0, im.alt || ''); }); });
+      if (pic) pic.querySelectorAll('source').forEach(function (s) { imageSet(s.getAttribute('srcset') || s.getAttribute('data-srcset'), im.alt || ''); });
       g = '';
       var link = im.closest && im.closest('a[href]');
       if (link && fileRe.test(new URL(link.href, document.baseURI).pathname)) add(link.href, 'image', 0, 0, im.alt);
@@ -88,7 +99,11 @@ object GrabScript {
       if (v.mediaKeys) return; // protected (DRM)
       g = 'v' + n;
       add(v.currentSrc || v.src, 'video', v.videoWidth, v.videoHeight, document.title, v.poster);
-      v.querySelectorAll('source').forEach(function (s) { add(s.src, 'video', 0, 0, document.title, v.poster); });
+      v.querySelectorAll('source').forEach(function (s) { 
+        var res = s.getAttribute && (s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label'));
+        var match = /(?:^|\s)(\d{3,4})p?(?:\s|$)/i.exec(res || '');
+        add(s.src, 'video', 0, match ? +match[1] : 0, document.title, v.poster);
+      });
       g = '';
       if (v.poster) add(v.poster, 'image', 0, 0, 'Video poster');
     });
