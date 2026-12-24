@@ -1,4 +1,4 @@
-![Cookies for Android. A light new tab beside the dark download manager.](docs/cookies-android.png)
+![Cookies Browser for Android by Bhasmaasur. The purple, horned mascot holds a marker and a phone showing the Cookies home page.](docs/cookies-android.png)
 
 # Cookies for Android
 
@@ -6,7 +6,7 @@ Cookies is an Android browser with tracker blocking, private tabs, tab groups an
 
 [Releases](https://github.com/Bhasmaasur/Cookies/releases) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Version history](CHANGELOG.md) · [Build guide](docs/BUILD.md)
 
-*The phone images are design mockups with example content. The screen layout varies with your settings.*
+*The illustrated home page shows sample counts with Privacy stats turned on.*
 
 ## Installing Cookies
 
