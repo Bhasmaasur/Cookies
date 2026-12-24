@@ -42,7 +42,14 @@ internal sealed interface UpdateState {
 
 /** App-scoped. No WebView, account, browsing cookies, unattended downloads or automatic installs. */
 internal class AppUpdater(private val app: CookiesApp) {
-    var state by mutableStateOf<UpdateState>(UpdateState.Idle)
+    private val settings = app.settings
+    private fun initialState(): UpdateState {
+        if (!UpdateTiming.fresh(settings.lastAppCheck, System.currentTimeMillis())) return UpdateState.Idle
+        val release = Release.restore(settings.cachedUpdate, BuildConfig.VERSION_NAME) ?: return UpdateState.Idle
+        return UpdateState.Available(release)
+    }
+
+    var state by mutableStateOf(initialState())
         private set
     private val dir = File(app.cacheDir, "verified-updates")
     private var task: Job? = null
@@ -67,15 +74,14 @@ internal class AppUpdater(private val app: CookiesApp) {
             state = UpdateState.Problem("This build uses a different app ID.")
             return
         }
-        val settings = app.settings
         val now = System.currentTimeMillis()
         if (automatic && (!settings.checkAppUpdates || settings.useTor || BuildConfig.DEBUG ||
-                now - settings.lastAppCheck in 0L until TimeUnit.DAYS.toMillis(1))) return
+                UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, now) > 0)) return
         if (BuildConfig.DEBUG) {
             state = UpdateState.Problem("App updates are available only in the signed release of Cookies.")
             return
         }
-        settings.lastAppCheck = now
+        settings.lastAppAttempt = now
         state = UpdateState.Checking
         task = app.appScope.launch {
             try {
@@ -92,6 +98,8 @@ internal class AppUpdater(private val app: CookiesApp) {
                         Release.parse(String(bytes, Charsets.UTF_8), BuildConfig.VERSION_NAME)
                     }
                 }
+                settings.cachedUpdate = release?.cache().orEmpty()
+                settings.lastAppCheck = System.currentTimeMillis()
                 state = if (release == null) UpdateState.Current else UpdateState.Available(release)
             } catch (e: CancellationException) {
                 throw e
@@ -128,8 +136,10 @@ internal class AppUpdater(private val app: CookiesApp) {
     }
 
     fun download() {
+        if (BuildConfig.DEBUG) return
         val release = (state as? UpdateState.Available)?.release ?: return
         if (task?.isCompleted == false) return
+        settings.cachedUpdate = ""
         state = UpdateState.Downloading(release, 0)
         task = app.appScope.launch {
             var temporary: File? = null
@@ -175,9 +185,13 @@ internal class AppUpdater(private val app: CookiesApp) {
 
     fun cancel() {
         if (state !is UpdateState.Downloading && state !is UpdateState.Checking) return
+        val download = state as? UpdateState.Downloading
         task?.cancel()
         call?.cancel()
-        state = UpdateState.Idle
+        if (download != null) {
+            settings.cachedUpdate = download.release.cache()
+            state = UpdateState.Available(download.release)
+        } else state = UpdateState.Idle
     }
 
     fun discard() {

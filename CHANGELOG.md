@@ -1,5 +1,11 @@
 # Cookies changelog
 
+## 1.25.0
+
+- Cookies shows a small **Update available** pop-up for new stable versions, even when you return to a regular tab. Tap **Update** to download, then **Install** after verification. Android asks for confirmation.
+- **Later** pauses reminders about that version for 24 hours. Manual checks in **Settings → About Cookies** remain available.
+- Daily checks start on unless you previously saved a preference. They contact GitHub while Cookies is open and skip private tabs and Tor. Turn them off in **Settings → About Cookies**.
+
 ## 1.24.0
 
 - Customize now has a gradient mixer for background and accent colours. Drag the hue and shade controls or enter a six-digit hex code. Preview your choice before applying it.

@@ -39,8 +39,8 @@ android {
         applicationId = "io.github.bhasmaasur.cookies.browser"
         minSdk = 29
         targetSdk = 35
-        versionCode = 90
-        versionName = "1.24.0"
+        versionCode = 91
+        versionName = "1.25.0"
         vectorDrawables { useSupportLibrary = true }
         // Tor, Python and FFmpeg ship a native library per CPU type; phones are ARM, so only those are packed.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

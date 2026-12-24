@@ -97,8 +97,12 @@ class Settings(context: Context) {
         }
 
     // Per-device choices. Only use the defaults when no choice is saved on this phone.
-    var checkAppUpdates by bool("check_app_updates", false, export = false)
+    var checkAppUpdates by bool("check_app_updates", true, export = false)
     var lastAppCheck by long("last_app_check", 0L)
+    var lastAppAttempt by long("last_app_attempt", 0L)
+    var cachedUpdate by string("cached_update", "", export = false)
+    var deferredUpdateVersion by string("deferred_update_version", "", export = false)
+    var deferredUpdateAt by long("deferred_update_at", 0L)
     var predictConnections by bool("predict_connections", true, export = false)
 
     // Search

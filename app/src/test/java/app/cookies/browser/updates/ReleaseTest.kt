@@ -27,6 +27,40 @@ class ReleaseTest {
         }
     }
 
+    @Test fun restoredOffersMustStillBeNewerAndMatchThePublishedAsset() {
+        val available = requireNotNull(Release.parse(release().toString(), "1.21.0"))
+        val cache = available.cache()
+        assertEquals(available, Release.restore(cache, "1.21.0"))
+        assertNull(Release.restore(cache, "1.22.0"))
+        assertNull(Release.restore(cache, "1.23.0"))
+        assertNull(Release.restore(JSONObject(cache).put("url", "https://example.com/app.apk").toString(), "1.21.0"))
+        assertNull(Release.restore(JSONObject(cache).put("size", 0).toString(), "1.21.0"))
+        assertNull(Release.restore(JSONObject(cache).put("digest", "").toString(), "1.21.0"))
+        assertNull(Release.restore("not JSON", "1.21.0"))
+    }
+
+    @Test fun checksWaitADayAfterSuccessAndBackOffAfterNetworkFailure() {
+        val now = 2_000_000_000_000L
+        val hour = 3_600_000L
+        val day = hour * 24
+        assertEquals(0L, UpdateTiming.untilCheck(0L, 0L, now))
+        assertEquals(day, UpdateTiming.untilCheck(now, now, now))
+        assertEquals(1L, UpdateTiming.untilCheck(now, now, now + day - 1))
+        assertEquals(0L, UpdateTiming.untilCheck(now, now, now + day))
+        assertEquals(hour, UpdateTiming.untilCheck(now - day, now, now))
+        assertEquals(0L, UpdateTiming.untilCheck(now - day, now, now + hour))
+        assertEquals(0L, UpdateTiming.untilCheck(now + day, now + day, now))
+    }
+
+    @Test fun laterOnlyDelaysTheSameVersionForOneDay() {
+        val now = 2_000_000_000_000L
+        val day = 86_400_000L
+        assertEquals(day, UpdateTiming.untilReminder("1.26.0", "1.26.0", now, now))
+        assertEquals(0L, UpdateTiming.untilReminder("1.26.1", "1.26.0", now, now))
+        assertEquals(0L, UpdateTiming.untilReminder("1.26.0", "1.26.0", now, now + day))
+        assertEquals(0L, UpdateTiming.untilReminder("1.26.0", "1.26.0", now + day, now))
+    }
+
     @Test fun missingOrDuplicateAssetsFail() {
         val json = release()
         val assets = json.getJSONArray("assets")

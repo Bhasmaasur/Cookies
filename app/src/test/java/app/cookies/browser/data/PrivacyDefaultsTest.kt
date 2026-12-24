@@ -22,16 +22,18 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class PrivacyDefaultsTest {
-    @Test fun freshSettingsEnableTheThreeDefaultsAndPreserveOptOuts() {
+    @Test fun freshSettingsEnableDailyChecksAndPreserveOptOuts() {
         val context: Application = RuntimeEnvironment.getApplication()
         val first = Settings(context)
         assertTrue(first.showQuotes && first.searchSuggestions && first.predictConnections)
-        assertFalse(first.checkAppUpdates || first.showStats)
+        assertTrue(first.checkAppUpdates)
+        assertFalse(first.showStats)
+        first.checkAppUpdates = false
         first.showQuotes = false
         first.searchSuggestions = false
         first.predictConnections = false
         val reopened = Settings(context)
-        assertFalse(reopened.showQuotes || reopened.searchSuggestions || reopened.predictConnections)
+        assertFalse(reopened.checkAppUpdates || reopened.showQuotes || reopened.searchSuggestions || reopened.predictConnections)
     }
 
     @Test fun backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups() {
@@ -89,6 +91,7 @@ class PrivacyDefaultsTest {
 
     @Test fun perDeviceChoicesAreNotImported() {
         val settings = Settings(RuntimeEnvironment.getApplication())
+        settings.checkAppUpdates = false
         settings.searchSuggestions = false
         settings.predictConnections = false
         settings.showQuotes = false
@@ -99,6 +102,24 @@ class PrivacyDefaultsTest {
         assertFalse(settings.checkAppUpdates || settings.searchSuggestions || settings.predictConnections || settings.showQuotes)
         assertTrue(settings.askBeforeDownload && settings.httpsUpgrade && settings.blockThirdPartyCookies)
         assertFalse(settings.exportJson().has("check_app_updates"))
+    }
+
+    @Test fun automaticUpdateChoicesAndTimersStayOnThisDevice() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val settings = Settings(context)
+        settings.cachedUpdate = "local"
+        settings.lastAppAttempt = 42L
+        settings.lastAppCheck = 103L
+        settings.deferredUpdateVersion = "1.26.0"
+        settings.deferredUpdateAt = 104L
+        val backup = settings.exportJson()
+        for (key in listOf("cached_update", "last_app_attempt", "last_app_check", "deferred_update_version", "deferred_update_at")) {
+            assertFalse(backup.has(key))
+            assertEquals(0, settings.importJson(JSONObject().put(key, "changed")))
+        }
+        val reopened = Settings(context)
+        assertEquals("1.26.0", reopened.deferredUpdateVersion)
+        assertEquals(104L, reopened.deferredUpdateAt)
     }
 
     @Test fun privateEditorShowsOnlyWhatWasTyped() {

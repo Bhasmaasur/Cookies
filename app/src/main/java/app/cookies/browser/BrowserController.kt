@@ -179,7 +179,6 @@ class UiMessage(val text: String, val actionLabel: String? = null, val action: (
 /** Holds the browser's state and does what the UI asks. Lives as long as the activity. */
 class BrowserController(internal val activity: ComponentActivity) {
     internal var updateDialogOpen by mutableStateOf(false)
-    internal var announcedVersion: String? = null
     val app = CookiesApp.instance
     val settings = app.settings
     val shields = app.shields
@@ -797,7 +796,8 @@ class BrowserController(internal val activity: ComponentActivity) {
     // ------------------------------------------------------------ memory
 
     /** Whether the activity is in front: a page that lost its process is only reloaded then. */
-    private var resumed = false
+    internal var resumed by mutableStateOf(false)
+        private set
 
     /**
      * A tab playing audio or video keeps its page, even in the background; so does one with a
@@ -2885,7 +2885,6 @@ class BrowserController(internal val activity: ComponentActivity) {
         updateSecureWindow()
         if (front?.isPrivate == false && !safety.locked) {
             app.quotes.onAppOpened(settings.showQuotes)
-            if (settings.checkAppUpdates) app.updater.checkForUpdate(automatic = true)
         }
     }
 

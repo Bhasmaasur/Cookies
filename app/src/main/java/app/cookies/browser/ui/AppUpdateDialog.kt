@@ -1,5 +1,7 @@
 package app.cookies.browser.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,6 +10,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,11 +23,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.BuildConfig
 import app.cookies.browser.ui.theme.Cookies
 import app.cookies.browser.updates.UpdateState
+import app.cookies.browser.updates.UpdateTiming
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun AppUpdateSettings(controller: BrowserController) {
@@ -43,7 +50,7 @@ internal fun AppUpdateSettings(controller: BrowserController) {
     }
     SwitchRow(
         "Check daily for app updates",
-        "Contact GitHub when you open Cookies, at most once a day. Skips private tabs and Tor. Downloads always need your tap.",
+        "Check GitHub for a new version and show a pop-up. Skips private tabs and Tor. Only downloads when you tap Update.",
         settings.checkAppUpdates,
         { settings.checkAppUpdates = it },
         enabled = !BuildConfig.DEBUG,
@@ -55,28 +62,71 @@ internal fun AppUpdateDialog(controller: BrowserController) {
     val c = Cookies.colors
     val updater = controller.app.updater
     val status = updater.state
-    val offer = status as? UpdateState.Available
-    val home = controller.front?.let { it.showingHome && !it.isPrivate } == true &&
-        !controller.settings.useTor && controller.topScreen == null && controller.sheet == null
-    LaunchedEffect(offer, home) {
-        if (offer != null && home && !controller.updateDialogOpen && controller.settings.checkAppUpdates &&
-            controller.announcedVersion != offer.release.version && controller.message == null) {
-            controller.announcedVersion = offer.release.version
-            controller.showMessage("Cookies ${offer.release.version} is available", "Review") {
-                controller.updateDialogOpen = true
-            }
-        }
-    }
-    if (!controller.updateDialogOpen) return
-    var hint by remember(status) { mutableStateOf<String?>(null) }
-    val close = { controller.updateDialogOpen = false }
+    val settings = controller.settings
+    val automatic = controller.resumed && settings.checkAppUpdates && !settings.useTor &&
+        !controller.safety.locked && !controller.inPip && controller.front?.isPrivate == false
     val busy = status is UpdateState.Downloading || status is UpdateState.Checking
+    val canCheck = automatic && !BuildConfig.DEBUG && !busy && status !is UpdateState.Verified &&
+        !controller.updateDialogOpen
+
+    // The timer only exists while normal browsing is in front. Unlocking or leaving a private
+    // tab starts it again, including when a page was restored instead of showing the home page.
+    LaunchedEffect(canCheck, settings.lastAppCheck, settings.lastAppAttempt) {
+        if (!canCheck) return@LaunchedEffect
+        delay(UpdateTiming.untilCheck(settings.lastAppCheck, settings.lastAppAttempt, System.currentTimeMillis()))
+        if (controller.resumed && controller.front?.isPrivate == false && !controller.safety.locked &&
+            !controller.inPip && !controller.updateDialogOpen) updater.checkForUpdate(automatic = true)
+    }
+
+    val version = when (status) {
+        is UpdateState.Available -> status.release.version
+        is UpdateState.Verified -> status.release.version
+        else -> null
+    }
+    val unobstructed = automatic && version != null && !controller.updateDialogOpen &&
+        controller.topScreen == null && controller.sheet == null && controller.window == null &&
+        controller.message == null && controller.fullscreenView == null && !controller.safety.nothingOnTop &&
+        !controller.editingAddress && !controller.findOpen && controller.editingBookmark == null &&
+        controller.importPreview == null && controller.front?.error?.warning == null &&
+        controller.front?.onScreen?.playing != true && WindowInsets.ime.getBottom(LocalDensity.current) == 0
+    val deferred = settings.deferredUpdateVersion
+    val deferredAt = settings.deferredUpdateAt
+    var showPrompt by remember(version, unobstructed, deferred, deferredAt) { mutableStateOf(false) }
+    LaunchedEffect(version, unobstructed, deferred, deferredAt) {
+        if (version == null || !unobstructed) return@LaunchedEffect
+        delay(UpdateTiming.untilReminder(version, deferred, deferredAt, System.currentTimeMillis()))
+        delay(650L) // Let the screen settle before placing a button under a finger.
+        showPrompt = true
+    }
+    if (!controller.updateDialogOpen && !showPrompt) return
+
+    var hint by remember(status) { mutableStateOf<String?>(null) }
+    fun later(releaseVersion: String) {
+        settings.deferredUpdateVersion = releaseVersion
+        settings.deferredUpdateAt = System.currentTimeMillis()
+        showPrompt = false
+        controller.updateDialogOpen = false
+    }
+    val close: () -> Unit = {
+        if (version != null) later(version) else controller.updateDialogOpen = false
+    }
+    if (status is UpdateState.Available) {
+        UpdateOffer(
+            version = status.release.version, size = status.release.size, onLater = close,
+            onUpdate = {
+                controller.updateDialogOpen = true
+                settings.deferredUpdateVersion = ""
+                updater.download()
+            },
+        )
+        return
+    }
     val detail = when (status) {
         UpdateState.Idle -> "Check GitHub for a stable release of Cookies."
         UpdateState.Checking -> "Checking GitHub for the latest stable release…"
         UpdateState.Current -> "You’re up to date. This phone has Cookies ${BuildConfig.VERSION_NAME}."
         is UpdateState.Problem -> status.message
-        is UpdateState.Available -> "Cookies ${status.release.version} is available (${formatBytes(status.release.size)}). Your version is ${BuildConfig.VERSION_NAME}. Download it from GitHub and verify it before installation?"
+        is UpdateState.Available -> return
         is UpdateState.Downloading -> if (status.percent == 100) "Checking the file and its signature…" else "Downloading Cookies ${status.release.version} · ${status.percent}%"
         is UpdateState.Verified -> "Cookies ${status.release.version} matches this app’s signature. Android will ask before installing. If asked, allow Cookies to install apps, return here and tap Install again. You can turn that permission off afterwards."
     }
@@ -97,19 +147,51 @@ internal fun AppUpdateDialog(controller: BrowserController) {
         },
         confirmButton = {
             when (status) {
-                is UpdateState.Available -> TextButton(onClick = tapped { updater.download() }) { Text("Download") }
-                is UpdateState.Verified -> TextButton(onClick = tapped { hint = updater.install(controller.activity) }) { Text("Install") }
-                is UpdateState.Problem, UpdateState.Idle -> TextButton(onClick = tapped { updater.checkForUpdate() }) { Text("Check again") }
-                else -> TextButton(onClick = close) { Text(if (busy) "Hide" else "Done") }
+                is UpdateState.Verified -> TextButton(onClick = tapped {
+                    controller.updateDialogOpen = true
+                    hint = updater.install(controller.activity)
+                }) { Text("Install", color = c.accentStrong) }
+                is UpdateState.Problem, UpdateState.Idle -> TextButton(onClick = tapped { updater.checkForUpdate() }) { Text("Check again", color = c.accentStrong) }
+                else -> TextButton(onClick = close) { Text(if (busy) "Hide" else "Done", color = c.accentStrong) }
             }
         },
         dismissButton = {
             when {
-                busy -> TextButton(onClick = tapped { updater.cancel(); close() }) { Text("Cancel") }
-                status is UpdateState.Verified -> TextButton(onClick = tapped { updater.discard(); close() }) { Text("Discard") }
-                status !is UpdateState.Current -> TextButton(onClick = close) { Text("Later") }
+                busy -> TextButton(onClick = tapped {
+                    updater.cancel()
+                    if (status is UpdateState.Downloading) later(status.release.version) else close()
+                }) { Text("Cancel", color = c.accentStrong) }
+                status is UpdateState.Verified -> TextButton(onClick = tapped { updater.discard(); close() }) { Text("Discard", color = c.accentStrong) }
+                status !is UpdateState.Current -> TextButton(onClick = close) { Text("Later", color = c.textSecondary) }
                 else -> Unit
             }
+        },
+    )
+}
+
+/** A compact offer for automatic checks and the manual entry in About Cookies. */
+@Composable
+internal fun UpdateOffer(version: String, size: Long, onLater: () -> Unit, onUpdate: () -> Unit) {
+    val c = Cookies.colors
+    AlertDialog(
+        onDismissRequest = onLater,
+        containerColor = glassPopupColor(c.raised),
+        modifier = Modifier.glassDialog(),
+        title = { Text("Update available", color = c.text, style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            Text(
+                "Download Cookies $version (" + formatBytes(size) + ") from GitHub?",
+                style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = tapped(action = onUpdate),
+                colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent),
+            ) { Text("Update") }
+        },
+        dismissButton = {
+            TextButton(onClick = tapped(action = onLater)) { Text("Later", color = c.textSecondary) }
         },
     )
 }
