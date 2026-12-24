@@ -1,4 +1,4 @@
-![Cookies Browser for Android by Bhasmaasur. The purple, horned mascot holds a marker and a phone showing the Cookies home page.](docs/cookies-android.png)
+![Pencil sketch of Bhasmaasur drawing the Cookies Browser icon on an Android phone, with a ringed cookie planet above the title.](docs/cookies-android.png)
 
 # Cookies for Android
 
