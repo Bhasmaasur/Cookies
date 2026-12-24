@@ -413,7 +413,7 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
                     Icon(Icons.Rounded.Bolt, null, tint = c.accentStrong, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        if (p.isStream) "Saves the whole stream as one video" else "${controller.settings.connectionsPerDownload} parallel connections, resumable",
+                        if (p.isStream) "Saves the whole stream as one video" else if (p.singleRequest) "Saves the original file" else "Resumes when the server supports it",
                         style = MaterialTheme.typography.bodySmall, color = c.accentStrong,
                     )
                 }
@@ -443,7 +443,7 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
             Spacer(Modifier.width(6.dp))
             AccentPill("Download", {
                 controller.startDownload(p.url, name.ifBlank { p.fileName }, p.isStream, p.referer, p.userAgent, p.mime, nameLocked = name != p.fileName,
-                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, pageTabId = p.pageTabId)
+                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, singleRequest = p.singleRequest, pageTabId = p.pageTabId)
             }, icon = Icons.Rounded.Download)
         }
         Spacer(Modifier.height(12.dp))

@@ -123,6 +123,7 @@ sealed interface Sheet {
         val fallbackUrl: String? = null,
         /** For a file the page built (blob:): the tab whose page has it. */
         val pageTabId: Long? = null,
+        val singleRequest: Boolean = false,
     ) : Sheet {
         /** An Android app to install, not a file to look at. */
         val isApp: Boolean get() = mime == "application/vnd.android.package-archive" ||
@@ -2069,7 +2070,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         // An app from a website is always asked about: fake banking apps come this way.
         if (settings.askBeforeDownload || prompt.isApp) sheet = prompt
         else startDownload(prompt.url, prompt.fileName, prompt.isStream, prompt.referer, prompt.userAgent, prompt.mime, false, prompt.postBody,
-            fallbackUrl = prompt.fallbackUrl, pageTabId = prompt.pageTabId)
+            fallbackUrl = prompt.fallbackUrl, singleRequest = prompt.singleRequest, pageTabId = prompt.pageTabId)
     }
 
     fun startDownload(

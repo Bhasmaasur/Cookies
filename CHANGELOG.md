@@ -1,5 +1,11 @@
 # Cookies changelog
 
+## 1.28.0
+
+- **Download from a link** shows files as soon as the page scan finishes. Switch to **Video & audio** for player options.
+- Filter results by type, including photos, GIFs, PDFs, other documents and archives. Tap a file or download the visible group of images.
+- Cookies recognises more direct file types, download buttons, embedded PDFs and image links without extensions. Downloads keep the original file bytes and use the server’s suggested name where available.
+
 ## 1.27.0
 
 - Grabber groups repeated links and identical image previews. Search by name, format, quality or site. Sort results, review selected items and preview versions. **Select best** chooses one recommended version per visible result. Downloading remains a separate step.

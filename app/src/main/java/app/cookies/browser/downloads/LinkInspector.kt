@@ -3,7 +3,6 @@ package app.cookies.browser.downloads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -40,28 +39,28 @@ sealed interface LinkKind {
 class LinkInspector(private val client: OkHttpClient) {
 
     suspend fun inspect(url: String, userAgent: String): LinkKind = withContext(Dispatchers.IO) {
-        // A one-byte range answers "what is this, and how big" without fetching the file.
-        val head = Request.Builder().url(url).header("User-Agent", userAgent).header("Range", "bytes=0-0").build()
-        client.newCall(head).execute().use { resp ->
-            if (!resp.isSuccessful && resp.code != 416) throw HttpStatusException(resp.code)
-            val finalUrl = resp.request.url.toString()
-            val type = resp.header("Content-Type")?.substringBefore(';')?.trim()?.lowercase()
-            val isPage = type == null || type == "text/html" || type == "application/xhtml+xml"
-            if (!isPage) {
-                val total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull()
-                    ?: resp.header("Content-Length")?.toLongOrNull()?.takeIf { resp.code == 200 } ?: -1
-                val name = ContentDisposition.fileName(resp.header("Content-Disposition"))
-                    ?: android.webkit.URLUtil.guessFileName(finalUrl, null, type)
-                return@withContext LinkKind.File(PageFile(finalUrl, name, kindOf(name, type), total, type, linkUrl = url.takeIf { it != finalUrl }))
-            }
-        }
-        val page = Request.Builder().url(url).header("User-Agent", userAgent).build()
-        client.newCall(page).execute().use { resp ->
+        // One ordinary GET works on page hosts and file servers that reject range probes.
+        // Close file responses after headers (or a short signature) without buffering the download.
+        val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
+        client.newCall(request).execute().use { resp ->
             if (!resp.isSuccessful) throw HttpStatusException(resp.code)
             val base = resp.request.url
-            // Pages are read up to 3 MB: plenty for the tags that matter, and safe on memory.
-            val html = resp.body?.source()?.let { src -> src.request(3L shl 20); src.buffer.clone().readUtf8() }.orEmpty()
-            LinkKind.Page(base.toString(), titleOf(html), scanHtml(html, base))
+            val disposition = resp.header("Content-Disposition")
+            val attachment = disposition?.substringBefore(';')?.trim().equals("attachment", true)
+            val type = LinkFormats.type(resp.header("Content-Type"))
+            val generic = type == null || type == "application/octet-stream" || type == "binary/octet-stream"
+            val sample = if (generic) resp.peekBody(1024).bytes() else byteArrayOf()
+            val html = isPageType(type) || (generic && looksLikeHtml(String(sample, Charsets.UTF_8)))
+            if (!html || attachment) {
+                val mime = LinkFormats.signature(sample) ?: type
+                val name = LinkFormats.name(base, ContentDisposition.fileName(disposition), mime)
+                val total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull()
+                    ?: resp.body?.contentLength() ?: -1L
+                return@withContext LinkKind.File(PageFile(base.toString(), name, kindOf(name, mime), total,
+                    mime, linkUrl = url.takeIf { it != base.toString() }))
+            }
+            val page = resp.peekBody(3L shl 20).string()
+            LinkKind.Page(base.toString(), titleOf(page), scanHtml(page, base))
         }
     }
 
@@ -70,41 +69,20 @@ class LinkInspector(private val client: OkHttpClient) {
         internal val SIGN_IN_TITLE = Regex("""\b(log ?in|sign ?in|войти|anmelden|connexion|iniciar sesi)""", RegexOption.IGNORE_CASE)
         private val ANCHOR = Regex("""<a\b([^>]*)>([\s\S]{0,600}?)</a>""", RegexOption.IGNORE_CASE)
         private val TAGS = Regex("""<[^>]+>""")
-        private val EXT_KIND = buildMap {
-            listOf("jpg", "jpeg", "png", "gif", "webp", "avif", "heic", "bmp").forEach { put(it, FileKind.IMAGE) }
-            listOf("mp4", "mkv", "webm", "mov", "avi", "m4v", "3gp", "m3u8").forEach { put(it, FileKind.VIDEO) }
-            listOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus").forEach { put(it, FileKind.AUDIO) }
-            listOf("pdf", "epub", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "odt", "rtf",
-                "mobi", "azw", "azw3", "kfx", "fb2", "djvu", "djv", "cbz", "cbr", "lit", "prc").forEach { put(it, FileKind.DOCUMENT) }
-            listOf("zip", "rar", "7z", "tar", "gz", "xz", "iso").forEach { put(it, FileKind.ARCHIVE) }
-            listOf("apk", "apks", "xapk").forEach { put(it, FileKind.APP) }
-            put("torrent", FileKind.TORRENT)
-        }
-
-        fun kindOf(name: String, mime: String? = null): FileKind {
-            EXT_KIND[name.substringAfterLast('.', "").lowercase()]?.let { return it }
-            val m = mime.orEmpty()
-            return when {
-                m.startsWith("image/") -> FileKind.IMAGE
-                m.startsWith("video/") || m.contains("mpegurl") -> FileKind.VIDEO
-                m.startsWith("audio/") -> FileKind.AUDIO
-                m == "application/pdf" || m.startsWith("text/") || m.contains("document") -> FileKind.DOCUMENT
-                m == "application/x-bittorrent" -> FileKind.TORRENT
-                m.contains("zip") || m.contains("compressed") || m.contains("x-tar") -> FileKind.ARCHIVE
-                m == "application/vnd.android.package-archive" -> FileKind.APP
-                else -> FileKind.OTHER
-            }
-        }
-
         private val META = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
-        private val ATTR = Regex("""([a-zA-Z:_-]+)\s*=\s*("([^"]*)"|'([^']*)')""")
-        private val TAG = Regex("""<(img|video|audio|source|a|link)\b[^>]*>""", RegexOption.IGNORE_CASE)
+        private val ATTR = Regex("""(?<![a-zA-Z0-9:_-])([a-zA-Z0-9:_-]{1,64})\s*=\s*("([^"]*)"|'([^']*)'|([^\s"'<>]+))""")
+        private val TAG = Regex("""<(img|video|audio|source|a|link|embed|object|iframe|base)\b[^>]*>""", RegexOption.IGNORE_CASE)
         private val TITLE = Regex("""<title[^>]*>([^<]{1,200})</title>""", RegexOption.IGNORE_CASE)
-        /** Little pictures every page has that nobody wants to save. */
-        private val JUNK = Regex("""favicon|sprite|spacer|pixel|1x1|blank\.gif|/icons?/|apple-touch|emoji|avatar_?default|\.svg(\?|$)""", RegexOption.IGNORE_CASE)
+        private val JUNK = Regex("""favicon|sprite|spacer|pixel|1x1|blank\.gif|/icons?/|apple-touch|emoji|avatar_?default""", RegexOption.IGNORE_CASE)
+        private val DOWNLOAD = Regex("""\sdownload(?=\s|=|/?>)""", RegexOption.IGNORE_CASE)
+        private val SPACE = Regex("""\s+""")
+
+        fun kindOf(name: String, mime: String? = null): FileKind = LinkFormats.kind(name, mime)
 
         private fun attrs(tag: String): Map<String, String> =
-            ATTR.findAll(tag).associate { m -> m.groupValues[1].lowercase() to unescape(m.groupValues[3].ifEmpty { m.groupValues[4] }) }
+            ATTR.findAll(tag).associate { m ->
+                m.groupValues[1].lowercase() to unescape(m.groupValues[3].ifEmpty { m.groupValues[4] }.ifEmpty { m.groupValues[5] })
+            }
 
         private fun unescape(s: String) = s.replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&#x2F;", "/")
 
@@ -114,62 +92,91 @@ class LinkInspector(private val client: OkHttpClient) {
         private fun metaContent(html: String, key: String): String? = META.findAll(html).map { attrs(it.value) }
             .firstOrNull { (it["property"] ?: it["name"])?.lowercase() == key }?.get("content")
 
-        /** The photos, videos, audio and files a page shows or links to, best first. */
+        private fun largest(srcset: String?) = srcset?.split(',')?.asSequence()
+            ?.map { it.trim().split(SPACE, limit = 2) }
+            ?.filter { it.first().isNotBlank() && !it.first().startsWith("data:", true) }
+            ?.maxByOrNull { it.getOrNull(1)?.dropLast(1)?.toFloatOrNull() ?: 0f }?.first()
+
+        /** Match actual assets, preserving signed queries. Fragment-only variants share a row. */
         fun scanHtml(html: String, base: HttpUrl): List<PageFile> {
             val out = LinkedHashMap<String, PageFile>()
-            fun add(raw: String?, hint: FileKind? = null) {
-                val v = raw?.trim().orEmpty()
-                if (v.isEmpty() || v.startsWith("data:") || v.startsWith("blob:") || v.startsWith("javascript:") || v.startsWith("#")) return
-                val u = base.resolve(v) ?: return
-                if (u.scheme != "https" && u.scheme != "http") return
-                val s = u.toString()
-                if (s in out || JUNK.containsMatchIn(s)) return
-                val name = u.pathSegments.lastOrNull { it.isNotEmpty() }?.let { java.net.URLDecoder.decode(it, "UTF-8") } ?: u.host
-                val byExt = EXT_KIND[name.substringAfterLast('.', "").lowercase()]
-                val kind = byExt ?: hint ?: return
-                out[s] = PageFile(s, if (name.contains('.')) name else "$name.${defaultExt(kind)}", kind)
+            val title = titleOf(html)
+            var root = base
+            fun resolve(raw: String?): HttpUrl? {
+                val path = raw?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith('#') } ?: return null
+                val u = root.resolve(path) ?: return null
+                if (u.username.isNotEmpty() || u.password.isNotEmpty()) return null
+                return u.newBuilder().fragment(null).build()
             }
-            // What the page says it's about comes first: its share picture, video and sound.
-            for (key in listOf("og:video:secure_url", "og:video:url", "og:video", "twitter:player:stream")) add(metaContent(html, key), FileKind.VIDEO)
-            for (key in listOf("og:image:secure_url", "og:image:url", "og:image", "twitter:image", "twitter:image:src")) add(metaContent(html, key), FileKind.IMAGE)
-            add(metaContent(html, "og:audio"), FileKind.AUDIO)
+            fun add(raw: String?, hint: FileKind? = null, suggested: String? = null, type: String? = null,
+                    button: Boolean = false, size: Long = -1) {
+                if (out.size >= 160) return
+                val u = resolve(raw) ?: return
+                val s = u.toString()
+                if (!button && JUNK.containsMatchIn(u.encodedPath)) return
+                val mime = LinkFormats.type(type)
+                val name = LinkFormats.name(u, suggested, mime)
+                val kind = when {
+                    LinkFormats.fromName(u.pathSegments.last()) == FileKind.APP -> FileKind.APP
+                    else -> LinkFormats.fromName(name) ?: LinkFormats.fromMime(mime) ?: hint ?: return
+                }
+                if (s !in out || (button && !out.getValue(s).byLabel)) {
+                    out[s] = PageFile(s, name, kind, size, mime, byLabel = button)
+                }
+            }
+            // Social cards are useful on sites that build the rest of the page with JavaScript.
+            for (m in META.findAll(html)) {
+                val a = attrs(m.value)
+                val kind = when ((a["property"] ?: a["name"])?.lowercase()) {
+                    "og:video:secure_url", "og:video:url", "og:video", "twitter:player:stream" -> FileKind.VIDEO
+                    "og:image:secure_url", "og:image:url", "og:image", "twitter:image", "twitter:image:src" -> FileKind.IMAGE
+                    "og:audio", "og:audio:url", "og:audio:secure_url" -> FileKind.AUDIO
+                    else -> continue
+                }
+                add(a["content"], kind)
+                if (out.size >= 32) break
+            }
+            // Preserve the existing priority of a page's video over its cover.
+            val social = out.values.sortedBy { it.kind != FileKind.VIDEO }
+            out.clear()
+            social.forEach { out[it.url] = it }
+            var hasBase = false
             for (m in TAG.findAll(html)) {
                 val a = attrs(m.value)
+                val mime = LinkFormats.type(a["type"])
                 when (m.groupValues[1].lowercase()) {
-                    "img" -> {
-                        // The largest picture in srcset, else the plain source (lazy pages use data-src).
-                        val best = (a["srcset"] ?: a["data-srcset"])?.split(',')?.map { it.trim().split(Regex("\\s+")) }
-                            ?.maxByOrNull { p -> p.getOrNull(1)?.dropLast(1)?.toFloatOrNull() ?: 0f }?.firstOrNull()
-                        add(best ?: a["data-src"] ?: a["src"], FileKind.IMAGE)
+                    "base" -> if (!hasBase) resolve(a["href"])?.let { root = it; hasBase = true }
+                    "img", "source" -> {
+                        val best = largest(a["data-srcset"] ?: a["srcset"])
+                        val source = best ?: a["data-original"] ?: a["data-src"] ?: a["data-lazy-src"] ?: a["src"]
+                        val image = best != null || m.groupValues[1].equals("img", true)
+                        add(source, if (image) FileKind.IMAGE else FileKind.VIDEO, type = mime)
                     }
                     "video" -> { add(a["src"], FileKind.VIDEO); add(a["poster"], FileKind.IMAGE) }
                     "audio" -> add(a["src"], FileKind.AUDIO)
-                    "source" -> add(a["src"], if (a["type"]?.startsWith("audio") == true) FileKind.AUDIO else FileKind.VIDEO)
-                    "a" -> add(a["href"]) // only links whose name says they're a file
-                    "link" -> if (a["rel"]?.contains("image_src") == true) add(a["href"], FileKind.IMAGE)
+                    "a" -> {
+                        val button = "download" in a || DOWNLOAD.containsMatchIn(m.value)
+                        add(a["href"], if (button) FileKind.OTHER else null, a["download"], mime, button)
+                    }
+                    "object" -> add(a["data"], type = mime)
+                    "embed", "iframe" -> add(a["src"], type = mime)
+                    "link" -> if (a["rel"].equals("image_src", true)) add(a["href"], FileKind.IMAGE)
                 }
-                if (out.size >= 80) break
+                if (out.size >= 160) break
             }
-            // Download buttons whose address doesn't name the file ("/dl/abc123"): their text does.
-            val title = titleOf(html)
+            // Buttons labelled "Download PDF" or "GIF, 2 MB" can point at opaque addresses.
             for (m in ANCHOR.findAll(html)) {
-                if (out.size >= 80) break
-                val href = attrs("<a ${m.groupValues[1]}>")["href"] ?: continue
-                val u = base.resolve(href.trim()) ?: continue
-                if (u.scheme != "https" && u.scheme != "http") continue
-                val s = u.toString()
-                if (s in out) continue
-                val text = unescape(TAGS.replace(m.groupValues[2], " "))
+                val a = attrs(m.groupValues[1])
+                val u = resolve(a["href"]) ?: continue
+                val text = unescape(TAGS.replace(m.groupValues[2], " ")).trim().ifEmpty { a["aria-label"].orEmpty() }
                 val format = DownloadLinks.formatNamed(text, u.encodedPath + (u.encodedQuery?.let { "?$it" } ?: "")) ?: continue
-                if (EXT_KIND.containsKey(u.pathSegments.lastOrNull().orEmpty().substringAfterLast('.', "").lowercase())) continue
+                val existing = out[u.toString()]
+                if (existing != null && existing.kind != FileKind.OTHER) continue
                 val name = DownloadLinks.fileNameFor(title, text, format)
-                out[s] = PageFile(s, name, kindOf(name), DownloadLinks.sizeIn(text), byLabel = true)
+                out[u.toString()] = PageFile(u.toString(), name, kindOf(name), DownloadLinks.sizeIn(text), byLabel = true)
+                if (out.size >= 160) break
             }
             return out.values.toList()
-        }
-
-        private fun defaultExt(kind: FileKind) = when (kind) {
-            FileKind.IMAGE -> "jpg"; FileKind.VIDEO -> "mp4"; FileKind.AUDIO -> "mp3"; else -> "bin"
         }
     }
 }

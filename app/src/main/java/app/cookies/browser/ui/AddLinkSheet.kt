@@ -1,30 +1,12 @@
 package app.cookies.browser.ui
 
-import app.cookies.browser.downloads.PageFile
-import app.cookies.browser.downloads.LinkKind
-import app.cookies.browser.downloads.FileKind
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Hub
-import androidx.compose.material.icons.rounded.FolderZip
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.PhotoLibrary
 import android.content.ClipboardManager
 import android.graphics.Bitmap
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,22 +19,34 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Android
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -65,169 +59,200 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
+import app.cookies.browser.Sheet
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.downloads.DownloadRepository
+import app.cookies.browser.downloads.FileKind
+import app.cookies.browser.downloads.LinkFilter
+import app.cookies.browser.downloads.LinkFormats
+import app.cookies.browser.downloads.LinkKind
+import app.cookies.browser.downloads.PageFile
 import app.cookies.browser.downloads.SiteException
 import app.cookies.browser.downloads.SiteInfo
-import app.cookies.browser.shields.ResourceType
+import app.cookies.browser.media.MediaDetector
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private sealed interface LinkState {
     data object Idle : LinkState
-    data class Looking(val firstRun: Boolean, val page: Boolean) : LinkState
-    data class Found(val info: SiteInfo, val extras: List<PageFile>, val page: String?) : LinkState
+    data object Looking : LinkState
+    data class Results(val url: String, val page: LinkKind.Page?) : LinkState
     data class OneFile(val file: PageFile) : LinkState
-    data class Files(val title: String?, val page: String, val files: List<PageFile>) : LinkState
     data class Magnet(val link: String) : LinkState
     data object Statuses : LinkState
-    data class Problem(val message: String) : LinkState
 }
 
-/** File types that are plainly files: these skip the page reader and use the multi-connection engine. */
-private val FILE_EXTENSIONS = setOf(
-    "mp4", "mkv", "webm", "mov", "avi", "m4v", "mp3", "m4a", "aac", "flac", "wav", "ogg", "opus",
-    "zip", "rar", "7z", "tar", "gz", "xz", "apk", "apks", "xapk", "pdf", "epub", "doc", "docx", "xls", "xlsx",
-    "ppt", "pptx", "jpg", "jpeg", "png", "gif", "webp", "iso", "img", "bin", "exe", "msi", "dmg", "deb", "torrent", "m3u8",
-)
+fun isPlainFileLink(url: String) = LinkFormats.direct(url)
 
-fun isPlainFileLink(url: String): Boolean {
-    val path = url.toHttpUrlOrNull()?.encodedPath ?: return false
-    val ext = path.substringAfterLast('/').substringAfterLast('.', "").lowercase()
-    return ext in FILE_EXTENSIONS
+/** Use the regular download prompt, including its rename option and app warning. */
+internal fun linkPrompt(file: PageFile, page: String? = null): Sheet.DownloadPrompt {
+    val stream = MediaDetector.classify(file.url, file.mime) == MediaKind.STREAM ||
+        file.mime == "application/dash+xml"
+    if (file.mime == "application/dash+xml") MediaDetector.noteDash(file.url)
+    val referer = page?.toHttpUrlOrNull()?.let { from ->
+        val target = file.url.toHttpUrlOrNull() ?: return@let null
+        when {
+            from.isHttps && !target.isHttps -> null
+            from.scheme == target.scheme && from.host == target.host && from.port == target.port ->
+                from.newBuilder().fragment(null).build().toString()
+            else -> from.resolve("/")?.toString()
+        }
+    }
+    return Sheet.DownloadPrompt(file.url, file.name, file.bytes, file.mime, referer, null, stream,
+        fallbackUrl = file.linkUrl, singleRequest = file.byLabel || file.kind == FileKind.IMAGE)
 }
 
-/**
- * Add link: paste anything. A file link (photo, PDF, archive, .torrent …) downloads straight away
- * over many connections; a video page (YouTube, Instagram, X and 1,000+ sites) offers qualities;
- * any other page lists the photos, videos and files it holds; a magnet link goes to your torrent
- * app. WhatsApp statuses you've viewed can be saved from here too.
- */
 @Composable
 fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
     val c = Cookies.colors
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf("") }
     var state by remember { mutableStateOf<LinkState>(LinkState.Idle) }
     var job by remember { mutableStateOf<Job?>(null) }
     val trimmed = url.trim()
     val magnet = trimmed.startsWith("magnet:?", ignoreCase = true)
-    val valid = magnet || trimmed.toHttpUrlOrNull() != null
+    val parsed = trimmed.toHttpUrlOrNull()
+    val valid = magnet || (parsed != null && parsed.username.isEmpty() && parsed.password.isEmpty())
     val plainFile = valid && !magnet && isPlainFileLink(trimmed)
 
-    fun downloadAsFile() {
-        val isStream = ResourceType.extensionOf(trimmed) == "m3u8"
-        controller.startDownload(trimmed, android.webkit.URLUtil.guessFileName(trimmed, null, null), isStream, null, null, null, false)
-        close()
+    fun reset(text: String) {
+        job?.cancel()
+        url = text
+        state = LinkState.Idle
+    }
+
+    fun saveDirect() {
+        val address = parsed ?: return
+        val name = LinkFormats.name(address)
+        controller.requestDownload(linkPrompt(PageFile(address.toString(), name, LinkFormats.kind(name))))
     }
 
     fun look() {
+        focus.clearFocus()
         job?.cancel()
         if (magnet) { state = LinkState.Magnet(trimmed); return }
-        state = LinkState.Looking(firstRun = false, page = false)
+        if (plainFile) { saveDirect(); return }
+        state = LinkState.Looking
         job = scope.launch {
-            val ua = DownloadRepository.DEFAULT_UA
-            // First ask the server what the link is: a file downloads as it is.
-            val kind = try { controller.linkInspector.inspect(trimmed, ua) }
+            val kind = try { controller.linkInspector.inspect(trimmed, DownloadRepository.DEFAULT_UA) }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { null }
-            if (kind is LinkKind.File) { state = LinkState.OneFile(kind.file); return@launch }
-            val page = kind as? LinkKind.Page
-            // A page: the video reader knows 1,000+ sites; whatever it can't read, the page scan may find.
-            state = LinkState.Looking(firstRun = !controller.app.site.isReady, page = true)
-            state = try {
-                LinkState.Found(controller.app.site.probe(trimmed), page?.files.orEmpty(), page?.url)
+                catch (_: Exception) { null }
+            ensureActive()
+            state = if (kind is LinkKind.File) LinkState.OneFile(kind.file)
+                else LinkState.Results(trimmed, kind as? LinkKind.Page)
+        }
+    }
+
+    SheetTitle("Download from a link", "Photos, GIFs, PDFs, videos, music or other files")
+    Column(Modifier.padding(horizontal = 20.dp)) {
+        FieldBox(url, ::reset, "Paste a web or magnet link", KeyboardType.Uri, minHeight = 56.dp)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            QuietPill("Paste", {
+                val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+                val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                val exact = text.takeIf { !it.any(Char::isWhitespace) && it.toHttpUrlOrNull() != null }
+                reset(exact ?: Regex("""magnet:\?\S+""", RegexOption.IGNORE_CASE).find(text)?.value ?: UrlUtils.firstUrlIn(text) ?: text)
+            })
+            Spacer(Modifier.width(6.dp))
+            QuietPill("Status", {
+                job?.cancel()
+                focus.clearFocus()
+                state = LinkState.Statuses
+                if (controller.hasStatusFolder()) controller.loadStatuses() else controller.pickStatusFolder()
+            })
+            Spacer(Modifier.weight(1f))
+            if (state == LinkState.Idle || state == LinkState.Looking) {
+                AccentPill(if (plainFile) "Download" else "Find", ::look, enabled = valid && state != LinkState.Looking)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+
+    when (val s = state) {
+        LinkState.Idle -> Spacer(Modifier.height(2.dp))
+        LinkState.Looking -> LinkProgress("Checking the link…")
+        is LinkState.OneFile -> FileList(controller, null, listOf(s.file))
+        is LinkState.Results -> key(s) { LinkResults(controller, s, ::saveDirect) }
+        is LinkState.Magnet -> Column(Modifier.padding(horizontal = 20.dp)) {
+            Text("Open this magnet link in a torrent app to download it.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+            Spacer(Modifier.height(12.dp))
+            AccentPill("Open in torrent app", { controller.openMagnet(s.link); close() }, icon = Icons.Rounded.Download)
+            Spacer(Modifier.height(14.dp))
+        }
+        LinkState.Statuses -> StatusPicker(controller)
+    }
+}
+
+@Composable
+private fun LinkProgress(message: String) {
+    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(Modifier.size(18.dp), color = Cookies.colors.accentStrong, strokeWidth = 2.dp)
+        Spacer(Modifier.width(12.dp))
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = Cookies.colors.textSecondary)
+    }
+}
+
+/** Never put file results below a long, independently scrolling list of video qualities. */
+@Composable
+private fun LinkResults(controller: BrowserController, result: LinkState.Results, saveDirect: () -> Unit) {
+    val page = result.page
+    val files = page?.files.orEmpty()
+    var video by remember { mutableStateOf(files.isEmpty()) }
+    var requested by remember { mutableStateOf(video) }
+    var info by remember { mutableStateOf<SiteInfo?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    // A page with photos or documents is useful immediately. Start the separate media
+    // reader only if the user opens Video & audio, or there were no regular files.
+    LaunchedEffect(requested) {
+        if (requested) {
+            try {
+                info = controller.app.site.probe(result.url)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                when {
-                    page != null && page.files.isNotEmpty() -> LinkState.Files(page.title, page.url, page.files)
-                    kind == null -> LinkState.Problem(
-                        (e as? SiteException)?.message ?: "Couldn't reach that link. Check it, or try again in a moment.",
-                    )
-                    page?.isSignIn == true -> LinkState.Problem(
-                        "That link opens a sign-in page. Open the site in Cookies and sign in, then try the link again.",
-                    )
-                    else -> LinkState.Problem("Nothing to download was found on that page")
+                problem = when {
+                    page?.isSignIn == true -> "This site asks you to sign in."
+                    files.isNotEmpty() -> "No video or audio options found. Check Files."
+                    page != null -> "No files found. For pages that load as you scroll, open the page and try Grabber."
+                    else -> (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again."
                 }
             }
         }
     }
-
-    SheetTitle("Download from a link", "Paste any link: a photo, PDF, file, video page, magnet link, or a page with pictures on it.")
-    Column(Modifier.padding(horizontal = 20.dp)) {
-        FieldBox(url, { url = it; if (state !is LinkState.Looking) state = LinkState.Idle }, "https://… or magnet:?…", KeyboardType.Uri, minHeight = 56.dp)
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            QuietPill("Paste", {
-                val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
-                val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-                url = Regex("""magnet:\?\S+""", RegexOption.IGNORE_CASE).find(text)?.value ?: UrlUtils.firstUrlIn(text) ?: text.trim()
-                state = LinkState.Idle
-            }, icon = Icons.Rounded.ContentPaste)
-            Spacer(Modifier.width(8.dp))
-            QuietPill("Status", {
-                state = LinkState.Statuses
-                if (controller.hasStatusFolder()) controller.loadStatuses() else controller.pickStatusFolder()
-            }, icon = Icons.Rounded.PhotoLibrary)
-            Spacer(Modifier.weight(1f))
-            when {
-                plainFile -> AccentPill("Download", { downloadAsFile() }, icon = Icons.Rounded.Download, enabled = valid)
-                state is LinkState.Idle || state is LinkState.Problem || state is LinkState.Looking -> AccentPill(
-                    "Find", { look() }, icon = Icons.Rounded.Search, enabled = valid && state !is LinkState.Looking,
-                )
-            }
+    if (files.isNotEmpty() && page != null) {
+        Segmented(listOf("Files (${files.size})", "Video & audio"), if (video) 1 else 0) {
+            video = it == 1
+            if (video) requested = true
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
+        if (!video) {
+            FileList(controller, page.url, files)
+            return
+        }
     }
-
-    AnimatedContent(state, transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }, label = "link") { s ->
-        when (s) {
-            LinkState.Idle -> Spacer(Modifier.height(2.dp))
-            is LinkState.Looking -> Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(Modifier.size(18.dp), color = c.accentStrong, strokeWidth = 2.dp)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    when {
-                        s.firstRun -> "Getting the download engine ready (first time only)…"
-                        s.page -> "Reading the page…"
-                        else -> "Checking the link…"
-                    },
-                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
-                )
-            }
-            is LinkState.Problem -> Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(s.message, style = MaterialTheme.typography.bodyMedium, color = c.danger)
+    val found = info
+    val error = problem
+    when {
+        found != null -> FoundCard(controller, found)
+        error == null -> LinkProgress("Checking video and audio…")
+        else -> Column(Modifier.padding(horizontal = 20.dp)) {
+            Text(error, style = MaterialTheme.typography.bodyMedium, color = Cookies.colors.textSecondary)
+            if (page == null) {
                 Spacer(Modifier.height(10.dp))
-                Row { QuietPill("Save the link as a file", { downloadAsFile() }, icon = Icons.Rounded.Download) }
-                Spacer(Modifier.height(14.dp))
+                QuietPill("Download as a file", saveDirect, icon = Icons.Rounded.Download)
             }
-            is LinkState.Found -> Column {
-                FoundCard(controller, s.info)
-                if (s.extras.isNotEmpty() && s.page != null) FileList(controller, "Also on this page", s.page, s.extras, close)
-            }
-            is LinkState.OneFile -> FileList(controller, null, s.file.url, listOf(s.file), close)
-            is LinkState.Files -> FileList(controller, s.title ?: "On this page", s.page, s.files, close)
-            is LinkState.Magnet -> Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(
-                    "This is a torrent (magnet) link. Torrents are shared with other people's phones and computers, so they open in a torrent app.",
-                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row { AccentPill("Open in torrent app", { controller.openMagnet(s.link); close() }, icon = Icons.Rounded.Download) }
-                Spacer(Modifier.height(14.dp))
-            }
-            LinkState.Statuses -> StatusPicker(controller)
+            Spacer(Modifier.height(14.dp))
         }
     }
 }
@@ -248,46 +273,81 @@ private fun labelFor(kind: FileKind) = when (kind) {
     FileKind.ARCHIVE -> "Archive"; FileKind.TORRENT -> "Torrent file"; FileKind.APP -> "App"; FileKind.OTHER -> "File"
 }
 
-/** Files found behind a link or on a page, each with its own Download, plus "all photos". */
 @Composable
-private fun FileList(controller: BrowserController, title: String?, referer: String, files: List<PageFile>, close: () -> Unit) {
+internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
+                          savePhotos: (List<PageFile>) -> Unit,
+                          preview: suspend (PageFile) -> Bitmap?) {
     val c = Cookies.colors
-    fun get(f: PageFile) = controller.startDownload(
-        f.url, f.name, f.url.substringBefore('?').endsWith(".m3u8", true), referer.takeIf { it != f.url }, null, f.mime, false,
-        fallbackUrl = f.linkUrl, singleRequest = f.byLabel,
-    )
-    val photos = files.filter { it.kind == FileKind.IMAGE }
-    Column(Modifier.heightIn(max = 520.dp).elastic(atStart = false).verticalScroll(rememberScrollState())) {
-        if (title != null || photos.size > 1) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title ?: "", style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (photos.size > 1) QuietPill("All ${photos.size} photos", { photos.forEach { get(it) }; close() }, icon = Icons.Rounded.Download)
-        }
-        files.forEach { f ->
-            Row(
-                Modifier.fillMaxWidth().tap(scaleTo = ROW_PRESS) { get(f); if (files.size == 1) close() }.padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(c.raised), contentAlignment = Alignment.Center) {
-                    val thumb by produceState<Bitmap?>(null, f.url) {
-                        if (f.kind == FileKind.IMAGE) value = controller.app.grabNet.thumbnail(f.url, referer, DownloadRepository.DEFAULT_UA, 144)
-                    }
-                    val t = thumb
-                    if (t != null) Image(t.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else Icon(iconFor(f.kind), null, tint = c.textSecondary, modifier = Modifier.size(22.dp))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(f.name, style = MaterialTheme.typography.bodyMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(labelFor(f.kind), f.bytes.takeIf { it > 0 }?.let { formatBytes(it) }).joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                    )
-                }
-                Icon(Icons.Rounded.Download, "Download", tint = c.accentStrong, modifier = Modifier.size(22.dp))
+    var filter by remember(files) { mutableStateOf<LinkFilter?>(null) }
+    val groups = remember(files) { files.groupBy { LinkFilter.of(it) } }
+    val rows = filter?.let { groups[it] } ?: files
+    val photos = rows.filter { it.kind == FileKind.IMAGE }
+    if (groups.size > 1) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (entry in listOf<LinkFilter?>(null) + LinkFilter.entries.filter { it in groups }) {
+                val active = entry == filter
+                Text(entry?.label ?: "All", color = if (active) c.onAccent else c.text,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (active) c.accent else c.raised)
+                        .tap(buzz = Buzz.TICK) { filter = entry }.padding(horizontal = 14.dp, vertical = 11.dp))
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(8.dp))
     }
+    key(filter) {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+            if (photos.size > 1) item {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+                    QuietPill("Download ${photos.size} images", { savePhotos(photos) }, icon = Icons.Rounded.Download)
+                }
+            }
+            items(rows, key = { it.url }) { f ->
+                Row(
+                    Modifier.fillMaxWidth().tap(scaleTo = ROW_PRESS) { save(f) }.padding(horizontal = 20.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(c.raised), contentAlignment = Alignment.Center) {
+                        val thumb by produceState<Bitmap?>(null, f.url) {
+                            if (f.kind == FileKind.IMAGE && !f.byLabel) value = preview(f)
+                        }
+                        val t = thumb
+                        if (t != null) Image(t.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        else Icon(iconFor(f.kind), null, tint = c.textSecondary, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name, style = MaterialTheme.typography.bodyMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        val label = when (LinkFilter.of(f)) {
+                            LinkFilter.GIFS -> "GIF"
+                            LinkFilter.PDF -> "PDF"
+                            else -> labelFor(f.kind)
+                        }
+                        Text(listOfNotNull(label, f.bytes.takeIf { it > 0 }?.let { formatBytes(it) },
+                            f.url.toHttpUrlOrNull()?.host).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.Rounded.Download, "Download", tint = c.accentStrong, modifier = Modifier.size(22.dp))
+                }
+            }
+            item { Spacer(Modifier.height(14.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun FileList(controller: BrowserController, page: String?, files: List<PageFile>) {
+    LinkFileRows(files, save = { controller.requestDownload(linkPrompt(it, page)) },
+        savePhotos = { photos ->
+            // The explicit, counted batch action is limited to pictures.
+            photos.map { linkPrompt(it, page) }.filterNot { it.isApp }.forEach { p ->
+                controller.startDownload(p.url, p.fileName, false, p.referer, p.userAgent, p.mime, false,
+                    fallbackUrl = p.fallbackUrl, singleRequest = true)
+            }
+        }, preview = {
+            if (page == null) null else controller.app.grabNet.thumbnail(
+                it.url, linkPrompt(it, page).referer, DownloadRepository.DEFAULT_UA, 144)
+        })
 }
 
 /** WhatsApp statuses you've viewed: tap to pick, then save them to Downloads. */

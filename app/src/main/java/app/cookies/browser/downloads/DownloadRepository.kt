@@ -399,10 +399,12 @@ class DownloadRepository(
         if (item.isStream) {
             val ext = job.streamExtension ?: "ts"
             name = name.substringBeforeLast('.', name) + "." + ext
-        } else if (!name.substringAfterLast('/').contains('.')) {
-            // Nameless links (common for CDN images): take the extension from the server's file type.
-            val type = (job.mime ?: item.mime)?.substringBefore(';')?.trim()
-            android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type)?.let { name = "$name.$it" }
+        } else if (!item.nameLocked) {
+            val type = LinkFormats.type(job.mime ?: item.mime)
+            name = LinkFormats.withType(name, type)
+            if ('.' !in name && type != null) {
+                android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type)?.let { name = "$name.$it" }
+            }
         }
         return name
     }

@@ -214,7 +214,8 @@ class DownloadEngine(
                 val type = resp.header("Content-Type")?.substringBefore(';')?.trim()?.lowercase()
                 val disposition = resp.header("Content-Disposition")
                 val source = resp.body!!.source()
-                if (isPageType(type) && disposition == null && !job.expectsPage) {
+                val generic = type == null || type == "application/octet-stream" || type == "binary/octet-stream"
+                if ((isPageType(type) || generic) && disposition == null && !job.expectsPage) {
                     // Look before saving: a real page starts like one.
                     source.request(1024)
                     if (looksLikeHtml(source.buffer.snapshot(minOf(1024L, source.buffer.size).toInt()).utf8())) throw NotAFileException()
@@ -224,7 +225,7 @@ class DownloadEngine(
                 }
                 job.url = resp.request.url.toString()
                 ContentDisposition.fileName(disposition)?.let { job.suggestedName = it }
-                type?.let { job.mime = it }
+                job.mime = if (generic) LinkFormats.signature(resp.peekBody(12).bytes()) ?: type else type
                 val length = resp.body!!.contentLength()
                 job.totalBytes = length
                 val s = Segment(0, if (length > 0) length - 1 else Long.MAX_VALUE / 4)
@@ -253,7 +254,14 @@ class DownloadEngine(
     }
 
     private suspend fun runProbed(job: DownloadJob) {
-        val p = probe(job.url, job.headers)
+        val p = try {
+            probe(job.url, job.headers)
+        } catch (e: HttpStatusException) {
+            // Some file services accept a full GET but reject a range probe.
+            if (e.code !in setOf(400, 405, 501) || job.headers.containsKey(POST_BODY)) throw e
+            fresh(job, job.url)
+            return
+        }
         if (isPageType(p.mime) && !p.attachment && !job.expectsPage) {
             // Probably a sign-in or error page; one plain request checks what it really is.
             fresh(job, job.url)

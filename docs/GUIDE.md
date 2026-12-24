@@ -51,7 +51,13 @@ Quality depends on the resolution, bitrate and file details each site provides. 
 
 ### Download from a link
 
-Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap **Download** for a direct file link or **Find** to see what’s available on a page. On supported sites, you can choose the video quality or save just the audio.
+Open **⋮ → Download from a link** and tap **Paste**.
+
+- For a direct photo, GIF, PDF, archive or other recognised file, tap **Download**.
+- For a page or a link without a clear file name, tap **Find**. Tap the file you want. If several kinds appear, swipe across the filters to choose **Photos**, **GIFs**, **PDFs** or another type. The image button saves the indicated number of images in the current view.
+- On a mixed page, switch to **Video & audio** for available quality and audio options. If there are no ordinary files, Cookies checks for these options automatically.
+
+Find reads the page the site sends. For items that appear after scrolling or playing, open the page in Cookies and use [Grabber](#grabber). Downloads go to **Downloads → Cookies**.
 
 ### WhatsApp Status downloads
 

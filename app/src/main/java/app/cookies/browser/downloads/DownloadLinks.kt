@@ -8,7 +8,7 @@ package app.cookies.browser.downloads
  */
 object DownloadLinks {
     private val FORMAT = Regex(
-        """(^|[^a-z0-9])(epub|pdf|mobi|azw3|azw|kfx|fb2|djvu|cbz|cbr|lit|prc|docx|doc|rtf|odt|txt|zip|rar|7z|apk|xapk|mp3|m4a|flac|mp4|mkv|torrent)(?![a-z0-9])""",
+        """(^|[^a-z0-9])(epub|pdf|mobi|azw3|azw|kfx|fb2|djvu|cbz|cbr|lit|prc|docx|doc|rtf|odt|txt|zip|rar|7z|apk|xapk|mp3|m4a|flac|mp4|mkv|torrent|gif|png|jpe?g|webp|avif|heic|svg|csv|xlsx|xls|pptx|ppt|json|wav|ogg|tar|gz)(?![a-z0-9])""",
         RegexOption.IGNORE_CASE,
     )
     private val SIZE_WORDS = Regex("""\d+(?:[.,]\d+)?\s?(?:[kmgt]i?b|bytes|[кмг]б)(?![a-z])""", RegexOption.IGNORE_CASE)

@@ -35,6 +35,12 @@ See the [1.27.0 verification record](RELEASE.md#verification) for completed auto
 - [ ] Try supported test accounts, a missing picture, a second address and a gallery override. Check that using initials stops syncing.
 - [ ] Browse a public Instagram profile. Check the floating sign-up promotion with Shields on and off. Confirm intentional sign-in, forms and post links still work.
 
+## Download from a link
+
+- [ ] Paste a GIF, a photo, a PDF, an archive and a link with no suffix. Check the file names and formats in Downloads → Cookies. Open the GIF in a viewer that supports animation.
+- [ ] Paste a page with a video and other files. Filter images and PDFs. Check the image count before saving. Switch to Video & audio, then back to Files.
+- [ ] Change the pasted address while the old page is loading. Check that the old results stay hidden.
+
 ## Grabber
 
 - [ ] Scan a page with repeated file links, several picture sizes, a video in two resolutions and different files with similar names. Confirm each recommendation, select a smaller version and scan again.
