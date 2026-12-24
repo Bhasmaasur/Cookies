@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk"><img src="docs/badges/download-apk.svg" width="310" alt="Download Cookies 1.27.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.28.0/Cookies-1.28.0.apk"><img src="docs/badges/download-apk.svg" width="310" alt="Download Cookies 1.28.0 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 119 MB
 </p>
@@ -17,7 +17,7 @@
 <p align="center">
   <a href="docs/GUIDE.md#your-privacy"><img src="docs/orbit/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
   <a href="docs/GUIDE.md#grabber"><img src="docs/orbit/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
-  <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/orbit/downloads.webp" width="374" alt="Downloads — Download from a link or save a WhatsApp Status you’ve seen."></a>
+  <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/orbit/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
   <a href="docs/GUIDE.md#background-play"><img src="docs/orbit/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
   <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/orbit/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 14 icons."></a>
   <a href="docs/GUIDE.md#read-something-new"><img src="docs/orbit/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>
@@ -36,5 +36,5 @@
 </p>
 
 <p align="center">
-  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">329 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
+  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">338 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
 </p>

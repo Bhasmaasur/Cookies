@@ -4,15 +4,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-1.27.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
+[**Download Cookies-1.28.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.28.0/Cookies-1.28.0.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
 
-**Cookies 1.27.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
+**Cookies 1.28.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
 
-**Already using Cookies 1.23–1.26?** Open the APK and tap **Update**. Keep your existing copy installed. If you haven’t seen an update alert, open **Settings → About Cookies → Check for updates**. The faster alerts start after you install 1.27.
+**Already using Cookies 1.23–1.27?** Open the APK and tap **Update**. Keep your existing copy installed. If you haven’t seen an update alert, open **Settings → About Cookies → Check for updates**.
 
 **On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
-1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.27.0), select **Assets → Cookies-1.27.0.apk**.
+1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.28.0), select **Assets → Cookies-1.28.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If Android asks, allow installation from this source. You can turn that permission off afterwards.
 3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -156,7 +156,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Android build](BUILD.md) · [F-Droid](FDROID.md) · [Testing](TESTING.md) · [Changelog](../CHANGELOG.md) · [Verification](RELEASE.md#verification)
 
-Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [1.27.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51625749497) passed 329 automated Android tests. The F-Droid test ran separately.
+Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [1.28.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51666014964) passed 338 automated Android tests. The F-Droid test ran separately.
 
 [Original pencil sketch of Bhasmaasur and Cookies](cookies-android.png)
 
