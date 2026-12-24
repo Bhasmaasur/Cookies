@@ -9,6 +9,10 @@
   <strong><a href="#your-privacy">No developer tracking</a> · No Cookies account required</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.22.0 APK"></a>
+</p>
+
 <!-- The test count is tied to the linked run for 1.22.0. Update the count, version and link together. -->
 <p align="center">
   <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873"><img src="docs/badges/android-tests.svg" alt="Cookies 1.22.0 passed 300 Android tests"></a>
@@ -47,13 +51,15 @@ Websites and search providers still receive requests. The [privacy guide](PRIVAC
 
 ## Installing Cookies
 
-[**Cookies 1.22.0**](CHANGELOG.md) is a private test build for ARM phones running Android 10 or newer. If you have the signed test APK, open it on your phone. You can install it over 1.21.x without uninstalling Cookies.
+[**Download Cookies-1.22.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk) · [Release notes](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0) · [Checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/SHA256SUMS.txt)
 
-For public releases, use [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases). If no stable APK is listed, a public download is not available yet.
+This signed test build supports ARM phones running Android 10 or newer. You can install it over Cookies 1.21.x without uninstalling the app.
 
-1. Select the latest stable release and download the file named **Cookies** ending in **.apk**. The source ZIP is for developers.
-2. Open the APK and review Android’s installation prompt. Only allow a source you trust. You can revoke the install permission afterwards.
-3. Open Cookies. To make it the browser for links, choose **Settings → Make Cookies your default browser**.
+1. Sign in to GitHub with an account that has access to this private repository.
+2. Tap **Download APK** above. If the link opens in a browser where you’re signed out, sign in there or open the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0) and select **Assets → Cookies-1.22.0.apk**. The ZIP files contain source code.
+3. Open the downloaded APK and review Android’s installation prompt. Tap **Install** or **Update**. If you granted permission to install apps from this source, you can revoke it afterwards.
+
+To open links in Cookies by default, choose **Settings → Make Cookies your default browser**.
 
 **Moving from 1.20.0?** Keep your old copy while you [transfer your bookmarks and settings](docs/MIGRATION.md). Cookies 1.21.0 and later use a different Android app ID and signing certificate.
 
@@ -72,6 +78,8 @@ For public releases, use [GitHub Releases](https://github.com/Bhasmaasur/Cookies
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
 
 ## Updating inside the app
+
+Private test builds are available from [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases). The in-app updater checks for public stable releases.
 
 Once a stable release is public, open **Settings → Cookies → Check for updates**. A newer version shows its download size. Tap **Download**, wait for the signature check, then tap **Install** and follow Android’s prompts. You can turn on **Check daily for app updates** to see an alert on the home screen. Daily checks never download a new app automatically.
 
