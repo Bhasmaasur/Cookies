@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="238" height="68" viewBox="0 0 238 68" role="img" aria-label="Customize with 20 accent colours">
-  <title>Customize with 20 accent colours</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="238" height="68" viewBox="0 0 238 68" role="img" aria-label="Mix your own accent and background colours">
+  <title>Mix your own accent and background colours</title>
   <style>
     @media (prefers-color-scheme: dark) {
       .tile { fill: #201b2e; stroke: #a586e5; }
@@ -19,6 +19,6 @@
     </g>
   <g font-family="Arial, Helvetica, sans-serif">
     <text class="label" x="64" y="25" font-size="10.5" font-weight="bold" letter-spacing="1.15" fill="#7041ac">CUSTOMIZE</text>
-    <text class="title" x="63" y="47" font-weight="bold" font-size="18" letter-spacing="-0.35" fill="#402074">20 accent colours</text>
+    <text class="title" x="63" y="47" font-weight="bold" font-size="18" letter-spacing="-0.35" fill="#402074">Colour mixer</text>
   </g>
 </svg>

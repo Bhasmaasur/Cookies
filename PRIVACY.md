@@ -2,7 +2,7 @@
 
 ## What the developer can see
 
-**Cookies 1.23.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
+**Cookies 1.24.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
 
 - **Identity and browsing.** Cookies doesn’t send the developer your name, email address, searches or browsing history. If you sign in to a website, that site can identify you.
 - **App use.** Cookies doesn’t report active user counts, how often you open the app or how long you browse. [GitHub shows download totals for release files](https://docs.github.com/en/rest/releases/releases). One person can download the same file several times without ever opening the app.

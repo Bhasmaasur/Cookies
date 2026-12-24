@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [1.23.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [1.24.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -17,8 +17,9 @@ See the [1.23.0 verification record](RELEASE.md#verification) for completed auto
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
 - [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that scheduled update checks start off.
 - [ ] Open each of the nine Settings folders and return with both Android Back and the toolbar arrow. Check large text and small screens.
-- [ ] Choose a background, change the accent and reopen the app. Test Default, photo matching, Light, Dark, System and Night. Confirm a photo stays on the home page. Export and import the colour choice.
-- [ ] Select one of the 20 accent colours in Customize. Reopen Cookies and check that it stays selected. Test portrait and landscape with light and dark themes.
+- [ ] Update from 1.23.0 with a saved accent and background. Confirm both colours still appear, including after importing a backup.
+- [ ] Test hue and shade drags in both mixers. Try black, white, matching colours and a pasted six-digit code. Confirm Back and Cancel discard changes, then check Apply after reopening the app.
+- [ ] Try portrait, landscape, the keyboard and screen reader adjustments. Verify text remains readable. Check Default returns the background to the theme and preserves any home photo.
 - [ ] Play audio or a video with sound, switch tabs, leave Cookies and lock the screen. Confirm pause and resume still work. Check for a floating video on supported phones and sites. Confirm a muted preview stays silent and there is no background play setting.
 - [ ] Compare tapping a switch with opening, holding, moving and closing tabs. Expect gentle feedback without stacked pulses. Turn off haptic feedback in Customize and repeat.
 - [ ] Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
