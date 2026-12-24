@@ -103,8 +103,12 @@ android {
                 it.systemProperty("robolectric.offline", "true")
                 it.systemProperty("robolectric.dependency.dir", offlineDir)
             } else {
-                it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+                val central = if (System.getenv("GITHUB_ACTIONS") == "true") {
+                    "https://maven-central.storage-download.googleapis.com/maven2"
+                } else "https://repo.maven.apache.org/maven2"
+                it.systemProperty("robolectric.dependency.repo.url", central)
             }
+            it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             it.maxHeapSize = "3g"
             // Every test starts a new copy of the app (with its filter lists), and its threads outlive
             // the test: start over before they fill the memory.

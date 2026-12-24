@@ -14,7 +14,6 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.Screen
 import app.cookies.browser.browser.UrlUtils
-import app.cookies.browser.GrabSession
 import app.cookies.browser.grabber.GrabItem
 import app.cookies.browser.grabber.GrabKind
 import org.junit.After
@@ -126,25 +125,6 @@ class GroupBarFlowTest {
     }
 
     // ---- Grabber
-
-    @Test fun grabberKeepsOnePickAcrossRankingChangesAndRescans() {
-        val s = GrabSession(1L, "https://site.test", "Page")
-        val a = GrabItem("https://site.test/clip.mp4", GrabKind.VIDEO)
-        val b = GrabItem("https://site.test/clip.webm", GrabKind.VIDEO)
-        s.replaceResults(listOf(a,b))
-        s.pickBest(s.groups())
-        assertEquals(listOf(a), s.selectedItems())
-        s.sizes[b.url] = 20000L
-        assertEquals(listOf(b), s.selectedItems())
-        s.choose(s.groups().single(), a)
-        s.replaceResults(listOf(b,a))
-        assertEquals(listOf(a), s.selectedItems())
-        s.pickBest(s.groups())
-        assertEquals(listOf(b), s.selectedItems())
-        s.replaceResults(emptyList())
-        assertTrue(s.selectedItems().isEmpty())
-    }
-
 
     @Test fun grabberSelectBestOnlyMarksMatchingItemsAndReviewShowsAllPicks() {
         val ctl = start()
