@@ -69,12 +69,16 @@ Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap *
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
-| Play media outside the browser | Play a video or music with sound and leave Cookies. Use the media controls to pause or resume. Support varies by site and phone. |
+| Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Check protections for important sites | Open **Settings → Security** to review extra protection, screenshot blocking and warnings about lookalike sites. |
 | Mix an accent or background | In **Settings → Customize → Colour mixer**, tap **Accent colour** or **Background colour**. |
 | Restore a colour | Open its mixer, tap **Default** and then **Apply**. |
 | Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
+
+### Background play
+
+Start a video or song with sound, then switch apps or turn off the screen. Use the media controls to pause or resume. Some sites and phones limit background playback.
 
 ### Choose your Cookies icon
 

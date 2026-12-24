@@ -3,22 +3,25 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk"><img src="docs/badges/download-apk.svg" width="278" alt="Download Cookies 1.27.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk"><img src="docs/badges/download-apk.svg" width="310" alt="Download Cookies 1.27.0 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 119 MB
 </p>
 
 <p align="center">
-  <a href="docs/GUIDE.md#installing-cookies">Install</a> ·
-  <a href="docs/GUIDE.md#updating-inside-the-app">In-app updates</a> ·
+  <a href="docs/GUIDE.md#installing-cookies">Install</a>  ✦ 
+  <a href="docs/GUIDE.md#updating-inside-the-app">Updates</a>  ✦ 
   <a href="SECURITY.md#checking-a-build">Verify APK</a>
 </p>
 
-<p><img src="docs/orbit/shield.svg" width="24" align="center" alt="">  <strong>Shields</strong> block ads and trackers. Try private tabs or Tor.</p>
-<p><img src="docs/orbit/grabber.svg" width="24" align="center" alt="">  <strong>Grabber</strong> groups duplicate media links and suggests the best copy.</p>
-<p><img src="docs/orbit/download.svg" width="24" align="center" alt="">  <strong>Download</strong> from a link or save a WhatsApp Status you’ve viewed.</p>
-<p><img src="docs/orbit/play.svg" width="24" align="center" alt="">  <strong>Background play</strong> lets you listen with the screen off.</p>
-<p><img src="docs/orbit/palette.svg" width="24" align="center" alt="">  <strong>Customize</strong> your colours, switch themes or pick one of 14 icons.</p>
+<p align="center">
+  <a href="docs/GUIDE.md#your-privacy"><img src="docs/orbit/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
+  <a href="docs/GUIDE.md#grabber"><img src="docs/orbit/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
+  <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/orbit/downloads.webp" width="374" alt="Downloads — Download from a link or save a WhatsApp Status you’ve seen."></a>
+  <a href="docs/GUIDE.md#background-play"><img src="docs/orbit/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
+  <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/orbit/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 14 icons."></a>
+  <a href="docs/GUIDE.md#read-something-new"><img src="docs/orbit/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>
+</p>
 
 <p align="center">
   <a href="docs/GUIDE.md#choose-your-cookies-icon"><picture>
