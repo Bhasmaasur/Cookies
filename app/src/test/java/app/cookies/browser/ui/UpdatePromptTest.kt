@@ -50,7 +50,7 @@ class UpdatePromptTest {
         app.settings.checkAppUpdates = enabled
         app.settings.lastAppCheck = System.currentTimeMillis()
         app.settings.cachedUpdate = Release(
-            "1.26.0", "https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk",
+            "1.27.0", "https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk",
             120_000_000L, "sha256:" + "a".repeat(64),
         ).cache()
         compose.mainClock.autoAdvance = false
@@ -70,7 +70,7 @@ class UpdatePromptTest {
         settle()
         compose.onNodeWithText("Update available").assertDoesNotExist()
         assertTrue(ctl.app.updater.state is UpdateState.Available)
-        assertEquals("1.26.0", Settings(ctl.app).deferredUpdateVersion)
+        assertEquals("1.27.0", Settings(ctl.app).deferredUpdateVersion)
         scenario.onActivity { ctl.open(Screen.ABOUT) }
         settle()
         compose.onNodeWithText("Check for updates").performClick()

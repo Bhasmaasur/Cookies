@@ -1,6 +1,6 @@
 # Cookies changelog
 
-## Unreleased
+## 1.26.0
 
 - Cookies is now licensed under the GNU GPL, version 3. The license texts of bundled components are included.
 - Builds made for F-Droid ask before checking GitHub for updates, and daily checks start off there. The version from GitHub works as before.
