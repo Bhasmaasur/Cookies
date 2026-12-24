@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.22.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.23.0/Cookies-1.23.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.23.0 APK"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0"><img src="docs/badges/test-build.svg" alt="Test build 1.22.0"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.23.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.23.0"></a>
   <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
   <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
 </p>
@@ -26,9 +26,9 @@
   <a href="#updating-inside-the-app">Updates</a>
 </p>
 
-<!-- The test count is tied to the linked run for 1.22.0. Update the count, version and link together. -->
+<!-- The test count is tied to the linked run for 1.23.0. Update the count, version and link together. -->
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873"><img src="docs/badges/android-tests.svg" alt="Cookies 1.22.0 passed 300 automated Android tests"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51545588915"><img src="docs/badges/android-tests.svg" alt="Cookies 1.23.0 passed 303 automated Android tests"></a>
   <a href="#your-privacy"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
   <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Customize with 20 accent colours"></a>
 </p>
@@ -43,15 +43,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-1.22.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
+[**Download Cookies-1.23.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.23.0/Cookies-1.23.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
 
-**1.22.0 is a pre-release** for ARM phones running Android 10 or newer. The download is about 119 MB. It can update a signed Cookies 1.21.x installation in place.
+**Cookies 1.23.0 is the first stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
 
-1. Tap **Download APK** above. If you’re on the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.22.0), choose **Assets → Cookies-1.22.0.apk**. The ZIP files contain source code.
-2. Open the APK from your phone’s Downloads folder and tap **Install** or **Update**. If Android asks for permission to install from this source, you can turn it off again afterwards.
-3. To open links in Cookies, go to **Settings → Make Cookies your default browser**.
+**Already using a test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](docs/MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
-**Moving to 1.23.0?** The stable app installs separately. [Keep your old copy while moving bookmarks and settings](docs/MIGRATION.md). For the 1.22.0 test app see the [older instructions](https://github.com/Bhasmaasur/Cookies/blob/v1.22.0/docs/MIGRATION.md).
+1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.23.0), select **Assets → Cookies-1.23.0.apk**.
+2. Open the APK from Downloads and tap **Install**. If you allow installation from this source, you can turn that permission off afterwards.
+3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
 ## Your privacy
 
@@ -90,17 +90,31 @@ Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap *
 | Open an isolated tab | Choose **New private tab** on supported WebView versions. |
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
-| Choose a search engine | Open **Settings → Search engine**. You can turn suggestions off under **Search**. |
+| Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Play a video or music with sound and leave Cookies. Use the media controls to pause or resume. Support varies by site and phone. |
 | Check protections for important sites | Open **Settings → Security** to review extra protection, screenshot blocking and warnings about lookalike sites. |
-| Pick a colour | Open **Customize → Accent colour** and tap one of 20 colours. |
+| Change the background | Open **Settings → Customize → Background colour**. Choose one of nine colours or **Default**. Each adapts to the theme. A home photo still covers the home page. |
+| Pick an accent | Choose **Settings → Customize → Accent colour** for 20 button and highlight colours. |
+| Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
+
+<details>
+<summary>See the new Settings folders and background colours</summary>
+
+<p align="center">
+  <img src="docs/settings-folders.png" width="290" alt="The new Cookies Settings screen with nine folders">
+  <img src="docs/background-colours.png" width="290" alt="Choosing a lavender background and cobalt accent in Customize">
+</p>
+
+Screens from Android UI tests.
+
+</details>
 
 ## Updating inside the app
 
-Cookies checks for **stable releases**. While only pre-releases are available, the app can say “No public release is available yet.” Find test builds on [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases).
+The test app cannot install the first stable release as an update. [Install 1.23.0 separately](#installing-cookies) once. After that, use the stable app to get future updates.
 
-When a newer stable version is available, open **Settings → Cookies → Check for updates**, tap **Download**, then **Install**. Cookies checks the file size, SHA-256 checksum, app ID, version and signing certificate. Android asks you to approve installation.
+When a newer stable version is available, open **Settings → About Cookies → Check for updates**, tap **Download**, then **Install**. Cookies checks the file size, SHA-256 checksum, app ID, version and signing certificate. Android asks you to approve installation.
 
 **Check daily for app updates** is off by default. Turn it on for a home page alert. Daily checks skip private tabs and Tor. You still choose when to download.
 
@@ -120,4 +134,4 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Build guide](docs/BUILD.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
 
-The [1.22.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51436148873) passed 300 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
+The [1.23.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51545588915) passed 303 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.

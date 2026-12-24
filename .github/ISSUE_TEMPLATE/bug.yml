@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Cookies version
-      description: Find this near the bottom of Settings.
+      description: Open Settings → About Cookies. On the older test app, scroll to the bottom of Settings.
     validations:
       required: true
   - type: input

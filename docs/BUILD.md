@@ -2,7 +2,7 @@
 
 ## Build from the right revision
 
-For Cookies 1.22.0, use [tag v1.22.0](https://github.com/Bhasmaasur/Cookies/tree/v1.22.0) or the [matching source ZIP](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/Cookies-1.22.0-source.zip). The [release record](RELEASE.md#verification) lists the original build and file checksums. For a development build, use the branch you are working on.
+For Cookies 1.23.0, use [tag v1.23.0](https://github.com/Bhasmaasur/Cookies/tree/v1.23.0) or the [matching source ZIP](https://github.com/Bhasmaasur/Cookies/releases/download/v1.23.0/Cookies-1.23.0-source.zip). The [release record](RELEASE.md#verification) lists the original build and file checksums. For a development build, use the branch you are working on.
 
 To test local changes on a phone, build `:app:assembleDebug`. Its ID ends in `.debug` and it can be installed alongside the signed app. The in-app updater is disabled in debug builds. The official signing key is never needed to build or test a change.
 
@@ -22,7 +22,7 @@ The Android tests download Robolectric runtimes unless ROBOLECTRIC_DEPENDENCY_DI
 
 ## Publishing a new version
 
-These steps are for the release maintainer. Version 1.22.0 already exists as a pre-release. Keep its tag and files unchanged.
+These steps are for the release maintainer. Keep existing tags and files unchanged. Use the stable signing key for 1.23.0 and later.
 
 1. Increase both the version code and version name. Review the changes, release notes and [third-party sources and notices](../licenses/THIRD_PARTY.md). Push the reviewed revision to the default branch.
 2. Open **Actions → Build Cookies**. Check both jobs for that exact revision. Download **Cookies-owner-kit** only from a trusted default-branch run. The kit contains the unsigned APK, corresponding project ZIP and desktop signing tool. It has no private key.
@@ -30,7 +30,7 @@ These steps are for the release maintainer. Version 1.22.0 already exists as a p
 4. Select the separate private backup ZIP and enter the password from the recovery record. The tool checks the signing certificate. Keep the backup, recovery record and passwords out of the repository, Actions, releases and issue reports.
 5. Test the signed APK in the versioned **Ready** folder. Complete the [release checklist](TESTING.md) and check the corresponding sources and notices before distributing it. Never attach a debug or unsigned APK, signing backup or owner kit to a release.
 6. Under **Releases → Draft a new release**, tag the exact revision from `revision.txt`. For a version `X.Y.Z`, use tag `vX.Y.Z` and attach `Cookies-X.Y.Z.apk`, `Cookies-X.Y.Z-source.zip` and `SHA256SUMS.txt` from the Ready folder. Update the README, version badges and verification record to match.
-7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous version.
+7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous stable version. The 1.22.0 test app has a different ID and certificate.
 
 ## Verifying public downloads
 
