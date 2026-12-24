@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [1.26.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [1.27.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -15,7 +15,7 @@ See the [1.26.0 verification record](RELEASE.md#verification) for completed auto
 - [ ] Test an ARM phone running Android 10 and a current Android phone. Include an ARM64 device with 16 KB pages if available. Verify launch, keyboard, rotation, light and dark themes, and relaunch.
 - [ ] Install beside 1.22.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
-- [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that daily update checks start on and an existing opt-out stays off.
+- [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that automatic update checks start on and an existing opt-out stays off.
 - [ ] Open each of the nine Settings folders and return with both Android Back and the toolbar arrow. Check large text and small screens.
 - [ ] Update from 1.23.0 with a saved accent and background. Confirm both colours still appear, including after importing a backup.
 - [ ] Test hue and shade drags in both mixers. Try black, white, matching colours and a pasted six-digit code. Confirm Back and Cancel discard changes, then check Apply after reopening the app.
@@ -30,14 +30,22 @@ See the [1.26.0 verification record](RELEASE.md#verification) for completed auto
 ## Personalization and public pages
 
 - [ ] Set a pale System background and switch to Night. Confirm a black background without a flash. Mix a Night colour, go back to System and check both choices after reopening.
-- [ ] Try all five icons on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
+- [ ] Try all 14 icons on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
 - [ ] Check home readings offline on several opens, including at large text sizes. Confirm no content appears in private tabs.
 - [ ] Try supported test accounts, a missing picture, a second address and a gallery override. Check that using initials stops syncing.
 - [ ] Browse a public Instagram profile. Check the floating sign-up promotion with Shields on and off. Confirm intentional sign-in, forms and post links still work.
 
+## Grabber
+
+- [ ] Scan a page with repeated file links, several picture sizes, a video in two resolutions and different files with similar names. Confirm each recommendation, select a smaller version and scan again.
+- [ ] Try each sort and filter. Search by name, format, site and resolution. Choose **Select best** with a filter active, review the selected items and check the saved files.
+- [ ] Return from a version preview. Check selection, scroll position and file size changes as previews load.
+
 ## Updating
 
-- [ ] Upgrade from 1.25.0 and confirm the browser keeps its data. Check a fresh install and a phone that previously had daily checks explicitly disabled.
+- [ ] Check for a release on return and during a minute of normal browsing. Verify quick app switching, network recovery, a server-requested delay and an unobstructed screen.
+
+- [ ] Upgrade from 1.26.0 and confirm the browser keeps its data. Check a fresh install and a phone that previously had automatic checks explicitly disabled.
 - [ ] With a newer stable version on a controlled test channel, verify the prompt on the home page and a restored tab. Try opening the menu, typing and playing video. Verify that the prompt waits. Check private tabs, Tor, the app lock and picture-in-picture mode.
 - [ ] Choose Later. Reopen the app and check that reminders wait 24 hours for that version. Check manually during the pause. Test a newer version, a network failure and the retry interval.
 

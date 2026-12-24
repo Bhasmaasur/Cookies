@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.26.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.27.0 APK"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.26.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.26.0"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.27.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.27.0"></a>
   <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
   <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
 </p>
@@ -26,9 +26,9 @@
   <a href="#updating-inside-the-app">Updates</a>
 </p>
 
-<!-- The test count is tied to the linked run for 1.26.0. Update the count, version and link together. -->
+<!-- The test count is tied to the linked run for 1.27.0. Update the count, version and link together. -->
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51608693596"><img src="docs/badges/android-tests.svg" alt="Cookies 1.26.0 passed 318 automated Android tests"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51625749497"><img src="docs/badges/android-tests.svg" alt="Cookies 1.27.0 passed 329 automated Android tests"></a>
   <a href="#your-privacy"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
   <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Mix your own accent and background colours"></a>
 </p>
@@ -43,15 +43,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-1.26.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
+[**Download Cookies-1.27.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
 
-**Cookies 1.26.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
+**Cookies 1.27.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
 
-**Already on 1.25?** Tap **Update** in the pop-up, or open the APK and confirm the update. Versions 1.23 and 1.24 can also update from **Settings → About Cookies → Check for updates**.
+**Already using Cookies 1.23–1.26?** Open the APK and tap **Update**. Keep your existing copy installed. If you haven’t seen an alert yet, open **Settings → About Cookies → Check for updates**. The faster alerts start after you install 1.27.
 
 **On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](docs/MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
-1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.26.0), select **Assets → Cookies-1.26.0.apk**.
+1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.27.0), select **Assets → Cookies-1.27.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If you allow installation from this source, you can turn that permission off afterwards.
 3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -71,7 +71,22 @@ Cookies saves files to **Downloads → Cookies** on your phone. Only save media 
 
 ### Grabber
 
-On a web page, open **⋮ → Grabber** to find pictures, videos, audio and files. Press and hold an item to preview it. Select one or more items and tap **Download**.
+Open **⋮ → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
+
+1. **Narrow the list.** Tap the search icon to look for a name, site, format or quality such as **1080p**. Use **Filter and sort** to order by quality, file size, name or page order, or to show just the items with multiple versions.
+2. **Choose the version.** Repeated links and matching image previews are grouped when possible. Tap the quality label on a video or the number on a picture to compare versions. Press and hold an item to preview it.
+3. **Review before downloading.** Tap **Select best** to mark one recommended version per visible item. Earlier selections outside the filter stay selected. Tap the selection count at the bottom to review all your picks. Tap **Download** to start.
+
+Quality depends on the resolution, bitrate and file details each site provides. Some copies may still appear separately.
+
+<details>
+<summary>See Grabber with two videos selected</summary>
+
+<p align="center">
+  <img src="docs/grabber.png" width="290" alt="Grabber showing two selected videos and their quality options in a simulated Android test">
+</p>
+
+</details>
 
 ### Download from a link
 
@@ -103,14 +118,24 @@ Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap *
 ### Choose your Cookies icon
 
 <p align="center">
-  <img src="app/src/main/res/drawable-xxxhdpi/cookies_app_icon.png" alt="Classic" width="64">
-  <img src="app/src/main/res/drawable-nodpi/biscuit_christmas.webp" alt="Christmas" width="64">
-  <img src="app/src/main/res/drawable-nodpi/biscuit_newyear.webp" alt="New Year" width="64">
-  <img src="app/src/main/res/drawable-nodpi/biscuit_orbit.webp" alt="Orbit" width="64">
-  <img src="app/src/main/res/drawable-nodpi/biscuit_matcha.webp" alt="Matcha" width="64">
+  <img src="app/src/main/res/drawable-xxxhdpi/cookies_app_icon.png" alt="Classic" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_christmas.webp" alt="Christmas" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_newyear.webp" alt="New Year" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_orbit.webp" alt="Orbit" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_matcha.webp" alt="Matcha" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_holi.webp" alt="Holi" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_diwali.webp" alt="Diwali" width="60">
+  <br>
+  <img src="app/src/main/res/drawable-nodpi/biscuit_glacier.webp" alt="Glacier" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_lava.webp" alt="Lava" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_sakura.webp" alt="Sakura" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_pirate.webp" alt="Pirate" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_ghost.webp" alt="Ghost" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_honey.webp" alt="Honey" width="60">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_neon.webp" alt="Neon" width="60">
 </p>
 
-Open **Settings → Customize → App icon** to choose Classic, Christmas, New Year, Orbit or Matcha. The browser changes immediately. Some launchers take a moment to refresh.
+Open **Settings → Customize → App icon** to choose from 14 designs. Holi, Diwali, Glacier, Lava, Sakura, Pirate, Ghost, Honey and Neon are new in 1.27. The browser changes immediately. Some launchers take a moment to refresh.
 
 ### Read something new
 
@@ -145,7 +170,7 @@ System, Light and Dark share your mixed background. Night starts black and keeps
 <summary>See Customize and the gradient mixer</summary>
 
 <p align="center">
-  <img src="docs/background-colours.png" width="290" alt="Customize with the colour mixer and five app icons">
+  <img src="docs/background-colours.png" width="290" alt="Customize with the colour mixer and app icons">
   <img src="docs/colour-mixer.png" width="290" alt="Live preview, colour gradient, rainbow hue control and hex input">
 </p>
 
@@ -162,7 +187,9 @@ Starting with 1.25, Cookies shows an **Update available** pop-up with the versio
 - Tap **Update** to download from GitHub. Cookies checks the size, SHA-256 checksum, app ID, version and signing certificate. Tap **Install** and confirm with Android.
 - Tap **Later** to pause reminders for that version for 24 hours. A different release can still appear. You can always check manually under **Settings → About Cookies → Check for updates**.
 
-**Check daily for app updates** starts on and respects a saved opt-out. Checks run while you use Cookies and skip private tabs and Tor. The prompt waits while you type, use the menu or watch full-screen video. To turn off daily checks, open **Settings → About Cookies**. [How update checks work](PRIVACY.md)
+**Automatic update alerts** start on in the GitHub build and respect your saved choice. From 1.27, Cookies checks when you open or return to the app and about once a minute during normal browsing. Quick app switches share a check. The pop-up waits while you type, use a menu or play media.
+
+Automatic checks pause when Cookies is closed, in private tabs or while Tor is on. Network problems or GitHub request limits can delay alerts. Turn them off in **Settings → About Cookies**. [How update checks work](PRIVACY.md)
 
 ## What to expect
 
@@ -180,7 +207,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Build guide](docs/BUILD.md) · [F-Droid guide](docs/FDROID.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
 
-The [1.26.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51608693596) passed 318 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
+The [1.27.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51625749497) passed 329 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
 
 ## License
 
