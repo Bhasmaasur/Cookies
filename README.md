@@ -21,6 +21,12 @@
 </p>
 
 <p align="center">
+  <a href="#grabber"><img src="docs/badges/grabber.svg" alt="Grabber — find media and files on a page"></a>
+  <a href="#download-from-a-link"><img src="docs/badges/download-link.svg" alt="Download from a link — paste a file or page link"></a>
+  <a href="#whatsapp-status-downloads"><img src="docs/badges/whatsapp-status.svg" alt="WhatsApp Status downloads — save photos and videos you’ve viewed"></a>
+</p>
+
+<p align="center">
   <a href="CHANGELOG.md"><img src="docs/badges/test-build.svg" alt="Test build 1.22.0"></a>
   <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
   <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
@@ -63,6 +69,24 @@ To open links in Cookies by default, choose **Settings → Make Cookies your def
 
 **Moving from 1.20.0?** Keep your old copy while you [transfer your bookmarks and settings](docs/MIGRATION.md). Cookies 1.21.0 and later use a different Android app ID and signing certificate.
 
+## Downloads
+
+Cookies saves files to **Downloads → Cookies** on your phone. Only save media you have permission to keep.
+
+### Grabber
+
+On a web page, open **⋮ → Grabber** to find pictures, videos, audio and files. Press and hold an item to preview it. Select one or more items and tap **Download**.
+
+### Download from a link
+
+Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap **Download** for a direct file link or **Find** to see what’s available on a page. On supported sites, you can choose the video quality or save just the audio.
+
+### WhatsApp Status downloads
+
+1. View the photo or video in WhatsApp first. Cookies can only show statuses that are still on your phone.
+2. In Cookies, open **⋮ → Download from a link → Status**. The first time, select WhatsApp’s `.Statuses` folder and allow access.
+3. Select the photos and videos you want and tap **Save**, or tap **Save all**.
+
 ## Try these first
 
 | To do this | Where to tap |
@@ -87,6 +111,6 @@ Before offering installation, Cookies checks the file size, SHA-256 digest, Andr
 
 ## What to expect
 
-Cookies uses Android System WebView to display sites. Keep WebView up to date. Some sites limit sign-in or playback in embedded browsers. Site protections and local blocklists cannot guarantee safety or anonymity. Save media only when you have permission. Performance varies by device, connection and site.
+Cookies uses Android System WebView to display sites. Keep WebView up to date. Some sites limit sign-in or playback in embedded browsers. Site protections and local blocklists cannot guarantee safety or anonymity. Performance varies by device, connection and site.
 
 See the [build and release guide](docs/BUILD.md), [test checklist](docs/TESTING.md) and [third-party notices](licenses/THIRD_PARTY.md). The project’s original distribution notes specify GPL version 3 for distribution with the linked components. [GPL version 3 text](licenses/GPL-3.0.txt)
