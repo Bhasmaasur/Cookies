@@ -399,7 +399,7 @@ fun AccountSheet(controller: BrowserController, id: String) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     QuietPill("Cancel", { name = a.name; email = a.email; editing = false })
                     AccentPill("Save", {
-                        store.update(a.copy(name = name.trim(), email = email.trim().lowercase()))
+                        controller.accounts.editDetails(a, name.trim(), email.trim().lowercase())
                         editing = false
                     }, enabled = ok)
                 }

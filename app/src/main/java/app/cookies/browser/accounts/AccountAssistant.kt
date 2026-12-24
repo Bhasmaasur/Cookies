@@ -162,12 +162,13 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
         if (w.accountId != null) {
             var a = store.get(w.accountId) ?: return
             if (a.email.isBlank() && email != null && store.find(p, email) == null) a = a.copy(email = email)
+            refreshed.remove(a.id)
             store.update(a.copy(signedIn = true, signedInAt = System.currentTimeMillis()))
             controller.buzz(Buzz.CONFIRM)
             controller.showMessage("Signed in to ${p.label}" + if (a.email.isNotBlank()) " as ${a.email}" else "")
             // Done with it: back to where you were, once its page has shown that it worked.
             controller.windows.firstOrNull { it.id == tabId }?.let { win ->
-                controller.mainHandler.postDelayed({ controller.closeTab(win, byPage = true) }, 1700)
+                controller.mainHandler.postDelayed({ controller.closeTab(win, byPage = true) }, 900)
             }
             return
         }
@@ -178,6 +179,9 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
         controller.whenCalm {
             controller.showMessage("Add $email to your accounts in Cookies?", "Add") {
                 store.add(p, email, signedIn = true)
+                controller.front?.takeIf { it.id == tabId && !it.isPrivate }?.let { active ->
+                    active.webView?.let { v -> v.url?.let { url -> schedulePicture(active, v, url) } }
+                }
                 controller.buzz(Buzz.CONFIRM)
                 controller.showMessage("Added. Sites will offer it when they ask you to sign in")
             }
@@ -198,7 +202,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
         fun current() = tab.webView === view && controller.front === tab && !controller.safety.locked &&
             tab.error == null && view.url == url && !tab.isPrivate
         // Some providers render the account button after the document is loaded.
-        for (delay in listOf(300L, 1200L, 3100L)) controller.mainHandler.postDelayed({
+        for (delay in listOf(150L, 650L, 2600L)) controller.mainHandler.postDelayed({
             if (current() && store.items.any { ProfilePicture.matches(it, p, it.email) && due(it.id) }) {
                 view.evaluateJavascript(ProfilePicture.SCRIPT) { raw ->
                     if (!current() || raw == null || raw.length > 67000) return@evaluateJavascript
@@ -229,7 +233,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
                     }.onFailure { file.delete() }.getOrNull()
                 } ?: return@launch
                 val latest = store.get(a.id)
-                if (latest == null || !ProfilePicture.matches(latest, a.provider, a.email) || latest.photo != a.photo) {
+                if (latest == null || !ProfilePicture.matches(latest, a.provider, a.email) || latest.photo != a.photo || latest.signedInAt != a.signedInAt) {
                     item.first.delete()
                     return@launch
                 }
@@ -239,6 +243,19 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
                 a.photo?.let { File(app.filesDir, it).delete() }
             } finally { syncing.remove(a.id) }
         }
+    }
+
+    fun editDetails(a: Account, name: String, email: String) {
+        val changed = !email.equals(a.email, ignoreCase = true)
+        if (changed) {
+            refreshed.remove(a.id)
+            if (a.syncPhoto) {
+                photos.remove(a.id)
+                a.photo?.let { File(controller.app.filesDir, it).delete() }
+            }
+        }
+        store.update(a.copy(name = name, email = email,
+            photo = if (changed && a.syncPhoto) null else a.photo))
     }
 
     fun refreshPicture(a: Account) {
