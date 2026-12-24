@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.24.0/Cookies-1.24.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.24.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.25.0 APK"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.24.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.24.0"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.25.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.25.0"></a>
   <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
   <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
 </p>
@@ -26,9 +26,9 @@
   <a href="#updating-inside-the-app">Updates</a>
 </p>
 
-<!-- The test count is tied to the linked run for 1.24.0. Update the count, version and link together. -->
+<!-- The test count is tied to the linked run for 1.25.0. Update the count, version and link together. -->
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51552837690"><img src="docs/badges/android-tests.svg" alt="Cookies 1.24.0 passed 306 automated Android tests"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581"><img src="docs/badges/android-tests.svg" alt="Cookies 1.25.0 passed 312 automated Android tests"></a>
   <a href="#your-privacy"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
   <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Mix your own accent and background colours"></a>
 </p>
@@ -43,15 +43,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-1.24.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.24.0/Cookies-1.24.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
+[**Download Cookies-1.25.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
 
-**Cookies 1.24.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
+**Cookies 1.25.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
 
-**On 1.23.0?** Use **Settings → About Cookies → Check for updates** or open the APK and tap **Update**. Your current colours carry over.
+**On 1.23 or 1.24?** Open the APK and tap **Update**, or use **Settings → About Cookies → Check for updates**. Version 1.25 adds a pop-up for future stable updates.
 
 **On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](docs/MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
-1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.24.0), select **Assets → Cookies-1.24.0.apk**.
+1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.25.0), select **Assets → Cookies-1.25.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If you allow installation from this source, you can turn that permission off afterwards.
 3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -122,9 +122,12 @@ Screens from simulated Android tests. [View the Settings folders](docs/settings-
 
 [Install the stable app separately](#installing-cookies) if you use 1.22.0 or earlier. Once you have 1.23.0 or later, use the built-in updater.
 
-When a newer stable version is available, open **Settings → About Cookies → Check for updates**, tap **Download**, then **Install**. Cookies checks the file size, SHA-256 checksum, app ID, version and signing certificate. Android asks you to approve installation.
+Starting with 1.25, Cookies shows an **Update available** pop-up with the version and file size when it finds a newer stable release. You can stay in your current tab.
 
-**Check daily for app updates** is off by default. Turn it on for a home page alert. Daily checks skip private tabs and Tor. You still choose when to download.
+- Tap **Update** to download from GitHub. Cookies checks the size, SHA-256 checksum, app ID, version and signing certificate. Tap **Install** and confirm with Android.
+- Tap **Later** to pause reminders for that version for 24 hours. A different release can still appear. You can always check manually under **Settings → About Cookies → Check for updates**.
+
+**Check daily for app updates** starts on and respects a saved opt-out. Checks run while you use Cookies and skip private tabs and Tor. The prompt waits while you type, use the menu or watch full-screen video. To turn off daily checks, open **Settings → About Cookies**. [How update checks work](PRIVACY.md)
 
 ## What to expect
 
@@ -142,4 +145,4 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Build guide](docs/BUILD.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
 
-The [1.24.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51552837690) passed 306 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
+The [1.25.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581) passed 312 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
