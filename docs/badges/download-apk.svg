@@ -1,11 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="234" height="48" viewBox="0 0 234 48" role="img" aria-label="Download Cookies 1.27.0 APK">
+<svg xmlns="http://www.w3.org/2000/svg" width="278" height="56" viewBox="0 0 278 56" role="img" aria-label="Download Cookies 1.27.0 APK">
   <title>Download Cookies 1.27.0 APK</title>
-  <rect x="0.75" y="0.75" width="232.5" height="46.5" rx="11" fill="#6033A5" stroke="#946AD2" stroke-width="1.5"/>
-  <g fill="none" stroke="white" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M25 13v14m-5.5-5.5L25 27l5.5-5.5"/>
-    <path d="M16 28v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2=".25">
+      <stop stop-color="#22ecd4"/><stop offset=".5" stop-color="#a986ff"/><stop offset="1" stop-color="#ff85e7"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2c0c52"/><stop offset=".64" stop-color="#170634"/><stop offset="1" stop-color="#390e58"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.15" y="1.15" width="275.7" height="53.7" rx="27" fill="url(#sky)" stroke="url(#rim)" stroke-width="2.3"/>
+  <g fill="none" stroke="#56f8de" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 17v14m-6-6 6 6 6-6M21 32v3q0 3 3 3h14q3 0 3-3v-3"/>
   </g>
-  <text x="45" y="30" fill="white" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="16">Download APK</text>
-  <rect x="167" y="12" width="54" height="24" rx="6" fill="#F1E9FF"/>
-  <text x="194" y="28.5" text-anchor="middle" fill="#462180" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="13">1.27.0</text>
+  <path d="m40 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff3d4"/>
+  <text x="54" y="34" fill="#fff4d7" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700">Download APK</text>
+  <rect x="188" y="14" width="72" height="28" rx="14" fill="#5af3db"/>
+  <text x="224" y="32.9" text-anchor="middle" fill="#1a0834" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700">v1.27.0</text>
 </svg>

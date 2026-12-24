@@ -1,6 +1,6 @@
 # Cookies 1.27.0 for Android · Stable release
 
-[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk) · [Installation guide](../README.md#installing-cookies)
+[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.27.0/Cookies-1.27.0.apk) · [Installation guide](GUIDE.md#installing-cookies)
 
 This signed APK updates GitHub versions 1.23 to 1.26 on ARM phones with Android 10 or newer. Open the APK and tap **Update**, or use **Settings → About Cookies → Check for updates**. For older test builds, [install the stable app separately](MIGRATION.md).
 
@@ -13,9 +13,9 @@ This signed APK updates GitHub versions 1.23 to 1.26 on ARM phones with Android 
 
 ## Downloads to try
 
-- On a page, use [Grabber](../README.md#grabber) to preview and select several files at once.
-- Use [Download from a link](../README.md#download-from-a-link) with a direct file link or a supported video page.
-- Open [Status](../README.md#whatsapp-status-downloads) to save WhatsApp photos and videos you’ve viewed and have permission to keep.
+- On a page, use [Grabber](GUIDE.md#grabber) to preview and select several files at once.
+- Use [Download from a link](GUIDE.md#download-from-a-link) with a direct file link or a supported video page.
+- Open [Status](GUIDE.md#whatsapp-status-downloads) to save WhatsApp photos and videos you’ve viewed and have permission to keep.
 
 ## Verification
 

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img">
+  <title>Shield</title>
+  <rect x=".6" y=".6" width="30.8" height="30.8" rx="10" fill="#200a3c" stroke="#9666c9" stroke-width="1.2"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" color="#80ffe3" fill="#80ffe3"><path d="M16 5 25.5 9v6c0 5-4 9-9.5 12-5.5-3-9.5-7-9.5-12V9Z"/><path d="m11.7 15.7 3 3 5.6-6.1" stroke-width="2.5" stroke="#230c42" fill="none"/></g>
+</svg>
