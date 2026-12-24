@@ -4,7 +4,10 @@
 
 <h1 align="center">Cookies for Android</h1>
 
-<p align="center">Browse in private tabs, organise downloads and keep listening when you switch apps.</p>
+<p align="center">
+  Browse in private tabs, organise downloads and keep listening when you switch apps.<br>
+  <strong><a href="#your-privacy">No developer tracking</a> · No Cookies account required</strong>
+</p>
 
 <!-- The test count is tied to the linked run for 1.22.0. Update the count, version and link together. -->
 <p align="center">
@@ -34,7 +37,13 @@
 
 ![Pencil sketch of Bhasmaasur drawing the Cookies Browser icon on an Android phone, with a ringed cookie planet above the title.](docs/cookies-android.png)
 
-<p align="center"><em>The sketch shows sample counts. Turn on <strong>Customize → Privacy stats</strong> to see yours.</em></p>
+## Your privacy
+
+**Cookies doesn’t report your identity, searches or browsing history to its developer, Bhasmaasur.** The app doesn’t tell the developer how many people use it, how often you open it or how long you browse.
+
+The sketch shows sample counts. Your own **Privacy stats** stay on your phone. Turn on **Customize → Privacy stats** to see what Cookies blocked.
+
+Websites and search providers still receive requests. The [privacy guide](PRIVACY.md) explains what stays on your phone, which services Cookies contacts and how to change those settings.
 
 ## Installing Cookies
 
