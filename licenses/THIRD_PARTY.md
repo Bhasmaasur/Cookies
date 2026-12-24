@@ -6,12 +6,12 @@ The [signed APK and matching project](../docs/RELEASE.md#verification) use the v
 
 | Component | Version | Source, build notes and licences |
 | --- | --- | --- |
-| yt-dlp | 2026.12.12 | [Release](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12) · [Source](https://github.com/yt-dlp/yt-dlp/tree/2026.12.12) · [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/LICENSE). The bundled zipimport executable also includes [Meriyah (ISC)](https://github.com/meriyah/meriyah/blob/main/LICENSE.md) and [astring (MIT)](https://github.com/davidbonnet/astring/blob/main/LICENSE). |
+| yt-dlp | 2026.12.12 | [Release](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12) · [Source](https://github.com/yt-dlp/yt-dlp/tree/2026.12.12) · [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/2026.12.12/LICENSE). The bundled zipimport executable also includes [Meriyah (ISC)](https://github.com/meriyah/meriyah/blob/main/LICENSE.md) and [astring (MIT)](https://github.com/davidbonnet/astring/blob/main/LICENSE). Texts: [yt-dlp](yt-dlp-UNLICENSE.txt), [Meriyah](meriyah-ISC.txt), [astring](astring-MIT.txt). [Build it from source](../tools/build-ytdlp.sh). |
 | youtubedl-android | 0.18.1 | [Library and FFmpeg modules](https://github.com/yausername/youtubedl-android/tree/0.18.1) · [GPL v3](GPL-3.0.txt) · [FFmpeg build](https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_FFMPEG.md) · [Python build](https://github.com/yausername/youtubedl-android/blob/0.18.1/BUILD_PYTHON.md) |
 | FFmpeg and FFprobe | 7.1.1 | [Source](https://github.com/FFmpeg/FFmpeg/tree/n7.1.1) · [Termux packages and patches](https://github.com/termux/termux-packages). The FFmpeg build enables GPL and version 3. Its codec libraries carry their own notices. |
-| CPython | 3.12.11 | [CPython source and PSF licence](https://github.com/python/cpython/tree/v3.12.11) |
-| QuickJS | 2025-04-26 | [QuickJS source and MIT licence](https://github.com/bellard/quickjs/tree/19abf1888db5884a5758036ff6e7fa2b340acedc) |
-| Guardian Project tor-android | 0.4.9.18.1, Tor 0.4.9.18 | [Source, patches and build scripts](https://github.com/guardianproject/tor-android/tree/0.4.9.18.1) · [Component notices](https://github.com/guardianproject/tor-android/blob/0.4.9.18.1/LICENSE) |
+| CPython | 3.12.11 | [CPython source and PSF licence](https://github.com/python/cpython/tree/v3.12.11) · [Text](CPython-PSF.txt) |
+| QuickJS | 2025-04-26 | [QuickJS source and MIT licence](https://github.com/bellard/quickjs/tree/19abf1888db5884a5758036ff6e7fa2b340acedc) · [Text](QuickJS-MIT.txt) |
+| Guardian Project tor-android | 0.4.9.18.1, Tor 0.4.9.18 | [Source, patches and build scripts](https://github.com/guardianproject/tor-android/tree/0.4.9.18.1) · [Component notices](https://github.com/guardianproject/tor-android/blob/0.4.9.18.1/LICENSE) · [Text](tor-android-NOTICES.txt) |
 | AndroidX Graphics Path | 1.0.1 | [AndroidX graphics source](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/graphics/graphics-path/) · [Source JAR](https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-path/1.0.1/graphics-path-1.0.1-sources.jar) |
 
 For both ARM architectures, the six media files in the APK match the binaries under the [FFmpeg](https://github.com/yausername/youtubedl-android/tree/0.18.1/ffmpeg/src/main/jniLibs) and [library](https://github.com/yausername/youtubedl-android/tree/0.18.1/library/src/main/jniLibs) directories of youtubedl-android 0.18.1. The SHA-256 checksum of `app/src/main/res/raw/ytdlp` matches the upstream zipimport release file.
@@ -30,7 +30,9 @@ GPL-3.0) does. No VRKA source code was copied.
 | uBlock filters, Badware risks, Privacy, Quick fixes, Unbreak, Cookie Notices, Annoyances (`app/src/main/assets/filters/ubo-*.txt`) | GPL-3.0 | https://github.com/uBlockOrigin/uAssets (prebuilt copies from https://github.com/uBlockOrigin/uAssetsCDN) |
 | EasyList, EasyPrivacy | CC BY-SA 3.0 / GPL-3.0 (dual) | https://easylist.to |
 | Threat Intelligence Feeds, mini (`app/src/main/assets/filters/threats.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
-| Public Suffix List, the entries added since OkHttp's copy (`app/src/main/resources/cookies/suffixes.txt`) | MPL-2.0 | https://publicsuffix.org |
+| HaGeZi Multi PRO and native tracker lists (`app/src/main/assets/filters/hagezi-*.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
+| Peter Lowe’s blocklist (`app/src/main/assets/filters/peter-lowe.txt`) | [McRae General Public License 4.r53](https://pgl.yoyo.org/license/), non-commercial | https://pgl.yoyo.org/adservers/ |
+| Public Suffix List, the entries added since OkHttp's copy (`app/src/main/resources/cookies/suffixes.txt`) | [MPL-2.0](MPL-2.0.txt) | https://publicsuffix.org |
 
 The scriptlets and the procedural-filter runner in `shields/Scriptlets.kt` and
 `shields/PageScripts.kt` were written for Cookies from uBlock Origin's public documentation; no
@@ -48,8 +50,8 @@ search engine.
 ## Additional notices and release review
 
 - The bundled HaGeZi Multi PRO and native tracking lists are from [HaGeZi DNS blocklists](https://github.com/hagezi/dns-blocklists). Keep the list headers and upstream license with redistributed data.
-- The bundled Peter Lowe hosts list retains its [source](https://pgl.yoyo.org/adservers/) and [hostname inclusion policy](https://pgl.yoyo.org/adservers/policy.php). Check distribution permissions for the intended use before release.
+- The bundled Peter Lowe hosts list retains its [source](https://pgl.yoyo.org/adservers/) and [hostname inclusion policy](https://pgl.yoyo.org/adservers/policy.php). Its author’s [license](https://pgl.yoyo.org/license/) allows any use except making money from it, so it is not a free software license. It applies to that list only. Get the author’s permission or leave the list out before selling Cookies or distributing it commercially.
 - The user interface includes [DM Sans](DM_Sans_OFL.txt), [Source Serif 4](Source_Serif_4_OFL.txt) and [Backdrop](backdrop-APACHE-2.0.txt).
-- The project also uses [AndroidX and Compose](https://android.googlesource.com/platform/frameworks/support/), [Kotlin](https://github.com/JetBrains/kotlin), [coroutines](https://github.com/Kotlin/kotlinx.coroutines/tree/1.9.0) and [OkHttp](https://github.com/square/okhttp). Keep the applicable notices with redistributed copies.
+- The project also uses [AndroidX and Compose](https://android.googlesource.com/platform/frameworks/support/), [Kotlin](https://github.com/JetBrains/kotlin), [coroutines](https://github.com/Kotlin/kotlinx.coroutines/tree/1.9.0) and [OkHttp](https://github.com/square/okhttp). They use the [Apache License 2.0](APACHE-2.0.txt). Keep the applicable notices with redistributed copies.
 - The offline signing helper uses the Android Open Source Project’s [apksig](https://android.googlesource.com/platform/tools/apksig/) under [Apache 2.0](apksig-APACHE-2.0.txt). It runs on the owner’s computer.
-- [GPL version 3](GPL-3.0.txt) is included for the GPL components. For redistribution, check the complete set of transitive libraries, corresponding source archives, build scripts, patches and notices. The upstream references above identify components but do not certify a complete licence review. A ZIP of this application alone may not cover all third-party source obligations. See [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).
+- Cookies itself is licensed under [GPL version 3](../LICENSE). [The same text](GPL-3.0.txt) covers the GPL components. For redistribution, check the complete set of transitive libraries, corresponding source archives, build scripts, patches and notices. The upstream references above identify components but do not certify a complete licence review. A ZIP of this application alone may not cover all third-party source obligations. See [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).

@@ -31,6 +31,9 @@ val keystoreProps = Properties().apply {
     }
 }
 
+// F-Droid builds pass -Pfdroid. Every feature stays; the built-in updater just asks before it is used.
+val fdroidBuild = providers.gradleProperty("fdroid").map { it != "false" }.getOrElse(false)
+
 android {
     namespace = "app.cookies.browser"
     compileSdk = 37
@@ -42,6 +45,8 @@ android {
         versionCode = 91
         versionName = "1.25.0"
         vectorDrawables { useSupportLibrary = true }
+        buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
+        buildConfigField("String", "COOKIES_CERTIFICATE", "\"$certificateId\"")
         // Tor, Python and FFmpeg ship a native library per CPU type; phones are ARM, so only those are packed.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }

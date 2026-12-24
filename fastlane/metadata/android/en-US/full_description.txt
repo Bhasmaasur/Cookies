@@ -1,0 +1,35 @@
+Cookies is a web browser that blocks ads and trackers, saves media and keeps playing when you switch apps. It has no developer tracking and needs no Cookies account.
+
+<b>Browse</b>
+<ul>
+<li>Shields block ads and trackers with filter lists kept on your phone. Change them for any site.</li>
+<li>Private tabs use separate browser storage on supported devices.</li>
+<li>Turn on Tor to open .onion sites.</li>
+<li>Copy links without common campaign tags.</li>
+<li>Group tabs, find text in a page and save pages as PDF.</li>
+</ul>
+
+<b>Download</b>
+<ul>
+<li>Grabber finds the pictures, videos, audio and files on a page.</li>
+<li>Paste a link to download a file, or choose the video quality on supported sites.</li>
+<li>Pause and resume when the server allows it.</li>
+<li>Save WhatsApp statuses you have already viewed. You choose the folder Cookies can read.</li>
+</ul>
+
+<b>Stay in control</b>
+<ul>
+<li>Extra protection for banks and other important sites, with warnings about lookalike addresses.</li>
+<li>Passwords are kept with Android Keystore. You can ask for your screen lock before filling one.</li>
+<li>Back up bookmarks and settings to a file you keep.</li>
+<li>Mix your own accent and background colours, and move the address bar.</li>
+</ul>
+
+<b>Good to know</b>
+<ul>
+<li>Cookies uses Android System WebView, so keep WebView up to date.</li>
+<li>Search suggestions, early connections and home page quotes start on and contact other services. You can turn each one off.</li>
+<li>Tor in Cookies does not give the full protections of Tor Browser.</li>
+<li>In F-Droid builds, checking GitHub for updates is off until you allow it.</li>
+<li>Only save media you have permission to keep.</li>
+</ul>

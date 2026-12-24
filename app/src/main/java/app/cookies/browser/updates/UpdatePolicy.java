@@ -55,6 +55,19 @@ public final class UpdatePolicy {
                 && MessageDigest.isEqual(currentSigner, apkSigner);
     }
 
+    /** Whether a signer is the certificate with this SHA-256, written as lowercase hex. */
+    public static boolean signedBy(byte[] signer, String sha256) {
+        if (signer == null || signer.length == 0 || sha256 == null) return false;
+        try { return hex(MessageDigest.getInstance("SHA-256").digest(signer)).equals(sha256); }
+        catch (NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder text = new StringBuilder();
+        for (byte b : bytes) text.append(Character.forDigit((b & 255) >> 4, 16)).append(Character.forDigit(b & 15, 16));
+        return text.toString();
+    }
+
     /** Always bound the bytes written, including when the response has no Content-Length. */
     public static void copyVerified(InputStream source, OutputStream target, long size, String digest,
             IntConsumer progress) throws IOException {

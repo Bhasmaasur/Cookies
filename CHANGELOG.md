@@ -1,5 +1,11 @@
 # Cookies changelog
 
+## Unreleased
+
+- Cookies is now licensed under the GNU GPL, version 3. The license texts of bundled components are included.
+- Builds made for F-Droid ask before checking GitHub for updates, and daily checks start off there. The version from GitHub works as before.
+- The bundled yt-dlp can be built from source with `tools/build-ytdlp.sh`.
+
 ## 1.25.0
 
 - Cookies shows a small **Update available** pop-up for new stable versions, even when you return to a regular tab. Tap **Update** to download, then **Install** after verification. Android asks for confirmation.

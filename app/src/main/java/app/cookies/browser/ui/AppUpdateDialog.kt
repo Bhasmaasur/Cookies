@@ -33,7 +33,7 @@ import app.cookies.browser.updates.UpdateTiming
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun AppUpdateSettings(controller: BrowserController) {
+internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean = BuildConfig.FDROID_BUILD) {
     val updater = controller.app.updater
     val settings = controller.settings
     val status = updater.state
@@ -44,16 +44,48 @@ internal fun AppUpdateSettings(controller: BrowserController) {
         UpdateState.Checking -> "Checking…"
         else -> null
     }
+    // Only in F-Droid builds: a yes turns on daily checks, or allows the one check that was tapped.
+    var consentFor by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val started = status is UpdateState.Downloading || status is UpdateState.Checking || status is UpdateState.Verified
+    fun withConsent(action: () -> Unit) {
+        if (askFirst && !settings.checkAppUpdates && !started) consentFor = action else action()
+    }
     LinkRow(Icons.Rounded.SystemUpdateAlt, "Check for updates", value) {
-        controller.updateDialogOpen = true
-        if (value == null) updater.checkForUpdate()
+        withConsent {
+            controller.updateDialogOpen = true
+            if (value == null) updater.checkForUpdate()
+        }
     }
     SwitchRow(
         "Check daily for app updates",
         "Check GitHub for a new version and show a pop-up. Skips private tabs and Tor. Only downloads when you tap Update.",
         settings.checkAppUpdates,
-        { settings.checkAppUpdates = it },
+        { on -> if (on) withConsent { settings.checkAppUpdates = true } else settings.checkAppUpdates = false },
         enabled = !BuildConfig.DEBUG,
+    )
+    consentFor?.let { action ->
+        OutsideFdroidConsent(onNo = { consentFor = null }, onYes = { consentFor = null; action() })
+    }
+}
+
+/** F-Droid's rule for built-in updaters: opt-in, as easy to refuse as to accept, and clear about its checks. */
+@Composable
+internal fun OutsideFdroidConsent(onNo: () -> Unit, onYes: () -> Unit) {
+    val c = Cookies.colors
+    AlertDialog(
+        onDismissRequest = onNo,
+        containerColor = glassPopupColor(c.raised),
+        modifier = Modifier.glassDialog(),
+        title = { Text("Check outside F-Droid?", color = c.text, style = MaterialTheme.typography.headlineSmall) },
+        text = {
+            Text(
+                "Cookies can check GitHub for the developer’s own APK. F-Droid doesn’t build or review that file, " +
+                    "so installing it bypasses F-Droid’s checks. If you say no, updates still come through F-Droid.",
+                style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
+            )
+        },
+        confirmButton = { TextButton(onClick = tapped(action = onYes)) { Text("Check GitHub", color = c.accentStrong) } },
+        dismissButton = { TextButton(onClick = tapped(action = onNo)) { Text("No", color = c.accentStrong) } },
     )
 }
 

@@ -238,7 +238,8 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                             Text(
                                 "History stays on this phone unless you export it. Sites and enabled services receive network requests. " +
                                     "App update checks contact GitHub without your browsing cookies. " +
-                                    "Ad and tracker blocking uses EasyList and EasyPrivacy (CC BY-SA 3.0). " +
+                                    "Cookies is free software under the GNU GPL, version 3, with no warranty. " +
+                                    "Ad and tracker blocking uses EasyList and EasyPrivacy (CC BY-SA 3.0), uBlock filters and HaGeZi’s lists (GPL-3.0), and Peter Lowe’s blocklist (McRae GPL, non-commercial). " +
                                     "Type: Source Serif 4 and DM Sans (SIL Open Font License).",
                                 style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
                             )

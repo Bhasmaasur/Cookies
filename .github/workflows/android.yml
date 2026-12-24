@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [tests, release]
+        task: [tests, release, fdroid]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -76,6 +76,22 @@ jobs:
           test -s "$kit/Sign Cookies.jar"
           test -n "$(find "$kit/lib" -name 'apksig-*.jar')"
           sha256sum "$kit/unsigned.apk" "$kit/Cookies-$version-source.zip" "$kit"/lib/*.jar
+      - name: Build yt-dlp from source for F-Droid
+        if: matrix.task == 'fdroid'
+        run: |
+          set -euo pipefail
+          # Keep these tags in step with licenses/THIRD_PARTY.md and docs/fdroid.
+          git clone --quiet --depth 1 --branch 2026.12.12 https://github.com/yt-dlp/yt-dlp "$RUNNER_TEMP/yt-dlp"
+          git clone --quiet --depth 1 --branch 0.9.0 https://github.com/yt-dlp/ejs "$RUNNER_TEMP/yt-dlp-ejs"
+          test "$(git -C "$RUNNER_TEMP/yt-dlp" rev-parse HEAD)" = 86991dfea6bcfd83eb25c29579026f60460aed13
+          test "$(git -C "$RUNNER_TEMP/yt-dlp-ejs" rev-parse HEAD)" = 5af8de3bb853104ef77f0718d3f08cd75e7735f6
+          rm app/src/main/res/raw/ytdlp
+          bash tools/build-ytdlp.sh "$RUNNER_TEMP/yt-dlp" "$RUNNER_TEMP/yt-dlp-ejs"
+      - name: Test and build the F-Droid version
+        if: matrix.task == 'fdroid'
+        run: |
+          bash gradlew --no-daemon --max-workers=2 -Pfdroid :app:testDebugUnitTest --tests '*FdroidUpdateTest'
+          bash gradlew --no-daemon --max-workers=2 -Pfdroid :app:assembleRelease
       - name: Save test reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

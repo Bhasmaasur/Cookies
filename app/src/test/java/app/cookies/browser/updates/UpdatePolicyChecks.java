@@ -67,6 +67,11 @@ public final class UpdatePolicyChecks {
         expect(!acceptsPackage(ID,86,"1.21.0",SIGNER,"1.22.0",ID+".debug",87,"1.22.0",SIGNER), "other package");
         expect(!acceptsPackage(ID,89,"1.23.0",SIGNER,"1.24.0","io.github.bhasmaasur.cookies",90,"1.24.0",SIGNER), "old test app ID");
         expect(acceptsPackage(ID,89,"1.23.0",SIGNER,"1.24.0",ID,90,"1.24.0",SIGNER), "stable update");
+        byte[] cert = "abc".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        String pin = SHA.substring("sha256:".length());
+        expect(signedBy(cert, pin), "own certificate");
+        expect(!signedBy(new byte[]{4}, pin), "store certificate");
+        expect(!signedBy(null, pin) && !signedBy(new byte[0], pin) && !signedBy(cert, null), "no certificate");
         expect(copy("abc",3,SHA), "verified stream");
         expect(!copy("abd",3,SHA), "checksum mismatch");
         expect(!copy("ab",3,SHA), "incomplete file");

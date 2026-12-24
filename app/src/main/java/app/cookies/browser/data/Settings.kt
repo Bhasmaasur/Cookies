@@ -2,6 +2,7 @@ package app.cookies.browser.data
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf
+import app.cookies.browser.BuildConfig
 import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.browser.UrlUtils
 import org.json.JSONArray
@@ -97,7 +98,8 @@ class Settings(context: Context) {
         }
 
     // Per-device choices. Only use the defaults when no choice is saved on this phone.
-    var checkAppUpdates by bool("check_app_updates", true, export = false)
+    // F-Droid asks for update checks outside its own app to be opt-in, so its build starts with them off.
+    var checkAppUpdates by bool("check_app_updates", !BuildConfig.FDROID_BUILD, export = false)
     var lastAppCheck by long("last_app_check", 0L)
     var lastAppAttempt by long("last_app_attempt", 0L)
     var cachedUpdate by string("cached_update", "", export = false)

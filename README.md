@@ -143,6 +143,14 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
   <a href="#what-to-expect"><img src="docs/badges/webview.svg" alt="Android System WebView"></a>
 </p>
 
-[Build guide](docs/BUILD.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
+[Build guide](docs/BUILD.md) · [F-Droid guide](docs/FDROID.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
 
 The [1.25.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581) passed 312 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
+
+## License
+
+Copyright © 2026 Bhasmaasur
+
+Cookies is free software. You can use, study, share and change it under the [GNU General Public License, version 3](LICENSE) (`GPL-3.0-only`). It comes with no warranty.
+
+Bundled components, filter lists, fonts and search engine logos keep their own terms. One filter list, Peter Lowe’s, doesn’t allow commercial use. See the [third-party notices](licenses/THIRD_PARTY.md).

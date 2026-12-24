@@ -139,6 +139,11 @@ internal class AppUpdater(private val app: CookiesApp) {
         if (BuildConfig.DEBUG) return
         val release = (state as? UpdateState.Available)?.release ?: return
         if (task?.isCompleted == false) return
+        // F-Droid normally signs its builds with its own key. Say so before a download Android would refuse.
+        if (BuildConfig.FDROID_BUILD && !UpdatePolicy.signedBy(installedSigner(), BuildConfig.COOKIES_CERTIFICATE)) {
+            state = UpdateState.Problem("Cookies ${release.version} is out. F-Droid signed this copy, so Android can’t install the GitHub file over it. Update Cookies in your F-Droid app.")
+            return
+        }
         settings.cachedUpdate = ""
         state = UpdateState.Downloading(release, 0)
         task = app.appScope.launch {
@@ -199,13 +204,18 @@ internal class AppUpdater(private val app: CookiesApp) {
         state = UpdateState.Idle
     }
 
+    private fun signer(info: PackageInfo) = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()
+
+    private fun installedSigner() = runCatching {
+        signer(app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_SIGNING_CERTIFICATES))
+    }.getOrNull()
+
     @Suppress("DEPRECATION")
     private fun verifyPackage(file: File, release: Release) {
         val pm = app.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
         val installed = pm.getPackageInfo(app.packageName, flags)
         val apk = requireNotNull(pm.getPackageArchiveInfo(file.absolutePath, flags))
-        fun signer(info: PackageInfo) = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()
         val info = requireNotNull(apk.applicationInfo)
         require((info.flags and (ApplicationInfo.FLAG_DEBUGGABLE or ApplicationInfo.FLAG_TEST_ONLY)) == 0)
         require(info.minSdkVersion <= android.os.Build.VERSION.SDK_INT)

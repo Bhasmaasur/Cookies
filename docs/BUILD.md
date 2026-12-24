@@ -20,6 +20,14 @@ bash gradlew --max-workers=2 :app:assembleRelease :app:lintRelease :signing:kit
 
 The Android tests download Robolectric runtimes unless ROBOLECTRIC_DEPENDENCY_DIR is set to an existing offline directory. A local release build is unsigned by default. For local signing, a private keystore.properties may specify storeFile and storePassword for the Cookies PKCS12, alias cookies. Keep the keystore outside your working tree. Local builds validate the release certificate before using the key. Prefer the offline kit to storing passwords in text files.
 
+## F-Droid build
+
+Pass `-Pfdroid` to build the version meant for F-Droid. It has every feature of the GitHub version. The only difference is that update checks start off and ask first. The [F-Droid guide](FDROID.md) has the full steps.
+
+```sh
+bash gradlew --max-workers=2 :app:assembleRelease -Pfdroid
+```
+
 ## Publishing a new version
 
 These steps are for the release maintainer. Keep existing tags and files unchanged. Use the stable signing key for 1.23.0 and later.
