@@ -36,7 +36,7 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Cookie
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Https
 import androidx.compose.material.icons.rounded.Language
@@ -79,129 +79,173 @@ import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.ui.theme.Cookies
 import kotlin.math.roundToInt
 
+private data class SettingsFolder(val screen: Screen, val label: String, val icon: ImageVector)
+
+private val folders = listOf(
+    listOf(
+        SettingsFolder(Screen.SEARCH_SETTINGS, "Search", Icons.Rounded.TravelExplore),
+        SettingsFolder(Screen.CUSTOMIZE, "Customize", Icons.Rounded.Palette),
+        SettingsFolder(Screen.ACCOUNT_SETTINGS, "Accounts & passwords", Icons.Rounded.Key),
+    ),
+    listOf(
+        SettingsFolder(Screen.SECURITY, "Security", Icons.Rounded.VerifiedUser),
+        SettingsFolder(Screen.PRIVACY_SETTINGS, "Privacy & Tor", Icons.Rounded.PrivacyTip),
+        SettingsFolder(Screen.SHIELD_SETTINGS, "Shields", Icons.Rounded.Security),
+    ),
+    listOf(
+        SettingsFolder(Screen.DOWNLOAD_SETTINGS, "Downloads", Icons.Rounded.Download),
+        SettingsFolder(Screen.LIBRARY_SETTINGS, "Library & backup", Icons.Rounded.Bookmarks),
+        SettingsFolder(Screen.ABOUT, "About Cookies", Icons.Rounded.Cookie),
+    ),
+)
+
 @Composable
-fun SettingsScreen(controller: BrowserController) {
+private fun SettingsFolders(controller: BrowserController) {
+    val c = Cookies.colors
+    folders.forEach { group ->
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(20.dp)).background(c.surface),
+        ) {
+            group.forEachIndexed { index, folder ->
+                if (index > 0) Hairline(Modifier.padding(start = 58.dp, end = 18.dp))
+                LinkRow(folder.icon, folder.label, null) { controller.open(folder.screen) }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsScreen(controller: BrowserController, screen: Screen) {
+    val title = folders.flatten().firstOrNull { it.screen == screen }?.label ?: "Settings"
     val c = Cookies.colors
     val s = controller.settings
     val context = LocalContext.current
     var dialog by remember { mutableStateOf<String?>(null) }
     val changed = { controller.onSettingsChanged() }
 
-    val roleManager = remember { context.getSystemService(RoleManager::class.java) }
-    var isDefault by remember { mutableStateOf(roleManager?.isRoleHeld(RoleManager.ROLE_BROWSER) == true) }
-    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        isDefault = roleManager?.isRoleHeld(RoleManager.ROLE_BROWSER) == true
-    }
-
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("Settings", onBack = { controller.closeScreen() })
+        TopBar(title, onBack = { controller.closeScreen() })
         Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            AccountsSettingsRow(controller)
-            SectionLabel("Search")
-            LinkRow(Icons.Rounded.TravelExplore, "Search engine", s.searchEngine.label) { dialog = "engine" }
-            SwitchRow(
-                "Search suggestions",
-                if (s.searchEngine.suggest == null) "${s.searchEngine.label} doesn't offer suggestions"
-                else "What you type goes to ${s.searchEngine.label} as you type. Never in private tabs or with Tor on",
-                s.searchSuggestions, { s.searchSuggestions = it }, Icons.AutoMirrored.Rounded.ManageSearch, enabled = s.searchEngine.suggest != null,
-            )
+            when (screen) {
+                Screen.SETTINGS -> SettingsFolders(controller)
+                Screen.SEARCH_SETTINGS -> {
+                    LinkRow(Icons.Rounded.TravelExplore, "Search engine", s.searchEngine.label) { dialog = "engine" }
+                    SwitchRow(
+                        "Search suggestions",
+                        if (s.searchEngine.suggest == null) "${s.searchEngine.label} doesn't offer suggestions"
+                        else "What you type goes to ${s.searchEngine.label} as you type. Never in private tabs or with Tor on",
+                        s.searchSuggestions, { s.searchSuggestions = it }, Icons.AutoMirrored.Rounded.ManageSearch, enabled = s.searchEngine.suggest != null,
+                    )
 
-            SwitchRow(
-                "Connect to sites early", "Let Cookies connect early and let sites preload pages. This can contact a site before you open it. Off in private tabs and Tor.",
-                s.predictConnections, { s.predictConnections = it; controller.refreshWebViews() }, Icons.Rounded.Speed,
-            )
-            SectionLabel("Security")
-            LinkRow(Icons.Rounded.VerifiedUser, "Security", if (s.protectImportant) "Banking protection on" else "Banking protection off") { controller.open(Screen.SECURITY) }
-            LinkRow(Icons.Rounded.Key, "Passwords", "${controller.passwords.store.count}") { controller.openPasswords() }
-
-            SectionLabel("Shields")
-            SwitchRow("Block ads & trackers", "uBlock Origin's filter lists, EasyList and EasyPrivacy", s.blockAds, { s.blockAds = it; changed() }, Icons.Rounded.Block)
-            SwitchRow("Hide ad leftovers", "Clears the empty boxes ads leave behind", s.hideAdLeftovers, { s.hideAdLeftovers = it; changed() }, Icons.Rounded.VisibilityOff, enabled = s.blockAds)
-            SwitchRow(
-                "Hide cookie notices & pop-ups", "uBlock Origin's Cookie Notices and Annoyances lists",
-                s.blockAnnoyances, { s.blockAnnoyances = it; controller.shields.reload() }, Icons.Rounded.Cookie, enabled = s.blockAds,
-            )
-            SwitchRow(
-                "Get past ad-blocker walls", "Closes requests to turn off your ad blocker, and hides it from sites that check",
-                s.passAdWalls, { s.passAdWalls = it; changed() }, Icons.Rounded.LockOpen, enabled = s.blockAds,
-            )
-            SwitchRow("Upgrade to HTTPS", "Opens the encrypted address, and asks before opening a site that has none", s.httpsUpgrade, { s.httpsUpgrade = it; changed() }, Icons.Rounded.Https)
-            SwitchRow("Block third-party cookies", "Stops cookies that follow you across sites", s.blockThirdPartyCookies, { s.blockThirdPartyCookies = it; changed() }, Icons.Rounded.Cookie)
-            SwitchRow("Fingerprint guard", "Adds noise to canvas and audio, hides hardware details", s.fingerprintGuard, { s.fingerprintGuard = it; changed() }, Icons.Rounded.Fingerprint, enabled = s.blockAds)
-            SwitchRow("Block pop-ups", "Only windows you tap to open are allowed", s.blockPopups, { s.blockPopups = it }, Icons.Rounded.WebAsset)
-            SwitchRow("Global Privacy Control", "Tells sites not to sell or share your data", s.globalPrivacyControl, { s.globalPrivacyControl = it; changed() }, Icons.Rounded.Policy)
-            if (s.shieldsOffHosts.isNotEmpty()) {
-                LinkRow(Icons.Rounded.RemoveModerator, "Sites with Shields down", "${s.shieldsOffHosts.size}") { dialog = "sites" }
-            }
-            FilterListsRow(controller)
-
-            SectionLabel("Tor")
-            SwitchRow(
-                "Browse through Tor", torSubtitle(controller),
-                s.useTor, { controller.setTor(it) }, OnionIcon,
-            )
-            Text(
-                "Opens .onion sites and hides your IP address from the sites you visit. While it's on, every tab and download goes through Tor, " +
-                    "so pages load more slowly. For the strongest anonymity, use Tor Browser.",
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            )
-
-            SectionLabel("Downloads")
-            SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
-            SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
-            SwitchRow("Confirm before downloading", "Lets you rename a file before it starts", s.askBeforeDownload, { s.askBeforeDownload = it }, Icons.Rounded.TaskAlt)
-            Text(
-                "Download engine · yt-dlp ${remember(controller) { controller.app.site.version() }}\nIncluded with signed Cookies updates.",
-                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            )
-
-            SectionLabel("Privacy")
-            SwitchRow("Clear data when closing", "Cookies, cache, site data, history and tabs", s.clearOnExit, { s.clearOnExit = it }, Icons.Rounded.AutoDelete)
-            LinkRow(Icons.Rounded.DeleteOutline, "Clear browsing data now", null) { dialog = "clear" }
-
-            SectionLabel("Library")
-            LinkRow(Icons.Rounded.History, "History", null) { controller.open(Screen.HISTORY) }
-            LinkRow(Icons.Rounded.Bookmarks, "Bookmarks", "${controller.bookmarks.items.size}") { controller.open(Screen.BOOKMARKS) }
-
-            SectionLabel("Back up & restore")
-            LinkRow(Icons.Rounded.Upload, "Export settings & bookmarks", null) { dialog = "export" }
-            LinkRow(Icons.Rounded.SettingsBackupRestore, "Import from a backup file", null) { controller.importBackup() }
-            Text(
-                "A backup can include names, email addresses, bookmarks, preferences and optional history. Keep it private. It excludes saved passwords, cookies and downloads.",
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
-            )
-
-            SectionLabel("Cookies")
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                CookieMark(40.dp)
-                Spacer(Modifier.width(14.dp))
-                Column {
-                    Text("Cookies", style = MaterialTheme.typography.titleMedium, color = c.text)
-                    Text("Version ${app.cookies.browser.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                }
-            }
-            AppUpdateSettings(controller)
-            LinkRow(Icons.Rounded.Language, if (isDefault) "Cookies is your default browser" else "Make Cookies your default browser", null) {
-                if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roleManager.isRoleHeld(RoleManager.ROLE_BROWSER)) {
-                    roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
-                } else {
-                    runCatching { context.startActivity(Intent(AndroidSettings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
-                }
-            }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
-                CookieMark(22.dp)
-                Spacer(Modifier.width(16.dp))
-                Column {
-                    Text(
-                        "History stays on this phone unless you export it. Sites and enabled services receive network requests. " +
-                            "App update checks contact GitHub without your browsing cookies. " +
-                            "Ad and tracker blocking uses EasyList and EasyPrivacy (CC BY-SA 3.0). " +
-                            "Type: Source Serif 4 and DM Sans (SIL Open Font License).",
-                        style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                    SwitchRow(
+                        "Connect to sites early", "Let Cookies connect early and let sites preload pages. This can contact a site before you open it. Off in private tabs and Tor.",
+                        s.predictConnections, { s.predictConnections = it; controller.refreshWebViews() }, Icons.Rounded.Speed,
                     )
                 }
+                Screen.ACCOUNT_SETTINGS -> {
+                    AccountsSettingsRow(controller)
+                    LinkRow(Icons.Rounded.Key, "Passwords", "${controller.passwords.store.count}") { controller.openPasswords() }
+                }
+                Screen.SHIELD_SETTINGS -> {
+                    SwitchRow("Block ads & trackers", "uBlock Origin's filter lists, EasyList and EasyPrivacy", s.blockAds, { s.blockAds = it; changed() }, Icons.Rounded.Block)
+                    SwitchRow("Hide ad leftovers", "Clears the empty boxes ads leave behind", s.hideAdLeftovers, { s.hideAdLeftovers = it; changed() }, Icons.Rounded.VisibilityOff, enabled = s.blockAds)
+                    SwitchRow(
+                        "Hide cookie notices & pop-ups", "uBlock Origin's Cookie Notices and Annoyances lists",
+                        s.blockAnnoyances, { s.blockAnnoyances = it; controller.shields.reload() }, Icons.Rounded.Cookie, enabled = s.blockAds,
+                    )
+                    SwitchRow(
+                        "Get past ad-blocker walls", "Closes requests to turn off your ad blocker, and hides it from sites that check",
+                        s.passAdWalls, { s.passAdWalls = it; changed() }, Icons.Rounded.LockOpen, enabled = s.blockAds,
+                    )
+                    SwitchRow("Upgrade to HTTPS", "Opens the encrypted address, and asks before opening a site that has none", s.httpsUpgrade, { s.httpsUpgrade = it; changed() }, Icons.Rounded.Https)
+                    SwitchRow("Block third-party cookies", "Stops cookies that follow you across sites", s.blockThirdPartyCookies, { s.blockThirdPartyCookies = it; changed() }, Icons.Rounded.Cookie)
+                    SwitchRow("Fingerprint guard", "Adds noise to canvas and audio, hides hardware details", s.fingerprintGuard, { s.fingerprintGuard = it; changed() }, Icons.Rounded.Fingerprint, enabled = s.blockAds)
+                    SwitchRow("Block pop-ups", "Only windows you tap to open are allowed", s.blockPopups, { s.blockPopups = it }, Icons.Rounded.WebAsset)
+                    SwitchRow("Global Privacy Control", "Tells sites not to sell or share your data", s.globalPrivacyControl, { s.globalPrivacyControl = it; changed() }, Icons.Rounded.Policy)
+                    if (s.shieldsOffHosts.isNotEmpty()) {
+                        LinkRow(Icons.Rounded.RemoveModerator, "Sites with Shields down", "${s.shieldsOffHosts.size}") { dialog = "sites" }
+                    }
+                    FilterListsRow(controller)
+                }
+                Screen.PRIVACY_SETTINGS -> {
+                    SectionLabel("Privacy")
+                    SwitchRow("Clear data when closing", "Cookies, cache, site data, history and tabs", s.clearOnExit, { s.clearOnExit = it }, Icons.Rounded.AutoDelete)
+                    LinkRow(Icons.Rounded.DeleteOutline, "Clear browsing data now", null) { dialog = "clear" }
+
+                    SectionLabel("Tor")
+                    SwitchRow(
+                        "Browse through Tor", torSubtitle(controller),
+                        s.useTor, { controller.setTor(it) }, OnionIcon,
+                    )
+                    Text(
+                        "Opens .onion sites and hides your IP address from the sites you visit. While it's on, every tab and download goes through Tor, " +
+                            "so pages load more slowly. For the strongest anonymity, use Tor Browser.",
+                        style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                    )
+                }
+                Screen.DOWNLOAD_SETTINGS -> {
+                    SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
+                    SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
+                    SwitchRow("Confirm before downloading", "Lets you rename a file before it starts", s.askBeforeDownload, { s.askBeforeDownload = it }, Icons.Rounded.TaskAlt)
+                    Text(
+                        "Download engine · yt-dlp ${remember(controller) { controller.app.site.version() }}\nIncluded with signed Cookies updates.",
+                        style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                    )
+                }
+                Screen.LIBRARY_SETTINGS -> {
+                    SectionLabel("Library")
+                    LinkRow(Icons.Rounded.History, "History", null) { controller.open(Screen.HISTORY) }
+                    LinkRow(Icons.Rounded.Bookmarks, "Bookmarks", "${controller.bookmarks.items.size}") { controller.open(Screen.BOOKMARKS) }
+
+                    SectionLabel("Back up & restore")
+                    LinkRow(Icons.Rounded.Upload, "Export settings & bookmarks", null) { dialog = "export" }
+                    LinkRow(Icons.Rounded.SettingsBackupRestore, "Import from a backup file", null) { controller.importBackup() }
+                    Text(
+                        "A backup can include names, email addresses, bookmarks, preferences and optional history. Keep it private. It excludes saved passwords, cookies and downloads.",
+                        style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
+                Screen.ABOUT -> {
+                    val roleManager = remember { context.getSystemService(RoleManager::class.java) }
+                    var isDefault by remember { mutableStateOf(roleManager?.isRoleHeld(RoleManager.ROLE_BROWSER) == true) }
+                    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+                        isDefault = roleManager?.isRoleHeld(RoleManager.ROLE_BROWSER) == true
+                    }
+
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CookieMark(40.dp)
+                        Spacer(Modifier.width(14.dp))
+                        Column {
+                            Text("Cookies", style = MaterialTheme.typography.titleMedium, color = c.text)
+                            Text("Version ${app.cookies.browser.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                        }
+                    }
+                    AppUpdateSettings(controller)
+                    LinkRow(Icons.Rounded.Language, if (isDefault) "Cookies is your default browser" else "Make Cookies your default browser", null) {
+                        if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roleManager.isRoleHeld(RoleManager.ROLE_BROWSER)) {
+                            roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))
+                        } else {
+                            runCatching { context.startActivity(Intent(AndroidSettings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
+                        CookieMark(22.dp)
+                        Spacer(Modifier.width(16.dp))
+                        Column {
+                            Text(
+                                "History stays on this phone unless you export it. Sites and enabled services receive network requests. " +
+                                    "App update checks contact GitHub without your browsing cookies. " +
+                                    "Ad and tracker blocking uses EasyList and EasyPrivacy (CC BY-SA 3.0). " +
+                                    "Type: Source Serif 4 and DM Sans (SIL Open Font License).",
+                                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                            )
+                        }
+                    }
+                }
+                else -> Unit // Customize and Security have their own screens.
             }
             Spacer(Modifier.height(24.dp))
         }

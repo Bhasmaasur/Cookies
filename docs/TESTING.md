@@ -13,9 +13,11 @@ See the [1.22.0 verification record](RELEASE.md#verification) for completed auto
 ## Real phone tests
 
 - [ ] Test an ARM phone running Android 10 and a current Android phone. Include an ARM64 device with 16 KB pages if available. Verify launch, keyboard, rotation, light and dark themes, and relaunch.
-- [ ] Install beside 1.20.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
+- [ ] Install beside 1.22.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
 - [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that scheduled update checks start off.
+- [ ] Open each of the nine Settings folders and return with both Android Back and the toolbar arrow. Check large text and small screens.
+- [ ] Choose a background, change the accent and reopen the app. Test Default, photo matching, Light, Dark, System and Night. Confirm a photo stays on the home page. Export and import the colour choice.
 - [ ] Select one of the 20 accent colours in Customize. Reopen Cookies and check that it stays selected. Test portrait and landscape with light and dark themes.
 - [ ] Play audio or a video with sound, switch tabs, leave Cookies and lock the screen. Confirm pause and resume still work. Check for a floating video on supported phones and sites. Confirm a muted preview stays silent and there is no background play setting.
 - [ ] Compare tapping a switch with opening, holding, moving and closing tabs. Expect gentle feedback without stacked pulses. Turn off haptic feedback in Customize and repeat.

@@ -49,7 +49,7 @@ public final class UpdatePolicy {
     /** We support a single, unchanged release signer. Reject unknown or rotated keys. */
     public static boolean acceptsPackage(String appId, long currentCode, String currentName, byte[] currentSigner,
             String requested, String apkId, long apkCode, String apkName, byte[] apkSigner) {
-        return "io.github.bhasmaasur.cookies".equals(appId) && appId.equals(apkId)
+        return "io.github.bhasmaasur.cookies.browser".equals(appId) && appId.equals(apkId)
                 && apkCode > currentCode && isNewer(requested, currentName) && requested.equals(apkName)
                 && currentSigner != null && currentSigner.length > 0 && apkSigner != null
                 && MessageDigest.isEqual(currentSigner, apkSigner);

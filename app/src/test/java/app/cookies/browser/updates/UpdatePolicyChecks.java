@@ -11,7 +11,7 @@ import static app.cookies.browser.updates.UpdatePolicy.*;
 
 /** Standalone test entry point, also invoked from the Android unit suite. */
 public final class UpdatePolicyChecks {
-    private static final String ID = "io.github.bhasmaasur.cookies";
+    private static final String ID = "io.github.bhasmaasur.cookies.browser";
     private static final String NAME = "Cookies-1.22.0.apk";
     private static final String URL = "https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/" + NAME;
     private static final String SHA = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -65,6 +65,8 @@ public final class UpdatePolicyChecks {
         expect(!acceptsPackage(ID,86,"1.21.0",SIGNER,"1.22.0",ID,86,"1.22.0",SIGNER), "version code");
         expect(!acceptsPackage(ID,86,"1.21.0",SIGNER,"1.22.0",ID,87,"1.22.1",SIGNER), "metadata mismatch");
         expect(!acceptsPackage(ID,86,"1.21.0",SIGNER,"1.22.0",ID+".debug",87,"1.22.0",SIGNER), "other package");
+        expect(!acceptsPackage(ID,89,"1.23.0",SIGNER,"1.24.0","io.github.bhasmaasur.cookies",90,"1.24.0",SIGNER), "old test app ID");
+        expect(acceptsPackage(ID,89,"1.23.0",SIGNER,"1.24.0",ID,90,"1.24.0",SIGNER), "stable update");
         expect(copy("abc",3,SHA), "verified stream");
         expect(!copy("abd",3,SHA), "checksum mismatch");
         expect(!copy("ab",3,SHA), "incomplete file");

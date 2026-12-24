@@ -1,14 +1,17 @@
-# Move from Cookies 1.20.0
+# Move to Cookies 1.23
 
-The new app has its own signing key and Android ID. You can keep both copies on
-one phone. They have the same display name. Look for the version near the bottom
-of Settings to tell them apart.
+**Keep your old app installed.** The first stable version has a new Android app ID and signing certificate. Android keeps both apps and their data separate. Install 1.23 from [GitHub Releases](https://github.com/Bhasmaasur/Cookies/releases) once, even if the test app offers an update. Future stable updates will use the new app.
 
-1. In **1.20.0**, open **Settings → Back up & restore → Export settings & bookmarks**. Choose whether to include history and save the file somewhere private. It can include names and email addresses.
-2. Keep that app installed. Install the [signed APK](../README.md#installing-cookies), then open the newly installed copy. Confirm **Version 1.21.0** or later in Settings.
-3. Open **Settings → Back up & restore → Import from a backup file**. Select the file from step 1, review the summary and choose what to restore.
-4. Check bookmarks and sign back into the sites you use. Review privacy preferences, including optional suggestions, separately. Check the old app for passwords or files you still need. Your normal backup excludes passwords, cookies and downloaded files.
-5. Only consider removing the old copy when you know your data and sign-ins are available. You can leave the old copy installed. Remove unneeded readable backup files from shared storage.
+## Move bookmarks and settings
 
-The new app cannot update the old copy in place. Future releases in the new line
-can use the in-app updater after a stable release goes public.
+1. Open the old Cookies app. In **Settings**, scroll to **Back up & restore** and tap **Export settings & bookmarks**. Include history only if you want to move it. Save the file somewhere private on your phone.
+2. Install the **Cookies-1.23.0.apk** download. Tap **Open** when installation finishes. Both icons say Cookies. The new one opens **Settings** to nine folders and shows version 1.23.0 inside **About Cookies**.
+3. In the new app, go to **Settings → Library & backup → Import from a backup file**. Choose your file and review which items to import.
+4. Check your bookmarks and preferences. Sign in to your sites again. **Passwords, open tabs, site logins, downloaded files and the home photo are excluded.** Review your search, quote and privacy options separately.
+5. Keep the old app as long as you need it. The export can contain readable names, email addresses and browsing history. Keep it private and remove unneeded copies.
+
+## After the move
+
+- To select the stable app for links, open **Settings → About Cookies → Make Cookies your default browser**.
+- To check for future updates, open **Settings → About Cookies → Check for updates** in the new app.
+- To choose colours, open **Settings → Customize**. Pick **Background colour** for the app and **Accent colour** for buttons and highlights.

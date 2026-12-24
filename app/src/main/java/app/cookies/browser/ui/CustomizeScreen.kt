@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.data.ThemeMode
+import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.ui.theme.Accent
 import app.cookies.browser.ui.theme.onAccentFor
 import app.cookies.browser.ui.theme.Cookies
@@ -100,17 +101,35 @@ fun CustomizeScreen(controller: BrowserController) {
                 controller.onSettingsChanged()
             }
 
+            val usingPhoto = controller.homePhoto != null && s.matchPhotoColors
+            val night = s.themeMode == ThemeMode.NIGHT
+            ColourPicker(
+                title = "Background colour", options = BackgroundTone.entries, current = s.backgroundTone,
+                label = { it.label }, swatch = { Color(it.argb(c.isDark, night)) }, background = true,
+            ) { s.backgroundTone = it }
+            if (controller.homePhoto != null) {
+                Text(
+                    "Your photo covers the home page. Remove it to see the background colour there too.",
+                    style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+                )
+            }
+
             SectionLabel("Background photo")
             PhotoRow(controller)
             if (controller.homePhoto != null) {
                 SwitchRow(
-                    "Match colours to photo", "The whole app takes its colours from your photo",
+                    "Match colours to photo",
+                    if (night || s.backgroundTone != BackgroundTone.DEFAULT) "Use the accent from your photo"
+                    else "Use your photo for the accent and background tint",
                     s.matchPhotoColors, { s.matchPhotoColors = it }, Icons.Rounded.AutoAwesome,
                 )
             }
 
-            val usingPhoto = controller.homePhoto != null && s.matchPhotoColors
-            AccentPicker(if (usingPhoto) null else Accent.of(s.accent)) {
+            ColourPicker(
+                title = "Accent colour", options = Accent.entries, current = if (usingPhoto) null else Accent.of(s.accent),
+                label = { it.label }, swatch = { it.color },
+            ) {
                 s.accent = it.key
                 s.matchPhotoColors = false
             }
@@ -255,12 +274,17 @@ fun Segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit) {
 
 /** Always show the entire palette, including the current colour at the end of a row. */
 @Composable
-fun AccentPicker(current: Accent?, onPick: (Accent) -> Unit) {
+private fun <T : Any> ColourPicker(
+    title: String, options: List<T>, current: T?, label: (T) -> String, swatch: (T) -> Color,
+    background: Boolean = false, onPick: (T) -> Unit,
+) {
+    val shape = if (background) RoundedCornerShape(14.dp) else CircleShape
+    val inner = if (background) RoundedCornerShape(9.dp) else CircleShape
     val c = Cookies.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SectionLabel("Accent colour", Modifier.weight(1f))
+        SectionLabel(title, Modifier.weight(1f))
         Text(
-            current?.label ?: "From photo", style = MaterialTheme.typography.bodySmall,
+            current?.let(label) ?: "From photo", style = MaterialTheme.typography.bodySmall,
             color = c.textSecondary, modifier = Modifier.padding(top = 22.dp, bottom = 6.dp, end = 20.dp),
         )
     }
@@ -271,24 +295,31 @@ fun AccentPicker(current: Accent?, onPick: (Accent) -> Unit) {
             else -> (maxWidth.value / 48f).toInt().coerceIn(1, 4)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Accent.entries.chunked(columns).forEach { row ->
+            options.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { accent ->
-                        val on = current == accent
+                    row.forEach { option ->
+                        val on = current == option
+                        val color = swatch(option)
+                        val name = label(option)
                         Box(
-                            Modifier.size(48.dp).clip(CircleShape)
+                            Modifier.size(48.dp).clip(shape)
                                 .semantics {
-                                    contentDescription = accent.label
+                                    contentDescription = if (background) "$name background" else name
                                     selected = on
                                     role = Role.RadioButton
                                 }
-                                .tap(buzz = Buzz.TICK) { onPick(accent) }
-                                .border(2.dp, if (on) c.text else Color.Transparent, CircleShape)
-                                .padding(6.dp).clip(CircleShape).background(accent.color)
-                                .border(1.dp, c.text.copy(alpha = 0.14f), CircleShape),
+                                .tap(buzz = Buzz.TICK) { onPick(option) }
+                                .border(2.dp, if (on) c.text else Color.Transparent, shape)
+                                .padding(6.dp).clip(inner).background(color)
+                                .border(1.dp, c.text.copy(alpha = if (background) 0.32f else 0.14f), inner),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (on) Icon(Icons.Rounded.Check, null, tint = onAccentFor(accent.color), modifier = Modifier.size(20.dp))
+                            if (on || option == BackgroundTone.DEFAULT) {
+                                Icon(
+                                    if (on) Icons.Rounded.Check else Icons.Rounded.Restore,
+                                    null, tint = onAccentFor(color), modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
                     repeat(columns - row.size) { Spacer(Modifier.size(48.dp)) }

@@ -34,6 +34,25 @@ class PrivacyDefaultsTest {
         assertFalse(reopened.showQuotes || reopened.searchSuggestions || reopened.predictConnections)
     }
 
+    @Test fun backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val settings = Settings(context)
+        assertEquals(BackgroundTone.DEFAULT, settings.backgroundTone)
+        settings.accent = "cobalt"
+        settings.backgroundTone = BackgroundTone.LAVENDER
+        val reopened = Settings(context)
+        assertEquals(BackgroundTone.LAVENDER, reopened.backgroundTone)
+        val backup = reopened.exportJson()
+        reopened.backgroundTone = BackgroundTone.DEFAULT
+        reopened.importJson(backup)
+        assertEquals(BackgroundTone.LAVENDER, reopened.backgroundTone)
+        assertEquals("cobalt", reopened.accent)
+        assertEquals(0, reopened.importJson(JSONObject().put("background_tone", "unsupported")))
+        reopened.importJson(JSONObject().put("accent", "sage"))
+        assertEquals(BackgroundTone.LAVENDER, reopened.backgroundTone)
+        assertEquals("sage", reopened.accent)
+    }
+
     @Test fun backupsCannotSwitchOffBuiltInPlayback() {
         val context: Application = RuntimeEnvironment.getApplication()
         val prefs = Settings.open(context)

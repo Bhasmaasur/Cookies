@@ -1,5 +1,11 @@
 # Cookies changelog
 
+## 1.23.0
+
+- Settings opens to nine folders. Tap a category to see its controls and use Back to return to the list.
+- Open Settings → Customize → Background colour to pick one of nine colours or reset to Default. The background follows light, dark and night themes independently of the accent. Home photos stay in place.
+- The first stable app has a new Android ID and signing certificate. Install it alongside the test app and [move your bookmarks and settings](docs/MIGRATION.md). Keep your old copy for saved passwords and sign-ins.
+
 ## 1.22.0 (pre-release)
 
 - Quotes, Search suggestions and Connect to sites early start on. Cookies respects any choice you already saved. Suggestions and early connections stay off in private tabs and Tor.

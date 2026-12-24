@@ -11,6 +11,26 @@ import kotlin.reflect.KProperty
 
 enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark"), NIGHT("Night") }
 
+/** A light, dark and near-black version of each background. DEFAULT follows the theme or home photo. */
+enum class BackgroundTone(val label: String, val light: Long, val dark: Long, val night: Long) {
+    DEFAULT("Default", 0xFFFAF9F5, 0xFF262624, 0xFF000000),
+    SLATE("Slate", 0xFFE3E8EF, 0xFF242C38, 0xFF0B111B),
+    BLUE("Blue", 0xFFDBEBFF, 0xFF152E4B, 0xFF04152C),
+    LAVENDER("Lavender", 0xFFEBE2FF, 0xFF34264B, 0xFF180C2A),
+    ROSE("Rose", 0xFFFFE1EC, 0xFF472439, 0xFF260C18),
+    PEACH("Peach", 0xFFFFE3D4, 0xFF44291F, 0xFF241108),
+    SAND("Sand", 0xFFFFF0CC, 0xFF3B321D, 0xFF211804),
+    LEAF("Leaf", 0xFFE5F2D5, 0xFF29391F, 0xFF111F08),
+    MINT("Mint", 0xFFD5F3E6, 0xFF17392E, 0xFF051F16),
+    AQUA("Aqua", 0xFFD6F2F5, 0xFF15353F, 0xFF031B22);
+
+    fun argb(isDark: Boolean, isNight: Boolean) = when {
+        isNight -> night
+        isDark -> dark
+        else -> light
+    }
+}
+
 enum class HomeShortcuts(val label: String) { BOOKMARKS_FIRST("Bookmarks, then most visited"), FREQUENT("Most visited"), OFF("Hidden") }
 
 /** App settings, persisted and observable from Compose. Exportable ones go into backups. */
@@ -165,6 +185,10 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
         set(v) { themeName = v.name }
+    private var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, allowed = BackgroundTone.entries.map { it.name }.toSet())
+    var backgroundTone: BackgroundTone
+        get() = BackgroundTone.entries.firstOrNull { it.name == backgroundName } ?: BackgroundTone.DEFAULT
+        set(v) { backgroundName = v.name }
     var accent by string("accent", "white", maxLen = 24)
     var toolbarOnTop by bool("toolbar_top", true)
     var showNavButtons by bool("nav_buttons", false)

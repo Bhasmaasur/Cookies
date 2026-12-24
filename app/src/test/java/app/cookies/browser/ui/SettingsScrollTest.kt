@@ -15,6 +15,8 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.Screen
 import app.cookies.browser.data.ThemeMode
+import app.cookies.browser.data.BackgroundTone
+import app.cookies.browser.ui.theme.browserColors
 import app.cookies.browser.ui.theme.Accent
 import app.cookies.browser.ui.theme.onAccentFor
 import org.junit.After
@@ -52,7 +54,7 @@ class SettingsScrollTest {
     }
 
     /** Where a row is (px from the top; far above or below the screen too) and how tall. */
-    private fun row(text: String = "Browse through Tor") = compose.onNodeWithText(text).fetchSemanticsNode().let { it.positionInRoot.y to it.boundsInRoot.height }
+    private fun row(text: String = "Quotes") = compose.onNodeWithText(text).fetchSemanticsNode().let { it.positionInRoot.y to it.boundsInRoot.height }
 
     /** A thumb's flick: [px] in five moves of 8 ms. */
     private fun flick(px: Float) {
@@ -65,16 +67,38 @@ class SettingsScrollTest {
     /** The row's place over the next [frames] frames. */
     private fun follow(frames: Int) = List(frames) { frame(); row().first }
 
-    @Test fun builtInPlaybackAndAccessibleAccentChoices() {
+    private fun enter(label: String) {
+        compose.onNodeWithText(label).performClick()
+        repeat(60) { frame() }
+    }
+
+    @Test fun foldersOpenOnlyTheirOwnSettingsAndReturnToTheList() {
         open()
-        compose.onNodeWithText("Search suggestions").assertExists()
-        compose.onNodeWithText("Connect to sites early").assertExists()
-        compose.onNodeWithText("Background play").assertDoesNotExist()
-        scenario.onActivity {
-            ctl.settings.themeMode = ThemeMode.LIGHT
-            ctl.open(Screen.CUSTOMIZE)
+        scenario.saveScreen("settings-folders")
+        val folders = mapOf(
+            "Search" to "Search suggestions", "Customize" to "Quotes",
+            "Accounts & passwords" to "Passwords", "Security" to "Extra protection",
+            "Privacy & Tor" to "Browse through Tor", "Shields" to "Block ads & trackers",
+            "Downloads" to "Confirm before downloading", "Library & backup" to "Export settings & bookmarks",
+            "About Cookies" to "Check for updates",
+        )
+        for ((label, item) in folders) {
+            compose.onNodeWithText(item).assertDoesNotExist()
+            enter(label)
+            compose.onNodeWithText(item).assertExists()
+            compose.onNodeWithText("Background play").assertDoesNotExist()
+            if (label == "Search") compose.onNodeWithText("Connect to sites early").assertExists()
+            if (label == "Privacy & Tor") compose.onNodeWithText("Clear browsing data now").assertExists()
+            scenario.onActivity { assertTrue(ctl.handleBack()) }
+            repeat(60) { frame() }
+            assertEquals(Screen.SETTINGS, ctl.topScreen)
         }
-        repeat(90) { frame() }
+    }
+
+    @Test fun accessibleAccentAndBackgroundChoicesAreIndependent() {
+        open()
+        scenario.onActivity { ctl.settings.themeMode = ThemeMode.LIGHT }
+        enter("Customize")
         compose.onNodeWithText("Quotes").assertExists()
         assertEquals(20, Accent.entries.map { it.key }.distinct().size)
         assertEquals(20, Accent.entries.map { it.color }.distinct().size)
@@ -89,10 +113,45 @@ class SettingsScrollTest {
         compose.onNodeWithContentDescription("Cobalt").assertIsSelected()
         assertEquals("cobalt", ctl.settings.accent)
         scenario.saveScreen("accent-colours")
+        for (tone in BackgroundTone.entries) {
+            compose.onNodeWithContentDescription(tone.label + " background").assertExists()
+        }
+        compose.onNodeWithContentDescription("Lavender background").performClick()
+        repeat(45) { frame() }
+        compose.onNodeWithContentDescription("Lavender background").assertIsSelected()
+        compose.onNodeWithContentDescription("Cobalt").assertIsSelected()
+        assertEquals(BackgroundTone.LAVENDER, ctl.settings.backgroundTone)
+        scenario.saveScreen("background-colours")
+        compose.onNodeWithContentDescription("Default background").performClick()
+        repeat(30) { frame() }
+        assertEquals(BackgroundTone.DEFAULT, ctl.settings.backgroundTone)
+        assertEquals("cobalt", ctl.settings.accent)
+    }
+
+    @Test fun backgroundsAdaptToEachThemeAndKeepTextReadable() {
+        val accent = Accent.COBALT
+        for ((dark, night) in listOf(false to false, true to false, true to true)) {
+            val colors = BackgroundTone.entries.map { browserColors(dark, night, accent, it) }
+            assertEquals(10, colors.map { it.background }.distinct().size)
+            for (c in colors.drop(1)) {
+                assertEquals(accent.color, c.accent)
+                for (fg in listOf(c.text, c.textSecondary)) {
+                    for (bg in listOf(c.background, c.surface, c.sheet, c.raised)) {
+                        val a = fg.luminance()
+                        val b = bg.luminance()
+                        assertTrue((maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
+                    }
+                }
+            }
+            val photo = browserColors(dark, night, accent, BackgroundTone.MINT, Accent.ROSE.color, Accent.IRIS.color)
+            assertEquals(Accent.ROSE.color, photo.accent)
+            assertEquals(colors[BackgroundTone.MINT.ordinal].background, photo.background)
+        }
     }
 
     @Test fun everyFlickMovesItAndNothingJumps() {
         open()
+        enter("Customize")
         val top = row().first
         repeat(3) { flick(-900f); follow(50) }
         val bottom = row().first
@@ -116,6 +175,7 @@ class SettingsScrollTest {
 
     @Test fun theEndGivesALittleWithoutAPause() {
         open()
+        enter("Customize")
         repeat(2) { flick(-900f); follow(50) }
         // All the way up in one go, into the top.
         flick(900f); flick(900f)

@@ -51,7 +51,7 @@
 2. Open the APK from your phone’s Downloads folder and tap **Install** or **Update**. If Android asks for permission to install from this source, you can turn it off again afterwards.
 3. To open links in Cookies, go to **Settings → Make Cookies your default browser**.
 
-**Coming from 1.20.0?** Keep your old copy while you [move your bookmarks and settings](docs/MIGRATION.md). The newer app has a different Android ID and signing certificate.
+**Moving to 1.23.0?** The stable app installs separately. [Keep your old copy while moving bookmarks and settings](docs/MIGRATION.md). For the 1.22.0 test app see the [older instructions](https://github.com/Bhasmaasur/Cookies/blob/v1.22.0/docs/MIGRATION.md).
 
 ## Your privacy
 

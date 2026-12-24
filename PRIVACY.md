@@ -2,7 +2,7 @@
 
 ## What the developer can see
 
-**Cookies 1.22.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
+**Cookies 1.23.0 sends no usage reports to Bhasmaasur, the developer.** You can use the browser without a Cookies account.
 
 - **Identity and browsing.** Cookies doesn’t send the developer your name, email address, searches or browsing history. If you sign in to a website, that site can identify you.
 - **App use.** Cookies doesn’t report active user counts, how often you open the app or how long you browse. [GitHub shows download totals for release files](https://docs.github.com/en/rest/releases/releases). One person can download the same file several times without ever opening the app.
@@ -46,7 +46,7 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 
 ## Control your data
 
-- Use **Settings → Privacy → Clear browsing data now** to clear normal browsing data. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
-- **Settings → Back up & restore** can export names, email addresses, bookmarks, preferences, site choices and optionally history to a readable file. It excludes passwords and signed-in sessions. Store backups privately.
+- Use **Settings → Privacy & Tor → Clear browsing data now** to clear normal browsing data. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
+- **Settings → Library & backup → Back up & restore** can export names, email addresses, bookmarks, preferences, site choices and optionally history to a readable file. It excludes passwords and signed-in sessions. Store backups privately.
 - A password CSV export is readable by anyone with access to the file.
 - App installations require Android approval. After an update you can revoke the permission to install unknown apps for Cookies in Android Settings.

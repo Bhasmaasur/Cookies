@@ -9,7 +9,7 @@ This test build supports 32-bit and 64-bit ARM phones running Android 10 or newe
 ## What changed
 
 - Security opens directly to the banking controls. The device status card is gone.
-- Find future stable versions in **Settings → Cookies → Check for updates**. Optional daily checks alert you when a new version is available. You decide when to download and install.
+- The first stable version installs separately. See the [migration guide](MIGRATION.md) before leaving a test version.
 - Choose **Copy clean link** to remove common tracking tags without changing the page.
 - Private tabs use a separate session and stop when WebView cannot isolate it. Private searches keep normal history out of suggestions.
 - Search suggestions, early connections and home quotes start on. Saved choices are preserved. Suggestions and early connections stay off in private tabs and Tor.
@@ -32,7 +32,7 @@ The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/514361488
 | Android unit and simulated UI tests | 300 passed, 0 failed, 0 skipped |
 | Update policy and clean links | 41 updater checks and 13 link checks passed |
 | Page scripts, release build and Android lint | Completed successfully |
-| Android signing | APK Signature Scheme v3 verified against the [Cookies certificate](../signing/Cookies.crt) |
+| Android signing | APK Signature Scheme v3 verified against the [test certificate](https://github.com/Bhasmaasur/Cookies/blob/v1.22.0/signing/Cookies.crt) |
 | Release downloads | APK and source ZIP matched the [published checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v1.22.0/SHA256SUMS.txt) |
 
 These are automated and file checks. See the [phone test checklist](TESTING.md) for separate device and in-place update tests.

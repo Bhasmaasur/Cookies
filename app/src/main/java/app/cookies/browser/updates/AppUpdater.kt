@@ -63,7 +63,7 @@ internal class AppUpdater(private val app: CookiesApp) {
 
     fun checkForUpdate(automatic: Boolean = false) {
         if (task?.isCompleted == false || state is UpdateState.Verified) return
-        if (!BuildConfig.DEBUG && app.packageName != "io.github.bhasmaasur.cookies") {
+        if (!BuildConfig.DEBUG && app.packageName != "io.github.bhasmaasur.cookies.browser") {
             state = UpdateState.Problem("This build uses a different app ID.")
             return
         }

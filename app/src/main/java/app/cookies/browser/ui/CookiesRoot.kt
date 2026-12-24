@@ -120,7 +120,9 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
             StaggerScope(screen) { when (screen) {
                 null -> Box(Modifier)
                 Screen.DOWNLOADS -> DownloadsScreen(controller)
-                Screen.SETTINGS -> SettingsScreen(controller)
+                Screen.SETTINGS, Screen.SEARCH_SETTINGS, Screen.ACCOUNT_SETTINGS, Screen.PRIVACY_SETTINGS,
+                Screen.SHIELD_SETTINGS, Screen.DOWNLOAD_SETTINGS, Screen.LIBRARY_SETTINGS, Screen.ABOUT ->
+                    SettingsScreen(controller, screen)
                 Screen.HISTORY -> HistoryScreen(controller)
                 Screen.BOOKMARKS -> BookmarksScreen(controller)
                 Screen.CUSTOMIZE -> CustomizeScreen(controller)

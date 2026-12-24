@@ -58,7 +58,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           apk=app/build/outputs/apk/release/app-release-unsigned.apk
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
-          grep -F "package: name='io.github.bhasmaasur.cookies'" "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='io.github.bhasmaasur.cookies.browser'" "$RUNNER_TEMP/badging.txt"
           grep -F "application-label:'Cookies'" "$RUNNER_TEMP/badging.txt"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/badging.txt"; then exit 1; fi
           "$tools/zipalign" -c 4 "$apk"

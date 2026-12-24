@@ -453,7 +453,7 @@ private fun AccountAction(
     }
 }
 
-/** The first row of Settings, as in Chrome: your main account, or an invitation to add one. */
+/** Your main account or an invitation to add one in Accounts & passwords. */
 @Composable
 fun AccountsSettingsRow(controller: BrowserController) {
     val c = Cookies.colors

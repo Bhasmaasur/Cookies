@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cookies.browser.R
+import app.cookies.browser.data.BackgroundTone
 
 val SerifFamily = FontFamily(
     Font(R.font.cookies_serif_regular, FontWeight.Normal),
@@ -97,7 +98,7 @@ data class CookiesColors(
 )
 
 private fun lightColors(picked: Color) = lightAccent(picked).let { accent -> CookiesColors(
-    background = Color(0xFFFAF9F5),
+    background = Color(BackgroundTone.DEFAULT.light),
     surface = Color(0xFFF0EEE6),
     raised = Color(0xFFFFFFFF),
     border = Color(0xFFE5E2D8),
@@ -114,7 +115,7 @@ private fun lightColors(picked: Color) = lightAccent(picked).let { accent -> Coo
 ) }
 
 private fun darkColors(accent: Color) = CookiesColors(
-    background = Color(0xFF262624),
+    background = Color(BackgroundTone.DEFAULT.dark),
     surface = Color(0xFF30302E),
     raised = Color(0xFF34332F),
     border = Color(0xFF3F3E3A),
@@ -132,7 +133,7 @@ private fun darkColors(accent: Color) = CookiesColors(
 
 /** Night: pure black, for OLED screens and dark rooms. Surfaces are only just lifted off the black. */
 private fun nightColors(accent: Color) = CookiesColors(
-    background = Color(0xFF000000),
+    background = Color(BackgroundTone.DEFAULT.night),
     surface = Color(0xFF111111),
     raised = Color(0xFF161616),
     border = Color(0xFF242424),
@@ -207,12 +208,41 @@ private fun photoColors(dark: Boolean, accent: Color, tint: Color): CookiesColor
     )
 }
 
+/** The photo can still supply the accent when the user chooses a solid background. */
+internal fun browserColors(
+    dark: Boolean, night: Boolean, accent: Accent, backgroundTone: BackgroundTone,
+    photoAccent: Color? = null, photoTint: Color? = null,
+): CookiesColors {
+    val picked = photoAccent ?: accent.color
+    val base = when {
+        night -> nightColors(picked)
+        backgroundTone == BackgroundTone.DEFAULT && photoAccent != null && photoTint != null ->
+            photoColors(dark, photoAccent, photoTint)
+        dark -> darkColors(picked)
+        else -> lightColors(picked)
+    }
+    if (backgroundTone == BackgroundTone.DEFAULT) return base
+    val bg = Color(backgroundTone.argb(dark, night))
+    // Lift each surface in dark themes and shade it in light themes.
+    fun shade(amount: Float) = lerp(bg, if (base.isDark) Color.White else Color.Black, amount)
+    return base.copy(
+        background = bg,
+        surface = shade(if (base.isDark) 0.065f else 0.045f),
+        raised = lerp(bg, Color.White, if (base.isDark) 0.09f else 0.65f),
+        border = shade(0.16f),
+        sheet = if (base.isDark) shade(0.035f) else bg,
+        textSecondary = if (base.isDark) Color(0xFFCED0D7) else Color(0xFF47454D),
+        textTertiary = if (base.isDark) Color(0xFFB6BAC5) else Color(0xFF58565F),
+    )
+}
+
 @Composable
 fun CookiesTheme(
     dark: Boolean,
     /** All-black Night theme (implies [dark]). */
     night: Boolean = false,
     accent: Accent = Accent.TERRACOTTA,
+    backgroundTone: BackgroundTone = BackgroundTone.DEFAULT,
     serifHeadings: Boolean = true,
     reduceMotion: Boolean = false,
     /** From the home photo, when the person wants the app to match it. */
@@ -220,13 +250,8 @@ fun CookiesTheme(
     photoTint: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val c = remember(dark, night, accent, photoAccent, photoTint) {
-        when {
-            night -> nightColors(photoAccent ?: accent.color)
-            photoAccent != null && photoTint != null -> photoColors(dark, photoAccent, photoTint)
-            dark -> darkColors(accent.color)
-            else -> lightColors(accent.color)
-        }
+    val c = remember(dark, night, accent, backgroundTone, photoAccent, photoTint) {
+        browserColors(dark, night, accent, backgroundTone, photoAccent, photoTint)
     }
     val type = remember(serifHeadings) { typography(serifHeadings) }
     val scheme = if (dark || night) darkColorScheme(

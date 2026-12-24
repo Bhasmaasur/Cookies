@@ -11,6 +11,9 @@ import app.cookies.browser.ui.theme.CookiesTheme
 import app.cookies.browser.ui.theme.Accent
 import app.cookies.browser.data.ThemeMode
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.toArgb
+import app.cookies.browser.ui.theme.Cookies
 
 class MainActivity : ComponentActivity() {
     private lateinit var controller: BrowserController
@@ -65,12 +68,8 @@ class MainActivity : ComponentActivity() {
             val s = CookiesApp.instance.settings
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
-            val bg = when (s.themeMode) {
-                ThemeMode.NIGHT -> 0xFF000000.toInt()
-                ThemeMode.DARK -> 0xFF262624.toInt()
-                ThemeMode.LIGHT -> 0xFFFAF9F5.toInt()
-                ThemeMode.SYSTEM -> if (night) 0xFF262624.toInt() else 0xFFFAF9F5.toInt()
-            }
+            val dark = s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && night)
+            val bg = s.backgroundTone.argb(dark, s.themeMode == ThemeMode.NIGHT).toInt()
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg))
         }
         setContent {
@@ -83,9 +82,14 @@ class MainActivity : ComponentActivity() {
             val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
             CookiesTheme(
                 dark = dark, night = s.themeMode == ThemeMode.NIGHT, accent = Accent.of(s.accent), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
+                backgroundTone = s.backgroundTone,
                 photoAccent = if (photo) androidx.compose.ui.graphics.Color(s.photoAccent) else null,
                 photoTint = if (photo) androidx.compose.ui.graphics.Color(s.photoTint) else null,
             ) {
+                val background = Cookies.colors.background
+                LaunchedEffect(background) {
+                    window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb()))
+                }
                 CookiesRoot(controller, onExit = { moveTaskToBack(true) })
             }
         }

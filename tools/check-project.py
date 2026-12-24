@@ -46,7 +46,7 @@ check(hashlib.sha256(ssl.PEM_cert_to_DER_cert(public)).hexdigest() == pin, "publ
 check(pin in (root / "signing/src/main/java/SigningFiles.java").read_text(), "owner tool certificate")
 config = (root / "app/build.gradle.kts").read_text()
 policy = (src / "updates/UpdatePolicy.java").read_text()
-check('applicationId = "io.github.bhasmaasur.cookies"' in config and '"io.github.bhasmaasur.cookies"' in policy, "app ID")
+check('applicationId = "io.github.bhasmaasur.cookies.browser"' in config and '"io.github.bhasmaasur.cookies.browser"' in policy, "app ID")
 check('"Bhasmaasur/Cookies"' in policy, "release location")
 check('signingConfigs.getByName("debug")' not in config, "release signing")
 check(sha("gradle/wrapper/gradle-wrapper.jar") == "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172", "Gradle wrapper")
