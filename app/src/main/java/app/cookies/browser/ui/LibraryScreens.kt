@@ -77,7 +77,7 @@ fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, 
             BasicTextField(
                 value, onChange, singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                cursorBrush = SolidColor(c.accent),
+                cursorBrush = SolidColor(c.accentStrong),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -310,7 +310,7 @@ internal fun EditBookmarkDialog(b: Bookmark, onDismiss: () -> Unit, onDelete: ((
                 FieldBox(url, { url = it }, "https://…", androidx.compose.ui.text.input.KeyboardType.Uri)
             }
         },
-        confirmButton = { TextButton(enabled = valid, onClick = tapped { onSave(url, title) }) { Text("Save", color = if (valid) c.accent else c.textTertiary) } },
+        confirmButton = { TextButton(enabled = valid, onClick = tapped { onSave(url, title) }) { Text("Save", color = if (valid) c.accentStrong else c.textTertiary) } },
         dismissButton = {
             Row {
                 if (onDelete != null) TextButton(onClick = tapped(Buzz.TOGGLE_OFF, onDelete)) { Text("Remove", color = c.danger) }

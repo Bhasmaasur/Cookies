@@ -4,7 +4,11 @@ import android.os.Looper
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.click
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
@@ -17,7 +21,7 @@ import app.cookies.browser.Screen
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.ui.theme.browserColors
-import app.cookies.browser.ui.theme.Accent
+import app.cookies.browser.data.ColourCode
 import app.cookies.browser.ui.theme.onAccentFor
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -95,57 +99,99 @@ class SettingsScrollTest {
         }
     }
 
-    @Test fun accessibleAccentAndBackgroundChoicesAreIndependent() {
+    private fun typeColour(code: String) {
+        compose.onNodeWithContentDescription("Hex colour").performTextReplacement(code)
+        repeat(10) { frame() }
+    }
+
+    @Test fun mixerEditsAreIndependentAndCancelDiscardsTheDraft() {
         open()
         scenario.onActivity { ctl.settings.themeMode = ThemeMode.LIGHT }
         enter("Customize")
-        compose.onNodeWithText("Quotes").assertExists()
-        assertEquals(20, Accent.entries.map { it.key }.distinct().size)
-        assertEquals(20, Accent.entries.map { it.color }.distinct().size)
-        for (accent in Accent.entries) {
-            compose.onNodeWithContentDescription(accent.label).assertExists()
-            val a = accent.color.luminance()
-            val b = onAccentFor(accent.color).luminance()
-            assertTrue(accent.label, (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
-        }
-        compose.onNodeWithContentDescription("Cobalt").performClick()
-        repeat(45) { frame() }
-        compose.onNodeWithContentDescription("Cobalt").assertIsSelected()
-        assertEquals("cobalt", ctl.settings.accent)
-        scenario.saveScreen("accent-colours")
-        for (tone in BackgroundTone.entries) {
-            compose.onNodeWithContentDescription(tone.label + " background").assertExists()
-        }
-        compose.onNodeWithContentDescription("Lavender background").performClick()
-        repeat(45) { frame() }
-        compose.onNodeWithContentDescription("Lavender background").assertIsSelected()
-        compose.onNodeWithContentDescription("Cobalt").assertIsSelected()
-        assertEquals(BackgroundTone.LAVENDER, ctl.settings.backgroundTone)
-        scenario.saveScreen("background-colours")
-        compose.onNodeWithContentDescription("Default background").performClick()
-        repeat(30) { frame() }
-        assertEquals(BackgroundTone.DEFAULT, ctl.settings.backgroundTone)
-        assertEquals("cobalt", ctl.settings.accent)
+        compose.onNodeWithContentDescription("Cobalt").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Lavender background").assertDoesNotExist()
+        enter("Accent colour")
+        typeColour("zz12")
+        compose.onNodeWithText("Apply").assertIsNotEnabled()
+        typeColour("#7550d8")
+        assertEquals("white", ctl.settings.accent)
+        enter("Apply")
+        assertEquals("#7550D8", ctl.settings.accent)
+        enter("Background colour")
+        typeColour("F3E8FF")
+        enter("Apply")
+        assertEquals("#F3E8FF", ctl.settings.backgroundName)
+        assertEquals("#7550D8", ctl.settings.accent)
+        scenario.saveScreen("custom-colours")
+        enter("Accent colour")
+        typeColour("F59D19")
+        enter("Cancel")
+        assertEquals("#7550D8", ctl.settings.accent)
+        enter("Background colour")
+        enter("Default")
+        enter("Apply")
+        assertEquals("DEFAULT", ctl.settings.backgroundName)
+        assertEquals("#7550D8", ctl.settings.accent)
     }
 
-    @Test fun backgroundsAdaptToEachThemeAndKeepTextReadable() {
-        val accent = Accent.COBALT
-        for ((dark, night) in listOf(false to false, true to false, true to true)) {
-            val colors = BackgroundTone.entries.map { browserColors(dark, night, accent, it) }
-            assertEquals(10, colors.map { it.background }.distinct().size)
-            for (c in colors.drop(1)) {
-                assertEquals(accent.color, c.accent)
-                for (fg in listOf(c.text, c.textSecondary)) {
+    @Test fun dragShadeAndPickHueEvenStartingFromBlack() {
+        open()
+        enter("Customize")
+        enter("Background colour")
+        compose.onNodeWithContentDescription("Hue").performTouchInput {
+            click(Offset(width * 0.73f, height * 0.5f))
+        }
+        repeat(10) { frame() }
+        compose.onNodeWithContentDescription("Saturation and brightness").performTouchInput {
+            down(Offset(width * 0.2f, height * 0.7f))
+            moveTo(Offset(width * 0.72f, height * 0.15f), delayMillis = 50)
+            up()
+        }
+        repeat(20) { frame() }
+        scenario.saveScreen("colour-mixer")
+        enter("Apply")
+        val picked = Color(requireNotNull(ctl.settings.customBackground))
+        assertTrue(picked.blue in 0.82f..0.88f && picked.green in 0.20f..0.28f && picked.red in 0.40f..0.55f)
+        assertEquals("white", ctl.settings.accent)
+        enter("Accent colour")
+        typeColour("FF0000")
+        scenario.onActivity { assertTrue(ctl.handleBack()) }
+        repeat(60) { frame() }
+        assertEquals("white", ctl.settings.accent)
+        assertEquals(picked.toArgb(), ctl.settings.customBackground)
+    }
+
+    @Test fun mixedFillsStayExactEvenWhenAccentAndBackgroundAreIdentical() {
+        for (argb in listOf(0xFF000000, 0xFFFFFFFF, 0xFF777777, 0xFF757575, 0xFF157D9B, 0xFFFFDD00, 0xFFAA00F0)) {
+            val chosen = Color(argb)
+            for (night in listOf(false, true)) {
+                val c = browserColors(night, night, chosen, BackgroundTone.DEFAULT, customBackground = chosen)
+                assertEquals(chosen, c.background)
+                assertEquals(chosen, c.accent)
+                assertEquals(onAccentFor(chosen), c.onAccent)
+                assertEquals(c.isDark, c.onAccent == Color.White)
+                for (fg in listOf(c.text, c.textSecondary, c.textTertiary, c.accentStrong)) {
                     for (bg in listOf(c.background, c.surface, c.sheet, c.raised)) {
                         val a = fg.luminance()
                         val b = bg.luminance()
-                        assertTrue((maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
+                        assertTrue("foreground $fg on $bg", (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
                     }
                 }
             }
-            val photo = browserColors(dark, night, accent, BackgroundTone.MINT, Accent.ROSE.color, Accent.IRIS.color)
-            assertEquals(Accent.ROSE.color, photo.accent)
-            assertEquals(colors[BackgroundTone.MINT.ordinal].background, photo.background)
+        }
+    }
+
+    @Test fun olderBackgroundsStayAdaptiveAndThePhotoKeepsItsAccent() {
+        val accent = Color(ColourCode.accent("cobalt"))
+        for ((dark, night) in listOf(false to false, true to false, true to true)) {
+            for (tone in BackgroundTone.entries) {
+                val c = browserColors(dark, night, accent, tone)
+                assertEquals(Color(tone.argb(dark, night)), c.background)
+                assertEquals(accent, c.accent)
+            }
+            val photo = browserColors(dark, night, accent, BackgroundTone.DEFAULT, Color.Red, Color.Cyan, Color.Blue)
+            assertEquals(Color.Red, photo.accent)
+            assertEquals(Color.Blue, photo.background)
         }
     }
 

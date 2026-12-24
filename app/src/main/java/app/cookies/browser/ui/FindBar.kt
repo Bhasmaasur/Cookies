@@ -104,7 +104,7 @@ private fun FindBarContent(controller: BrowserController, top: Boolean) {
                         onValueChange = { field = it },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                        cursorBrush = SolidColor(c.accent),
+                        cursorBrush = SolidColor(c.accentStrong),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
                         keyboardActions = KeyboardActions(onSearch = {
                             if (field.text != controller.findQuery) controller.find(field.text) else controller.findNext(true)

@@ -23,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
-import app.cookies.browser.ui.theme.Accent
 import app.cookies.browser.ui.theme.CookiesTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +41,7 @@ class ElasticTest {
     @get:Rule val rule = createComposeRule()
 
     private fun show(reduce: Boolean = false, content: @Composable () -> Unit) {
-        rule.setContent { CookiesTheme(dark = false, accent = Accent.entries.first(), serifHeadings = true, reduceMotion = reduce) { content() } }
+        rule.setContent { CookiesTheme(dark = false, accent = androidx.compose.ui.graphics.Color(0xFFBE354D), serifHeadings = true, reduceMotion = reduce) { content() } }
         rule.waitForIdle()
     }
 

@@ -535,7 +535,7 @@ fun BottomBarContent(
                     Spacer(Modifier.width(6.dp))
                 }
                 if (!state.home && state.secure) {
-                    if (state.genuine) Icon(Icons.Rounded.VerifiedUser, "The site\u2019s own address, secure connection", tint = c.accent, modifier = Modifier.size(15.dp))
+                    if (state.genuine) Icon(Icons.Rounded.VerifiedUser, "The site\u2019s own address, secure connection", tint = c.accentStrong, modifier = Modifier.size(15.dp))
                     else Icon(Icons.Rounded.Lock, "Secure connection", tint = c.textTertiary, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(5.dp))
                 }
@@ -654,7 +654,7 @@ private fun EngineBadge(engine: SearchEngine, onPick: (SearchEngine) -> Unit) {
                     }
                 },
                 leadingIcon = { EngineMark(e, 24.dp) },
-                trailingIcon = { if (e == engine) Icon(Icons.Rounded.Check, "Selected", tint = c.accent, modifier = Modifier.size(20.dp)) },
+                trailingIcon = { if (e == engine) Icon(Icons.Rounded.Check, "Selected", tint = c.accentStrong, modifier = Modifier.size(20.dp)) },
                 onClick = tapped(Buzz.TICK) { open = false; if (e != engine) onPick(e) },
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = if (e.about.isNotEmpty()) 6.dp else 0.dp),
             )
@@ -830,7 +830,7 @@ internal fun ErrorPage(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.animation.AnimatedVisibility(retrying, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                     androidx.compose.material3.CircularProgressIndicator(
-                        Modifier.padding(end = 8.dp).size(14.dp), color = c.accent, strokeWidth = 2.dp, trackColor = c.surface,
+                        Modifier.padding(end = 8.dp).size(14.dp), color = c.accentStrong, strokeWidth = 2.dp, trackColor = c.surface,
                     )
                 }
                 Text(

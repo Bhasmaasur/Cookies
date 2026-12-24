@@ -6,7 +6,7 @@ on:
         description: Release tag
         type: string
         required: true
-        default: v1.23.0
+        default: v1.24.0
   release:
     types: [published]
 

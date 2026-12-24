@@ -1,5 +1,11 @@
 # Cookies changelog
 
+## 1.24.0
+
+- Customize now has a gradient mixer for background and accent colours. Drag the hue and shade controls or enter a six-digit hex code. Preview your choice before applying it.
+- Previously saved colours still work. A custom background keeps its exact colour across themes. Tap Default and Apply to follow the theme again.
+- Text and foreground icons adjust for contrast. The mixer also supports screen reader adjustments and keyboard input.
+
 ## 1.23.0
 
 - Settings opens to nine folders. Tap a category to see its controls and use Back to return to the list.

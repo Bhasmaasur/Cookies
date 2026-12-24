@@ -233,7 +233,7 @@ private fun ThisSite(controller: BrowserController, tab: app.cookies.browser.bro
     val certain = remember(host) { app.cookies.browser.security.SafeSites.certainly(host) }
     val secure = UrlUtils.isHttps(tab.url) && tab.error == null
     if (certain != null && secure) Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.VerifiedUser, null, tint = c.accent, modifier = Modifier.size(22.dp))
+        Icon(Icons.Rounded.VerifiedUser, null, tint = c.accentStrong, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(16.dp))
         Text(certain, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
     }
@@ -262,7 +262,7 @@ fun ShieldsHeader(host: String, on: Boolean, enabled: Boolean, blocked: Int, sec
     val c = Cookies.colors
     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 20.dp, top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(52.dp).clip(CircleShape).background(if (on) c.accentSoft else c.surface), contentAlignment = Alignment.Center) {
-            Icon(if (on) Icons.Rounded.Shield else Icons.Rounded.RemoveModerator, null, tint = if (on) c.accent else c.textTertiary, modifier = Modifier.size(28.dp))
+            Icon(if (on) Icons.Rounded.Shield else Icons.Rounded.RemoveModerator, null, tint = if (on) c.accentStrong else c.textTertiary, modifier = Modifier.size(28.dp))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -275,7 +275,7 @@ fun ShieldsHeader(host: String, on: Boolean, enabled: Boolean, blocked: Int, sec
         androidx.compose.material3.Switch(
             checked = on, enabled = enabled, onCheckedChange = toggled(onToggle),
             colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
+                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accentStrong,
                 uncheckedThumbColor = c.textTertiary, uncheckedTrackColor = c.surface, uncheckedBorderColor = c.border,
             ),
         )
@@ -293,7 +293,7 @@ fun ShieldsHeader(host: String, on: Boolean, enabled: Boolean, blocked: Int, sec
             Text("blocked on this page", style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(if (secure) Icons.Rounded.Lock else Icons.Rounded.Https, null, tint = if (secure) c.accent else c.danger, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).size(26.dp))
+            Icon(if (secure) Icons.Rounded.Lock else Icons.Rounded.Https, null, tint = if (secure) c.accentStrong else c.danger, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).size(26.dp))
             Text(if (secure) "encrypted connection" else "not encrypted", style = MaterialTheme.typography.labelSmall, color = c.textSecondary)
         }
     }
@@ -313,7 +313,7 @@ fun FilterListsRow(controller: BrowserController) {
             )
         }
         if (sh.updating) {
-            CircularProgressIndicator(color = c.accent, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+            CircularProgressIndicator(color = c.accentStrong, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
         } else {
             QuietPill("Update", {
                 scope.launch {
@@ -345,7 +345,7 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
         ActionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open in background", { controller.openInNewTab(link, select = false); close() })
         ActionRow(Icons.Rounded.Download, "Download link", {
             controller.requestDownload(Sheet.DownloadPrompt(link, android.webkit.URLUtil.guessFileName(link, null, null), -1, null, referer, null, app.cookies.browser.media.MediaDetector.classify(link) == app.cookies.browser.media.MediaKind.STREAM))
-        }, tint = c.accent, detail = "Fast, with ${controller.settings.connectionsPerDownload} connections")
+        }, tint = c.accentStrong, detail = "Fast, with ${controller.settings.connectionsPerDownload} connections")
         ActionRow(Icons.Rounded.StarBorder, "Bookmark link", {
             controller.bookmarks.add(link, UrlUtils.displayHost(link)); controller.showMessage("Bookmarked"); close()
         })
@@ -358,7 +358,7 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
         ActionRow(Icons.Rounded.Image, "Download image", {
             if (image.startsWith("data:")) { close(); controller.showMessage("Long-press the image after it loads fully") }
             else controller.requestDownload(Sheet.DownloadPrompt(image, android.webkit.URLUtil.guessFileName(image, null, null), -1, null, referer, null, false))
-        }, tint = c.accent)
+        }, tint = c.accentStrong)
         if (image.startsWith("http")) {
             ActionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open image in new tab", { controller.openInNewTab(image, select = true); close() })
             ActionRow(Icons.Rounded.Link, "Copy image address", { controller.copy(image); close() })
@@ -387,7 +387,7 @@ fun FieldBox(value: String, onChange: (String) -> Unit, placeholder: String, key
         BasicTextField(
             value = value, onValueChange = onChange,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-            cursorBrush = SolidColor(c.accent),
+            cursorBrush = SolidColor(c.accentStrong),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Done, autoCorrectEnabled = false),
             maxLines = 3,
             modifier = Modifier.fillMaxWidth(),
@@ -410,7 +410,7 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
                     style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Bolt, null, tint = c.accent, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Bolt, null, tint = c.accentStrong, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
                         if (p.isStream) "Saves the whole stream as one video" else "${controller.settings.connectionsPerDownload} parallel connections, resumable",

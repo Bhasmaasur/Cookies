@@ -264,9 +264,9 @@ private fun SwitcherContent(controller: BrowserController) {
                     endPicking()
                     if (g != null) { controller.namingGroupId = g.id; controller.switcherGroupId = g.id }
                 }, enabled = chosen.isNotEmpty()) {
-                    Icon(Icons.Rounded.CreateNewFolder, null, tint = if (chosen.isNotEmpty()) c.accent else c.textTertiary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.CreateNewFolder, null, tint = if (chosen.isNotEmpty()) c.accentStrong else c.textTertiary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Group", color = if (chosen.isNotEmpty()) c.accent else c.textTertiary)
+                    Text("Group", color = if (chosen.isNotEmpty()) c.accentStrong else c.textTertiary)
                 }
                 TextButton(tapped(Buzz.CONFIRM) { controller.closeTabs(chosen); endPicking() }, enabled = chosen.isNotEmpty()) {
                     Text("Close", color = if (chosen.isNotEmpty()) c.danger else c.textTertiary)
@@ -363,7 +363,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: 
             BasicTextField(
                 value, onChange, singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                cursorBrush = SolidColor(c.accent),
+                cursorBrush = SolidColor(c.accentStrong),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
@@ -743,7 +743,7 @@ private fun GroupDetail(
             modifier = Modifier.glassDialog(),
             title = { Text("Name this group", style = MaterialTheme.typography.headlineSmall) },
             text = { FieldBox(name, { name = it.take(40) }, "Group name") },
-            confirmButton = { TextButton(tapped { controller.renameGroup(group, name); renaming = false }) { Text("Save", color = c.accent) } },
+            confirmButton = { TextButton(tapped { controller.renameGroup(group, name); renaming = false }) { Text("Save", color = c.accentStrong) } },
             dismissButton = { TextButton(tapped { renaming = false }) { Text("Cancel", color = c.textSecondary) } },
         )
     }
@@ -850,7 +850,7 @@ private fun GroupOptions(controller: BrowserController, group: TabGroup, dismiss
                 OptionRow(Icons.Rounded.DeleteSweep, "Close group", tint = c.danger) { controller.closeGroup(group, undoable = true); dismiss() }
             }
         },
-        confirmButton = { TextButton(tapped(action = dismiss)) { Text("Done", color = c.accent) } },
+        confirmButton = { TextButton(tapped(action = dismiss)) { Text("Done", color = c.accentStrong) } },
     )
 }
 
@@ -888,7 +888,7 @@ private fun AddTabsDialog(controller: BrowserController, group: TabGroup, dismis
         },
         confirmButton = {
             TextButton(tapped(Buzz.CONFIRM) { controller.addToGroup(others.filter { it.id in ticked }, group); dismiss() }, enabled = ticked.isNotEmpty()) {
-                Text(if (ticked.size > 1) "Add ${ticked.size} tabs" else "Add", color = if (ticked.isNotEmpty()) c.accent else c.textTertiary)
+                Text(if (ticked.size > 1) "Add ${ticked.size} tabs" else "Add", color = if (ticked.isNotEmpty()) c.accentStrong else c.textTertiary)
             }
         },
         dismissButton = { TextButton(tapped(action = dismiss)) { Text("Cancel", color = c.textSecondary) } },

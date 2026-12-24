@@ -387,7 +387,7 @@ fun SwitchRow(
         Switch(
             checked = checked, onCheckedChange = toggled(onChange), enabled = enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
+                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accentStrong,
                 uncheckedThumbColor = c.textTertiary, uncheckedTrackColor = c.surface, uncheckedBorderColor = c.border,
             ),
         )
@@ -445,7 +445,7 @@ fun MessageHost(controller: BrowserController, modifier: Modifier = Modifier) {
             if (shown.actionLabel != null) {
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    shown.actionLabel, style = MaterialTheme.typography.labelLarge, color = c.accent,
+                    shown.actionLabel, style = MaterialTheme.typography.labelLarge, color = c.accentStrong,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .tap { controller.dismissMessage(shown.id); shown.action?.invoke() }

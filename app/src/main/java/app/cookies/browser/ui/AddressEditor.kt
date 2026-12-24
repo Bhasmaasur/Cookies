@@ -232,7 +232,7 @@ private fun SearchBox(controller: BrowserController, field: TextFieldValue, focu
                     onValueChange = onField,
                     singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                    cursorBrush = SolidColor(c.accent),
+                    cursorBrush = SolidColor(c.accentStrong),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go,
                         autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None,

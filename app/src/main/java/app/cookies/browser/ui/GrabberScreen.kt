@@ -411,7 +411,7 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
     ) {
         if (item.isMedia) MediaThumb(session, item, net, ua, icon)
         else Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = c.accent, modifier = Modifier.size(21.dp))
+            Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(21.dp))
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -464,7 +464,7 @@ private fun MediaThumb(session: GrabSession, item: GrabItem, net: GrabNet, ua: S
                 Icon(icon, null, tint = Color.White, modifier = Modifier.size(11.dp))
             }
         } else {
-            Icon(icon, null, tint = c.accent, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -523,12 +523,12 @@ private fun FormatPicker(session: GrabSession, group: GrabGroup, net: GrabNet, u
                                 style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        if (on) Icon(Icons.Rounded.Check, null, tint = c.accent, modifier = Modifier.size(20.dp))
+                        if (on) Icon(Icons.Rounded.Check, null, tint = c.accentStrong, modifier = Modifier.size(20.dp))
                     }
                 }
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = tapped(action = onDismiss)) { Text("Done", color = c.accent) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = tapped(action = onDismiss)) { Text("Done", color = c.accentStrong) } },
     )
 }
 

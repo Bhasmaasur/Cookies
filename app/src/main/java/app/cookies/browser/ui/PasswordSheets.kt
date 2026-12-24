@@ -63,7 +63,7 @@ fun LabeledField(
                 BasicTextField(
                     value, onChange, singleLine = true,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                    cursorBrush = SolidColor(c.accent),
+                    cursorBrush = SolidColor(c.accentStrong),
                     visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = keyboardType ?: if (password) KeyboardType.Password else KeyboardType.Email,

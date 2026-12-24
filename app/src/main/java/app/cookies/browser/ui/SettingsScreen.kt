@@ -283,7 +283,7 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                         CheckRow("Include browsing history", withHistory) { withHistory = it }
                     }
                 },
-                confirmButton = { TextButton(onClick = tapped { dialog = null; controller.exportBackup(withHistory) }) { Text("Choose where to save", color = c.accent) } },
+                confirmButton = { TextButton(onClick = tapped { dialog = null; controller.exportBackup(withHistory) }) { Text("Choose where to save", color = c.accentStrong) } },
                 dismissButton = { TextButton(onClick = tapped { dialog = null }) { Text("Cancel", color = c.textSecondary) } },
             )
         }
@@ -297,13 +297,13 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     s.shieldsOffHosts.sorted().forEach { host ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(host, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
-                            TextButton(onClick = tapped { s.setShields(host, true); changed() }) { Text("Turn on", color = c.accent) }
+                            TextButton(onClick = tapped { s.setShields(host, true); changed() }) { Text("Turn on", color = c.accentStrong) }
                         }
                     }
                     if (s.shieldsOffHosts.isEmpty()) Text("Shields are up everywhere.", color = c.textSecondary)
                 }
             },
-            confirmButton = { TextButton(onClick = tapped { dialog = null }) { Text("Done", color = c.accent) } },
+            confirmButton = { TextButton(onClick = tapped { dialog = null }) { Text("Done", color = c.accentStrong) } },
         )
     }
 }
@@ -376,7 +376,7 @@ private fun ChoiceDialog(title: String, options: List<String>, selected: Int, on
                 }
             }
         },
-        confirmButton = { TextButton(onClick = tapped(action = onDismiss)) { Text("Done", color = c.accent) } },
+        confirmButton = { TextButton(onClick = tapped(action = onDismiss)) { Text("Done", color = c.accentStrong) } },
     )
 }
 

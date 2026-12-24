@@ -11,7 +11,7 @@ import kotlin.reflect.KProperty
 
 enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark"), NIGHT("Night") }
 
-/** A light, dark and near-black version of each background. DEFAULT follows the theme or home photo. */
+/** Decode the adaptive backgrounds in 1.23 settings and backups. No longer offered as presets. */
 enum class BackgroundTone(val label: String, val light: Long, val dark: Long, val night: Long) {
     DEFAULT("Default", 0xFFFAF9F5, 0xFF262624, 0xFF000000),
     SLATE("Slate", 0xFFE3E8EF, 0xFF242C38, 0xFF0B111B),
@@ -91,9 +91,9 @@ class Settings(context: Context) {
     private fun long(key: String, d: Long, export: Boolean = false) =
         Pref(key, d, prefs::getLong, { k, v -> prefs.edit().putLong(k, v).apply() }, export) { (it as? Number)?.toLong() }
 
-    private fun string(key: String, d: String, export: Boolean = true, allowed: Set<String>? = null, maxLen: Int = 200) =
+    private fun string(key: String, d: String, export: Boolean = true, allowed: Set<String>? = null, maxLen: Int = 200, valid: (String) -> Boolean = { true }) =
         Pref(key, d, { k, dv -> prefs.getString(k, dv) ?: dv }, { k, v -> prefs.edit().putString(k, v).apply() }, export) {
-            (it as? String)?.takeIf { v -> v.length <= maxLen && (allowed == null || v in allowed) }
+            (it as? String)?.takeIf { v -> v.length <= maxLen && (allowed == null || v in allowed) && valid(v) }
         }
 
     // Per-device choices. Only use the defaults when no choice is saved on this phone.
@@ -185,11 +185,12 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
         set(v) { themeName = v.name }
-    private var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, allowed = BackgroundTone.entries.map { it.name }.toSet())
+    var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
     var backgroundTone: BackgroundTone
         get() = BackgroundTone.entries.firstOrNull { it.name == backgroundName } ?: BackgroundTone.DEFAULT
         set(v) { backgroundName = v.name }
-    var accent by string("accent", "white", maxLen = 24)
+    val customBackground: Int? get() = ColourCode.parse(backgroundName)
+    var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
     var toolbarOnTop by bool("toolbar_top", true)
     var showNavButtons by bool("nav_buttons", false)
     /** Pull down at the top of a page to reload it. */

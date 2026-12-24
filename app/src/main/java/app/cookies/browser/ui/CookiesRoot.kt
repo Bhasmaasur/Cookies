@@ -126,6 +126,8 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
                 Screen.HISTORY -> HistoryScreen(controller)
                 Screen.BOOKMARKS -> BookmarksScreen(controller)
                 Screen.CUSTOMIZE -> CustomizeScreen(controller)
+                Screen.ACCENT_MIXER, Screen.BACKGROUND_MIXER ->
+                    ColourMixerScreen(controller, background = screen == Screen.BACKGROUND_MIXER)
                 Screen.PASSWORDS -> PasswordsScreen(controller)
                 Screen.SECURITY -> SecurityScreen(controller)
                 Screen.GRABBER -> controller.grab?.let { GrabberScreen(controller, it) } ?: Box(Modifier)
@@ -188,7 +190,7 @@ private fun ImportDialog(controller: BrowserController) {
         },
         confirmButton = {
             TextButton(enabled = settingsToo || bookmarksToo || historyToo, onClick = tapped { controller.applyImport(p, settingsToo, bookmarksToo, historyToo) }) {
-                Text("Import", color = c.accent)
+                Text("Import", color = c.accentStrong)
             }
         },
         dismissButton = { TextButton(onClick = tapped { controller.importPreview = null }) { Text("Cancel", color = c.textSecondary) } },

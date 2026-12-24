@@ -212,8 +212,8 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
             when (item.status) {
                 DownloadStatus.RUNNING, DownloadStatus.QUEUED ->
                     RoundIconButton(Icons.Rounded.Pause, "Pause", { actions.pause(item.id) }, tint = c.text)
-                DownloadStatus.PAUSED -> RoundIconButton(Icons.Rounded.PlayArrow, "Resume", { actions.resume(item.id) }, tint = c.accent)
-                DownloadStatus.FAILED -> RoundIconButton(Icons.Rounded.Replay, "Try again", { actions.resume(item.id) }, tint = c.accent)
+                DownloadStatus.PAUSED -> RoundIconButton(Icons.Rounded.PlayArrow, "Resume", { actions.resume(item.id) }, tint = c.accentStrong)
+                DownloadStatus.FAILED -> RoundIconButton(Icons.Rounded.Replay, "Try again", { actions.resume(item.id) }, tint = c.accentStrong)
                 DownloadStatus.COMPLETED, DownloadStatus.SAVING -> {}
             }
             Box {
@@ -242,7 +242,7 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
             if (item.status == DownloadStatus.RUNNING && item.connections > 1) {
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Bolt, null, tint = c.accent, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Rounded.Bolt, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(3.dp))
                     Text("${item.connections} connections", style = MaterialTheme.typography.labelSmall, color = c.accentStrong)
                 }
@@ -344,6 +344,6 @@ fun FileTypeIcon(name: String, mime: String?, size: Dp) {
         else -> Icons.AutoMirrored.Rounded.InsertDriveFile
     }
     Box(Modifier.size(size).clip(RoundedCornerShape(size / 3.2f)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = c.accent, modifier = Modifier.size(size * 0.48f))
+        Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(size * 0.48f))
     }
 }

@@ -151,7 +151,7 @@ fun PasswordsScreen(controller: BrowserController) {
                     color = c.textSecondary,
                 )
             },
-            confirmButton = { TextButton(onClick = tapped { dialog = null; controller.importPasswords() }) { Text("Choose file", color = c.accent) } },
+            confirmButton = { TextButton(onClick = tapped { dialog = null; controller.importPasswords() }) { Text("Choose file", color = c.accentStrong) } },
             dismissButton = { TextButton(onClick = tapped { dialog = null }) { Text("Cancel", color = c.textSecondary) } },
         )
         "export" -> AlertDialog(
@@ -209,8 +209,8 @@ private fun LoginDialog(controller: BrowserController, login: SavedLogin, close:
             if (editing) TextButton(onClick = tapped {
                 if (store.edit(login.id, user.trim(), pass)) { editing = false; error = null }
                 else error = if (pass.isEmpty()) "The password can't be empty" else "That username is already saved for this site"
-            }) { Text("Save", color = c.accent) }
-            else TextButton(onClick = tapped(action = close)) { Text("Done", color = c.accent) }
+            }) { Text("Save", color = c.accentStrong) }
+            else TextButton(onClick = tapped(action = close)) { Text("Done", color = c.accentStrong) }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {

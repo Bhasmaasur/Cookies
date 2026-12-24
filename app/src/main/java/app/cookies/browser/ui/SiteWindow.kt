@@ -98,7 +98,7 @@ internal fun PageCover(shown: Boolean, turning: Boolean = false) {
         Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.Center) {
             if (turning) CircularProgressIndicator(
                 Modifier.size(28.dp).semantics { contentDescription = "Loading" },
-                color = c.accent, trackColor = c.surface, strokeWidth = 2.5.dp,
+                color = c.accentStrong, trackColor = c.surface, strokeWidth = 2.5.dp,
             )
         }
     }

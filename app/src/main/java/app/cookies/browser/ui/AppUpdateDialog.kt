@@ -89,9 +89,9 @@ internal fun AppUpdateDialog(controller: BrowserController) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(detail, color = c.textSecondary)
                 if (status is UpdateState.Downloading)
-                    LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = c.accent)
+                    LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = c.accentStrong)
                 else if (status is UpdateState.Checking)
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = c.accent)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = c.accentStrong)
                 hint?.let { Text(it, modifier = Modifier.padding(top = 10.dp), color = c.accentStrong) }
             }
         },

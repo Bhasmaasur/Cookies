@@ -8,7 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.cookies.browser.ui.CookiesRoot
 import app.cookies.browser.ui.theme.CookiesTheme
-import app.cookies.browser.ui.theme.Accent
+import app.cookies.browser.data.ColourCode
+import androidx.compose.ui.graphics.Color
 import app.cookies.browser.data.ThemeMode
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -69,7 +70,7 @@ class MainActivity : ComponentActivity() {
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
             val dark = s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && night)
-            val bg = s.backgroundTone.argb(dark, s.themeMode == ThemeMode.NIGHT).toInt()
+            val bg = s.customBackground ?: s.backgroundTone.argb(dark, s.themeMode == ThemeMode.NIGHT).toInt()
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg))
         }
         setContent {
@@ -81,8 +82,8 @@ class MainActivity : ComponentActivity() {
             }
             val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
             CookiesTheme(
-                dark = dark, night = s.themeMode == ThemeMode.NIGHT, accent = Accent.of(s.accent), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
-                backgroundTone = s.backgroundTone,
+                dark = dark, night = s.themeMode == ThemeMode.NIGHT, accent = Color(ColourCode.accent(s.accent)), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
+                backgroundTone = s.backgroundTone, customBackground = s.customBackground?.let { Color(it) },
                 photoAccent = if (photo) androidx.compose.ui.graphics.Color(s.photoAccent) else null,
                 photoTint = if (photo) androidx.compose.ui.graphics.Color(s.photoTint) else null,
             ) {

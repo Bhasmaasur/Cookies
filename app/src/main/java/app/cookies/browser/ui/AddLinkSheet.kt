@@ -195,7 +195,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(18.dp), color = c.accentStrong, strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(
                     when {
@@ -283,7 +283,7 @@ private fun FileList(controller: BrowserController, title: String?, referer: Str
                         style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
                     )
                 }
-                Icon(Icons.Rounded.Download, "Download", tint = c.accent, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Download, "Download", tint = c.accentStrong, modifier = Modifier.size(22.dp))
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -308,7 +308,7 @@ private fun StatusPicker(controller: BrowserController) {
                 Spacer(Modifier.height(12.dp))
                 Row { AccentPill("Choose folder", { controller.pickStatusFolder() }, icon = Icons.Rounded.PhotoLibrary) }
             }
-            !controller.statusesLoaded -> CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, strokeWidth = 2.dp)
+            !controller.statusesLoaded -> CircularProgressIndicator(Modifier.size(18.dp), color = c.accentStrong, strokeWidth = 2.dp)
             files.isEmpty() -> Text(
                 "No statuses yet. Watch some in WhatsApp, then come back.",
                 style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 4.dp),
@@ -329,7 +329,7 @@ private fun StatusPicker(controller: BrowserController) {
                                     }
                                     thumb?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                     if (f.isVideo) Icon(Icons.Rounded.PlayCircle, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.align(Alignment.Center).size(30.dp))
-                                    if (on) Icon(Icons.Rounded.CheckCircle, null, tint = c.accent, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp))
+                                    if (on) Icon(Icons.Rounded.CheckCircle, null, tint = c.accentStrong, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp))
                                 }
                             }
                             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -373,7 +373,7 @@ private fun FoundCard(controller: BrowserController, info: SiteInfo) {
             ) {
                 val t = thumb
                 if (t != null) Image(t.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Icon(if (info.isPlaylist) Icons.Rounded.PlaylistPlay else Icons.Rounded.Movie, null, tint = c.accent)
+                else Icon(if (info.isPlaylist) Icons.Rounded.PlaylistPlay else Icons.Rounded.Movie, null, tint = c.accentStrong)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

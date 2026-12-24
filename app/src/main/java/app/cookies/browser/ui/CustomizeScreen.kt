@@ -14,13 +14,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +28,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,7 +35,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Lock
@@ -64,7 +55,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,8 +67,6 @@ import androidx.compose.ui.unit.sp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.data.BackgroundTone
-import app.cookies.browser.ui.theme.Accent
-import app.cookies.browser.ui.theme.onAccentFor
 import app.cookies.browser.ui.theme.Cookies
 import kotlin.math.roundToInt
 
@@ -101,12 +89,8 @@ fun CustomizeScreen(controller: BrowserController) {
                 controller.onSettingsChanged()
             }
 
-            val usingPhoto = controller.homePhoto != null && s.matchPhotoColors
-            val night = s.themeMode == ThemeMode.NIGHT
-            ColourPicker(
-                title = "Background colour", options = BackgroundTone.entries, current = s.backgroundTone,
-                label = { it.label }, swatch = { Color(it.argb(c.isDark, night)) }, background = true,
-            ) { s.backgroundTone = it }
+            SectionLabel("Colour mixer")
+            ColourControls(controller)
             if (controller.homePhoto != null) {
                 Text(
                     "Your photo covers the home page. Remove it to see the background colour there too.",
@@ -120,18 +104,10 @@ fun CustomizeScreen(controller: BrowserController) {
             if (controller.homePhoto != null) {
                 SwitchRow(
                     "Match colours to photo",
-                    if (night || s.backgroundTone != BackgroundTone.DEFAULT) "Use the accent from your photo"
+                    if (s.themeMode == ThemeMode.NIGHT || s.backgroundName != BackgroundTone.DEFAULT.name) "Use the accent from your photo"
                     else "Use your photo for the accent and background tint",
                     s.matchPhotoColors, { s.matchPhotoColors = it }, Icons.Rounded.AutoAwesome,
                 )
-            }
-
-            ColourPicker(
-                title = "Accent colour", options = Accent.entries, current = if (usingPhoto) null else Accent.of(s.accent),
-                label = { it.label }, swatch = { it.color },
-            ) {
-                s.accent = it.key
-                s.matchPhotoColors = false
             }
 
             SectionLabel("Layout")
@@ -237,7 +213,7 @@ private fun MiniBar(navButtons: Boolean, top: Boolean) {
                 Modifier.weight(1f).height(32.dp).glassSurface(RoundedCornerShape(16.dp), c.surface).padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Shield, null, tint = c.accent, modifier = Modifier.size(14.dp))
+                Icon(Icons.Rounded.Shield, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.width(6.dp))
                 Icon(Icons.Rounded.Lock, null, tint = c.textTertiary, modifier = Modifier.size(10.dp))
                 Spacer(Modifier.width(4.dp))
@@ -267,63 +243,6 @@ fun Segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) c.text else c.textSecondary, maxLines = 1)
-            }
-        }
-    }
-}
-
-/** Always show the entire palette, including the current colour at the end of a row. */
-@Composable
-private fun <T : Any> ColourPicker(
-    title: String, options: List<T>, current: T?, label: (T) -> String, swatch: (T) -> Color,
-    background: Boolean = false, onPick: (T) -> Unit,
-) {
-    val shape = if (background) RoundedCornerShape(14.dp) else CircleShape
-    val inner = if (background) RoundedCornerShape(9.dp) else CircleShape
-    val c = Cookies.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SectionLabel(title, Modifier.weight(1f))
-        Text(
-            current?.let(label) ?: "From photo", style = MaterialTheme.typography.bodySmall,
-            color = c.textSecondary, modifier = Modifier.padding(top = 22.dp, bottom = 6.dp, end = 20.dp),
-        )
-    }
-    BoxWithConstraints(Modifier.padding(horizontal = 14.dp).widthIn(max = 600.dp).fillMaxWidth()) {
-        val columns = when {
-            maxWidth >= 520.dp -> 10
-            maxWidth >= 240.dp -> 5
-            else -> (maxWidth.value / 48f).toInt().coerceIn(1, 4)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            options.chunked(columns).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { option ->
-                        val on = current == option
-                        val color = swatch(option)
-                        val name = label(option)
-                        Box(
-                            Modifier.size(48.dp).clip(shape)
-                                .semantics {
-                                    contentDescription = if (background) "$name background" else name
-                                    selected = on
-                                    role = Role.RadioButton
-                                }
-                                .tap(buzz = Buzz.TICK) { onPick(option) }
-                                .border(2.dp, if (on) c.text else Color.Transparent, shape)
-                                .padding(6.dp).clip(inner).background(color)
-                                .border(1.dp, c.text.copy(alpha = if (background) 0.32f else 0.14f), inner),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (on || option == BackgroundTone.DEFAULT) {
-                                Icon(
-                                    if (on) Icons.Rounded.Check else Icons.Rounded.Restore,
-                                    null, tint = onAccentFor(color), modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-                    }
-                    repeat(columns - row.size) { Spacer(Modifier.size(48.dp)) }
-                }
             }
         }
     }

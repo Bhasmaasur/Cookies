@@ -53,6 +53,30 @@ class PrivacyDefaultsTest {
         assertEquals("sage", reopened.accent)
     }
 
+    @Test fun customColoursSurviveRestartAndBackupAndRejectMalformedCodes() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        val settings = Settings(context)
+        settings.accent = "#1ABcEF"
+        settings.backgroundName = "#000000"
+        val reopened = Settings(context)
+        assertEquals("#1ABCEF", ColourCode.format(ColourCode.accent(reopened.accent)))
+        assertEquals(0xFF000000.toInt(), reopened.customBackground)
+        val backup = reopened.exportJson()
+        reopened.backgroundTone = BackgroundTone.DEFAULT
+        reopened.accent = "white"
+        reopened.importJson(backup)
+        assertEquals("#1ABcEF", reopened.accent)
+        assertEquals("#000000", reopened.backgroundName)
+        for (bad in listOf("#FFFF", "#FF00FF00", "#+000FF", "11AAFF", "#ZZZZZZ", "", "unknown")) {
+            assertEquals(0, reopened.importJson(JSONObject().put("accent", bad).put("background_tone", bad)))
+        }
+        assertEquals("#1ABcEF", reopened.accent)
+        assertEquals("#000000", reopened.backgroundName)
+        assertEquals(2, reopened.importJson(JSONObject().put("accent", "cobalt").put("background_tone", "LAVENDER")))
+        assertEquals(0xFF4759CD.toInt(), ColourCode.accent(reopened.accent))
+        assertEquals(BackgroundTone.LAVENDER, reopened.backgroundTone)
+    }
+
     @Test fun backupsCannotSwitchOffBuiltInPlayback() {
         val context: Application = RuntimeEnvironment.getApplication()
         val prefs = Settings.open(context)

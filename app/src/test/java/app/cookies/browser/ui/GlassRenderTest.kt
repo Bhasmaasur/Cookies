@@ -97,7 +97,7 @@ class GlassRenderTest {
         // drawing test; shadersCompile() below checks the shaders themselves.
         com.kyant.backdrop.runtimeShadersDisabledForTests = true
         rule.setContent {
-            CookiesTheme(dark = false, accent = app.cookies.browser.ui.theme.Accent.entries.first(), serifHeadings = true, reduceMotion = false) {
+            CookiesTheme(dark = false, accent = androidx.compose.ui.graphics.Color(0xFFBE354D), serifHeadings = true, reduceMotion = false) {
                 val app = rememberLayerBackdrop()
                 val page = rememberLayerBackdrop()
                 CompositionLocalProvider(LocalGlassOn provides glassOn) {
