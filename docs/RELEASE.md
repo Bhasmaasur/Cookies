@@ -1,15 +1,20 @@
-# Cookies 1.25.0 for Android · Stable release
+# Cookies 1.26.0 for Android · Stable release
 
-[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk) · [Installation guide](../README.md#installing-cookies)
+[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk) · [Installation guide](../README.md#installing-cookies)
 
-Cookies 1.25.0 updates the stable 1.23 and 1.24 apps on ARM phones running Android 10 or newer. Open the APK and tap **Update**, or use **Settings → About Cookies → Check for updates**. If you have 1.22.0 or an older test build, [install the stable app separately](MIGRATION.md).
+This signed APK updates GitHub versions 1.23 to 1.25 on ARM phones with Android 10 or newer. Open the APK and tap **Update**, or accept the pop-up in 1.25. For older test builds, [install the stable app separately](MIGRATION.md).
 
 ## What changed
 
-- A small **Update available** pop-up shows the version and file size for future stable updates. It works on the home page and on ordinary browsing tabs.
-- Tap **Update** to download from GitHub. After Cookies verifies the APK, choose **Install** and confirm with Android.
-- **Later** pauses reminders for that release for 24 hours. You can still check manually in **Settings → About Cookies**.
-- Automatic checks run daily by default while Cookies is open. They skip private tabs and Tor. Existing opt-outs carry over. Turn checks off in **Settings → About Cookies**.
+- Choose Classic, Christmas, New Year, Orbit or Matcha in **Customize → App icon**. The launcher and the browser use the same design.
+- Home rotates Sanskrit passages with English meanings, short lessons and quotes. The new readings are bundled for offline use.
+- Night starts black even if System has a custom background. You can set a separate Night background.
+- Accounts can pick up a matching profile picture on supported provider pages. Choose **Sync profile photo** to retry, or use initials or your own picture.
+- Shields can hide the floating sign-up banner on public Instagram posts and profiles. Instagram still controls what needs a login.
+
+- Cookies is now licensed under the GNU GPL, version 3. The license texts of bundled components are included.
+- Builds made for F-Droid ask before checking GitHub for updates, and daily checks start off there. The version from GitHub works as before.
+- The bundled yt-dlp can be built from source with `tools/build-ytdlp.sh`.
 
 ## Downloads to try
 
@@ -19,22 +24,22 @@ Cookies 1.25.0 updates the stable 1.23 and 1.24 apps on ARM phones running Andro
 
 ## Verification
 
-The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581) used [revision 4d7d5a6](https://github.com/Bhasmaasur/Cookies/tree/4d7d5a65aaf9ba5da22389222d865fd80a09e2a9), tagged `v1.25.0`. The app ID is `io.github.bhasmaasur.cookies.browser` and its version code is `91`.
+The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/51608693596) used [revision b9c2ae3](https://github.com/Bhasmaasur/Cookies/tree/b9c2ae369cfbc4438ff634742cec1a5e7c18dbdb), tagged `v1.26.0`. The app ID is `io.github.bhasmaasur.cookies.browser` and its version code is `92`.
 
-| Check | Result for 1.25.0 |
+| Check | Result for 1.26.0 |
 | --- | --- |
-| Android unit and simulated UI tests | 312 passed, 0 failed, 0 skipped |
-| Update policy and clean links | 43 updater checks and 13 link checks passed |
+| Android unit and simulated UI tests | 318 passed, 0 failed. The F-Droid-only test ran separately and passed. |
+| Update policy and clean links | 46 updater checks and 13 link checks passed |
 | Page scripts, release build and Android lint | Completed successfully |
 | Android signing | APK Signature Scheme v3 verified against the [stable certificate](../signing/Cookies.crt) |
-| Upgrade from 1.24.0 | Same app ID and signer, higher version code, package accepted by the existing updater checks |
-| Release downloads | APK and source ZIP matched the [published checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/SHA256SUMS.txt) |
+| Upgrade from 1.25.0 | Same app ID and signer, higher version code, package accepted by the existing updater checks |
+| Release downloads | APK and source ZIP matched the [published checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/SHA256SUMS.txt) |
 
 These are automated and file checks. See the [phone test checklist](TESTING.md) for separate device and in-place update tests.
 
 | File | Size in bytes | SHA-256 |
 | --- | ---: | --- |
-| [Cookies-1.25.0.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk) | 118,766,076 | `3a7a36a56a2acdce980e795c08934e22b7f28b118130e6481144bea4a15da850` |
-| [Cookies-1.25.0-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0-source.zip) | 12,429,865 | `fc78890ca10e07552edc4c837df073dbc6551131c564ab0db20e7e946a9e6923` |
+| [Cookies-1.26.0.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk) | 118,848,224 | `37491fca084eb6e77c82ffd25582b63a2e6fece3043d16bf20b0cf4643cef8cd` |
+| [Cookies-1.26.0-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0-source.zip) | 13,160,162 | `faecb64394f9cc384488dd6738e26700d95c30bc72d8586a969037875e1b41d7` |
 
 [Check the APK](../SECURITY.md#checking-a-build) · [Build instructions](BUILD.md) · [Third-party sources and notices](../licenses/THIRD_PARTY.md) · [Privacy guide](../PRIVACY.md)

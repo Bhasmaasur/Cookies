@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.25.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk"><img src="docs/badges/download-apk.svg" width="234" height="48" alt="Download Cookies 1.26.0 APK"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.25.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.25.0"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/tag/v1.26.0"><img src="docs/badges/test-build.svg" alt="Stable release 1.26.0"></a>
   <a href="#installing-cookies"><img src="docs/badges/android.svg" alt="Android 10 and newer"></a>
   <a href="app/build.gradle.kts"><img src="docs/badges/arm.svg" alt="ARM 32-bit and 64-bit"></a>
 </p>
@@ -26,9 +26,9 @@
   <a href="#updating-inside-the-app">Updates</a>
 </p>
 
-<!-- The test count is tied to the linked run for 1.25.0. Update the count, version and link together. -->
+<!-- The test count is tied to the linked run for 1.26.0. Update the count, version and link together. -->
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581"><img src="docs/badges/android-tests.svg" alt="Cookies 1.25.0 passed 312 automated Android tests"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/actions/runs/51608693596"><img src="docs/badges/android-tests.svg" alt="Cookies 1.26.0 passed 318 automated Android tests"></a>
   <a href="#your-privacy"><img src="docs/badges/shields.svg" alt="Shields block ads and trackers"></a>
   <a href="#try-these-first"><img src="docs/badges/colours.svg" alt="Mix your own accent and background colours"></a>
 </p>
@@ -43,15 +43,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-1.25.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.25.0/Cookies-1.25.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
+[**Download Cookies-1.26.0.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v1.26.0/Cookies-1.26.0.apk) · [Release notes](docs/RELEASE.md) · [Verify the APK](SECURITY.md#checking-a-build)
 
-**Cookies 1.25.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
+**Cookies 1.26.0 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 119 MB.
 
-**On 1.23 or 1.24?** Open the APK and tap **Update**, or use **Settings → About Cookies → Check for updates**. Version 1.25 adds a pop-up for future stable updates.
+**Already on 1.25?** Tap **Update** in the pop-up, or open the APK and confirm the update. Versions 1.23 and 1.24 can also update from **Settings → About Cookies → Check for updates**.
 
 **On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](docs/MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
-1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.25.0), select **Assets → Cookies-1.25.0.apk**.
+1. Tap **Download APK** above. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.26.0), select **Assets → Cookies-1.26.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If you allow installation from this source, you can turn that permission off afterwards.
 3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -100,17 +100,52 @@ Copy a link, then open **⋮ → Download from a link** and tap **Paste**. Tap *
 | Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
 
+### Choose your Cookies icon
+
+<p align="center">
+  <img src="app/src/main/res/drawable-xxxhdpi/cookies_app_icon.png" alt="Classic" width="64">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_christmas.webp" alt="Christmas" width="64">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_newyear.webp" alt="New Year" width="64">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_orbit.webp" alt="Orbit" width="64">
+  <img src="app/src/main/res/drawable-nodpi/biscuit_matcha.webp" alt="Matcha" width="64">
+</p>
+
+Open **Settings → Customize → App icon** to choose Classic, Christmas, New Year, Orbit or Matcha. The browser changes immediately. Some launchers take a moment to refresh.
+
+### Read something new
+
+The home page rotates motivational quotes, short lessons and Sanskrit excerpts from the Bhagavad Gita, Rig Veda and Upanishads. Each passage has a source reference and a short English meaning. The lessons and verses work offline and are updated with Cookies releases. Turn the rotation off under **Customize → Quotes**.
+
+<details>
+<summary>Sources for the Sanskrit readings</summary>
+
+The English lines are brief interpretations written for Cookies. Some passages are excerpts. The links below open reference texts outside the app.
+
+- Bhagavad Gita [2.47](https://vedabase.io/en/library/bg/2/47/), [4.38](https://heritage.iitk.ac.in/SBG/4.38/read) and [6.5](https://heritage.iitk.ac.in/SBG/6.5)
+- Rig Veda [1.89.1](https://sa.wikisource.org/wiki/ऋग्वेद%3A_सूक्तं_१.८९) and [10.191.2](https://sa.wikisource.org/wiki/ऋग्वेदः_सूक्तं_१०.१९१)
+- [Brihadaranyaka 1.3.28](https://sa.wikisource.org/wiki/बृहदारण्यकोपनिषद्भाष्यम्), [Taittiriya 1.11](https://heritage.iitk.ac.in/TTU/section/419/read?script=IAST) and [Mundaka 3.1.6](https://heritage.iitk.ac.in/MNU/3.1.6)
+
+</details>
+
+### Your profile photo
+
+On supported account pages, Cookies can use the picture labelled with the same email you saved. For an existing account, tap its picture, open the account details and select **Sync profile photo**. If a site keeps its picture private, choose one from your gallery. **Use initials instead** stops automatic photo updates for that account.
+
+### Public Instagram pages
+
+With **Shields → Hide cookie notices & pop-ups** enabled, Cookies can hide the floating sign-up banner over visible Instagram posts. Private profiles, login screens and server limits still apply.
+
 ### Mix your own colours
 
 In **Customize**, choose the background or accent. Pick a hue on the rainbow, then move across the gradient for intensity and up or down for brightness. Or enter a six-digit hex code such as #7550D8. Check the live preview and tap **Apply**. **Cancel** keeps the old colour.
 
-A background you mix stays the same across themes. Tap **Default → Apply** to follow the theme again. A home photo stays in place. Picking a new accent turns off automatic photo matching.
+System, Light and Dark share your mixed background. Night starts black and keeps a separate background if you choose one there. Tap **Default → Apply** to follow the theme again. A home photo stays in place. Picking a new accent turns off automatic photo matching.
 
 <details>
 <summary>See Customize and the gradient mixer</summary>
 
 <p align="center">
-  <img src="docs/background-colours.png" width="290" alt="Customize with separate background and accent controls">
+  <img src="docs/background-colours.png" width="290" alt="Customize with the colour mixer and five app icons">
   <img src="docs/colour-mixer.png" width="290" alt="Live preview, colour gradient, rainbow hue control and hex input">
 </p>
 
@@ -145,7 +180,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Build guide](docs/BUILD.md) · [F-Droid guide](docs/FDROID.md) · [Test checklist](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](licenses/THIRD_PARTY.md) · [GPL v3 text](licenses/GPL-3.0.txt)
 
-The [1.25.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51557483581) passed 312 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
+The [1.26.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51608693596) passed 318 automated Android tests, including simulated UI tests. The [release record](docs/RELEASE.md#verification) lists the checks and the exact source revision. Real phone checks are tracked separately.
 
 ## License
 

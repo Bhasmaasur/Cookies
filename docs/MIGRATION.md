@@ -7,7 +7,7 @@
 ## Move bookmarks and settings
 
 1. Open the old Cookies app. In **Settings**, scroll to **Back up & restore** and tap **Export settings & bookmarks**. Include history only if you want to move it. Save the file somewhere private on your phone.
-2. Install the **Cookies-1.25.0.apk** download. Tap **Open** when installation finishes. Both icons say Cookies. The new one opens **Settings** to nine folders and shows version 1.25.0 inside **About Cookies**.
+2. Install the **Cookies-1.26.0.apk** download. Tap **Open** when installation finishes. Both icons say Cookies. The new one opens **Settings** to nine folders and shows version 1.26.0 inside **About Cookies**.
 3. In the new app, go to **Settings → Library & backup → Import from a backup file**. Choose your file and review which items to import.
 4. Check your bookmarks and preferences. Sign in to your sites again. **Passwords, open tabs, site logins, downloaded files and the home photo are excluded.** Review your search, quote and privacy options separately.
 5. Keep the old app as long as you need it. The export can contain readable names, email addresses and browsing history. Keep it private and remove unneeded copies.

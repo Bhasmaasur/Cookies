@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [1.25.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [1.26.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -27,9 +27,17 @@ See the [1.25.0 verification record](RELEASE.md#verification) for completed auto
 - [ ] Clear data and restart immediately. Confirm history and previous searches stay cleared. Check that saved bookmarks and explicit downloads remain available.
 - [ ] Test app lock, access to the saved-password list and the website permission prompts with dummy data. Test optional Tor and media controls. Confirm graceful behavior when offline.
 
+## Personalization and public pages
+
+- [ ] Set a pale System background and switch to Night. Confirm a black background without a flash. Mix a Night colour, go back to System and check both choices after reopening.
+- [ ] Try all five icons on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
+- [ ] Check home readings offline on several opens, including at large text sizes. Confirm no content appears in private tabs.
+- [ ] Try supported test accounts, a missing picture, a second address and a gallery override. Check that using initials stops syncing.
+- [ ] Browse a public Instagram profile. Check the floating sign-up promotion with Shields on and off. Confirm intentional sign-in, forms and post links still work.
+
 ## Updating
 
-- [ ] Upgrade from 1.24.0 and confirm the browser keeps its data. Check a fresh install and a phone that previously had daily checks explicitly disabled.
+- [ ] Upgrade from 1.25.0 and confirm the browser keeps its data. Check a fresh install and a phone that previously had daily checks explicitly disabled.
 - [ ] With a newer stable version on a controlled test channel, verify the prompt on the home page and a restored tab. Try opening the menu, typing and playing video. Verify that the prompt waits. Check private tabs, Tor, the app lock and picture-in-picture mode.
 - [ ] Choose Later. Reopen the app and check that reminders wait 24 hours for that version. Check manually during the pause. Test a newer version, a network failure and the retry interval.
 
