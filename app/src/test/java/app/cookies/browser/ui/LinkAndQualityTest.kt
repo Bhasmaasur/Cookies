@@ -206,6 +206,11 @@ class LinkAndQualityTest {
         compose.waitForIdle()
         assertEquals(listOf("v:2160", null), session.selectedChoices().map { it.spec })
         compose.onNodeWithText("2 selected").assertExists()
+        // The badge itself still opens the qualities, also then.
+        compose.onNodeWithText("Best · PDF · 2 formats").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Choose a format").assertExists()
+        assertEquals(2, session.selectedChoices().size)
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithContentDescriptionSelect() =

@@ -235,4 +235,14 @@ class GrabChoicesTest {
         assertTrue(long.endsWith(".apk"))
         assertNull(clean("\u202E \u200B"))
     }
+
+    @Test fun formatsOfOneVideoWithoutAQualityAreBothOffered() {
+        val mp4 = GrabItem("https://site.test/clip.mp4", GrabKind.VIDEO)
+        val webm = GrabItem("https://site.test/clip.webm", GrabKind.VIDEO)
+        val g = GrabGroups.group(listOf(mp4, webm), emptyMap(), emptyMap()).single()
+        assertEquals(listOf("MP4", "WEBM"), g.choices.map { it.label }.sorted())
+        assertEquals("2 formats", GrabGroups.countLabel(g))
+        // On its own it's simply the original.
+        assertEquals("Original", GrabGroups.group(listOf(mp4), emptyMap(), emptyMap()).single().choices.single().label)
+    }
 }

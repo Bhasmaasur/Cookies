@@ -380,12 +380,16 @@ object GrabGroups {
         return listOfNotNull(size, fmt).joinToString(" · ").ifEmpty { "Copy" }
     }
 
+    /** A video that comes in several formats without saying how good each one is. */
+    fun byFormat(group: GrabGroup): Boolean =
+        (group.kind == GrabKind.VIDEO || group.kind == GrabKind.STREAM) && group.choices.size > 1 && group.choices.all { it.rank == 0L }
+
     /** "3 sizes", "2 formats", "4 qualities": what the badge on a grouped thing says. */
     fun countLabel(group: GrabGroup): String {
         val n = group.choices.size
         return when (group.kind) {
             GrabKind.IMAGE -> if (n == 1) "1 size" else "$n sizes"
-            GrabKind.STREAM, GrabKind.VIDEO -> if (n == 1) "1 quality" else "$n qualities"
+            GrabKind.STREAM, GrabKind.VIDEO -> if (n == 1) "1 quality" else if (byFormat(group)) "$n formats" else "$n qualities"
             GrabKind.AUDIO -> if (n == 1) "1 version" else "$n versions"
             GrabKind.FILE -> if (n == 1) "1 format" else "$n formats"
         }

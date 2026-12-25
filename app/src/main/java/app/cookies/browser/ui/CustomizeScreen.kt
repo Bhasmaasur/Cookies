@@ -258,12 +258,14 @@ private fun MiniBar(navButtons: Boolean, top: Boolean, split: Boolean = false) {
 @Composable
 fun Segmented(options: List<String>, selected: Int, inset: androidx.compose.ui.unit.Dp = 20.dp, onPick: (Int) -> Unit) {
     val c = Cookies.colors
+    // Dark surfaces are nearly the same shade: the picked half has to be lifted to be seen.
+    val thumb = if (c.isDark) androidx.compose.ui.graphics.lerp(c.raised, c.text, 0.16f) else c.raised
     Row(
         Modifier.padding(horizontal = inset).fillMaxWidth().glassSurface(RoundedCornerShape(50), c.surface).padding(4.dp),
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected
-            val bg by animateColorAsState(if (on) c.raised else c.raised.copy(alpha = 0f), tween(200), label = "seg")
+            val bg by animateColorAsState(if (on) thumb else thumb.copy(alpha = 0f), tween(200), label = "seg")
             Box(
                 Modifier.weight(1f).then(if (on) Modifier.glassSurface(RoundedCornerShape(50), bg, alpha = 0.9f) else Modifier.clip(RoundedCornerShape(50)))
                     .tap(buzz = Buzz.TICK) { onPick(i) }.padding(vertical = 10.dp),

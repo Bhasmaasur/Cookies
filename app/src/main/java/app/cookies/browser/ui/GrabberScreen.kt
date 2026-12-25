@@ -368,6 +368,21 @@ private fun GrabGrid(actions: GrabActions, session: GrabSession, visible: List<G
     }
 }
 
+/**
+ * Android widens small buttons to a finger's width. Inside a row that does something else when tapped, that
+ * swallowed taps meant for the row: while selecting several, the middle of a row opened the qualities instead.
+ */
+@Composable
+private fun ExactTouch(content: @Composable () -> Unit) {
+    val base = androidx.compose.ui.platform.LocalViewConfiguration.current
+    val exact = remember(base) {
+        object : androidx.compose.ui.platform.ViewConfiguration by base {
+            override val minimumTouchTargetSize = androidx.compose.ui.unit.DpSize.Zero
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalViewConfiguration provides exact, content = content)
+}
+
 /** The dot with room for a finger around it: selects without opening the list of qualities. */
 @Composable
 private fun SelectButton(selected: Boolean, modifier: Modifier = Modifier, onDark: Boolean = false, change: () -> Unit) {
@@ -438,14 +453,16 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
         }
         if (group.choices.size > 1) {
             // The same picture in other sizes and formats: one tile, and this opens the list of them.
-            Row(
-                Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.55f)).tap(buzz = Buzz.TAP, onClickLabel = "Choose a size") { onFormats(group) }
-                    .padding(start = 6.dp, end = 3.dp, top = 2.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("${group.choices.size}", color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
-                Icon(Icons.Rounded.UnfoldMore, null, tint = Color.White, modifier = Modifier.size(12.dp))
+            ExactTouch {
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.55f)).tap(buzz = Buzz.TAP, onClickLabel = "Choose a size") { onFormats(group) }
+                        .padding(start = 6.dp, end = 3.dp, top = 2.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("${group.choices.size}", color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
+                    Icon(Icons.Rounded.UnfoldMore, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                }
             }
         }
     }
@@ -503,17 +520,19 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
             )
             if (group.choices.size > 1) {
                 // Other formats and qualities of the same thing, in one list instead of one row each.
-                Row(
-                    Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(c.accentSoft)
-                        .tap(buzz = Buzz.TAP, onClickLabel = "Choose a format") { onFormats(group) }
-                        .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        (if (choice == group.choices.first() && choice.label != "Best available") "Best · " else "") + choice.label + " · " + GrabGroups.countLabel(group),
-                        style = MaterialTheme.typography.labelMedium, color = c.accentStrong, maxLines = 1,
-                    )
-                    Icon(Icons.Rounded.UnfoldMore, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
+                ExactTouch {
+                    Row(
+                        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(c.accentSoft)
+                            .tap(buzz = Buzz.TAP, onClickLabel = "Choose a format") { onFormats(group) }
+                            .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            (if (choice == group.choices.first() && choice.label != "Best available") "Best · " else "") + choice.label + " · " + GrabGroups.countLabel(group),
+                            style = MaterialTheme.typography.labelMedium, color = c.accentStrong, maxLines = 1,
+                        )
+                        Icon(Icons.Rounded.UnfoldMore, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
+                    }
                 }
             }
         }
@@ -591,7 +610,7 @@ internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, 
         }
     }
     Text(
-        when (group.kind) { GrabKind.IMAGE -> "Choose a size"; GrabKind.STREAM, GrabKind.VIDEO, GrabKind.AUDIO -> "Choose a quality"; else -> "Choose a format" },
+        when (group.kind) { GrabKind.IMAGE -> "Choose a size"; GrabKind.STREAM, GrabKind.VIDEO, GrabKind.AUDIO -> if (GrabGroups.byFormat(group)) "Choose a format" else "Choose a quality"; else -> "Choose a format" },
         style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 6.dp),
     )
     Column(

@@ -38,6 +38,8 @@ data class GrabChoice(
 object GrabChoices {
     /** Separates an address from the quality within it; never part of an address. */
     private const val MARK = '\n'
+    /** What a video is called when nothing says how good it is. */
+    private const val UNNAMED = "Original"
 
     fun addressOf(id: String): String = id.substringBefore(MARK)
 
@@ -106,10 +108,12 @@ object GrabChoices {
     private fun video(variants: List<GrabItem>, streams: Map<String, StreamInfo>, sizes: Map<String, Long>, estimated: Map<String, Boolean>): List<GrabChoice> {
         val byLines = LinkedHashMap<String, GrabChoice>()
         fun offer(c: GrabChoice) {
-            val same = byLines[c.label]
+            // Files that don't say their quality are told apart by format (MP4, WEBM).
+            val name = if (c.label == UNNAMED) "${c.label} ${c.detail}" else c.label
+            val same = byLines[name]
             // The first one offered wins: main playlists come first, then files that have their sound.
-            if (same == null) byLines[c.label] = c
-            else if (same.bytes <= 0 && c.bytes > 0 && same.route == c.route) byLines[c.label] = c
+            if (same == null) byLines[name] = c
+            else if (same.bytes <= 0 && c.bytes > 0 && same.route == c.route) byLines[name] = c
         }
         val masters = variants.filter { it.kind == GrabKind.STREAM && streams[it.url]?.isMaster == true }
         // Some pages have a main playlist per codec or per server: the one with the most to choose from.
@@ -130,7 +134,8 @@ object GrabChoices {
         if (byLines.isEmpty()) rest(true).forEach { offer(single(it, known[it], streams, sizes, estimated, silent = true)) }
         // Everything was a sound track: that, then.
         if (byLines.isEmpty()) variants.forEach { offer(single(it, null, streams, sizes, estimated, silent = false)) }
-        val list = byLines.values.toList()
+        val unnamed = byLines.values.count { it.label == UNNAMED }
+        val list = byLines.values.map { if (unnamed > 1 && it.label == UNNAMED && it.detail.isNotEmpty()) it.copy(label = it.detail, detail = "") else it }
         return list.sortedWith(compareBy<GrabChoice> { it.soundOnly }.thenByDescending { it.rank })
     }
 
@@ -171,7 +176,7 @@ object GrabChoices {
             lines > 0 -> "${lines}p"
             stream && (GrabGroups.master(v) || kbps == 0) -> "Best available"
             kbps > 0 -> "$kbps kbps"
-            else -> "Original"
+            else -> UNNAMED
         }
         val bytes = bytesOf(v, sizes).takeIf { it > 0 } ?: streams[v.url]?.bytes ?: -1L
         return GrabChoice(
