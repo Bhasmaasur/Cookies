@@ -13,6 +13,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.cookies.browser.BrowserController
 import app.cookies.browser.R
+import app.cookies.browser.data.PasswordStore
 import app.cookies.browser.media.MediaCandidate
 import app.cookies.browser.media.NowPlaying
 import app.cookies.browser.media.MediaDetector
@@ -189,8 +190,12 @@ object WebViewFactory {
                     "form" -> {
                         val action = obj.optString("a")
                         if (action.startsWith("http")) {
-                            val post = PostedForm(action, obj.optString("b"), obj.optString("r").takeIf { it.startsWith("http") },
-                                android.os.SystemClock.elapsedRealtime())
+                            // Which page sent it is WebView's to say, not the page's: a form repeated for a
+                            // download must never claim to come from another site.
+                            val sender = obj.optString("r").takeIf { r ->
+                                r.startsWith("http") && PasswordStore.normalizeOrigin(r) == PasswordStore.normalizeOrigin(origin.toString())
+                            }
+                            val post = PostedForm(action, obj.optString("b"), sender, android.os.SystemClock.elapsedRealtime())
                             tab.lastPost = post
                             // Only a download that follows the form at once needs it.
                             mainHandler.postDelayed({ if (tab.lastPost === post) tab.lastPost = null }, 120_000)

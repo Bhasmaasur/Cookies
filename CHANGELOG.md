@@ -1,5 +1,25 @@
 # Cookies changelog
 
+## 1.30.0
+
+**This version has a new signing key, because the old one was lost.** Android can't install it over 1.29.0 or older. Before you remove the old app, [save your bookmarks, settings and passwords](docs/MIGRATION.md#from-129-or-older).
+
+- **Grabber shows each video, picture and file once.** Tap it to choose the quality, size or format. The best one is already chosen, so **Download** is enough. Streams are read to find every quality, and their pieces no longer show up as files.
+- **Download from a link** has a new screen. Choose video or audio, a resolution from 360p to 4K or a sound format, then **Add to queue**. The link is read as soon as you paste it, and each quality shows its size.
+- **Advanced options** include 60 FPS, playlists and ranges, subtitles, cover pictures, trimming, SponsorBlock and network headers.
+- Streams that send picture and sound separately are saved with sound. They used to come out silent. DASH streams can now be saved from Grabber.
+- Upright videos count by their short side, so choosing 1080p for a Short or a Reel gives you 1080 × 1920.
+
+Security fixes:
+
+- Web pages can no longer save files to your phone without asking. This includes apps hidden inside a link.
+- Cookies stay with the site they belong to when Grabber follows a redirect. Grabber uses a private tab's own cookies in private tabs.
+- File names that hide their real ending with invisible characters are shown as they are.
+- Another app acting as a file picker can't make a website upload Cookies' own files, such as saved passwords.
+- Links on pages can only open screens other apps offer to the web, and never Cookies' own files.
+- A saved password is no longer filled into a sign-in box that belongs to another site's picture or frame.
+- Android 10 no longer lets another app place a fake screen in Cookies' spot in recent apps. Cookies' own updates, filter lists and quotes refuse unencrypted connections.
+
 ## 1.29.0
 
 - **Customize → Layout → Split** puts the address bar at the top and Home, Bookmarks, Search, Tabs and Menu at the bottom. Existing layouts stay as they are.

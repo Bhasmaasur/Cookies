@@ -186,6 +186,11 @@ class Settings(context: Context) {
     var connectionsPerDownload by int("connections_v2", 8, 1..32)
     var parallelDownloads by int("parallel_downloads", 2, 1..5)
     var askBeforeDownload by bool("ask_before_download", true, export = false)
+    /** What was last picked in "Download from a link", to start from there next time. 0 lines is the best quality. */
+    var linkAudio by bool("link_audio", false, export = false)
+    var linkLines by int("link_lines", 0, 0..4320, export = false)
+    var linkFormat by string("link_format", "mp3", export = false, allowed = setOf("mp3", "m4a", "opus", "wav"))
+    var linkBitrate by int("link_bitrate", 320, 0..320, export = false)
 
     // Look & feel
     private var themeName by string("theme_mode", ThemeMode.NIGHT.name, allowed = ThemeMode.entries.map { it.name }.toSet())

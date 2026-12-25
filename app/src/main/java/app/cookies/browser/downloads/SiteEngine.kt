@@ -6,7 +6,12 @@ import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -35,9 +40,16 @@ data class SiteInfo(
     val entries: List<SiteEntry>,
     /** X supplies many animated GIFs as silent MP4s, sometimes without a height or duration. */
     val animationUrls: List<String> = emptyList(),
+    /** The best quality there is ("1080p" is 1080); 0 when the site doesn't say. */
+    val lines: Int = 0,
+    /** Roughly what each quality takes, by lines; 0 is the best one. */
+    val sizes: Map<Int, Long> = emptyMap(),
 ) {
     val isPlaylist get() = entries.isNotEmpty()
 }
+
+/** A finished download: the file, and subtitles that were asked for as files of their own. */
+class SiteResult(val file: File, val subtitles: List<File> = emptyList(), /** Something that was left out, to say so. */ val note: String? = null)
 
 /** One line of yt-dlp's progress output, read into numbers. */
 data class SiteProgress(val percent: Float, val totalBytes: Long, val speed: Long)
@@ -89,13 +101,19 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 addOption("--playlist-end", MAX_PLAYLIST)
                 addOption("--socket-timeout", 20)
             }
+            val pid = "probe-${System.nanoTime()}"
+            // Asked about another link meanwhile: the engine stops, instead of finishing for nobody.
+            val stopper = CoroutineScope(currentCoroutineContext()).launch {
+                try { awaitCancellation() } finally { runCatching { YoutubeDL.getInstance().destroyProcessById(pid) } }
+            }
             val out = try {
-                YoutubeDL.getInstance().execute(req, "probe-${System.nanoTime()}").out
+                YoutubeDL.getInstance().execute(req, pid).out
             } catch (e: YoutubeDL.CanceledException) {
                 throw SiteException("Stopped")
             } catch (e: YoutubeDLException) {
                 throw friendlyError(e.message)
             } finally {
+                stopper.cancel()
                 cookies?.delete()
             }
             val json = out.lineSequence().map { it.trim() }.lastOrNull { it.startsWith("{") }
@@ -107,44 +125,75 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     /**
      * Downloads [url] in the quality [spec] into a folder of its own, and returns the finished file.
      * Blocks until done; [pause] stops it, and the next call carries on from the partial file.
+     * [ownName]: the file is called by its caller (a stream found on a page has no title of its own).
      */
-    suspend fun download(id: Long, url: String, spec: String, connections: Int, onLine: (String) -> Unit): File {
+    suspend fun download(
+        id: Long, url: String, spec: String, connections: Int, options: SiteOptions = SiteOptions(), ownName: Boolean = false,
+        onLine: (String) -> Unit,
+    ): SiteResult {
         ensureReady()
+        // Cutting is done by FFmpeg as it downloads, and FFmpeg can't go through Tor: it would connect directly.
+        if (options.trims && torProxy() != null) throw SiteException("Trimming needs a direct connection. Turn Tor off, or download the whole video.")
         return withContext(Dispatchers.IO) {
-            val dir = dirFor(id).apply { mkdirs() }
-            var cookies: File? = null
-            val req = YoutubeDLRequest(url).apply {
-                cookies = common(this, url)
-                addOption("--newline")
-                addOption("--progress")
-                addOption("--no-mtime")
-                addOption("--continue")
-                addOption("--no-playlist")
-                addOption("--windows-filenames")
-                if (spec != GIF) addOption("--embed-metadata")
-                // Many short pieces at once is where HLS and DASH speed comes from.
-                addOption("--concurrent-fragments", connections.coerceIn(1, 16))
-                // Sites like YouTube slow down long single requests; asking in 10 MB slices avoids that.
-                addOption("--http-chunk-size", "10M")
-                addOption("--retries", 10)
-                addOption("--fragment-retries", 10)
-                addOption("-o", File(dir, "%(title).150B.%(ext)s").absolutePath)
-                formatArgs(spec).forEach { (k, v) -> if (v == null) addOption(k) else addOption(k, v) }
-            }
+            var note: String? = null
             try {
-                YoutubeDL.getInstance().execute(req, id.toString()) { _, _, line -> onLine(line) }
-            } catch (e: YoutubeDL.CanceledException) {
-                throw kotlinx.coroutines.CancellationException("Paused")
+                fetch(id, url, spec, connections, options, ownName, onLine)
             } catch (e: YoutubeDLException) {
-                throw friendlyError(e.message)
-            } finally {
-                cookies?.delete()
+                // A site that won't give its subtitles right now shouldn't cost you the video.
+                if (!options.subtitles || !e.message.orEmpty().contains("subtitle", true)) throw friendlyError(e.message)
+                currentCoroutineContext().ensureActive()
+                note = "Subtitles weren't available"
+                try {
+                    fetch(id, url, spec, connections, options.copy(subtitles = false), ownName, onLine)
+                } catch (again: YoutubeDLException) { throw friendlyError(again.message) }
             }
+            val dir = dirFor(id)
             if (spec == GIF) {
                 val gif = dir.listFiles()?.firstOrNull { it.isFile && it.extension.equals("gif", true) }
                 if (gif == null || !validGif(gif)) throw SiteException("Couldn’t create the GIF. Try the original video.")
-                gif
-            } else finishedFile(dir) ?: throw SiteException("yt-dlp finished but no file was made")
+                SiteResult(gif)
+            } else {
+                val file = finishedFile(dir) ?: throw SiteException("yt-dlp finished but no file was made")
+                // Embedded ones are inside the video; the rest are saved beside it.
+                val texts = if (options.subtitles && (!options.embedSubtitles || spec.startsWith("a:")))
+                    dir.listFiles()?.filter { f -> f.isFile && f.extension.lowercase() in SUBTITLES }?.sortedBy { it.name }.orEmpty() else emptyList()
+                if (options.subtitles && note == null && !options.embedSubtitles && texts.isEmpty()) note = "This video has no subtitles in those languages"
+                SiteResult(file, texts, note)
+            }
+        }
+    }
+
+    /** One run of the engine. Throws its own exception, so the caller can see what went wrong. */
+    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, onLine: (String) -> Unit) {
+        val dir = dirFor(id).apply { mkdirs() }
+        var cookies: File? = null
+        val req = YoutubeDLRequest(url).apply {
+            cookies = common(this, url)
+            addOption("--newline")
+            addOption("--progress")
+            addOption("--no-mtime")
+            addOption("--continue")
+            addOption("--no-playlist")
+            // One download is one video, even when its address turns out to be a list.
+            addOption("--playlist-items", "1")
+            addOption("--windows-filenames")
+            // Many short pieces at once is where HLS and DASH speed comes from.
+            addOption("--concurrent-fragments", connections.coerceIn(1, 16))
+            // Sites like YouTube slow down long single requests; asking in 10 MB slices avoids that.
+            addOption("--http-chunk-size", "10M")
+            addOption("--retries", 10)
+            addOption("--fragment-retries", 10)
+            addOption("-o", File(dir, if (ownName) "video.%(ext)s" else "%(title).150B.%(ext)s").absolutePath)
+            formatArgs(spec, options).forEach { (k, v) -> if (v == null) addOption(k) else addOption(k, v) }
+            if (spec != GIF) options.copy(metadata = options.metadata && !ownName, cover = options.cover && spec != "a:wav")
+                .args(audio = spec.startsWith("a:")).forEach { (k, v) -> if (v == null) addOption(k) else addOption(k, v) }
+        }
+        try {
+            YoutubeDL.getInstance().execute(req, id.toString()) { _, _, line -> onLine(line) }
+        } catch (e: YoutubeDL.CanceledException) {
+            throw kotlinx.coroutines.CancellationException("Paused")
+        } finally {
+            cookies?.delete()
         }
     }
 
@@ -196,6 +245,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         const val BUNDLED_VERSION = "2026.12.12"
         const val MAX_PLAYLIST = 200
         const val GIF = "gif:loop"
+        /** The qualities "Download from a link" offers before it knows the video. */
+        val QUALITIES = listOf(2160, 1440, 1080, 720, 480, 360)
         private val POST = Regex("/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+(?:/video/[0-9]+)?/?")
         fun xPost(raw: String): Boolean {
             val url = raw.toHttpUrlOrNull() ?: return false
@@ -235,7 +286,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         private const val GIF_ARGS = "VideoConvertor+ffmpeg_o:-filter_threads 1 -an -t 30 -vf " +
             "fps=12,scale=480:480:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];" +
             "[a]palettegen=stats_mode=single[p];[b][p]paletteuse=new=1:dither=bayer -loop 0"
-        private val LEFTOVER = listOf(".part", ".ytdl", ".json", ".temp", ".tmp", ".jpg", ".webp", ".png")
+        private val SUBTITLES = setOf("srt", "vtt", "ass", "lrc", "ttml", "srv1", "srv2", "srv3", "json3")
+        private val LEFTOVER = listOf(".part", ".ytdl", ".json", ".temp", ".tmp", ".jpg", ".webp", ".png") + SUBTITLES.map { ".$it" }
         private val STANDARD = listOf(4320, 2160, 1440, 1080, 720, 480, 360, 240, 144)
 
         /** The whole cause chain in one line, e.g. "ExceptionInInitializerError ← InstantiationException: …". */
@@ -243,18 +295,21 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             .take(4)
             .joinToString(" ← ") { t -> t.javaClass.simpleName + (t.message?.takeIf { it.isNotBlank() }?.let { ": " + it.take(160) } ?: "") }
 
-        /** yt-dlp options for a quality picked in the sheet: "v:best", "v:720", "a:mp3", "a:m4a", "a:opus". */
-        fun formatArgs(spec: String): List<Pair<String, String?>> {
+        /** yt-dlp options for a quality picked in the sheet: "v:best", "v:720", "a:mp3", "a:m4a", "a:opus", "a:wav". */
+        fun formatArgs(spec: String, options: SiteOptions = SiteOptions()): List<Pair<String, String?>> {
             if (spec == GIF) return listOf("-f" to "b[ext=mp4]/bv*[ext=mp4]/b/bv*",
                 "--recode-video" to "gif", "--postprocessor-args" to GIF_ARGS, "--max-filesize" to "80M")
             val (kind, value) = spec.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "best" } }
             return if (kind == "a") {
                 val fmt = when (value) { "m4a" -> "ba[ext=m4a]/ba/b"; "opus" -> "ba[acodec^=opus]/ba/b"; else -> "ba/b" }
-                listOf("-f" to fmt, "-x" to null, "--audio-format" to value.ifBlank { "mp3" }, "--audio-quality" to "0")
+                val quality = if (value == "mp3" && options.bitrate in SiteOptions.BITRATES) "${options.bitrate}K" else "0"
+                listOf("-f" to fmt, "-x" to null, "--audio-format" to value.ifBlank { "mp3" }, "--audio-quality" to quality)
             } else {
-                val h = value.toIntOrNull()
-                val fmt = if (h == null) "bv*+ba/b" else "bv*[height<=$h]+ba/b[height<=$h]/bv*+ba/b"
-                listOf("-f" to fmt, "-S" to "res,fps,vcodec:h264,acodec:aac", "--merge-output-format" to "mp4")
+                val lines = value.toIntOrNull()
+                val fmt = if (options.prefer60) "bv*[fps>=50]+ba/b[fps>=50]/bv*+ba/b" else "bv*+ba/b"
+                // "res:1080" is the best up to 1080p by the short side, so an upright 1080×1920 video counts
+                // as 1080p. A limit on the height gave those less than half the size that was picked.
+                listOf("-f" to fmt, "-S" to (if (lines == null) "res" else "res:$lines") + ",fps,vcodec:h264,acodec:aac", "--merge-output-format" to "mp4")
             }
         }
 
@@ -272,6 +327,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             "mp3" -> "audio/mpeg"
             "m4a" -> "audio/mp4"
             "opus", "ogg" -> "audio/ogg"
+            "wav" -> "audio/wav"
             else -> null
         }
 
@@ -309,6 +365,16 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 line.startsWith("[VideoRemuxer]") || line.startsWith("[Metadata]") || line.startsWith("[FixupM")
 
         fun isNewFile(line: String): Boolean = line.startsWith("[download] Destination:")
+
+        /** The video's title, from the first file the engine makes: "[download] Destination: /…/Title.f137.mp4". */
+        fun titleIn(line: String): String? = if (!isNewFile(line) || line.trim().substringAfterLast('.') in SUBTITLES) null
+            else line.substringAfter("Destination:").trim().substringAfterLast('/').replace(Regex("(\\.f[\\w-]+)?\\.[A-Za-z0-9]{2,5}$"), "").trim().ifEmpty { null }
+
+        private val CUT = Regex("""size=\s*(\d+)\s*(?:KiB|kB)\b""")
+
+        /** While FFmpeg cuts a part out, it says how much it has saved instead of a percentage. */
+        fun cutBytes(line: String): Long? = if (!line.startsWith("frame=") && !line.startsWith("size=")) null
+            else CUT.find(line)?.groupValues?.get(1)?.toLongOrNull()?.times(1024)
 
         private fun toBytes(num: String, unit: String): Long {
             val n = num.toDoubleOrNull() ?: return -1
@@ -362,6 +428,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             }
             val duration = o.optDouble("duration", 0.0).toLong()
             val formats = o.optJSONArray("formats") ?: JSONArray().put(o)
+            // The short side, as everywhere else: an upright 1080×1920 video is 1080p.
+            fun linesIn(f: JSONObject) = f.optInt("height", 0).let { h -> f.optInt("width", 0).let { w -> if (h > 0 && w > 0) minOf(h, w) else h } }
             data class F(val h: Int, val video: Boolean, val audio: Boolean, val bytes: Long, val tbr: Double, val ext: String, val acodec: String)
             val fs = buildList {
                 for (i in 0 until formats.length()) {
@@ -378,14 +446,14 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                     val tbr = f.optDouble("tbr", 0.0).takeUnless { it.isNaN() } ?: 0.0
                     val size = f.optLong("filesize", 0).takeIf { it > 0 } ?: f.optLong("filesize_approx", 0).takeIf { it > 0 }
                         ?: if (tbr > 0 && duration > 0) (tbr * 125 * duration).toLong() else -1
-                    add(F(f.optInt("height", 0), hasV, hasA, size, tbr, f.optString("ext"), a))
+                    add(F(linesIn(f), hasV, hasA, size, tbr, f.optString("ext"), a))
                 }
             }
             val audioOnly = fs.filter { !it.video && it.audio }
             val bestAudio = audioOnly.maxByOrNull { it.tbr }
             val heights = fs.filter { it.video && it.h > 0 }.map { it.h }.distinct()
             val maxH = heights.maxOrNull() ?: 0
-            val rungs = STANDARD.filter { s -> heights.any { it in (s * 0.85).toInt()..s } || s == maxH }.ifEmpty { heights.sortedDescending() }
+            val rungs = STANDARD.filter { s -> heights.any { it in (s * 0.85).toInt()..s } || s == maxH }.ifEmpty { heights.sortedDescending() }.ifEmpty { listOf(0) }
             fun sizeFor(h: Int?): Long {
                 val pool = fs.filter { it.video && (h == null || it.h <= h) }
                 val top = pool.maxOfOrNull { it.h } ?: return -1
@@ -407,7 +475,12 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             ) else emptyList()
             if (video.isEmpty() && audio.isEmpty()) throw SiteException("Nothing to download was found on that page", unsupported = true)
             return SiteInfo(url, title, site, o.optString("uploader").ifBlank { o.optString("channel") }.ifBlank { null },
-                thumbnailOf(o), duration, video, audio, emptyList(), loops)
+                thumbnailOf(o), duration, video, audio, emptyList(), loops,
+                lines = if (video.isEmpty()) 0 else maxH,
+                sizes = if (video.isEmpty()) emptyMap() else buildMap {
+                    sizeFor(null).takeIf { it > 0 }?.let { put(0, it) }
+                    for (q in QUALITIES) if (q <= rungs.max()) sizeFor(q).takeIf { it > 0 }?.let { put(q, it) }
+                })
         }
 
         private fun thumbnailOf(o: JSONObject): String? {

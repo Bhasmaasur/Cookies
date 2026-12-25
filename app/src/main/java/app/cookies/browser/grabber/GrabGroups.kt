@@ -8,9 +8,19 @@ import java.util.Locale
  * formats (srcset, <picture>, a CDN's ?w=… and ?format=…), the same video as MP4 and WebM or in 360p
  * and 1080p, a stream's master playlist and the playlist of each quality. [variants] are best first.
  */
-data class GrabGroup(val key: String, val kind: GrabKind, val variants: List<GrabItem>, val sources: List<String> = variants.map { it.url }) {
+data class GrabGroup(
+    val key: String,
+    val kind: GrabKind,
+    val variants: List<GrabItem>,
+    val sources: List<String> = variants.map { it.url },
+    /** What "Choose a quality" lists: each quality, size or format once, best first. Never empty. */
+    val choices: List<GrabChoice> = GrabChoices.of(kind, variants),
+) {
     val best: GrabItem get() = variants.first()
     val count: Int get() = variants.size
+
+    /** The choice made, else the best. */
+    fun choice(chosen: String?): GrabChoice = choices.firstOrNull { it.id == chosen } ?: choices.first()
 
     /** The variant to download: the one picked in the format list, else the best. */
     fun pick(chosen: String?): GrabItem = variants.firstOrNull { it.url == chosen } ?: best
@@ -27,6 +37,33 @@ object GrabGroups {
         sizes: Map<String, Long> = emptyMap(),
         dims: Map<String, Pair<Int, Int>> = emptyMap(),
         imageDigests: Map<String, String> = emptyMap(),
+        streams: Map<String, StreamInfo> = emptyMap(),
+        estimated: Map<String, Boolean> = emptyMap(),
+    ): List<GrabGroup> = groupWhole(whole(items, sizes, streams), sizes, dims, imageDigests, streams, estimated)
+
+    /**
+     * Leaves out what isn't a file of its own: a stream is played from hundreds of small pieces, and some
+     * players fetch them as ".mp4" files. Saved by themselves they're a few hundred bytes that play nothing.
+     */
+    private fun whole(items: List<GrabItem>, sizes: Map<String, Long>, streams: Map<String, StreamInfo>): List<GrabItem> {
+        if (items.none { it.kind == GrabKind.VIDEO || it.kind == GrabKind.AUDIO }) return items
+        val streaming = items.any { it.kind == GrabKind.STREAM }
+        val pieces = streams.values.flatMapTo(HashSet()) { it.pieces }
+        return items.filterNot { i ->
+            if (!i.fromNetwork || (i.kind != GrabKind.VIDEO && i.kind != GrabKind.AUDIO)) return@filterNot false
+            val bytes = sizes[i.url] ?: -1L
+            GrabStreams.isPieceAddress(i.url) || (pieces.isNotEmpty() && GrabStreams.address(i.url) in pieces) ||
+                bytes in 1..GrabStreams.HEADER_BYTES || (streaming && (bytes in 1..GrabStreams.PIECE_BYTES || GrabStreams.isPieceName(i.url)))
+        }
+    }
+
+    private fun groupWhole(
+        items: List<GrabItem>,
+        sizes: Map<String, Long>,
+        dims: Map<String, Pair<Int, Int>>,
+        imageDigests: Map<String, String>,
+        streams: Map<String, StreamInfo>,
+        estimated: Map<String, Boolean>,
     ): List<GrabGroup> {
         // Union of two ways to know copies belong together: the page said so (the same <video> or
         // <picture>), or their addresses are the same once sizes, formats and qualities are taken out.
@@ -36,8 +73,15 @@ object GrabGroups {
         val byKey = HashMap<String, Int>()
         val byElement = HashMap<String, Int>()
         val byDigest = HashMap<String, Int>()
+        val byFile = HashMap<String, Int>()
         items.forEachIndexed { i, item ->
-            val k = sectionOf(item.kind) + ":" + keyOf(item)
+            // The same file on two servers: one name, and to the byte the same size.
+            if (item.kind == GrabKind.FILE && item.extension in Grabber.fileExt) sizes[item.url]?.takeIf { it > 0 }?.let { bytes ->
+                val same = item.url.substringBefore('?').substringBefore('#').substringAfterLast('/').lowercase(Locale.ROOT) + ":" + bytes
+                byFile[same]?.let { join(it, i) } ?: run { byFile[same] = i }
+            }
+            // The sound track of a known video goes with it, not among the page's audio.
+            val k = (if (item.kind == GrabKind.AUDIO && GrabIdentity.known(item.url) != null) "v" else sectionOf(item.kind)) + ":" + keyOf(item)
             byKey[k]?.let { join(it, i) } ?: run { byKey[k] = i }
             if (item.kind == GrabKind.IMAGE) imageDigests[item.url]?.let { digest ->
                 byDigest[digest]?.let { join(it, i) } ?: run { byDigest[digest] = i }
@@ -47,15 +91,25 @@ object GrabGroups {
                 byElement[g]?.let { join(it, i) } ?: run { byElement[g] = i }
             }
         }
+        // A main playlist names the playlists of its qualities and sound tracks: all of them are that video.
+        if (streams.values.any { it.isMaster }) {
+            val at = HashMap<String, MutableList<Int>>()
+            items.forEachIndexed { i, item -> if (item.isMedia) at.getOrPut(GrabStreams.address(item.url)) { ArrayList(1) }.add(i) }
+            items.forEachIndexed { i, item ->
+                streams[item.url]?.takeIf { it.isMaster }?.children?.forEach { child -> at[child]?.forEach { join(i, it) } }
+            }
+        }
         val members = LinkedHashMap<Int, MutableList<GrabItem>>()
         items.forEachIndexed { i, item -> members.getOrPut(find(i)) { ArrayList() }.add(item) }
-        val order = bestFirst(sizes, dims)
+        val order = bestFirst(sizes, dims, streams)
         return members.values.map { list ->
             val sorted = if (list.size == 1) list else distinctCopies(list, imageDigests).map { it to order(it) }
                 .sortedWith(compareBy<Pair<GrabItem, Score>> { it.second }).map { it.first }
-            val kind = sorted.first().kind
+            // A stream with its sound track is a video, whichever of them comes first.
+            val kind = if (list.any { it.kind == GrabKind.VIDEO || it.kind == GrabKind.STREAM }) sorted.first { it.kind != GrabKind.AUDIO }.kind else sorted.first().kind
             // Ranking changes as metadata arrives. The identity must never depend on rank.
-            GrabGroup(sectionOf(kind) + ":" + list.minOf { keyOf(it) }, kind, sorted, list.map { it.url })
+            GrabGroup(sectionOf(kind) + ":" + list.minOf { keyOf(it) }, kind, sorted, list.map { it.url },
+                GrabChoices.of(kind, sorted, streams, sizes, dims, estimated))
         }
     }
 
@@ -114,14 +168,31 @@ object GrabGroups {
     /** The address with everything that differs between copies of one thing taken out. */
     fun familyKey(item: GrabItem): String {
         val uri = runCatching { URI(item.url) }.getOrNull() ?: return item.url.substringBefore('#')
+        if (item.kind == GrabKind.VIDEO || item.kind == GrabKind.STREAM || item.kind == GrabKind.AUDIO)
+            GrabIdentity.known(item.url)?.let { return it.video }
         val host = GrabIdentity.host(uri)
         val path = uri.rawPath.orEmpty()
         val family = when (item.kind) {
-            GrabKind.FILE -> path
+            GrabKind.FILE -> filePath(path)
             GrabKind.IMAGE -> imagePath(path)
             else -> mediaPath(path, item.kind == GrabKind.STREAM)
         }
-        return host + family + GrabIdentity.query(uri, item.kind, true)
+        val query = GrabIdentity.query(uri, item.kind, true)
+        return host + family + if (item.kind == GrabKind.FILE && item.format.isNotEmpty()) GrabIdentity.withoutFormat(query) else query
+    }
+
+    private val documents = setOf("pdf", "epub", "mobi", "azw", "azw3", "kfx", "fb2", "djvu", "djv", "cbz", "cbr", "lit", "prc",
+        "doc", "docx", "odt", "rtf", "txt", "ppt", "pptx", "odp", "xls", "xlsx", "ods", "csv")
+    private val archives = setOf("zip", "rar", "7z", "tar", "gz", "tgz", "xz", "bz2")
+
+    /** "guide.pdf" and "guide.epub" are one book, "source.zip" and "source.tar.gz" one archive. Anything else is itself. */
+    private fun filePath(raw: String): String {
+        val name = raw.substringAfterLast('/')
+        val stem = name.substringBeforeLast('.', "")
+        val ext = name.substringAfterLast('.', "").lowercase(Locale.ROOT)
+        val kind = when (ext) { in documents -> "document"; in archives -> "archive"; else -> return raw }
+        val whole = if (kind == "archive") stem.removeSuffix(".tar") else stem
+        return if (whole.isEmpty()) raw else raw.substringBeforeLast('/', "") + "/" + whole + "." + kind
     }
 
     private fun imagePath(raw: String): String {
@@ -188,7 +259,8 @@ object GrabGroups {
             .find(lower)?.groupValues?.get(1)?.toIntOrNull()
         if (query != null && query in 90..8640) return query
         val path = lower.substringBefore('?')
-        Regex("""(?:^|[/_.-])([0-9]{3,5})x([0-9]{2,4})(?=$|[/_.-])""").find(path)?.let { return it.groupValues[2].toInt() }
+        // The short side: an upright 1080×1920 video is "1080p" as much as a wide one.
+        Regex("""(?:^|[/_.-])([0-9]{3,5})x([0-9]{2,5})(?=$|[/_.-])""").find(path)?.let { return linesOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
         val m = Regex("""(?:^|[/_.-])($heights)p?(?:30|60)?(?=$|[/_.-])""").findAll(path).lastOrNull()
         if (m != null) return m.groupValues[1].toInt()
         val word = Regex("""(?:[?&]quality=|^|[/_.-])(4k|uhd|2k|fhd|hd|sd)(?=$|[/_.&-])""").find(lower)?.groupValues?.get(1)
@@ -204,7 +276,7 @@ object GrabGroups {
     }
 
     fun resolution(item: GrabItem) = when (item.kind) {
-        GrabKind.VIDEO, GrabKind.STREAM -> item.height.takeIf { it > 0 } ?: heightOf(item.url)
+        GrabKind.VIDEO, GrabKind.STREAM -> linesOf(item.width, item.height).takeIf { it > 0 } ?: heightOf(item.url)
         GrabKind.IMAGE -> maxOf(item.width, item.height).takeIf { it > 0 } ?: widthHint(item.url)
         else -> 0
     }
@@ -239,6 +311,16 @@ object GrabGroups {
         else -> 3
     }
 
+    /** Files come in formats, not qualities: the one most phones open first. A bigger file isn't a better one. */
+    private fun fileRank(item: GrabItem): Int {
+        val ext = item.extension.ifEmpty { item.format }
+        val at = listOf("pdf", "epub", "docx", "doc", "odt", "pptx", "ppt", "xlsx", "xls", "zip", "7z", "rar").indexOf(ext)
+        return if (at < 0) 50 else at
+    }
+
+    /** Lossless sound beats any bitrate. */
+    private fun soundRank(item: GrabItem): Int = if (item.extension in setOf("flac", "wav")) 5_000 else bitrateOf(item.url)
+
     /**
      * Best first, by one consistent score per copy (pairwise rules could contradict each other):
      * pictures by their size in pixels, known or estimated from the address (an address that asks
@@ -250,7 +332,7 @@ object GrabGroups {
         override fun compareTo(other: Score): Int = compareValuesBy(this, other, { it.notMaster }, { -it.size }, { -it.bytes }, { it.format }, { it.network })
     }
 
-    private fun bestFirst(sizes: Map<String, Long>, dims: Map<String, Pair<Int, Int>>): (GrabItem) -> Score {
+    private fun bestFirst(sizes: Map<String, Long>, dims: Map<String, Pair<Int, Int>>, streams: Map<String, StreamInfo>): (GrabItem) -> Score {
         fun pixels(i: GrabItem): Long {
             if (i.width > 0 && i.height > 0) return i.width.toLong() * i.height
             dims[i.url]?.let { return it.first.toLong() * it.second }
@@ -260,9 +342,14 @@ object GrabGroups {
         }
         return { it ->
             Score(
-                notMaster = if (master(it)) 0 else 1,
-                size = if (it.kind == GrabKind.IMAGE) pixels(it) else resolution(it).toLong() * 100_000L + bitrateOf(it.url).coerceAtMost(99_999),
-                bytes = sizes[it.url]?.takeIf { s -> s > 0 } ?: it.sizeHint.coerceAtLeast(0),
+                notMaster = if (master(it) || streams[it.url]?.isMaster == true) 0 else 1,
+                size = when (it.kind) {
+                    GrabKind.IMAGE -> pixels(it)
+                    GrabKind.FILE -> -fileRank(it).toLong()
+                    GrabKind.AUDIO -> soundRank(it).toLong()
+                    else -> resolution(it).toLong() * 100_000L + bitrateOf(it.url).coerceAtMost(99_999)
+                },
+                bytes = if (it.kind == GrabKind.FILE) 0 else sizes[it.url]?.takeIf { s -> s > 0 } ?: it.sizeHint.coerceAtLeast(0),
                 format = formatRank(it),
                 network = if (it.fromNetwork) 1 else 0,
             )
@@ -294,9 +381,13 @@ object GrabGroups {
     }
 
     /** "3 sizes", "2 formats", "4 qualities": what the badge on a grouped thing says. */
-    fun countLabel(group: GrabGroup): String = when (group.kind) {
-        GrabKind.IMAGE -> "${group.count} sizes"
-        GrabKind.STREAM, GrabKind.VIDEO -> "${group.count} qualities"
-        else -> "${group.count} formats"
+    fun countLabel(group: GrabGroup): String {
+        val n = group.choices.size
+        return when (group.kind) {
+            GrabKind.IMAGE -> if (n == 1) "1 size" else "$n sizes"
+            GrabKind.STREAM, GrabKind.VIDEO -> if (n == 1) "1 quality" else "$n qualities"
+            GrabKind.AUDIO -> if (n == 1) "1 version" else "$n versions"
+            GrabKind.FILE -> if (n == 1) "1 format" else "$n formats"
+        }
     }
 }

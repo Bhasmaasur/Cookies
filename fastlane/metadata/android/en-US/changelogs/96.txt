@@ -1,0 +1,5 @@
+Grabber shows each video, picture and file once. Tap it to choose a quality. The best is already chosen.
+Download from a link has a new screen with resolutions, sound formats, trimming, subtitles and playlists.
+Streams are saved with their sound.
+Security fixes for downloads, links, uploads and saved passwords.
+New signing key: remove the old version first and save your data before you do.

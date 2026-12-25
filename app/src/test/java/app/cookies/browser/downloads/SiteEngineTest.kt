@@ -54,8 +54,15 @@ class SiteEngineTest {
 
     @Test fun buildsFormatOptions() {
         val v = SiteEngine.formatArgs("v:720").toMap()
-        assertEquals("bv*[height<=720]+ba/b[height<=720]/bv*+ba/b", v["-f"])
+        assertEquals("bv*+ba/b", v["-f"])
+        assertEquals("up to 720p by the short side, so upright videos count the same", "res:720,fps,vcodec:h264,acodec:aac", v["-S"])
         assertEquals("mp4", v["--merge-output-format"])
+        assertEquals("res,fps,vcodec:h264,acodec:aac", SiteEngine.formatArgs("v:best").toMap()["-S"])
+        assertEquals("bv*[fps>=50]+ba/b[fps>=50]/bv*+ba/b", SiteEngine.formatArgs("v:1080", SiteOptions(prefer60 = true)).toMap()["-f"])
+        assertEquals("192K", SiteEngine.formatArgs("a:mp3", SiteOptions(bitrate = 192)).toMap()["--audio-quality"])
+        assertEquals("no bitrate but the ones offered", "0", SiteEngine.formatArgs("a:mp3", SiteOptions(bitrate = 7)).toMap()["--audio-quality"])
+        assertEquals("wav", SiteEngine.formatArgs("a:wav").toMap()["--audio-format"])
+        assertEquals("audio/wav", SiteEngine.mimeFor("a.wav"))
         val a = SiteEngine.formatArgs("a:mp3").toMap()
         assertTrue(a.containsKey("-x"))
         assertEquals("mp3", a["--audio-format"])
@@ -85,6 +92,27 @@ class SiteEngineTest {
         assertEquals(18000000L + 1500000L, info.video[1].bytes)
         assertEquals(500L * 125 * 100, info.video[2].bytes) // estimated from bitrate, already has sound
         assertEquals(1600000L, info.audio.first { it.spec == "a:m4a" }.bytes)
+    }
+
+    @Test fun knowsEveryQualitysSizeAndUprightVideos() {
+        fun format(w: Int, h: Int, bytes: Long) = """{"ext":"mp4","vcodec":"avc1","acodec":"mp4a","width":$w,"height":$h,"tbr":${h / 2},"filesize":$bytes}"""
+        val short = SiteEngine.parseInfo(JSONObject("""{"title":"Short","duration":20,"formats":[${format(1080, 1920, 9000000)},${format(720, 1280, 4000000)},${format(360, 640, 1000000)}]}"""), "https://youtube.com/shorts/x")
+        assertEquals("1080p", short.video[0].detail)
+        assertEquals(listOf("v:best", "v:720", "v:360"), short.video.map { it.spec })
+        assertEquals(1080, short.lines)
+        assertEquals(mapOf(0 to 9000000L, 1080 to 9000000L, 720 to 4000000L, 480 to 1000000L, 360 to 1000000L), short.sizes)
+        val sound = SiteEngine.parseInfo(JSONObject("""{"title":"Song","formats":[{"ext":"m4a","vcodec":"none","acodec":"mp4a","tbr":128}]}"""), "https://s.example/x")
+        assertEquals(0, sound.lines)
+        assertTrue(sound.sizes.isEmpty())
+    }
+
+    @Test fun readsTitlesAndCutsFromProgress() {
+        assertEquals("Raga at Dawn", SiteEngine.titleIn("[download] Destination: /data/site/1/Raga at Dawn.f137.mp4"))
+        assertEquals("Dr. Rao on Vol. 2", SiteEngine.titleIn("[download] Destination: /data/site/1/Dr. Rao on Vol. 2.mp4"))
+        assertNull("subtitles aren't the video", SiteEngine.titleIn("[download] Destination: /data/site/1/Raga.en.vtt"))
+        assertNull(SiteEngine.titleIn("[youtube] abc: Downloading webpage"))
+        assertEquals(2048L * 1024, SiteEngine.cutBytes("frame=  240 fps= 60 q=28.0 size=    2048KiB time=00:00:08.00 bitrate=2097.2kbits/s speed=2x"))
+        assertNull(SiteEngine.cutBytes("[download] 42.0% of 12.00MiB"))
     }
 
     @Test fun readsPlaylists() {

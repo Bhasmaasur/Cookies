@@ -257,7 +257,10 @@ class PasswordAssistant(private val controller: BrowserController, val store: Pa
         val again = lastAuth?.let { (h, r, at) -> h == host && r == realm && now - at < 30_000 } == true
         lastAuth = Triple(host, realm, now)
         if (again) authSave = null // asked again: what was given didn't work
-        val saved = if (settings.fillPasswords) store.matches(origin).firstOrNull { it.exact }?.login else null
+        // Filled in only for the page you're on: for a picture or frame from elsewhere there's no telling whether
+        // it was asked for over an encrypted connection. A bank's always waits for your screen lock, so not here.
+        val saved = if (settings.fillPasswords && asked != null && !settings.authBeforeFill && !controller.safety.isProtected(host))
+            store.matches(origin).firstOrNull { it.exact }?.login else null
         if (controller.sheet != null) { handler.cancel(); return }
         controller.sheet = Sheet.HttpAuth(tab.id, origin, realm, handler, saved?.username.orEmpty(), if (again) "" else saved?.password.orEmpty(), failed = again)
     }

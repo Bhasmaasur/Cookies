@@ -43,6 +43,9 @@ class ThrottledException : IOException("Server limited connections")
 
 class UnsupportedStreamException(message: String) : IOException(message)
 
+/** The stream sends its picture and its sound separately: joined by the media engine, or the video would be silent. */
+class SeparateSoundException : IOException("This stream's sound comes separately")
+
 /**
  * The server answered with a web page where a file was expected: a sign-in page, "you've reached
  * today's limit", or a link that expired. Saving it under the file's name would leave a broken file.
@@ -429,6 +432,7 @@ class DownloadEngine(
         if (HlsParser.isMaster(text)) {
             val best = HlsParser.parseMaster(text, base).maxByOrNull { it.bandwidth }
                 ?: throw UnsupportedStreamException("No playable quality found in this stream")
+            if (best.separateAudio) throw SeparateSoundException()
             val r = fetchText(best.uri, job.headers)
             text = r.first; base = r.second
         }
@@ -517,7 +521,11 @@ class DownloadEngine(
     private fun fetchText(url: String, headers: Map<String, String>): Pair<String, String> {
         client.newCall(request(url, headers).build()).execute().use { resp ->
             if (!resp.isSuccessful) throw HttpStatusException(resp.code)
-            val body = resp.body?.string() ?: ""
+            // Read up to a limit: a "playlist" that never ends would fill the phone's memory and close the app.
+            val src = resp.body?.source() ?: throw UnsupportedStreamException("This isn't a stream playlist")
+            src.request(MAX_PLAYLIST + 1)
+            if (src.buffer.size > MAX_PLAYLIST) throw UnsupportedStreamException("This stream's playlist is too long")
+            val body = src.buffer.readUtf8()
             if (!body.trimStart().startsWith("#EXTM3U")) throw UnsupportedStreamException("This isn't a stream playlist")
             return body to resp.request.url.toString()
         }
@@ -545,7 +553,7 @@ class DownloadEngine(
     }
 
     private fun retryable(e: IOException) = when (e) {
-        is UnsupportedStreamException -> false
+        is UnsupportedStreamException, is SeparateSoundException -> false
         is HttpStatusException -> e.code == 408 || e.code == 429 || e.code >= 500
         else -> true
     }
@@ -560,6 +568,8 @@ class DownloadEngine(
         /** Big reads mean fewer system calls and disk writes per megabyte. */
         const val BUFFER = 256 * 1024
         const val MAX_RETRIES = 6
+        /** A ten-hour stream's playlist is about one megabyte. */
+        const val MAX_PLAYLIST = 16L * 1024 * 1024
     }
 }
 
@@ -577,9 +587,20 @@ object ContentDisposition {
         return null
     }
 
+    /**
+     * Characters that show nothing but change how a name reads: "invoice\u202Efdp.apk" is drawn as
+     * "invoicekpa.pdf", so an app could pass for a document. Joiners stay: Hindi, Persian and emoji need them.
+     */
+    private val DISGUISES = Regex("[\\u007f-\\u009f\\u00ad\\u061c\\u180e\\u200b\\u200e\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb]")
+
     fun sanitize(name: String): String? {
-        val clean = name.substringAfterLast('/').substringAfterLast('\\')
-            .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trim('.')
-        return clean.take(180).ifBlank { null }
+        val clean = name.substringAfterLast('/').substringAfterLast('\\').replace(DISGUISES, "")
+            .replace(Regex("[\\u0000-\\u001f<>:\"|?*]"), "_").trim().trim('.').trim()
+        if (clean.length <= MAX_NAME) return clean.ifBlank { null }
+        // Too long: the end says what the file is, so that's never what gets cut.
+        val ext = clean.substringAfterLast('.', "").takeIf { it.length in 1..12 && it.all(Char::isLetterOrDigit) }
+        return if (ext == null) clean.take(MAX_NAME) else clean.substringBeforeLast('.').take(MAX_NAME - 1 - ext.length).trimEnd() + "." + ext
     }
+
+    private const val MAX_NAME = 180
 }

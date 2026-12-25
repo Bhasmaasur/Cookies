@@ -108,12 +108,25 @@ class DownloadRepository(
         return item
     }
 
-    /** A page link (YouTube and the like) that yt-dlp downloads in the quality [spec]. */
-    fun enqueueSite(url: String, title: String, spec: String, thumbUrl: String?, estimate: Long): DownloadItem {
+    /**
+     * A page link (YouTube and the like), or a stream that sends its sound separately, that yt-dlp downloads
+     * in the quality [spec]. [ownName]: call the file [title], whatever the site calls it.
+     */
+    fun enqueueSite(
+        url: String, title: String, spec: String, thumbUrl: String?, estimate: Long,
+        options: SiteOptions? = null, ownName: Boolean = false,
+    ): DownloadItem {
+        // Asked for twice in the same quality: the one that's there goes on.
+        items.firstOrNull { it.url == url && it.site == spec && it.siteOptions == options && it.status != DownloadStatus.COMPLETED }?.let { existing ->
+            if (existing.status == DownloadStatus.FAILED || existing.status == DownloadStatus.PAUSED) resume(existing.id)
+            return existing
+        }
         val id = System.currentTimeMillis() * 10 + (idSeq++ % 10)
         val item = DownloadItem(id, url, ContentDisposition.sanitize(title) ?: "video", false,
             System.currentTimeMillis(), null, null, true)
         item.site = spec
+        item.siteOptions = options
+        item.ownName = ownName
         item.thumbUrl = thumbUrl
         if (estimate > 0) item.totalBytes = estimate
         items.add(0, item)
@@ -261,6 +274,15 @@ class DownloadRepository(
                 items.remove(item)
             } catch (e: CancellationException) {
                 // Paused or removed.
+            } catch (e: SeparateSoundException) {
+                // Saved piece by piece this would be a silent video. The media engine fetches both and joins them.
+                if (item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                item.site = "v:best"
+                item.siteOptions = SiteOptions(referer = item.referer.orEmpty(), userAgent = item.userAgent.orEmpty())
+                item.ownName = true
+                item.fileName = item.fileName.substringBeforeLast('.', item.fileName)
+                jobs.remove(item.id)
+                item.status = DownloadStatus.QUEUED
             } catch (e: Exception) {
                 // Pausing or removing can make the connection fail before the cancel arrives: that's not a failure.
                 if (item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
@@ -325,15 +347,21 @@ class DownloadRepository(
                 var speed = 0L
                 var processing = false
                 var lastPost = 0L
-                val file = site.download(item.id, item.url, spec, settings.connectionsPerDownload) { line ->
+                val result = site.download(item.id, item.url, spec, settings.connectionsPerDownload, item.siteOptions ?: SiteOptions(), item.ownName) { line ->
                     when {
-                        SiteEngine.isNewFile(line) -> { doneBefore += partTotal; partTotal = 0; partDone = 0 }
+                        SiteEngine.isNewFile(line) -> {
+                            doneBefore += partTotal; partTotal = 0; partDone = 0
+                            // Added before the page was read: it was called by its address until now.
+                            if (!item.ownName) SiteEngine.titleIn(line)?.let(ContentDisposition::sanitize)?.let { title ->
+                                scope.launch(Dispatchers.Main) { if (item.status == DownloadStatus.RUNNING) item.fileName = title }
+                            }
+                        }
                         SiteEngine.isPostProcessing(line) -> processing = true
                         else -> SiteEngine.parseProgress(line)?.let { p ->
                             if (p.totalBytes > 0) partTotal = p.totalBytes
                             partDone = (p.percent * partTotal).toLong()
                             speed = p.speed
-                        }
+                        } ?: SiteEngine.cutBytes(line)?.let { partDone = it }
                     }
                     val now = System.currentTimeMillis()
                     if (now - lastPost > 250 || processing) {
@@ -357,11 +385,20 @@ class DownloadRepository(
                 }
                 item.status = DownloadStatus.SAVING
                 item.processing = false
-                val name = ContentDisposition.sanitize(file.name) ?: file.name
+                val file = result.file
+                item.note = result.note
+                val name = (if (item.ownName) ContentDisposition.sanitize(item.fileName + "." + file.extension) else ContentDisposition.sanitize(file.name)) ?: file.name
                 val mime = SiteEngine.mimeFor(name) ?: MediaStoreSaver.mimeFor(name, null)
                 val size = file.length()
                 val uri = withContext(Dispatchers.IO) {
-                    MediaStoreSaver.save(context, file, name, mime).also { site.dirFor(item.id).deleteRecursively() }
+                    MediaStoreSaver.save(context, file, name, mime).also {
+                        // "Title.en.srt" beside "Title.mp4", where players look for it.
+                        for (text in result.subtitles) runCatching {
+                            val language = text.name.removeSuffix("." + text.extension).substringAfterLast('.', "")
+                            MediaStoreSaver.save(context, text, name.substringBeforeLast('.') + (if (language.isEmpty()) "" else ".$language") + "." + text.extension, "application/x-subrip")
+                        }
+                        site.dirFor(item.id).deleteRecursively()
+                    }
                 }
                 item.fileName = name
                 item.mime = mime
@@ -496,6 +533,8 @@ class DownloadRepository(
             it.contentUri?.let { u -> o.put("uri", u) }
             it.mime?.let { m -> o.put("mime", m) }
             it.site?.let { v -> o.put("site", v) }
+            it.siteOptions?.let { v -> o.put("opts", v.toJson()) }
+            if (it.ownName) o.put("own", true)
             it.thumbUrl?.let { v -> o.put("thumb", v) }
             if (it.completedAt > 0) o.put("completed", it.completedAt)
             jobs[it.id]?.let { j ->
@@ -546,6 +585,8 @@ class DownloadRepository(
             item.mime = o.optString("mime").ifEmpty { null }
             item.completedAt = o.optLong("completed")
             item.site = o.optString("site").ifEmpty { null }
+            item.siteOptions = o.optJSONObject("opts")?.let { runCatching { SiteOptions.fromJson(it) }.getOrNull() }
+            item.ownName = o.optBoolean("own")
             item.thumbUrl = o.optString("thumb").ifEmpty { null }
             if (item.totalBytes > 0) item.fraction = (item.downloadedBytes.toDouble() / item.totalBytes).toFloat()
             item.status = when (status) {

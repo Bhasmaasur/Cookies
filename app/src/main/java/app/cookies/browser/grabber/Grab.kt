@@ -137,6 +137,15 @@ object Grabber {
     private fun clean(s: String) =
         s.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), " ").replace(Regex("\\s+"), " ").trim().take(60)
 
+    /** A name made by a machine: letters, digits and capitals change places with no word among them. */
+    internal fun looksRandom(stem: String): Boolean {
+        if (stem.length < 10 || !stem.all { it.isLetterOrDigit() || it == '-' || it == '_' }) return false
+        if (Regex("[a-z]{5}|[A-Z]?[a-z]{4}(?![a-z0-9])").containsMatchIn(stem) && !Regex("^[0-9a-f-]+$").matches(stem)) return false
+        fun kind(c: Char) = when { c.isDigit() -> 0; c.isUpperCase() -> 1; c.isLowerCase() -> 2; else -> 3 }
+        val changes = stem.zipWithNext().count { (a, b) -> kind(a) != kind(b) && kind(a) != 3 && kind(b) != 3 }
+        return changes >= maxOf(4, stem.length / 4)
+    }
+
     /** A sensible file name: the URL's own name when it has one, otherwise the caption or page title. */
     fun fileName(item: GrabItem, pageTitle: String, index: Int): String {
         if (item.kind == GrabKind.STREAM || (item.isMedia && item.extension.isEmpty())) {
@@ -152,6 +161,10 @@ object Grabber {
         val last = item.url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')
         val decoded = runCatching { URLDecoder.decode(last.replace("+", "%2B"), "UTF-8") }.getOrDefault(last)
         val named = ContentDisposition.sanitize(decoded)
+        // "gtSaDNocHw1J5g6T.mp4" says nothing: the video's caption or the page's title does.
+        val title = item.label.ifBlank { pageTitle }
+        if (named != null && item.isMedia && title.isNotBlank() && looksRandom(named.substringBeforeLast('.')))
+            return MediaDetector.fileNameFor(item.url, if (item.kind == GrabKind.AUDIO) MediaKind.AUDIO else MediaKind.VIDEO, title)
         if (named != null && named.contains('.') && named.length > 2) return named
         val base = clean(item.label.ifBlank { pageTitle }).ifBlank { "file" }
         return base + suffix + (if (item.kind == GrabKind.IMAGE && item.extension.isNotEmpty()) ".${item.extension}" else "")

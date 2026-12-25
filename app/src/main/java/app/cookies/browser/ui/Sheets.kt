@@ -113,51 +113,60 @@ import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
+/** The app's bottom sheet: glass or solid like everything else, with its handle. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val c = Cookies.colors
+    ModalBottomSheet(
+        onDismissRequest = dismiss,
+        sheetState = state,
+        containerColor = if (LocalGlassOn.current) c.sheet.copy(alpha = if (blurBehindAvailable()) (if (c.isDark) 0.84f else 0.88f) else 0.96f) else c.sheet,
+        contentColor = c.text,
+        scrimColor = Color.Black.copy(alpha = if (c.isDark) 0.5f else 0.28f),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        // The handle and the glass rim are drawn inside the sheet itself: a modifier on the sheet
+        // is placed before it slides up, so its rim showed as a stray outline at the top of the screen.
+        dragHandle = null,
+    ) {
+        Column(
+            (if (LocalGlassOn.current) Modifier.glassRim(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) else Modifier)
+                .blurBehind().navigationBarsPadding(),
+        ) {
+            Box(
+                Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 6.dp)
+                    .size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(c.border),
+            )
+            content()
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SheetHost(controller: BrowserController) {
     val sheet = controller.sheet ?: return
     if (sheet == Sheet.Menu || sheet == Sheet.Tabs) return // drawn by MenuPopup and TabSwitcher
     key(sheet) {
-        val c = Cookies.colors
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
         val close: () -> Unit = {
             scope.launch { state.hide() }.invokeOnCompletion { if (controller.sheet == sheet) controller.sheet = null }
         }
-        ModalBottomSheet(
-            onDismissRequest = { if (controller.sheet == sheet) controller.sheet = null },
-            sheetState = state,
-            containerColor = if (LocalGlassOn.current) c.sheet.copy(alpha = if (blurBehindAvailable()) (if (c.isDark) 0.84f else 0.88f) else 0.96f) else c.sheet,
-            contentColor = c.text,
-            scrimColor = Color.Black.copy(alpha = if (c.isDark) 0.5f else 0.28f),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            // The handle and the glass rim are drawn inside the sheet itself: a modifier on the sheet
-            // is placed before it slides up, so its rim showed as a stray outline at the top of the screen.
-            dragHandle = null,
-        ) {
-            Column(
-                (if (LocalGlassOn.current) Modifier.glassRim(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) else Modifier)
-                    .blurBehind().navigationBarsPadding(),
-            ) {
-                Box(
-                    Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp, bottom = 6.dp)
-                        .size(width = 36.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(c.border),
-                )
-                StaggerScope(sheet) { when (sheet) {
-                    Sheet.Tabs -> {}
-                    Sheet.Shields -> ShieldsSheet(controller)
-                    Sheet.Menu -> {}
-                    Sheet.AddDownload -> AddLinkSheet(controller, close)
-                    is Sheet.Link -> LinkSheet(controller, sheet, close)
-                    is Sheet.DownloadPrompt -> DownloadPromptSheet(controller, sheet, close)
-                    is Sheet.SavePassword -> SavePasswordSheet(controller, sheet, close)
-                    Sheet.Accounts -> AccountsSheet(controller)
-                    is Sheet.AddAccount -> AddAccountSheet(controller, sheet.provider)
-                    is Sheet.Account -> AccountSheet(controller, sheet.id)
-                    is Sheet.HttpAuth -> HttpAuthSheet(controller, sheet, close)
-                } }
-            }
+        GlassSheet(state, { if (controller.sheet == sheet) controller.sheet = null }) {
+            StaggerScope(sheet) { when (sheet) {
+                Sheet.Tabs -> {}
+                Sheet.Shields -> ShieldsSheet(controller)
+                Sheet.Menu -> {}
+                Sheet.AddDownload -> AddLinkSheet(controller, close)
+                is Sheet.Link -> LinkSheet(controller, sheet, close)
+                is Sheet.DownloadPrompt -> DownloadPromptSheet(controller, sheet, close)
+                is Sheet.SavePassword -> SavePasswordSheet(controller, sheet, close)
+                Sheet.Accounts -> AccountsSheet(controller)
+                is Sheet.AddAccount -> AddAccountSheet(controller, sheet.provider)
+                is Sheet.Account -> AccountSheet(controller, sheet.id)
+                is Sheet.HttpAuth -> HttpAuthSheet(controller, sheet, close)
+            } }
         }
     }
 }
@@ -399,6 +408,8 @@ fun FieldBox(value: String, onChange: (String) -> Unit, placeholder: String, key
 private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.DownloadPrompt, close: () -> Unit) {
     val c = Cookies.colors
     var name by remember { mutableStateOf(p.fileName) }
+    // A file the page made itself (data:, blob:) comes from that page.
+    val from = UrlUtils.displayHost(p.url).ifEmpty { p.referer?.let(UrlUtils::displayHost).orEmpty() }
     SheetTitle("Download file?")
     Column(Modifier.padding(horizontal = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -406,14 +417,14 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    listOfNotNull(if (p.size > 0) formatBytes(p.size) else null, UrlUtils.displayHost(p.url).ifEmpty { null }).joinToString(" · ").ifEmpty { "Size unknown" },
+                    listOfNotNull(if (p.size > 0) formatBytes(p.size) else null, from.ifEmpty { null }).joinToString(" · ").ifEmpty { "Size unknown" },
                     style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Bolt, null, tint = c.accentStrong, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        if (p.isStream) "Saves the whole stream as one video" else if (p.singleRequest) "Saves the original file" else "Resumes when the server supports it",
+                        if (p.isStream) "Saves the whole stream as one video" else if (p.singleRequest || p.url.startsWith("data:")) "Saves the original file" else "Resumes when the server supports it",
                         style = MaterialTheme.typography.bodySmall, color = c.accentStrong,
                     )
                 }
@@ -426,7 +437,7 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
                 Spacer(Modifier.width(12.dp))
                 Text(
                     "This is an app. Fake banking, delivery and support apps come from websites and can read your messages and codes. " +
-                        "Banks only offer theirs in the Play Store. Download it only if you trust ${UrlUtils.displayHost(p.url).ifEmpty { "this site" }}.",
+                        "Banks only offer theirs in the Play Store. Download it only if you trust ${from.ifEmpty { "this site" }}.",
                     style = MaterialTheme.typography.bodySmall, color = c.text,
                 )
             }

@@ -26,7 +26,7 @@ manager handles saved files. Avoid saving sensitive files from a private session
 
 ### WhatsApp Status and downloaded files
 
-When you tap **Download from a link → Status**, Android asks you to choose a folder. Select only WhatsApp’s `.Statuses` folder. Cookies remembers the folder you grant access to and reads its photos and videos on your phone. It doesn’t sign in to WhatsApp or send those files to the developer.
+When you tap **Download from a link → WhatsApp Status**, Android asks you to choose a folder. Select only WhatsApp’s `.Statuses` folder. Cookies remembers the folder you grant access to and reads its photos and videos on your phone. It doesn’t sign in to WhatsApp or send those files to the developer.
 
 Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy can remain after the status disappears from WhatsApp. Delete unwanted copies from your phone’s file manager.
 
@@ -41,7 +41,8 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 | App updates | Cookies checks GitHub for a stable release while the app is open. It checks the latest release link when you open or return to Cookies and about every minute during browsing. It requests release details if needed. Automatic checks start on unless you previously saved a different choice. Automatic checks skip private tabs and Tor. Turn them off or check manually in **Settings → About Cookies**. After a failed check, Cookies can retry after a minute or wait longer if GitHub limits requests. The request excludes browsing cookies and history. Release details and reminder times stay on this device. Only tapping **Update** downloads the APK. In F-Droid builds these checks start off, and Cookies asks before it contacts GitHub. |
 | Profile photos | When you visit a supported account page in a regular tab, Cookies can save a thumbnail labelled with your saved email address. For a Google image on a separate host, it may request the displayed public thumbnail from Google without cookies or a referrer. Cookies does not send your email to an avatar directory. Choosing a gallery photo or **Use initials instead** stops syncing that picture. Photos stay out of backups. |
 | Home quotes | Home readings start on. Cookies fetches quotes in batches from ZenQuotes. Sanskrit passages and lessons come with the app. The rotation is saved locally. Turn them off in **Customize → Quotes**. |
-| Downloads and media | Pasting a link and tapping **Find**, loading Grabber previews or starting a download can contact the site and its media hosts. Some requests use existing site cookies. Downloads use a shared manager, including from private tabs. The media engine ships with the app. |
+| Downloads and media | Pasting a link in **Download from a link**, opening Grabber or starting a download contacts the site and its media hosts. The link is read as soon as you paste it, or shortly after you stop typing. Some requests use existing site cookies. Downloads use a shared manager, including from private tabs. The media engine ships with the app. |
+| Cut out sponsor segments | Off unless you turn it on for a download. The engine then asks sponsor.ajay.app where the segments of a YouTube video are, using a shortened hash of the video's ID. |
 | Tor | Turning this on starts Tor connections. This app does not provide the full protections of Tor Browser. |
 | Voice input and sharing | Android passes the requested information to your chosen voice or sharing app. |
 

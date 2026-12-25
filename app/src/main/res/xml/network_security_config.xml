@@ -8,4 +8,14 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <!-- Where Cookies itself gets updates, filter lists and quotes: never without encryption. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">easylist.to</domain>
+        <domain includeSubdomains="true">zenquotes.io</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>

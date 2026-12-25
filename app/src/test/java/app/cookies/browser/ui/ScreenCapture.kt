@@ -1,9 +1,8 @@
 package app.cookies.browser.ui
 
 import androidx.test.core.app.ActivityScenario
-import app.cookies.browser.MainActivity
 
-internal fun ActivityScenario<MainActivity>.saveScreen(name: String) = onActivity { a ->
+internal fun <A : android.app.Activity> ActivityScenario<A>.saveScreen(name: String) = onActivity { a ->
     val v = a.window.decorView
     val node = android.graphics.RenderNode("p").apply { setPosition(0, 0, v.width, v.height) }
     v.draw(node.beginRecording()); node.endRecording()

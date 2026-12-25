@@ -15,6 +15,7 @@ import android.webkit.WebViewClient
 import app.cookies.browser.BrowserController
 import app.cookies.browser.media.MediaCandidate
 import app.cookies.browser.media.MediaDetector
+import app.cookies.browser.security.Borders
 import app.cookies.browser.shields.ResourceType
 import java.io.ByteArrayInputStream
 import java.net.URISyntaxException
@@ -73,7 +74,7 @@ class CookiesWebViewClient(
             "intent" -> { handleIntentScheme(uri.toString(), request.hasGesture()); true }
             "file", "content" -> true // pages may never open local files
             else -> {
-                controller.openExternal(Intent(Intent.ACTION_VIEW, uri), request.hasGesture())
+                Borders.outgoing(Intent(Intent.ACTION_VIEW, uri), controller.app.packageName)?.let { controller.openExternal(it, request.hasGesture()) }
                 true
             }
         }
@@ -81,13 +82,12 @@ class CookiesWebViewClient(
 
     private fun handleIntentScheme(url: String, gesture: Boolean) {
         val intent = try { Intent.parseUri(url, Intent.URI_INTENT_SCHEME) } catch (e: URISyntaxException) { return }
-        // Pages may only reach apps through a browsable intent with no hard-coded target.
-        intent.addCategory(Intent.CATEGORY_BROWSABLE)
-        intent.component = null
-        intent.selector = null
         val fallback = intent.getStringExtra("browser_fallback_url")
             ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-        controller.openExternal(intent, gesture, fallback, tab)
+        // Pages may only reach apps through a browsable intent with no hard-coded target.
+        val allowed = Borders.outgoing(intent, controller.app.packageName)
+        if (allowed == null) fallback?.let { controller.load(tab, it) }
+        else controller.openExternal(allowed, gesture, fallback, tab)
     }
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {

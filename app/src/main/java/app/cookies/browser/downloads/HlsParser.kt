@@ -4,7 +4,25 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** Minimal HLS (.m3u8) playlist parsing for saving unencrypted, finished streams. */
 object HlsParser {
-    data class Variant(val uri: String, val bandwidth: Long, val resolution: String?)
+    data class Variant(
+        val uri: String,
+        val bandwidth: Long,
+        val resolution: String?,
+        /** What the stream averages, when it says: closer to the saved file's size than its peak. */
+        val average: Long = 0L,
+        val fps: Double = 0.0,
+        val codecs: String? = null,
+        /** The sound comes in a playlist of its own: this playlist alone is a silent picture. */
+        val separateAudio: Boolean = false,
+    ) {
+        val width: Int get() = resolution?.lowercase()?.substringBefore('x')?.trim()?.toIntOrNull() ?: 0
+        val height: Int get() = resolution?.lowercase()?.substringAfter('x', "")?.trim()?.toIntOrNull() ?: 0
+        /** Sound without a picture, offered for weak connections. */
+        val audioOnly: Boolean get() = resolution == null && codecs != null &&
+            codecs.split(',').all { c -> AUDIO_CODECS.any { c.trim().startsWith(it, true) } }
+    }
+
+    private val AUDIO_CODECS = listOf("mp4a", "ac-3", "ec-3", "opus", "flac", "mp3")
 
     data class MediaPlaylist(
         val segments: List<String>,
@@ -20,6 +38,8 @@ object HlsParser {
     fun parseMaster(text: String, baseUrl: String): List<Variant> {
         val out = ArrayList<Variant>()
         val lines = text.lines().map { it.trim() }
+        val soundLists = lines.filter { it.startsWith("#EXT-X-MEDIA:") }.map { attributes(it.substringAfter(':')) }
+            .filter { it["TYPE"] == "AUDIO" && !it["URI"].isNullOrEmpty() }.mapNotNullTo(HashSet()) { it["GROUP-ID"] }
         var i = 0
         while (i < lines.size) {
             val line = lines[i]
@@ -33,6 +53,10 @@ object HlsParser {
                             resolve(baseUrl, lines[j]),
                             attrs["BANDWIDTH"]?.toLongOrNull() ?: attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull() ?: 0L,
                             attrs["RESOLUTION"],
+                            average = attrs["AVERAGE-BANDWIDTH"]?.toLongOrNull() ?: 0L,
+                            fps = attrs["FRAME-RATE"]?.toDoubleOrNull() ?: 0.0,
+                            codecs = attrs["CODECS"],
+                            separateAudio = attrs["AUDIO"]?.let { it in soundLists } == true,
                         )
                     )
                 }
@@ -42,6 +66,12 @@ object HlsParser {
         }
         return out
     }
+
+    /** The other playlists a master playlist names: sound tracks, subtitles and picture-only previews. */
+    fun renditions(text: String, baseUrl: String): List<String> = text.lineSequence().map { it.trim() }
+        .filter { it.startsWith("#EXT-X-MEDIA:") || it.startsWith("#EXT-X-I-FRAME-STREAM-INF:") }
+        .mapNotNull { attributes(it.substringAfter(':'))["URI"]?.takeIf(String::isNotEmpty) }
+        .map { resolve(baseUrl, it) }.toList()
 
     fun parseMedia(text: String, baseUrl: String): MediaPlaylist {
         val segs = ArrayList<String>()

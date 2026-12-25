@@ -41,6 +41,12 @@ class DownloadItem(
 
     /** For page links read by yt-dlp: the quality picked ("v:720", "a:mp3"…); null for plain file links. */
     var site: String? = null
+    /** What else was chosen for it (Advanced options). */
+    var siteOptions: SiteOptions? = null
+    /** [fileName] was chosen here, not to be replaced by the title the site gives. */
+    var ownName = false
+    /** Something that was left out, told when it's done ("Subtitles weren't available"). */
+    var note: String? = null
     /** URL-encoded form fields, for a file that only comes as the answer to a POST. */
     var postBody: String? = null
     /**

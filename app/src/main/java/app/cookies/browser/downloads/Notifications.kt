@@ -94,7 +94,7 @@ object Notifications {
             .setSmallIcon(R.drawable.cookies_notification)
             .setColor(ACCENT)
             .setContentTitle(item.fileName)
-            .setContentText("Saved to Downloads/${MediaStoreSaver.FOLDER} · ${formatBytes(item.totalBytes)}")
+            .setContentText(item.note?.let { "$it · saved to Downloads/${MediaStoreSaver.FOLDER}" } ?: "Saved to Downloads/${MediaStoreSaver.FOLDER} · ${formatBytes(item.totalBytes)}")
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

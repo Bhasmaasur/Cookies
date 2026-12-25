@@ -7,7 +7,7 @@ import java.util.zip.ZipFile;
 
 /** Offline only. Never copies an owner's private files into the publication directory. */
 final class SigningFiles {
-    static final String PIN = "90d26088edaddf6205ee6da6872a5f33b9b21160ca7eb637a613efe366d65d2c";
+    static final String PIN = "cc11baf7b7f495e896a51154ac1bf9566515aaaa6a268abb4ff8a22895cabda8";
     static String digest(Path file) throws Exception {
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
         try (InputStream in = new DigestInputStream(Files.newInputStream(file), sha)) {

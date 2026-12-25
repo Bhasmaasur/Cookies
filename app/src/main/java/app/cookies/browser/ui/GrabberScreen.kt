@@ -18,6 +18,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,6 +71,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,6 +85,7 @@ import app.cookies.browser.GrabSort
 import app.cookies.browser.GrabSession
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.browser.WebViewFactory
+import app.cookies.browser.grabber.GrabChoice
 import app.cookies.browser.grabber.GrabGroup
 import app.cookies.browser.grabber.GrabGroups
 import app.cookies.browser.grabber.GrabItem
@@ -108,7 +114,7 @@ private fun GrabFilter.accepts(k: GrabKind) = when (this) {
 private fun GrabSession.results(groups: List<GrabGroup>): List<GrabGroup> {
     val query = search.trim()
     val matches = groups.filter { g ->
-        (!selectedOnly || isSelected(g)) && (!multipleOnly || g.count > 1) &&
+        (!selectedOnly || isSelected(g)) && (!multipleOnly || g.choices.size > 1) &&
             (!hideSmall || isSelected(g) || g.variants.any { v ->
                 val d = dims[v.url]
                 !Grabber.isSmall(if (d == null) v else v.copy(width = d.first, height = d.second), sizes[v.url])
@@ -116,32 +122,31 @@ private fun GrabSession.results(groups: List<GrabGroup>): List<GrabGroup> {
                 v.label.contains(query, true) || Grabber.fileName(v, pageTitle, 0).contains(query, true) ||
                     GrabGroups.describe(v, dims[v.url], GrabGroups.master(v)).contains(query, true) ||
                     UrlUtils.displayHost(v.url).contains(query, true)
-            })
+            } || g.choices.any { c -> "${c.label} ${c.detail}".contains(query, true) })
     }
     return matches
 }
 
 private fun GrabSession.ordered(list: List<GrabGroup>): List<GrabGroup> {
-    fun bytes(v: GrabItem) = sizes[v.url]?.takeIf { it > 0 } ?: v.sizeHint
     return when (sort) {
         GrabSort.PAGE -> list
-        GrabSort.SIZE -> list.sortedByDescending { bytes(pick(it)) }
+        GrabSort.SIZE -> list.sortedByDescending { choice(it).bytes }
         GrabSort.NAME -> list.sortedBy { Grabber.fileName(pick(it), pageTitle, 0).lowercase() }
-        GrabSort.QUALITY -> list.map { g ->
-            val v = pick(g)
-            val quality = when {
-                GrabGroups.master(v) -> Int.MAX_VALUE
-                v.kind == GrabKind.AUDIO -> GrabGroups.bitrateOf(v.url)
-                v.kind == GrabKind.IMAGE -> dims[v.url]?.let { maxOf(it.first, it.second) } ?: GrabGroups.resolution(v)
-                else -> GrabGroups.resolution(v)
-            }
-            Triple(g, quality, bytes(v))
-        }.sortedWith(compareByDescending<Triple<GrabGroup, Int, Long>> { it.second }.thenByDescending { it.third }).map { it.first }
+        GrabSort.QUALITY -> list.map { g -> g to choice(g) }
+            .sortedWith(compareByDescending<Pair<GrabGroup, GrabChoice>> { it.second.rank }.thenByDescending { it.second.bytes }).map { it.first }
     }
 }
 
 /** What the Grabber screen can ask the browser to do. */
-class GrabActions(val back: () -> Unit, val rescan: () -> Unit, val openInTab: (String) -> Unit, val download: () -> Unit)
+class GrabActions(
+    val back: () -> Unit,
+    val rescan: () -> Unit,
+    val openInTab: (String) -> Unit,
+    /** Everything selected. */
+    val download: () -> Unit,
+    /** Just this, in this quality. */
+    val downloadOne: (GrabChoice) -> Unit = {},
+)
 
 @Composable
 fun GrabberScreen(controller: BrowserController, session: GrabSession) {
@@ -151,6 +156,7 @@ fun GrabberScreen(controller: BrowserController, session: GrabSession) {
         GrabActions(
             back = { controller.closeScreen() }, rescan = { controller.rescanGrabber() },
             openInTab = { controller.previewFromGrabber(it) }, download = { controller.downloadGrabbed(session) },
+            downloadOne = { controller.downloadFromGrabber(session, it) },
         )
     }
     GrabberContent(session, controller.app.grabNet, ua, actions)
@@ -167,7 +173,7 @@ fun GrabberContent(session: GrabSession, net: GrabNet, ua: String, actions: Grab
     }
     var picking by remember(session) { androidx.compose.runtime.mutableStateOf<GrabGroup?>(null) }
     var toolsOpen by remember(session) { androidx.compose.runtime.mutableStateOf(false) }
-    val selectedItems = session.selectedItems(all)
+    val selectedChoices = session.selectedChoices(all)
     if (toolsOpen) GrabTools(session) { toolsOpen = false }
 
     Box(Modifier.fillMaxSize().background(c.background)) {
@@ -212,15 +218,15 @@ fun GrabberContent(session: GrabSession, net: GrabNet, ua: String, actions: Grab
         picking?.let { g ->
             // The group may have changed since (a size learned): show its latest copies.
             val live = all.firstOrNull { it.key == g.key || g.best.url in it.sources } ?: g
-            FormatPicker(session, live, net, ua, actions.openInTab, onDismiss = { picking = null })
+            QualitySheet(session, live, net, ua, actions) { picking = null }
         }
         AnimatedVisibility(
-            visible = selectedItems.isNotEmpty() && !session.scanning,
+            visible = selectedChoices.isNotEmpty() && !session.scanning,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
             exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(150)),
         ) {
-            SelectionBar(actions, session, selectedItems)
+            SelectionBar(actions, session, selectedChoices)
         }
     }
 }
@@ -362,6 +368,16 @@ private fun GrabGrid(actions: GrabActions, session: GrabSession, visible: List<G
     }
 }
 
+/** The dot with room for a finger around it: selects without opening the list of qualities. */
+@Composable
+private fun SelectButton(selected: Boolean, modifier: Modifier = Modifier, onDark: Boolean = false, change: () -> Unit) {
+    Box(
+        modifier.size(44.dp).clip(CircleShape).tap(buzz = Buzz.TICK, onClickLabel = if (selected) "Deselect" else "Select", onClick = change)
+            .semantics { contentDescription = if (selected) "Selected" else "Select" },
+        contentAlignment = Alignment.Center,
+    ) { SelectDot(selected, onDark = onDark) }
+}
+
 @Composable
 private fun SelectDot(selected: Boolean, modifier: Modifier = Modifier, onDark: Boolean = false) {
     val c = Cookies.colors
@@ -391,13 +407,15 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
         net.cachedDims(item.url)?.let { session.dims[item.url] = it }
     }
     val dims = if (item.width > 0 && item.height > 0) item.width to item.height else session.dims[item.url]
-    val label = dims?.let { "${it.first}×${it.second}" } ?: session.sizes[item.url]?.let { formatBytes(it) }
+    val label = dims?.let { "${it.first}×${it.second}" } ?: session.sizes[item.url]?.takeIf { it > 0 }?.let { formatBytes(it) }
+    val picking = session.selected.isNotEmpty()
     Box(
         modifier
             .aspectRatio(1f)
             .glassSurface(RoundedCornerShape(14.dp), c.surface)
-            .tap(buzz = Buzz.TICK, onLongClick = { actions.openInTab(item.url) }) {
-                session.select(group, !selected)
+            // A tap asks which size to download. While you're selecting several, it selects.
+            .tap(buzz = if (picking) Buzz.TICK else Buzz.TAP, onLongClick = { actions.openInTab(item.url) }) {
+                if (picking) session.select(group, !selected) else onFormats(group)
             },
     ) {
         val b = bmp
@@ -410,7 +428,7 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
             }
         }
         if (selected) Box(Modifier.fillMaxSize().border(3.dp, c.accent, RoundedCornerShape(14.dp)))
-        SelectDot(selected, Modifier.align(Alignment.TopEnd).padding(7.dp), onDark = true)
+        SelectButton(selected, Modifier.align(Alignment.TopEnd), onDark = true) { session.select(group, !selected) }
         if (label != null) {
             Text(
                 label, color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall,
@@ -418,7 +436,7 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
                     .background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 2.dp),
             )
         }
-        if (group.count > 1) {
+        if (group.choices.size > 1) {
             // The same picture in other sizes and formats: one tile, and this opens the list of them.
             Row(
                 Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
@@ -426,7 +444,7 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
                     .padding(start = 6.dp, end = 3.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${group.count}", color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
+                Text("${group.choices.size}", color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
                 Icon(Icons.Rounded.UnfoldMore, null, tint = Color.White, modifier = Modifier.size(12.dp))
             }
         }
@@ -437,57 +455,38 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
 @Composable
 private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup, net: GrabNet, ua: String, modifier: Modifier, onFormats: (GrabGroup) -> Unit) {
     val c = Cookies.colors
-    val item = session.pick(group)
+    val choice = session.choice(group)
+    val item = choice.item
     val selected = session.isSelected(group)
-    LaunchedEffect(item.url) {
-        if (session.sizes[item.url] != null) return@LaunchedEffect
-        if (item.byLabel) {
-            // A button such as "EPUB, 545 KB" on a "/dl/…" address: sites often count every visit to
-            // those as a download (or the address works once), so the size comes from the button.
-            if (item.sizeHint > 0) session.estimated[item.url] = true
-            session.sizes[item.url] = item.sizeHint
-            return@LaunchedEffect
-        }
-        if (item.kind == GrabKind.STREAM && item.dash) {
-            session.sizes[item.url] = -1L // the download engine reads DASH playlists; no estimate here
-        } else if (item.kind == GrabKind.STREAM) {
-            val est = net.streamSize(item.url, session.pageUrl, ua)
-            if (est != null) session.estimated[item.url] = true
-            session.sizes[item.url] = est ?: -1L
-        } else {
-            session.sizes[item.url] = net.size(item.url, session.pageUrl, ua) ?: -1L
-        }
-    }
+    Weigh(session, item, net, ua)
     val icon = when (item.kind) {
         GrabKind.VIDEO -> Icons.Rounded.Videocam
-        GrabKind.STREAM -> Icons.Rounded.LiveTv
+        GrabKind.STREAM -> if (session.streams[item.url]?.live == true) Icons.Rounded.LiveTv else Icons.Rounded.Videocam
         GrabKind.AUDIO -> Icons.Rounded.Audiotrack
         else -> Icons.AutoMirrored.Rounded.InsertDriveFile
     }
     val kindLabel = when (item.kind) {
-        GrabKind.VIDEO -> "Video"; GrabKind.STREAM -> if (item.dash) "Stream (DASH)" else "Stream (HLS)"; GrabKind.AUDIO -> "Audio"; else -> "File"
+        GrabKind.VIDEO, GrabKind.STREAM -> if (session.streams[item.url]?.live == true) "Live" else "Video"
+        GrabKind.AUDIO -> "Audio"
+        else -> "File"
     }
-    val quality = when {
-        group.count > 1 -> null
-        item.kind == GrabKind.AUDIO -> GrabGroups.bitrateOf(item.url).takeIf { it > 0 }?.let { "$it kbps" }
-        else -> GrabGroups.resolution(item).takeIf { it > 0 }?.let { "${it}p" }
-    }
-    val known = session.sizes[item.url]
     val size = when {
-        known == null -> if (item.isMedia) "checking size\u2026" else null
-        known > 0 -> (if (session.estimated[item.url] == true) "about " else "") + formatBytes(known)
-        item.isMedia -> "size unknown"
+        choice.bytes > 0 -> (if (choice.estimated) "about " else "") + formatBytes(choice.bytes)
+        item.kind == GrabKind.STREAM -> null
+        session.sizes[item.url] == null && item.isMedia -> "checking size\u2026"
         else -> null
     }
+    val picking = session.selected.isNotEmpty()
     Row(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(if (selected) c.accentSoft else c.raised)
-            .tap(buzz = Buzz.TICK, scaleTo = ROW_PRESS, onLongClick = { actions.openInTab(item.url) }) {
-                session.select(group, !selected)
+            // A tap asks which quality to download. While you're selecting several, it selects.
+            .tap(buzz = if (picking) Buzz.TICK else Buzz.TAP, scaleTo = ROW_PRESS, onLongClick = { actions.openInTab(item.url) }) {
+                if (picking) session.select(group, !selected) else onFormats(group)
             }
-            .padding(start = 10.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (item.isMedia) MediaThumb(session, item, net, ua, icon)
@@ -498,11 +497,11 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
         Column(Modifier.weight(1f)) {
             Text(breakable(Grabber.fileName(item, session.pageTitle, 0)), style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(size, quality, kindLabel, item.extension.uppercase().takeIf { it.isNotEmpty() && item.kind != GrabKind.STREAM }, UrlUtils.displayHost(item.url))
+                listOfNotNull(size, kindLabel, choice.label.takeIf { group.choices.size == 1 && it != "Original" && it != "File" }, UrlUtils.displayHost(item.url))
                     .joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (group.count > 1) {
+            if (group.choices.size > 1) {
                 // Other formats and qualities of the same thing, in one list instead of one row each.
                 Row(
                     Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(c.accentSoft)
@@ -511,16 +510,30 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        (if (item == group.best) "Best · " else "") + GrabGroups.describe(item, session.dims[item.url], GrabGroups.master(item)) + " · " + GrabGroups.countLabel(group),
+                        (if (choice == group.choices.first() && choice.label != "Best available") "Best · " else "") + choice.label + " · " + GrabGroups.countLabel(group),
                         style = MaterialTheme.typography.labelMedium, color = c.accentStrong, maxLines = 1,
                     )
                     Icon(Icons.Rounded.UnfoldMore, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
                 }
             }
         }
-        Spacer(Modifier.width(10.dp))
-        SelectDot(selected)
+        SelectButton(selected) { session.select(group, !selected) }
     }
+}
+
+/** Learns how big a file is, the first time it's shown. A stream's size comes with its playlist. */
+@Composable
+private fun Weigh(session: GrabSession, item: GrabItem, net: GrabNet, ua: String) = LaunchedEffect(item.url) {
+    if (session.sizes[item.url] != null || item.kind == GrabKind.STREAM) return@LaunchedEffect
+    if (item.byLabel) {
+        // A button such as "EPUB, 545 KB" on a "/dl/…" address: sites often count every visit to
+        // those as a download (or the address works once), so the size comes from the button.
+        if (item.sizeHint > 0) session.estimated[item.url] = true
+        session.sizes[item.url] = item.sizeHint
+        return@LaunchedEffect
+    }
+    session.sizes[item.url] = net.size(item.url, session.refererOf(item.url), ua) ?: -1L
+    if (item.kind == GrabKind.IMAGE && session.dims[item.url] == null) net.cachedDims(item.url)?.let { session.dims[item.url] = it }
 }
 
 /** A small preview of a video, stream or audio file: a frame, cover art or the page's poster. */
@@ -529,7 +542,7 @@ private fun MediaThumb(session: GrabSession, item: GrabItem, net: GrabNet, ua: S
     val c = Cookies.colors
     val bmp by produceState<Bitmap?>(net.cachedMediaThumb(item.url), item.url, session.preview) {
         value = net.cachedMediaThumb(item.url)
-        if (value == null) value = net.mediaThumbnail(item, item.poster.ifEmpty { session.preview }, session.pageUrl, ua, 160)
+        if (value == null) value = net.mediaThumbnail(item, item.poster.ifEmpty { session.preview }, session.refererOf(item.url), ua, 160)
     }
     val audio = item.kind == GrabKind.AUDIO
     Box(
@@ -552,74 +565,114 @@ private fun MediaThumb(session: GrabSession, item: GrabItem, net: GrabNet, ua: S
 }
 
 /**
- * Every copy of one thing (sizes, formats, qualities), best first, with what tells them apart and
- * their size: pick the one to download.
+ * "Choose a quality": the one thing that was tapped, and each quality, size or format it comes in, once. The best
+ * is chosen already, so Download is all it takes.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun FormatPicker(session: GrabSession, group: GrabGroup, net: GrabNet, ua: String, preview: (String) -> Unit, onDismiss: () -> Unit) {
+private fun QualitySheet(session: GrabSession, group: GrabGroup, net: GrabNet, ua: String, actions: GrabActions, dismiss: () -> Unit) =
+    GlassSheet(androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), dismiss) {
+        QualityChoices(session, group, net, ua, actions, dismiss)
+    }
+
+@Composable
+internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, net: GrabNet, ua: String, actions: GrabActions, dismiss: () -> Unit) {
     val c = Cookies.colors
-    val current = session.pick(group)
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = {
-            Text(
-                when (group.kind) { GrabKind.IMAGE -> "Choose a size"; GrabKind.STREAM, GrabKind.VIDEO -> "Choose a quality"; else -> "Choose a format" },
-                style = MaterialTheme.typography.headlineSmall,
-            )
-        },
-        text = {
-            Column(Modifier.heightIn(max = 420.dp).elastic().verticalScroll(rememberScrollState())) {
-                group.variants.forEachIndexed { i, v ->
-                    LaunchedEffect(v.url) {
-                        if (session.sizes[v.url] != null || v.byLabel) return@LaunchedEffect
-                        session.sizes[v.url] = when {
-                            v.kind == GrabKind.STREAM && v.dash -> -1L
-                            v.kind == GrabKind.STREAM -> net.streamSize(v.url, session.pageUrl, ua)?.also { session.estimated[v.url] = true } ?: -1L
-                            else -> net.size(v.url, session.pageUrl, ua) ?: -1L
-                        }
-                        if (v.kind == GrabKind.IMAGE && session.dims[v.url] == null) net.cachedDims(v.url)?.let { session.dims[v.url] = it }
+    val current = session.choice(group)
+    // Every file is weighed for the list (a stream's qualities come with their sizes).
+    group.choices.map { it.item }.distinctBy { it.url }.forEach { v -> androidx.compose.runtime.key(v.url) { Weigh(session, v, net, ua) } }
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        QualityPicture(session, current.item, net, ua)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(breakable(Grabber.fileName(current.item, session.pageTitle, 0)), style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val length = session.streams[current.item.url]?.seconds?.toLong()?.takeIf { it > 0 }?.let(::clock)
+            Text(listOfNotNull(length, UrlUtils.displayHost(current.item.url)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Text(
+        when (group.kind) { GrabKind.IMAGE -> "Choose a size"; GrabKind.STREAM, GrabKind.VIDEO, GrabKind.AUDIO -> "Choose a quality"; else -> "Choose a format" },
+        style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 6.dp),
+    )
+    Column(
+        Modifier.weight(1f, fill = false).elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        group.choices.forEachIndexed { i, choice ->
+            val on = choice.id == current.id
+            val shape = RoundedCornerShape(14.dp)
+            Row(
+                Modifier.fillMaxWidth().clip(shape).background(if (on) c.accentSoft else c.raised).border(1.dp, if (on) c.accent else c.border, shape)
+                    .tap(buzz = Buzz.TICK, scaleTo = ROW_PRESS) {
+                        val marked = session.isSelected(group)
+                        session.setChoice(group, choice.id)
+                        if (marked) session.select(group, true)
                     }
-                    val on = v.url == current.url
-                    val bytes = session.sizes[v.url]?.takeIf { it > 0 }?.let { (if (session.estimated[v.url] == true) "about " else "") + formatBytes(it) }
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (on) c.accentSoft else Color.Transparent)
-                            .tap(buzz = Buzz.TICK, scaleTo = ROW_PRESS) {
-                                session.choose(group, v)
-                                onDismiss()
-                            }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                GrabGroups.describe(v, session.dims[v.url], isMaster = GrabGroups.master(v)) + if (i == 0) "  · Best" else "",
-                                style = MaterialTheme.typography.titleSmall, color = c.text,
-                            )
-                            Text(
-                                listOfNotNull(bytes, UrlUtils.displayHost(v.url)).joinToString(" · "),
-                                style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        if (on) Icon(Icons.Rounded.Check, null, tint = c.accentStrong, modifier = Modifier.size(20.dp))
-                        if (v.kind != GrabKind.FILE) RoundIconButton(Icons.Rounded.Search, "Preview this version", {
-                            onDismiss()
-                            preview(v.url)
-                        }, tint = c.textSecondary)
+                    .semantics { this.selected = on; role = androidx.compose.ui.semantics.Role.RadioButton }
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(20.dp).border(2.dp, if (on) c.accent else c.textTertiary, CircleShape), contentAlignment = Alignment.Center) {
+                    if (on) Box(Modifier.size(10.dp).clip(CircleShape).background(c.accent))
+                }
+                Spacer(Modifier.width(12.dp))
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    Text(choice.label, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 1)
+                    if (i == 0 && group.choices.size > 1 && choice.label != "Best available") {
+                        Spacer(Modifier.width(8.dp))
+                        Text("Best", style = MaterialTheme.typography.labelSmall, color = c.onAccent,
+                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(c.accent).padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                    if (choice.detail.isNotEmpty()) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(choice.detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                Spacer(Modifier.width(8.dp))
+                if (choice.bytes > 0) Text((if (choice.estimated) "about " else "") + formatBytes(choice.bytes), style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1)
             }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = tapped(action = onDismiss)) { Text("Done", color = c.accentStrong) } },
-    )
+        }
+    }
+    val info = session.streams[current.item.url]
+    val warning = when {
+        info?.live == true -> "This is live. It can be saved once it has ended."
+        info?.protectedStream == true -> "This video is copy-protected, so it can't be saved."
+        "no sound" in current.detail -> "The page sends the sound separately. Play the video for a moment and scan again for a version with sound."
+        else -> null
+    }
+    if (warning != null) Text(warning, style = MaterialTheme.typography.bodySmall, color = c.danger, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 10.dp))
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        WideButton("Download " + (if (group.choices.size > 1) current.label.let { if (it == "Best available") "the best" else it } else "").trim(), info?.live != true && info?.protectedStream != true) {
+            dismiss()
+            actions.downloadOne(current)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (current.item.kind != GrabKind.FILE) QuietPill("Preview", { dismiss(); actions.openInTab(current.item.url) }, icon = Icons.Rounded.Search)
+            val marked = session.isSelected(group)
+            QuietPill(if (marked) "Remove from selection" else "Select more", { session.select(group, !marked); dismiss() }, icon = Icons.Rounded.Check)
+        }
+    }
+}
+
+/** The thing itself, small, at the top of the list of its qualities. */
+@Composable
+private fun QualityPicture(session: GrabSession, item: GrabItem, net: GrabNet, ua: String) {
+    val c = Cookies.colors
+    if (item.isMedia) { MediaThumb(session, item, net, ua, if (item.kind == GrabKind.AUDIO) Icons.Rounded.Audiotrack else Icons.Rounded.Videocam); return }
+    val bmp by produceState<Bitmap?>(net.cachedThumb(item.url), item.url) {
+        if (value == null && item.kind == GrabKind.IMAGE) value = net.thumbnail(item.url, session.pageUrl, ua, 260)
+    }
+    Box(Modifier.size(56.dp).clip(RoundedCornerShape(13.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
+        bmp?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            ?: Icon(if (item.kind == GrabKind.IMAGE) Icons.Rounded.Image else Icons.AutoMirrored.Rounded.InsertDriveFile, null, tint = c.accentStrong, modifier = Modifier.size(24.dp))
+    }
 }
 
 @Composable
-private fun SelectionBar(actions: GrabActions, session: GrabSession, selectedItems: List<GrabItem>) {
+private fun SelectionBar(actions: GrabActions, session: GrabSession, chosen: List<GrabChoice>) {
     val c = Cookies.colors
-    val count = selectedItems.size
-    val amounts = selectedItems.map { (session.sizes[it.url] ?: it.sizeHint).coerceAtLeast(0L) }
+    val count = chosen.size
+    val amounts = chosen.map { it.bytes.coerceAtLeast(0L) }
     val bytes = amounts.sum()
     val prefix = if (amounts.any { it == 0L }) "Partial " else "About "
     Row(

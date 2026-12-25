@@ -180,6 +180,8 @@ class BrowserTab(
     }
 
     fun addMedia(candidate: MediaCandidate) {
+        // Pieces of a stream aren't media of their own, and a minute of video would fill the list with them.
+        if (app.cookies.browser.grabber.GrabStreams.isPieceAddress(candidate.url)) return
         if (media.size >= 60 || media.any { it.url == candidate.url }) return
         media.add(candidate)
     }

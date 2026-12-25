@@ -151,6 +151,26 @@ class DownloadEngineTest {
         assertTrue(!j.workDir.exists())
     }
 
+    @Test fun neverSavesAPictureWithoutItsSound() = runBlocking {
+        files["/x/master.m3u8"] = """
+            #EXTM3U
+            #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="Audio",URI="sound.m3u8"
+            #EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1920x1080,AUDIO="a"
+            picture.m3u8
+        """.trimIndent().toByteArray()
+        try { engine.run(job("/x/master.m3u8", stream = true)); fail("the media engine joins these") }
+        catch (e: app.cookies.browser.downloads.SeparateSoundException) {}
+        // A sound group that's inside the same pieces is an ordinary stream.
+        assertTrue(!HlsParser.parseMaster("#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"Main\"\n#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n", "https://a.example/m.m3u8").single().separateAudio)
+    }
+
+    @Test fun aPlaylistThatNeverEndsIsRefused() = runBlocking {
+        files["/endless.m3u8"] = ("#EXTM3U\n" + "#EXTINF:4,\nseg.ts\n".repeat(1_100_000)).toByteArray()
+        try { engine.run(job("/endless.m3u8", stream = true)); fail("should refuse") } catch (e: UnsupportedStreamException) {
+            assertTrue(e.message!!.contains("too long"))
+        }
+    }
+
     @Test fun refusesEncryptedStreams() = runBlocking {
         files["/enc.m3u8"] = "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"k.key\"\n#EXTINF:4,\na.ts\n#EXT-X-ENDLIST\n".toByteArray()
         try { engine.run(job("/enc.m3u8", stream = true)); fail("should refuse") } catch (e: UnsupportedStreamException) {}

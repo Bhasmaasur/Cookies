@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -60,7 +57,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
@@ -79,18 +75,15 @@ import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.media.MediaDetector
 import app.cookies.browser.media.MediaKind
 import app.cookies.browser.ui.theme.Cookies
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-private sealed interface LinkState {
-    data object Idle : LinkState
-    data object Looking : LinkState
-    data class Results(val url: String, val page: LinkKind.Page?) : LinkState
-    data class OneFile(val file: PageFile) : LinkState
-    data class Magnet(val link: String) : LinkState
-    data object Statuses : LinkState
+/** What the sheet shows below the address. */
+private sealed interface LinkView {
+    /** Video or audio, the quality and the button. */
+    data object Compose : LinkView
+    data object Files : LinkView
+    data object Statuses : LinkView
 }
 
 fun isPlainFileLink(url: String) = LinkFormats.direct(url)
@@ -119,156 +112,196 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
     val context = LocalContext.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
+    val site = controller.app.site
+    val form = remember { LinkForm(controller.settings) }
     var url by remember { mutableStateOf("") }
-    var state by remember { mutableStateOf<LinkState>(LinkState.Idle) }
-    var job by remember { mutableStateOf<Job?>(null) }
-    val trimmed = url.trim()
-    val magnet = trimmed.startsWith("magnet:?", ignoreCase = true)
-    val parsed = trimmed.toHttpUrlOrNull()
-    val valid = magnet || (parsed != null && parsed.username.isEmpty() && parsed.password.isEmpty())
-    val plainFile = valid && !magnet && isPlainFileLink(trimmed)
+    var pasted by remember { mutableStateOf("") }
+    var view by remember { mutableStateOf<LinkView>(LinkView.Compose) }
+    /** The media engine: null while it unpacks, then its version, or why it can't start. */
+    var engine by remember { mutableStateOf<Result<String>?>(null) }
+    var page by remember { mutableStateOf<LinkKind.Page?>(null) }
+    var file by remember { mutableStateOf<PageFile?>(null) }
+    var info by remember { mutableStateOf<SiteInfo?>(null) }
+    var trouble by remember { mutableStateOf<String?>(null) }
+    var reading by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    var complaint by remember { mutableStateOf<String?>(null) }
 
-    fun reset(text: String) {
-        job?.cancel()
+    val link = url.trim()
+    val magnet = link.startsWith("magnet:?", ignoreCase = true)
+    val parsed = link.toHttpUrlOrNull()
+    val valid = magnet || (parsed != null && parsed.username.isEmpty() && parsed.password.isEmpty() && '.' in parsed.host)
+    val loop = SiteEngine.xAnimation(link)
+    val direct = valid && !magnet && !loop && isPlainFileLink(link)
+    val inList = LinkTarget.videoInList(link)
+    /** The one video, or the whole list it's in. */
+    val target = LinkTarget.of(link, form.playlist && inList)
+
+    fun change(text: String) {
         url = text
-        state = LinkState.Idle
+        view = LinkView.Compose
+        complaint = null
     }
 
-    fun saveDirect() {
-        val address = parsed ?: return
-        val name = LinkFormats.name(address)
-        controller.requestDownload(linkPrompt(PageFile(address.toString(), name, LinkFormats.kind(name))))
+    LaunchedEffect(Unit) {
+        engine = try { site.ensureReady(); Result.success(site.version()) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { Result.failure(e) }
     }
 
-    fun look() {
+    // The link is read as soon as it's there: the page itself for its files, and the media engine for its video.
+    LaunchedEffect(target, valid) {
+        page = null; file = null; info = null; trouble = null; reading = false
+        if (!valid || magnet || loop || direct) return@LaunchedEffect
+        // Typed by hand: not until you've stopped.
+        kotlinx.coroutines.delay(if (link == pasted) 100L else 1_200L)
+        reading = true
+        try {
+            kotlinx.coroutines.coroutineScope {
+                val media = launch {
+                    try { info = site.probe(target) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: Exception) { trouble = (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again." }
+                }
+                val kind = try { controller.linkInspector.inspect(target, DownloadRepository.DEFAULT_UA) }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { null }
+                when (kind) {
+                    is LinkKind.File -> { file = kind.file; media.cancel() }
+                    is LinkKind.Page -> page = kind
+                    null -> {}
+                }
+                media.join()
+            }
+        } finally { reading = false }
+    }
+
+    fun add() {
         focus.clearFocus()
-        job?.cancel()
-        if (magnet) { state = LinkState.Magnet(trimmed); return }
-        if (SiteEngine.xAnimation(trimmed)) {
-            state = LinkState.OneFile(PageFile(trimmed, LinkFormats.name(parsed ?: return), FileKind.VIDEO, mime = "video/mp4"))
+        form.problem(controller.settings.useTor)?.let { complaint = it; return }
+        complaint = null
+        val list = form.playlist || LinkTarget.looksLikeList(target)
+        val known = info
+        form.remember(controller.settings)
+        if (known != null || !list) {
+            controller.queueLink(target, known, form.spec, form.options, form.range.takeIf { form.playlist })
             return
         }
-        if (plainFile) { saveDirect(); return }
-        state = LinkState.Looking
-        job = scope.launch {
-            val kind = try { controller.linkInspector.inspect(trimmed, DownloadRepository.DEFAULT_UA) }
-                catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (_: Exception) { null }
-            ensureActive()
-            state = if (kind is LinkKind.File) LinkState.OneFile(kind.file) else {
-                val page = kind as? LinkKind.Page
-                val live = controller.gifLinksForPage(page?.url ?: trimmed)
-                val merged = LinkInspector.withLiveGifs(page ?: LinkKind.Page(trimmed, null, emptyList()), live)
-                LinkState.Results(trimmed, merged.takeIf { page != null || it.files.isNotEmpty() })
-            }
-        }
-    }
-
-    SheetTitle("Download from a link", "Photos, GIFs, PDFs, videos, music or other files")
-    Column(Modifier.padding(horizontal = 20.dp)) {
-        FieldBox(url, ::reset, "Paste a web or magnet link", KeyboardType.Uri, minHeight = 56.dp)
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            QuietPill("Paste", {
-                val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
-                val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
-                val exact = text.takeIf { !it.any(Char::isWhitespace) && it.toHttpUrlOrNull() != null }
-                reset(exact ?: Regex("""magnet:\?\S+""", RegexOption.IGNORE_CASE).find(text)?.value ?: UrlUtils.firstUrlIn(text) ?: text)
-            })
-            Spacer(Modifier.width(6.dp))
-            QuietPill("Status", {
-                job?.cancel()
-                focus.clearFocus()
-                state = LinkState.Statuses
-                if (controller.hasStatusFolder()) controller.loadStatuses() else controller.pickStatusFolder()
-            })
-            Spacer(Modifier.weight(1f))
-            if (state == LinkState.Idle || state == LinkState.Looking) {
-                AccentPill(if (plainFile) "Download" else "Find", ::look, enabled = valid && state != LinkState.Looking)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-
-    when (val s = state) {
-        LinkState.Idle -> Spacer(Modifier.height(2.dp))
-        LinkState.Looking -> LinkProgress("Checking the link…")
-        is LinkState.OneFile -> FileList(controller, null, listOf(s.file))
-        is LinkState.Results -> key(s) { LinkResults(controller, s, ::saveDirect) }
-        is LinkState.Magnet -> Column(Modifier.padding(horizontal = 20.dp)) {
-            Text("Open this magnet link in a torrent app to download it.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-            Spacer(Modifier.height(12.dp))
-            AccentPill("Open in torrent app", { controller.openMagnet(s.link); close() }, icon = Icons.Rounded.Download)
-            Spacer(Modifier.height(14.dp))
-        }
-        LinkState.Statuses -> StatusPicker(controller)
-    }
-}
-
-@Composable
-private fun LinkProgress(message: String) {
-    Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(18.dp), color = Cookies.colors.accentStrong, strokeWidth = 2.dp)
-        Spacer(Modifier.width(12.dp))
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = Cookies.colors.textSecondary)
-    }
-}
-
-/** Never put file results below a long, independently scrolling list of video qualities. */
-@Composable
-private fun LinkResults(controller: BrowserController, result: LinkState.Results, saveDirect: () -> Unit) {
-    val page = result.page
-    val files = page?.files.orEmpty()
-    val xPost = SiteEngine.xPost(result.url)
-    var video by remember { mutableStateOf(files.isEmpty() || (xPost && files.none {
-        LinkFilter.of(it) == LinkFilter.GIFS || SiteEngine.xAnimation(it.url)
-    })) }
-    var requested by remember { mutableStateOf(video) }
-    var info by remember { mutableStateOf<SiteInfo?>(null) }
-    var problem by remember { mutableStateOf<String?>(null) }
-    // A page with photos or documents is useful immediately. Start the separate media
-    // reader only if the user opens Video & audio, or there were no regular files.
-    LaunchedEffect(requested) {
-        if (requested) {
+        // Many videos: which ones has to be known before they can be queued.
+        adding = true
+        scope.launch {
             try {
-                info = controller.app.site.probe(result.url)
+                controller.queueLink(target, site.probe(target), form.spec, form.options, form.range.takeIf { form.playlist })
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = when {
-                    page?.isSignIn == true -> "This site asks you to sign in."
-                    files.isNotEmpty() -> "No video or audio options found. Check Files."
-                    page != null -> "No files found. For pages that load as you scroll, open the page and try Grabber."
-                    else -> (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again."
+                complaint = (e as? SiteException)?.message ?: "Couldn’t read this playlist. Try again."
+            } finally { adding = false }
+        }
+    }
+
+    fun showFiles() {
+        focus.clearFocus()
+        val address = page?.url ?: target
+        scope.launch {
+            // What's open in the browser at this address can show more than the page's own text.
+            val live = controller.gifLinksForPage(address)
+            page = LinkInspector.withLiveGifs(page ?: LinkKind.Page(address, null, emptyList()), live)
+            view = LinkView.Files
+        }
+    }
+
+    SheetTitle("Download from a link", "Videos, music, photos, GIFs, PDFs or other files")
+    Column(
+        Modifier.elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LinkAddress(url, ::change) {
+            val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+            val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+            val exact = text.takeIf { !it.any(Char::isWhitespace) && it.toHttpUrlOrNull() != null }
+            pasted = exact ?: Regex("""magnet:\?\S+""", RegexOption.IGNORE_CASE).find(text)?.value ?: UrlUtils.firstUrlIn(text) ?: text
+            change(pasted)
+        }
+        val files = page?.files.orEmpty()
+        when {
+            view == LinkView.Statuses -> Plain {
+                Row { QuietPill("Back to the link", { view = LinkView.Compose }) }
+                Spacer(Modifier.height(12.dp))
+                StatusPicker(controller)
+            }
+            magnet -> {
+                Text("Open this magnet link in a torrent app to download it.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))
+                Row { AccentPill("Open in torrent app", { controller.openMagnet(link); close() }, icon = Icons.Rounded.Download) }
+            }
+            loop && parsed != null -> Plain { FileList(controller, null, listOf(PageFile(link, LinkFormats.name(parsed), FileKind.VIDEO, mime = "video/mp4"))) }
+            direct && parsed != null -> {
+                val name = LinkFormats.name(parsed)
+                val f = PageFile(parsed.toString(), name, LinkFormats.kind(name))
+                Plain { FileList(controller, null, listOf(f)) }
+                WideButton("Download file", true) { controller.requestDownload(linkPrompt(f)) }
+            }
+            file != null -> Plain { FileList(controller, null, listOf(file!!)) }
+            view == LinkView.Files -> Plain {
+                Row { QuietPill("Back to video & audio", { view = LinkView.Compose }) }
+                Spacer(Modifier.height(10.dp))
+                if (files.isEmpty()) Text(
+                    "No files found. For pages that load as you scroll, open the page and try Grabber.",
+                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp),
+                ) else FileList(controller, page?.url, files)
+            }
+            else -> {
+                val failure = trouble?.takeIf { info == null && !reading }
+                val status = when {
+                    complaint != null -> complaint!!
+                    adding -> "Reading the playlist…"
+                    reading && info == null -> "Reading the link…"
+                    failure != null -> when {
+                        page?.isSignIn == true -> "This site asks you to sign in. Sign in on the page in Cookies, then try again."
+                        files.isNotEmpty() -> "No video or audio here, but there ${if (files.size == 1) "is 1 file" else "are ${files.size} files"}."
+                        else -> failure
+                    }
+                    engine == null -> "Getting the download engine ready…"
+                    engine!!.isFailure -> engine!!.exceptionOrNull()?.message ?: "The download engine couldn't start"
+                    else -> "yt-dlp ${engine!!.getOrNull()} ready"
+                }
+                LinkComposer(
+                    form,
+                    LinkFacts(
+                        info, busy = adding || (reading && info == null && complaint == null), status = status,
+                        failed = complaint != null || failure != null || engine?.isFailure == true,
+                        canAdd = valid && !adding && engine?.isFailure != true && (failure == null || page?.isSignIn == true), inList = inList,
+                    ),
+                    picture = { controller.app.grabNet.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) },
+                    loops = { found -> Loops(controller, found) }, add = ::add,
+                )
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The page couldn't even be opened as one: it may be a file all the same.
+                    if (failure != null && page == null && parsed != null) QuietPill("Download as a file", {
+                        val name = LinkFormats.name(parsed)
+                        controller.requestDownload(linkPrompt(PageFile(parsed.toString(), name, LinkFormats.kind(name))))
+                    }, icon = Icons.Rounded.Download)
+                    else if (valid) QuietPill(if (files.isEmpty()) "Find files" else "See ${files.size} ${if (files.size == 1) "file" else "files"}", ::showFiles, icon = Icons.Rounded.Description)
+                    QuietPill("WhatsApp Status", {
+                        focus.clearFocus()
+                        view = LinkView.Statuses
+                        if (controller.hasStatusFolder()) controller.loadStatuses() else controller.pickStatusFolder()
+                    }, icon = Icons.Rounded.PhotoLibrary)
                 }
             }
         }
     }
-    if (files.isNotEmpty() && page != null) {
-        Segmented(listOf("Files (${files.size})", if (xPost) "GIF & video" else "Video & audio"), if (video) 1 else 0) {
-            video = it == 1
-            if (video) requested = true
-        }
-        Spacer(Modifier.height(10.dp))
-        if (!video) {
-            FileList(controller, page.url, files)
-            return
-        }
-    }
-    val found = info
-    val error = problem
-    when {
-        found != null -> FoundCard(controller, found)
-        error == null -> LinkProgress("Checking video and audio…")
-        else -> Column(Modifier.padding(horizontal = 20.dp)) {
-            Text(error, style = MaterialTheme.typography.bodyMedium, color = Cookies.colors.textSecondary)
-            if (page == null) {
-                Spacer(Modifier.height(10.dp))
-                QuietPill("Download as a file", saveDirect, icon = Icons.Rounded.Download)
-            }
-            Spacer(Modifier.height(14.dp))
-        }
-    }
+}
+
+@Composable
+private fun Plain(content: @Composable () -> Unit) = Column(Modifier.fillMaxWidth()) { content() }
+
+/** X's animations, and clips short enough to be one. */
+@Composable
+private fun Loops(controller: BrowserController, info: SiteInfo) {
+    if (info.animationUrls.isNotEmpty()) GifChoices(controller, info.animationUrls, info.title)
+    else if (!info.isPlaylist && info.video.isNotEmpty() && (info.durationSec in 1L..30L || (info.durationSec == 0L && SiteEngine.xPost(info.url))))
+        GifChoices(controller, listOf(info.url), info.title)
 }
 
 private fun iconFor(kind: FileKind) = when (kind) {
@@ -292,12 +325,13 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
                           savePhotos: (List<PageFile>) -> Unit,
                           preview: suspend (PageFile) -> Bitmap?) {
     val c = Cookies.colors
+    val side = 6.dp // the sheet has margins of its own
     var filter by remember(files) { mutableStateOf<LinkFilter?>(null) }
     val groups = remember(files) { files.groupBy { LinkFilter.of(it) } }
     val rows = filter?.let { groups[it] } ?: files
     val photos = rows.filter { it.kind == FileKind.IMAGE }
     if (groups.size > 1) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = side),
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (entry in listOf<LinkFilter?>(null) + LinkFilter.entries.filter { it in groups }) {
                 val active = entry == filter
@@ -312,13 +346,13 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
     key(filter) {
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
             if (photos.size > 1) item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = side, vertical = 4.dp)) {
                     QuietPill("Download ${photos.size} images", { savePhotos(photos) }, icon = Icons.Rounded.Download)
                 }
             }
             items(rows, key = { it.url }) { f ->
                 Row(
-                    Modifier.fillMaxWidth().tap(scaleTo = ROW_PRESS) { save(f) }.padding(horizontal = 20.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().tap(scaleTo = ROW_PRESS) { save(f) }.padding(horizontal = side, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(c.raised), contentAlignment = Alignment.Center) {
@@ -373,7 +407,7 @@ private fun StatusPicker(controller: BrowserController) {
     val context = LocalContext.current
     val picked = remember { androidx.compose.runtime.mutableStateListOf<android.net.Uri>() }
     val files = controller.statuses
-    Column(Modifier.padding(horizontal = 16.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         when {
             !controller.hasStatusFolder() -> {
                 Text(
@@ -430,7 +464,7 @@ private fun StatusPicker(controller: BrowserController) {
 
 @Composable
 private fun GifChoices(controller: BrowserController, urls: List<String>, title: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)) {
         urls.forEachIndexed { i, url ->
             AccentPill(if (urls.size == 1) "Save as GIF" else "Save GIF ${i + 1}",
                 { controller.saveAsGif(url, title) }, icon = Icons.Rounded.Download)
@@ -439,106 +473,6 @@ private fun GifChoices(controller: BrowserController, urls: List<String>, title:
             color = Cookies.colors.textSecondary, modifier = Modifier.padding(vertical = 8.dp))
     }
 }
-
-@Composable
-private fun FoundCard(controller: BrowserController, info: SiteInfo) {
-    val c = Cookies.colors
-    val hasVideo = info.video.isNotEmpty()
-    val hasAudio = info.audio.isNotEmpty()
-    var tab by remember { mutableIntStateOf(if (hasVideo) 0 else 1) }
-    var pick by remember { mutableIntStateOf(0) }
-    val options = if (tab == 0) info.video else info.audio
-    val chosen = options.getOrNull(pick) ?: options.firstOrNull()
-
-    Column(Modifier.heightIn(max = 560.dp).elastic(atStart = false).verticalScroll(rememberScrollState())) {
-        Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            val thumb by produceState<Bitmap?>(null, info.thumbnail) {
-                value = info.thumbnail?.let { controller.app.grabNet.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) }
-            }
-            Box(
-                Modifier.width(112.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(c.accentSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                val t = thumb
-                if (t != null) Image(t.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Icon(if (info.isPlaylist) Icons.Rounded.PlaylistPlay else Icons.Rounded.Movie, null, tint = c.accentStrong)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(info.title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(2.dp))
-                val meta = listOfNotNull(
-                    info.site,
-                    info.uploader,
-                    info.durationSec.takeIf { it > 0 }?.let { clock(it) },
-                    if (info.isPlaylist) "${info.entries.size} items" else null,
-                ).joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        if (info.animationUrls.isNotEmpty()) {
-            GifChoices(controller, info.animationUrls, info.title)
-        } else if (!info.isPlaylist && hasVideo && (info.durationSec in 1L..30L ||
-                (info.durationSec == 0L && SiteEngine.xPost(info.url)))) {
-            GifChoices(controller, listOf(info.url), info.title)
-        }
-        if (hasVideo && hasAudio) {
-            Segmented(listOf("Video", "Audio"), tab) { tab = it; pick = 0 }
-            Spacer(Modifier.height(10.dp))
-        }
-        options.forEachIndexed { i, o ->
-            val on = o == chosen
-            Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                    .background(if (on) c.accentSoft else c.raised)
-                    .border(1.dp, if (on) c.accent else c.raised, RoundedCornerShape(14.dp))
-                    .tap(buzz = Buzz.TICK) { pick = i }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier.size(18.dp).clip(CircleShape).border(2.dp, if (on) c.accent else c.textTertiary, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { if (on) Box(Modifier.size(8.dp).clip(CircleShape).background(c.accent)) }
-                Spacer(Modifier.width(12.dp))
-                Text(o.label, style = MaterialTheme.typography.bodyLarge, color = c.text)
-                if (o.detail != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(o.detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-                }
-                Spacer(Modifier.weight(1f))
-                if (o.bytes > 0) Text("about ${formatBytes(o.bytes)}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when {
-                    tab == 1 -> "Saved as an audio file"
-                    info.animationUrls.isNotEmpty() -> "Keep the original video"
-                    else -> "Video and sound are joined into one MP4"
-                },
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(10.dp))
-            AccentPill(
-                if (info.isPlaylist) "Download all ${info.entries.size}" else "Download",
-                { chosen?.let { controller.startSiteDownload(info, it) } },
-                icon = Icons.Rounded.Download, enabled = chosen != null,
-            )
-        }
-        Spacer(Modifier.height(14.dp))
-    }
-}
-
-private fun clock(sec: Long): String {
-    val h = sec / 3600
-    val m = (sec % 3600) / 60
-    val s = sec % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-}
-
 
 /**
  * A small preview of a status. The folder's own thumbnails aren't offered for WhatsApp's hidden

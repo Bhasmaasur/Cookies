@@ -64,12 +64,16 @@ import app.cookies.browser.data.Backup
 import app.cookies.browser.data.BookmarkCodec
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.downloads.ContentDisposition
+import app.cookies.browser.grabber.GrabChoice
+import app.cookies.browser.grabber.GrabChoices
 import app.cookies.browser.grabber.GrabGroup
 import app.cookies.browser.grabber.GrabGroups
 import app.cookies.browser.grabber.GrabItem
 import app.cookies.browser.grabber.GrabKind
+import app.cookies.browser.grabber.GrabRoute
 import app.cookies.browser.grabber.GrabScript
 import app.cookies.browser.grabber.Grabber
+import app.cookies.browser.grabber.StreamInfo
 import app.cookies.browser.downloads.MediaStoreSaver
 import app.cookies.browser.downloads.LinkInspector
 import app.cookies.browser.media.MediaCandidate
@@ -82,7 +86,8 @@ import app.cookies.browser.media.MediaKind
 import app.cookies.browser.tor.TorState
 import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.downloads.SiteInfo
-import app.cookies.browser.downloads.SiteOption
+import app.cookies.browser.downloads.SiteOptions
+import app.cookies.browser.security.Borders
 import androidx.compose.ui.graphics.asImageBitmap
 import app.cookies.browser.data.HomePhoto
 import app.cookies.browser.shields.ResourceType
@@ -177,28 +182,42 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     val imageDigests = mutableStateMapOf<String, String>()
     private val chosen = mutableStateMapOf<String, String>()
 
-    fun groups() = GrabGroups.group(items, sizes, dims, imageDigests)
+    /** What the streams' own playlists say (see GrabStreams). */
+    val streams = mutableStateMapOf<String, StreamInfo>()
+    /** The page or frame that asked for a file, when it wasn't the page itself: video hosts check it. */
+    private val referers = HashMap<String, String>()
+
+    fun refererOf(url: String): String? = (referers[url] ?: pageUrl).takeIf { it.startsWith("http") }
+    fun noteReferer(url: String, referer: String) { referers[url] = referer }
+
+    fun groups() = GrabGroups.group(items, sizes, dims, imageDigests, streams, estimated)
     fun isSelected(g: GrabGroup) = g.sources.any { selected[it] == true }
-    fun pick(g: GrabGroup): GrabItem {
-        val explicit = chosen[g.key] ?: g.sources.firstNotNullOfOrNull { chosen[it] }
-        return g.pick(explicit)
-    }
+
+    /** The quality to download: the one picked, or the best. */
+    fun choice(g: GrabGroup): GrabChoice = g.choice(chosen[g.key] ?: g.sources.firstNotNullOfOrNull { chosen[it] })
+    fun pick(g: GrabGroup): GrabItem = choice(g).item
     fun select(g: GrabGroup, on: Boolean) {
         g.sources.forEach { selected.remove(it) }
         if (on) selected[pick(g).url] = true
         if (selected.isEmpty()) selectedOnly = false
     }
-    fun choose(g: GrabGroup, item: GrabItem?) {
+
+    /** Remembers which quality of [g] to download; null goes back to the best. */
+    fun setChoice(g: GrabGroup, id: String?) {
         chosen.remove(g.key)
         g.sources.forEach { chosen.remove(it) }
-        if (item != null) {
-            chosen[g.key] = item.url
-            chosen[item.url] = item.url
-        }
+        if (id == null) return
+        chosen[g.key] = id
+        // Under its address too: the group's name can change when a playlist brings more files together.
+        chosen[GrabChoices.addressOf(id)] = id
+    }
+    fun choose(g: GrabGroup, item: GrabItem?) {
+        setChoice(g, item?.url)
         select(g, true)
     }
     fun pickBest(groups: List<GrabGroup>) = groups.forEach { choose(it, null) }
-    fun selectedItems(groups: List<GrabGroup> = groups()) = groups.filter(::isSelected).map(::pick).distinctBy { it.url }
+    fun selectedChoices(groups: List<GrabGroup> = groups()): List<GrabChoice> = groups.filter(::isSelected).map(::choice).distinctBy { it.id }
+    fun selectedItems(groups: List<GrabGroup> = groups()) = selectedChoices(groups).map { it.item }.distinctBy { it.url }
     fun clearSelection() { selected.clear(); selectedOnly = false }
     fun reviewSelected() {
         search = ""
@@ -216,7 +235,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
         items.addAll(results)
         val current = groups()
         val live = results.mapTo(HashSet()) { it.url }
-        chosen.keys.filter { chosen[it] !in live }.forEach { chosen.remove(it) }
+        chosen.keys.filter { k -> chosen[k]?.let(GrabChoices::addressOf) !in live }.forEach { chosen.remove(it) }
         selected.clear()
         current.filter { it.key in keys || it.sources.any(sources::contains) }.forEach { select(it, true) }
         if (selected.isEmpty()) selectedOnly = false
@@ -225,6 +244,9 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     /** How far down the list you were, for coming back from a preview. */
     val scroll = androidx.compose.foundation.lazy.grid.LazyGridState()
 }
+
+/** How long the Grabber waits for streams' playlists before showing what it has. */
+private const val GRAB_SETTLE_MS = 3_500L
 
 /** How many group colours there are; see TabSwitcher. */
 const val GROUP_COLORS = 6
@@ -444,7 +466,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+        fileCallback?.onReceiveValue(Borders.picked(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data), activity.packageName))
         fileCallback = null
     }
     private val photoLauncher = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -2035,7 +2057,16 @@ class BrowserController(internal val activity: ComponentActivity) {
             tab.navStart?.let { opener.navStart = it } // the window's link is the one that led to the file
             return onDownloadRequested(opener, url, ua, contentDisposition, mime, length)
         }
-        if (url.startsWith("data:")) { saveDataUrl(url, mime, contentDisposition); return }
+        if (url.startsWith("data:")) {
+            // The whole file is in the address. It used to be saved without a word, so any page could put files
+            // on the phone by itself, an app to install among them.
+            val type = url.substring(5).substringBefore(',').substringBefore(';').ifBlank { mime ?: "application/octet-stream" }.lowercase()
+            val ending = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: "bin"
+            requestDownload(Sheet.DownloadPrompt(url, ContentDisposition.fileName(contentDisposition) ?: "download.$ending",
+                if (";base64," in url.take(200)) (url.length - url.indexOf(',') - 1) * 3L / 4 else -1, type,
+                tab.url.takeIf { it.startsWith("http") }, null, false))
+            return
+        }
         if (url.startsWith("blob:")) {
             // A file the page built itself: only that page can read it, so it fetches it for us.
             if (tab.pageReply == null) { showMessage("This page's file can't be saved: reload the page and try again"); return }
@@ -2078,12 +2109,19 @@ class BrowserController(internal val activity: ComponentActivity) {
         url: String, fileName: String, isStream: Boolean, referer: String?, userAgent: String?, mime: String?, nameLocked: Boolean,
         postBody: String? = null, fallbackUrl: String? = null, singleRequest: Boolean = false, pageTabId: Long? = null,
     ) {
+        if (url.startsWith("data:")) {
+            saveDataUrl(url, mime, fileName)
+            buzz(Buzz.CONFIRM)
+            sheet = null
+            return
+        }
         askNotificationPermission()
         val ua = userAgent ?: WebViewFactory.userAgent(activity, false)
         prepareDownloads()
         if (isStream && MediaDetector.isDash(url)) {
             // A DASH stream: the download engine fetches its pieces and joins the picture and the sound.
-            downloads.enqueueSite(url, fileName.substringBeforeLast('.').ifBlank { "video" }, "v:best", null, -1)
+            downloads.enqueueSite(url, fileName.substringBeforeLast('.').ifBlank { "video" }, "v:best", null, -1,
+                SiteOptions(referer = referer.orEmpty(), userAgent = ua), ownName = true)
             buzz(Buzz.CONFIRM)
             sheet = null
             return
@@ -2100,17 +2138,26 @@ class BrowserController(internal val activity: ComponentActivity) {
         sheet = null
     }
 
-    /** Queues a page link read by yt-dlp: the one video, or every video of a playlist. */
-    fun startSiteDownload(info: SiteInfo, option: SiteOption) {
+    /**
+     * Queues a page link for yt-dlp in the quality [spec]: the one video, or [items] of a playlist. [info] is
+     * what the page said, when that's known already; without it the page is read when the download starts.
+     */
+    fun queueLink(url: String, info: SiteInfo?, spec: String, options: SiteOptions, items: IntRange? = null) {
         askNotificationPermission()
         buzz(Buzz.CONFIRM)
-        if (info.isPlaylist) {
-            info.entries.forEach { downloads.enqueueSite(it.url, it.title, option.spec, it.thumbnail, -1) }
-        } else {
-            val estimate = if (option.spec.startsWith("v:")) option.bytes else -1
-            val item = downloads.enqueueSite(info.url, info.title, option.spec, info.thumbnail, estimate)
+        val list = info?.takeIf { it.isPlaylist }?.entries.orEmpty().let { all ->
+            if (items == null) all else all.filterIndexed { i, _ -> i + 1 in items }
+        }
+        if (list.isNotEmpty()) list.forEach { downloads.enqueueSite(it.url, it.title, spec, it.thumbnail, -1, options) }
+        else {
+            val lines = spec.substringAfter(':').toIntOrNull() ?: 0
+            // Trimmed or cut, it's smaller than the whole video by an amount nobody knows yet.
+            val estimate = if (spec.startsWith("v:") && !options.trims && options.skip.isEmpty()) info?.sizes?.get(lines) ?: -1 else -1
+            downloads.enqueueSite(url, info?.title ?: UrlUtils.displayHost(url).ifEmpty { "video" }, spec, info?.thumbnail, estimate, options)
         }
         sheet = null
+        val n = maxOf(1, list.size)
+        showMessage(if (n == 1) "Added to the queue" else "$n added to the queue", "View") { open(Screen.DOWNLOADS) }
     }
 
     /** The one file Save media offers: the video, audio or picture the user is looking at now. */
@@ -2174,18 +2221,18 @@ class BrowserController(internal val activity: ComponentActivity) {
         startDownload(m.url, m.fileName, m.kind == MediaKind.STREAM, m.referer ?: m.pageUrl.takeIf { it.startsWith("http") }, null, null, false)
     }
 
-    private fun saveDataUrl(url: String, mime: String?, contentDisposition: String?) {
+    private fun saveDataUrl(url: String, mime: String?, fileName: String) {
         val comma = url.indexOf(',')
         if (comma < 0) return
         val meta = url.substring(5, comma)
         val isBase64 = meta.endsWith(";base64")
         val type = meta.substringBefore(';').ifBlank { mime ?: "application/octet-stream" }
-        val name = ContentDisposition.fileName(contentDisposition) ?: URLUtil.guessFileName(url, contentDisposition, type)
+        val name = ContentDisposition.sanitize(fileName) ?: "download"
         app.appScope.launch(Dispatchers.IO) {
             val result = runCatching {
                 val bytes = if (isBase64) Base64.decode(url.substring(comma + 1), Base64.DEFAULT)
                 else Uri.decode(url.substring(comma + 1)).toByteArray()
-                val tmp = File(activity.cacheDir, "data-download")
+                val tmp = File.createTempFile("data-", null, activity.cacheDir)
                 tmp.writeBytes(bytes)
                 MediaStoreSaver.save(activity, tmp, name, type)
             }
@@ -2276,12 +2323,21 @@ class BrowserController(internal val activity: ComponentActivity) {
         val tab = tabs.firstOrNull { it.id == session.tabId }
         session.scanning = true
         val generation = ++session.scanGeneration
+        app.grabCookies = tab?.webView?.let { WebViewFactory.cookiesOf(it, tab) }
         val finish = finish@{ scanned: List<GrabItem> ->
             if (generation != session.scanGeneration) return@finish
-            val merged = Grabber.merge(scanned, tab?.media?.toList() ?: emptyList(), tab?.sniffedImages?.toList() ?: emptyList())
+            val seen = tab?.media?.toList().orEmpty()
+            seen.forEach { m -> m.referer?.let { session.noteReferer(m.url, it) } }
+            val merged = Grabber.merge(scanned, seen, tab?.sniffedImages?.toList() ?: emptyList())
             session.preview = Grabber.pagePreview(scanned) ?: session.preview
             session.replaceResults(merged)
-            session.scanning = false
+            // Streams first: their playlists say which of the other files are the same video. Usually a moment;
+            // a slow server doesn't hold up the rest, and what it says is taken in when it comes.
+            val reading = learn(session, generation)
+            app.appScope.launch {
+                kotlinx.coroutines.withTimeoutOrNull(GRAB_SETTLE_MS) { reading.join() }
+                if (generation == session.scanGeneration) session.scanning = false
+            }
         }
         val wv = tab?.webView
         if (wv == null) { finish(emptyList()); return }
@@ -2291,33 +2347,79 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
     }
 
+    /** Reads the playlists of the streams found and weighs the media files the page fetched (see GrabGroups.group). */
+    private fun learn(session: GrabSession, generation: Int): kotlinx.coroutines.Job {
+        val ua = grabAgent(session)
+        val items = session.items.toList()
+        return app.appScope.launch {
+            items.filter { it.kind == GrabKind.STREAM && it.url !in session.streams }.take(40).forEach { item ->
+                launch {
+                    val info = app.grabNet.stream(item.url, session.refererOf(item.url), ua) ?: return@launch
+                    if (generation == session.scanGeneration) session.streams[item.url] = info
+                }
+            }
+            items.filter { it.isMedia && it.kind != GrabKind.STREAM && it.fromNetwork && it.url !in session.sizes }.take(60).forEach { item ->
+                launch {
+                    val bytes = app.grabNet.size(item.url, session.refererOf(item.url), ua) ?: -1L
+                    if (generation == session.scanGeneration) session.sizes[item.url] = bytes
+                }
+            }
+        }
+    }
+
+    /** The tab's own user agent (desktop mode included): the site's cookies may be tied to it. */
+    private fun grabAgent(session: GrabSession): String =
+        tabs.firstOrNull { it.id == session.tabId }?.webView?.settings?.userAgentString ?: WebViewFactory.userAgent(activity, false)
+
     /** Downloads say what the browser's pages say, and can fall back on the page (see fetchThroughPage). */
     private fun prepareDownloads() {
         downloads.browserBrands = WebViewFactory.brands()
         downloads.pageFetcher = fetchThroughPage
     }
 
+    /** Downloads everything selected in the Grabber, each in the quality picked for it (the best, unless changed). */
     fun downloadGrabbed(session: GrabSession) {
-        val chosen = session.selectedItems()
+        val chosen = session.selectedChoices()
         if (chosen.isEmpty()) { buzz(Buzz.REJECT); return }
+        // An app from a website is asked about, one at a time: it stays selected until then.
+        val (apps, files) = chosen.partition { grabPrompt(session, it, 0).isApp }
+        files.forEachIndexed { i, c -> saveGrab(session, c, if (files.size > 1) i + 1 else 0) }
+        session.clearSelection()
+        if (files.isNotEmpty()) { buzz(Buzz.CONFIRM); grabQueued(files.size) }
+        apps.firstOrNull()?.let { sheet = grabPrompt(session, it, 0) }
+        if (apps.size > 1) showMessage("Apps are downloaded one at a time")
+    }
+
+    /** Downloads one thing from the Grabber in the quality [choice]. */
+    fun downloadFromGrabber(session: GrabSession, choice: GrabChoice) {
+        val prompt = grabPrompt(session, choice, 0)
+        if (prompt.isApp) { sheet = prompt; return }
+        saveGrab(session, choice, 0)
         buzz(Buzz.CONFIRM)
+        grabQueued(1)
+    }
+
+    private fun grabQueued(n: Int) = showMessage(if (n == 1) "Download started" else "$n downloads started", "View") { open(Screen.DOWNLOADS) }
+
+    private fun grabPrompt(session: GrabSession, c: GrabChoice, index: Int) = Sheet.DownloadPrompt(
+        c.url, Grabber.fileName(c.item, session.pageTitle, index), c.bytes, null, session.refererOf(c.item.url), grabAgent(session), c.route == GrabRoute.STREAM,
+        // A button like "EPUB, 545 KB" on a "/dl/…" address: one plain request, nothing fetched before it.
+        singleRequest = c.item.byLabel,
+    )
+
+    private fun saveGrab(session: GrabSession, c: GrabChoice, index: Int) {
         askNotificationPermission()
         prepareDownloads()
-        // The tab's own user agent (desktop mode included): the site's cookies may be tied to it.
-        val grabTab = tabs.firstOrNull { it.id == session.tabId }
-        val ua = grabTab?.webView?.settings?.userAgentString ?: WebViewFactory.userAgent(activity, false)
-        // A video inside a player frame must be asked for as that frame does, or the host refuses it.
-        val seen = tabs.firstOrNull { it.id == session.tabId }?.media.orEmpty()
-        chosen.forEachIndexed { i, item ->
-            val ref = seen.firstOrNull { it.url == item.url }?.referer ?: session.pageUrl.takeIf { it.startsWith("http") }
-            downloads.enqueue(
-                item.url, Grabber.fileName(item, session.pageTitle, if (chosen.size > 1) i + 1 else 0), item.kind == GrabKind.STREAM,
-                ref, ua, null, false,
-                // A button like "EPUB, 545 KB" on a "/dl/…" address: one plain request, nothing fetched before it.
-                singleRequest = item.byLabel,
-            )
+        val p = grabPrompt(session, c, index)
+        if (c.route != GrabRoute.ENGINE) {
+            downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent, null, false, singleRequest = p.singleRequest)
+            return
         }
-        session.clearSelection()
+        val poster = c.item.poster.ifEmpty { session.preview.orEmpty() }.takeIf { it.startsWith("http") }
+        downloads.enqueueSite(
+            c.url, p.fileName.substringBeforeLast('.', p.fileName), c.spec ?: "v:best", poster, c.bytes,
+            SiteOptions(referer = p.referer.orEmpty(), userAgent = p.userAgent.orEmpty()), ownName = true,
+        )
     }
 
     // ------------------------------------------------------------- bookmarks

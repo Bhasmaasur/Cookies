@@ -27,6 +27,14 @@ Look for `Cookies-1.28.0.apk: OK` and successful signature verification. Compare
 90d26088edaddf6205ee6da6872a5f33b9b21160ca7eb637a613efe366d65d2c
 ```
 
+Version 1.30.0 and later use a new key, because the old one was lost. Their signer fingerprint is
+
+```text
+cc11baf7b7f495e896a51154ac1bf9566515aaaa6a268abb4ff8a22895cabda8
+```
+
+Treat a file that claims to be 1.30.0 or newer with the old fingerprint, or any other, as fake.
+
 The browser relies on Android System WebView. Keep both Android and WebView
 updated. Browsing protections reduce exposure but cannot guarantee a site is safe.
 Private browsing separates WebView storage. Explicit downloads, exports, bookmarks

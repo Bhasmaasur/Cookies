@@ -31,6 +31,8 @@ class CookiesApp : Application() {
     lateinit var history: HistoryStore; private set
     lateinit var bookmarks: BookmarkStore; private set
     lateinit var grabNet: GrabNet; private set
+    /** The cookies of the tab the Grabber is looking at: a private tab's own, never the normal ones. */
+    @Volatile var grabCookies: CookieManager? = null
     lateinit var http: OkHttpClient; private set
     /** [http] with the browser's cookies: for downloads and checking links, never for the app's own requests. */
     lateinit var webHttp: OkHttpClient; private set
@@ -68,14 +70,16 @@ class CookiesApp : Application() {
         accounts = app.cookies.browser.data.AccountStore(this)
         media = app.cookies.browser.media.MediaHub(this)
         // With Tor on, the system media reader would fetch outside Tor, so only posters are used then.
-        quotes = QuoteStore(this, http, appScope)
-        grabNet = GrabNet(http, { url -> CookieManager.getInstance().getCookie(url) }, directMedia = { !settings.useTor })
+        // The app's own requests are encrypted, and stay so wherever they're sent on to.
+        val ownHttp = http.newBuilder().followSslRedirects(false).build()
+        quotes = QuoteStore(this, ownHttp, appScope)
+        grabNet = GrabNet(http, { url -> (grabCookies ?: CookieManager.getInstance()).getCookie(url) }, directMedia = { !settings.useTor })
         // Downloads and link checks carry the browser's cookies, host by host, as the browser would.
         webHttp = http.newBuilder().cookieJar(WebViewCookieJar(object : CookieStore {
             override fun get(url: String): String? = CookieManager.getInstance().getCookie(url)
             override fun set(url: String, setCookie: String) = CookieManager.getInstance().setCookie(url, setCookie)
         })).build()
-        shields = ShieldsManager(this, settings, appScope, http)
+        shields = ShieldsManager(this, settings, appScope, ownHttp)
         site = SiteEngine(this) { tor.socksUrl }
         downloads = DownloadRepository(this, settings, appScope, webHttp, site)
         Notifications.createChannels(this)

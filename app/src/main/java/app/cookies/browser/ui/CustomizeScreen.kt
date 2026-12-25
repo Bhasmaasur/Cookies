@@ -256,10 +256,10 @@ private fun MiniBar(navButtons: Boolean, top: Boolean, split: Boolean = false) {
 }
 
 @Composable
-fun Segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit) {
+fun Segmented(options: List<String>, selected: Int, inset: androidx.compose.ui.unit.Dp = 20.dp, onPick: (Int) -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.padding(horizontal = 20.dp).fillMaxWidth().glassSurface(RoundedCornerShape(50), c.surface).padding(4.dp),
+        Modifier.padding(horizontal = inset).fillMaxWidth().glassSurface(RoundedCornerShape(50), c.surface).padding(4.dp),
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected

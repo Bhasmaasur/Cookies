@@ -10,6 +10,8 @@
 
 **Already using Cookies 1.23–1.27?** Open the APK and tap **Update**. Keep your existing copy installed. If you haven’t seen an update alert, open **Settings → About Cookies → Check for updates**.
 
+**On 1.29.0 or older?** Version 1.30.0 has a new signing key, so Android can't update to it. [Save your data and move](MIGRATION.md#from-129-or-older).
+
 **On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](MIGRATION.md). Passwords and active sign-ins stay in the old copy.
 
 1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v1.28.0), select **Assets → Cookies-1.28.0.apk**.
@@ -34,11 +36,11 @@ Cookies saves files to **Downloads → Cookies** on your phone. Only save media 
 
 Open **⋮ → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
 
-1. **Narrow the list.** Tap the search icon to look for a name, site, format or quality such as **1080p**. Use **Filter and sort** to order by quality, file size, name or page order, or to show just the items with multiple versions.
-2. **Choose the version.** Repeated links and matching image previews are grouped when possible. Tap the quality label on a video or the number on a picture to compare versions. Press and hold an item to preview it.
-3. **Review before downloading.** Tap **Select best** to mark one recommended version per visible item. Earlier selections outside the filter stay selected. Tap the selection count at the bottom to review all your picks. Tap **Download** to start.
+1. **Tap what you want.** Each video, picture, song and document appears once. A tap lists its qualities, sizes or formats with their file sizes. The best one is already chosen, so you can tap **Download** right away.
+2. **Or select several.** Tap the circle on each item, or **Select best** to mark everything in view. Then tap **Download** at the bottom. Each item is saved in its best quality unless you picked another.
+3. **Narrow the list.** Search by name, site, format or quality such as **1080p**. **Filter and sort** orders by quality, file size, name or page order. Press and hold an item to preview it.
 
-Quality depends on the resolution, bitrate and file details each site provides. Some copies may still appear separately.
+Grabber reads each stream's playlist to find its qualities, and joins picture and sound on your phone when the site sends them separately. Sites that hide which files belong together can still show something twice. Copy-protected videos can't be saved.
 
 <details>
 <summary>See Grabber with two videos selected</summary>
@@ -51,18 +53,21 @@ Quality depends on the resolution, bitrate and file details each site provides. 
 
 ### Download from a link
 
-Open **⋮ → Download from a link** and tap **Paste**.
+Open **⋮ → Download from a link** and tap **Paste**. Cookies reads the link and shows its title, picture and sizes.
 
-- For a direct photo, GIF, PDF, archive or other recognised file, tap **Download**.
-- For a page or a link without a clear file name, tap **Find**. Tap the file you want. If several kinds appear, swipe across the filters to choose **Photos**, **GIFs**, **PDFs** or another type. The image button saves the indicated number of images in the current view.
-- On a mixed page, switch to **Video & audio** for available quality and audio options. If there are no ordinary files, Cookies checks for these options automatically.
+- **Video:** choose **Best available** or a resolution from 360p to 4K.
+- **Audio:** choose MP3 with a bitrate, M4A, Opus or WAV.
+- **Advanced options** has 60 FPS, playlists or part of one, subtitles, the cover picture, trimming, cutting out sponsor segments and network headers.
+- Check the line under **Download readout**, then tap **Add to queue**. Your quality choice is kept for next time.
 
-Find reads the page the site sends. For items that appear after scrolling or playing, open the page in Cookies and use [Grabber](#grabber). Downloads go to **Downloads → Cookies**.
+A link straight to a photo, PDF, archive or other file shows **Download file** instead. For the files on a page, tap **Find files** or **See files**. Filter by **Photos**, **GIFs**, **PDFs** or another type and tap the file you want.
+
+For items that appear after scrolling or playing, open the page in Cookies and use [Grabber](#grabber). Downloads go to **Downloads → Cookies**. Trimming is off while Tor is on.
 
 ### WhatsApp Status downloads
 
 1. View the photo or video in WhatsApp first. Cookies can only show statuses that are still on your phone.
-2. In Cookies, open **⋮ → Download from a link → Status**. The first time, select WhatsApp’s `.Statuses` folder and allow access.
+2. In Cookies, open **⋮ → Download from a link → WhatsApp Status**. The first time, select WhatsApp’s `.Statuses` folder and allow access.
 3. Select the photos and videos you want and tap **Save**, or tap **Save all**.
 
 ## Quick reference

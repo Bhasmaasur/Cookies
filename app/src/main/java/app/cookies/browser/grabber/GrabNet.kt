@@ -7,7 +7,10 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.LruCache
 import android.util.Size
+import app.cookies.browser.downloads.CookieStore
 import app.cookies.browser.downloads.HlsParser
+import app.cookies.browser.downloads.WebViewCookieJar
+import app.cookies.browser.media.MediaDetector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,13 +29,24 @@ import java.util.concurrent.ConcurrentHashMap
  * session cookie answers the same way it does for the page's own player.
  */
 class GrabNet(
-    private val client: OkHttpClient,
+    client: OkHttpClient,
     private val cookies: (String) -> String? = { null },
     /** Whether the system media reader (which doesn't use Cookies' proxy) may fetch frames and cover art. */
     private val directMedia: () -> Boolean = { true },
 ) {
+    /**
+     * Each server on the way gets its own cookies. As a plain header they'd go along to wherever a site
+     * redirects to: any page could have collected another site's sign-in that way.
+     */
+    private val client = client.newBuilder().cookieJar(WebViewCookieJar(object : CookieStore {
+        override fun get(url: String): String? = cookies(url)
+        // Looking at a page's files changes nothing in the browser.
+        override fun set(url: String, setCookie: String) = Unit
+    })).build()
     private val sizes = ConcurrentHashMap<String, Long>() // -1 = unknown
-    private val estimates = ConcurrentHashMap<String, Long>() // streams: -1 = unknown
+    private val streams = ConcurrentHashMap<String, StreamInfo>()
+    private val unreadable = ConcurrentHashMap.newKeySet<String>()
+    private val streamGate = Semaphore(6)
     private val sizeGate = Semaphore(4)
     private val thumbGate = Semaphore(4)
     private val mediaGate = Semaphore(2)
@@ -52,7 +66,6 @@ class GrabNet(
     private fun request(url: String, referer: String?, userAgent: String): Request.Builder =
         Request.Builder().url(url).header("User-Agent", userAgent).apply {
             referer?.let { header("Referer", it) }
-            runCatching { cookies(url) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { header("Cookie", it) }
         }
 
     private fun headers(referer: String?, userAgent: String): Map<String, String> = buildMap {
@@ -90,38 +103,38 @@ class GrabNet(
         }
     }
 
-    fun cachedStreamSize(url: String): Long? = estimates[url]
-
     /**
-     * Estimated bytes of an HLS stream at the quality Cookies saves (the best one):
-     * bitrate × length when the playlist gives a bitrate, otherwise the first piece's
-     * size × the number of pieces. Null for live or unreadable streams.
+     * Reads a stream's playlist: its qualities, the other addresses that are part of it, its length and
+     * whether it's live or protected. Null when it can't be read. The main playlist of a video names all
+     * the rest, so this is what turns a player's dozen requests into one item.
      */
-    suspend fun streamSize(url: String, referer: String?, userAgent: String): Long? {
-        estimates[url]?.let { return it.takeIf { s -> s >= 0 } }
-        return sizeGate.withPermit {
+    suspend fun stream(url: String, referer: String?, userAgent: String): StreamInfo? {
+        streams[url]?.let { return it }
+        if (url in unreadable) return null
+        return streamGate.withPermit {
             withContext(Dispatchers.IO) {
-                val result = runCatching {
-                    var text = fetchText(url, referer, userAgent) ?: return@runCatching null
-                    var base = url
-                    var bandwidth = 0L
-                    if (HlsParser.isMaster(text)) {
-                        val best = HlsParser.parseMaster(text, url).maxByOrNull { it.bandwidth } ?: return@runCatching null
-                        bandwidth = best.bandwidth
-                        base = best.uri
-                        text = fetchText(base, referer, userAgent) ?: return@runCatching null
-                    }
-                    val pl = HlsParser.parseMedia(text, base)
-                    if (!pl.ended || pl.segments.isEmpty()) return@runCatching null
-                    if (bandwidth > 0 && pl.durationSeconds > 0) return@runCatching (bandwidth / 8.0 * pl.durationSeconds).toLong()
-                    if (pl.usesByteRanges) return@runCatching null
-                    val first = sizeNow(pl.segments.first(), referer, userAgent) ?: return@runCatching null
-                    first * pl.segments.size
-                }.getOrNull()
-                estimates[url] = result ?: -1
-                result
+                val info = runCatching { readStream(url, referer, userAgent) }.getOrNull()
+                if (info != null) streams[url] = info else unreadable.add(url)
+                info
             }
         }
+    }
+
+    private fun readStream(url: String, referer: String?, userAgent: String): StreamInfo? {
+        val (text, base) = fetchText(url, referer, userAgent) ?: return null
+        if (MediaDetector.isDash(url) || "<MPD" in text.take(2_000)) return GrabStreams.dash(text).takeIf { it.isMaster }
+        if (!text.trimStart('\uFEFF', ' ', '\r', '\n').startsWith("#EXTM3U")) return null
+        if (HlsParser.isMaster(text)) {
+            // The length is in the playlists of the qualities; they're all as long.
+            val one = HlsParser.parseMaster(text, base).filterNot { it.audioOnly }.maxByOrNull { it.bandwidth }
+            val detail = one?.let { v -> runCatching { fetchText(v.uri, referer, userAgent) }.getOrNull() }?.let { (t, b) -> GrabStreams.media(t, b) }
+            return GrabStreams.master(text, base, detail)
+        }
+        val info = GrabStreams.media(text, base)
+        val list = HlsParser.parseMedia(text, base)
+        if (info.live || list.segments.isEmpty() || list.usesByteRanges) return info
+        val first = sizeNow(list.segments.first(), referer, userAgent) ?: return info
+        return info.copy(bytes = first * list.segments.size)
     }
 
     private fun sizeNow(url: String, referer: String?, userAgent: String): Long? = runCatching {
@@ -135,13 +148,14 @@ class GrabNet(
         }
     }.getOrNull()
 
-    private fun fetchText(url: String, referer: String?, userAgent: String): String? {
+    /** A playlist's text, and the address it came from in the end: the names in it are relative to that. */
+    private fun fetchText(url: String, referer: String?, userAgent: String): Pair<String, String>? {
         val req = request(url, referer, userAgent).build()
         return client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) return@use null
             val src = resp.body?.source() ?: return@use null
             src.request(MAX_PLAYLIST + 1)
-            if (src.buffer.size > MAX_PLAYLIST) null else src.buffer.readUtf8()
+            if (src.buffer.size > MAX_PLAYLIST) null else src.buffer.readUtf8() to resp.request.url.toString()
         }
     }
 
@@ -180,7 +194,11 @@ class GrabNet(
                     val r = MediaMetadataRetriever()
                     try {
                         val h = headers(referer, userAgent).toMutableMap()
-                        runCatching { cookies(url) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { h["Cookie"] = it }
+                        runCatching { cookies(url) }.getOrNull()?.takeIf { it.isNotBlank() }?.let {
+                            h["Cookie"] = it
+                            // Android's reader sends the same headers wherever it's sent on to: with cookies, it stays put.
+                            h["android-allow-cross-domain-redirect"] = "0"
+                        }
                         r.setDataSource(url, h)
                         block(r)
                     } finally {
@@ -210,12 +228,11 @@ class GrabNet(
     private suspend fun streamFrame(url: String, referer: String?, userAgent: String, targetPx: Int): Bitmap? {
         val first = withContext(Dispatchers.IO) {
             runCatching {
-                var text = fetchText(url, referer, userAgent) ?: return@runCatching null
-                var base = url
+                var (text, base) = fetchText(url, referer, userAgent) ?: return@runCatching null
                 if (HlsParser.isMaster(text)) {
-                    val light = HlsParser.parseMaster(text, url).minByOrNull { it.bandwidth } ?: return@runCatching null
-                    base = light.uri
-                    text = fetchText(base, referer, userAgent) ?: return@runCatching null
+                    val light = HlsParser.parseMaster(text, base).filterNot { it.audioOnly }.minByOrNull { it.bandwidth } ?: return@runCatching null
+                    val next = fetchText(light.uri, referer, userAgent) ?: return@runCatching null
+                    text = next.first; base = next.second
                 }
                 val pl = HlsParser.parseMedia(text, base)
                 if (pl.encrypted || pl.initSegment != null || pl.usesByteRanges) null else pl.segments.firstOrNull()
