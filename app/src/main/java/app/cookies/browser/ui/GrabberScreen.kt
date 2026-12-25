@@ -661,7 +661,7 @@ internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, 
     }
     if (warning != null) Text(warning, style = MaterialTheme.typography.bodySmall, color = c.danger, modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 10.dp))
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        WideButton("Download " + (if (group.choices.size > 1) current.label.let { if (it == "Best available") "the best" else it } else "").trim(), info?.live != true && info?.protectedStream != true) {
+        WideButton(("Download " + if (group.choices.size > 1) current.label.let { if (it == "Best available") "the best" else it } else "").trim(), info?.live != true && info?.protectedStream != true) {
             dismiss()
             actions.downloadOne(current)
         }

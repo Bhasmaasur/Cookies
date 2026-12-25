@@ -126,9 +126,13 @@ object Grabber {
     fun pagePreview(scan: List<GrabItem>): String? =
         scan.firstOrNull { it.poster.isNotEmpty() }?.poster ?: scan.firstOrNull { it.isPagePreview }?.url
 
+    /** The site's own icon, which the browser asks for on every page. */
+    private val siteIcon = Regex("""/(favicon|apple-touch-icon)[^/]*$|\.ico$""", RegexOption.IGNORE_CASE)
+
     /** Tiny images are icons, spacers and tracking pixels: hidden unless asked for. */
     fun isSmall(item: GrabItem, bytes: Long?): Boolean {
         if (item.kind != GrabKind.IMAGE) return false
+        if (siteIcon.containsMatchIn(item.url.substringBefore('?'))) return true
         if (item.width > 0 && item.height > 0 && maxOf(item.width, item.height) < 150) return true
         if (bytes != null && bytes in 1..6_000) return true
         return false

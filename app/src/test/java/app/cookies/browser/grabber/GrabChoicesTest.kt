@@ -245,4 +245,10 @@ class GrabChoicesTest {
         // On its own it's simply the original.
         assertEquals("Original", GrabGroups.group(listOf(mp4), emptyMap(), emptyMap()).single().choices.single().label)
     }
+
+    @Test fun theSitesOwnIconIsNotAPictureToGrab() {
+        for (u in listOf("https://x.com/favicon.ico", "https://x.com/apple-touch-icon-152x152.png?v=2", "https://x.com/a/logo.ico"))
+            assertTrue(u, Grabber.isSmall(GrabItem(u, GrabKind.IMAGE), null))
+        assertFalse(Grabber.isSmall(GrabItem("https://x.com/photos/icon-of-an-age.jpg", GrabKind.IMAGE), null))
+    }
 }
