@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -121,6 +122,8 @@ internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: (
     ModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = state,
+        // A tall sheet, or one above the keyboard, stops below the clock instead of sliding under it.
+        modifier = Modifier.statusBarsPadding(),
         containerColor = if (LocalGlassOn.current) c.sheet.copy(alpha = if (blurBehindAvailable()) (if (c.isDark) 0.84f else 0.88f) else 0.96f) else c.sheet,
         contentColor = c.text,
         scrimColor = Color.Black.copy(alpha = if (c.isDark) 0.5f else 0.28f),
