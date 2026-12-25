@@ -49,15 +49,20 @@ class GrabNet(
     private val streamGate = Semaphore(6)
     private val sizeGate = Semaphore(4)
     private val thumbGate = Semaphore(4)
+    /** For pictures nobody is looking at yet: those on the screen don't wait for them. */
+    private val lookGate = Semaphore(4)
     private val mediaGate = Semaphore(2)
     private val retrieverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val failedMediaThumbs = ConcurrentHashMap.newKeySet<String>()
+    /** Previews that show the video itself or its own poster, not the page's general picture. */
+    private val ownThumbs = ConcurrentHashMap.newKeySet<String>()
+    private val lengths = ConcurrentHashMap<String, Double>()
     private val mediaThumbs = object : LruCache<String, Bitmap>(12 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     private val failedThumbs = ConcurrentHashMap.newKeySet<String>()
     private val dims = ConcurrentHashMap<String, Pair<Int, Int>>()
-    private val thumbs = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
+    private val thumbs = object : LruCache<String, Bitmap>(48 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
@@ -176,12 +181,13 @@ class GrabNet(
         val bmp = mediaGate.withPermit {
             if (!direct) return@withPermit fromPoster()
             when (item.kind) {
-                GrabKind.VIDEO -> frameOf(item.url, referer, userAgent, targetPx) ?: fromPoster()
+                GrabKind.VIDEO -> frameOf(item.url, referer, userAgent, targetPx)?.also { ownThumbs.add(item.url) } ?: fromPoster()
                 GrabKind.AUDIO -> coverOf(item.url, referer, userAgent, targetPx) ?: fromPoster()
-                GrabKind.STREAM -> fromPoster() ?: streamFrame(item.url, referer, userAgent, targetPx)
+                GrabKind.STREAM -> fromPoster() ?: streamFrame(item.url, referer, userAgent, targetPx)?.also { ownThumbs.add(item.url) }
                 else -> null
             }
         }
+        if (bmp != null && item.poster.isNotEmpty() && poster == item.poster) ownThumbs.add(item.url)
         if (bmp != null) mediaThumbs.put(item.url, bmp) else if (direct) failedMediaThumbs.add(item.url)
         return bmp
     }
@@ -212,6 +218,7 @@ class GrabNet(
             val w = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
             val h = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
             val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            if (dur > 0) lengths[url] = dur / 1000.0
             // A second in (or a tenth of a short clip) skips black opening frames.
             val atUs = if (dur > 0) minOf(1_000_000L, dur * 100L) else 0L
             if (w > 0 && h > 0) {
@@ -269,11 +276,63 @@ class GrabNet(
     fun cachedDigest(url: String): String? = digests.get(url)
     fun cachedDims(url: String): Pair<Int, Int>? = dims[url]
 
-    /** A downsampled thumbnail (about [targetPx] on its short side), or null if it can't be shown. */
-    suspend fun thumbnail(url: String, referer: String?, userAgent: String, targetPx: Int): Bitmap? {
+    /** How long a video file is, once a frame of it has been read. */
+    fun cachedLength(url: String): Double? = lengths[url]
+
+    /** What a picture looks like, for finding the same one elsewhere on the page. */
+    suspend fun look(url: String, referer: String?, userAgent: String): PictureLook? {
+        val bmp = thumbnail(url, referer, userAgent, 260, waiting = false) ?: return null
+        return withContext(Dispatchers.Default) { lookAt(bmp) }
+    }
+
+    /** The same for a video, from a frame or its own poster; null when there's only the page's picture to go by. */
+    suspend fun mediaLook(item: GrabItem, referer: String?, userAgent: String): PictureLook? {
+        val bmp = mediaThumbnail(item, item.poster.ifEmpty { null }, referer, userAgent, 160) ?: return null
+        if (item.url !in ownThumbs) return null
+        return withContext(Dispatchers.Default) { lookAt(bmp) }
+    }
+
+    private fun lookAt(bmp: Bitmap): PictureLook? = runCatching {
+        val pixels = IntArray(bmp.width * bmp.height)
+        bmp.getPixels(pixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        PictureLook.of(pixels, bmp.width, bmp.height)
+    }.getOrNull()
+
+    /** How big a picture is, from its first few kilobytes; false when there is no picture at that address. */
+    suspend fun measure(url: String, referer: String?, userAgent: String): Boolean = sizeGate.withPermit {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val req = request(url, referer, userAgent).header("Range", "bytes=0-${HEAD_BYTES - 1}").header("Accept-Encoding", "identity")
+                    .header("Accept", "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8").build()
+                client.newCall(req).execute().use { resp ->
+                    if (!resp.isSuccessful) return@use false
+                    val src = resp.body?.source() ?: return@use false
+                    src.request(HEAD_BYTES)
+                    val head = src.buffer.readByteArray(minOf(src.buffer.size, HEAD_BYTES))
+                    val total = resp.header("Content-Range")?.substringAfter('/')?.trim()?.toLongOrNull()
+                        ?: resp.body?.contentLength()?.takeIf { it > 0 && resp.code == 200 }
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(head, 0, head.size, bounds)
+                    if (bounds.outWidth > 0 && bounds.outHeight > 0) dims[url] = bounds.outWidth to bounds.outHeight
+                    // A long preamble hides the size, but the server says it's a picture. "Not found" pages say they're text.
+                    else if (resp.header("Content-Type")?.startsWith("image/") != true) return@use false
+                    if (total != null && total > 0) sizes[url] = total
+                    true
+                }
+            }.getOrDefault(false)
+        }
+    }
+
+    /**
+     * A downsampled thumbnail (about [targetPx] on its short side), or null if it can't be shown.
+     * [waiting]: it's on the screen, someone is waiting for it.
+     */
+    suspend fun thumbnail(url: String, referer: String?, userAgent: String, targetPx: Int, waiting: Boolean = true): Bitmap? {
         thumbs.get(url)?.let { return it }
         if (url in failedThumbs) return null
-        return thumbGate.withPermit {
+        return (if (waiting) thumbGate else lookGate).withPermit {
+            // Fetched for the other purpose in the meantime.
+            thumbs.get(url)?.let { return@withPermit it }
             withContext(Dispatchers.IO) {
                 val bmp = runCatching {
                     val req = request(url, referer, userAgent)
@@ -308,11 +367,16 @@ class GrabNet(
         dims[url] = bounds.outWidth to bounds.outHeight
         var sample = 1
         while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= targetPx) sample *= 2
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        // Halving stops short of the size asked for, and four times the memory means a quarter of the pictures kept.
+        val k = targetPx / minOf(bmp.width, bmp.height).toFloat()
+        if (k > 0.8f) return bmp
+        return Bitmap.createScaledBitmap(bmp, (bmp.width * k).toInt().coerceAtLeast(1), (bmp.height * k).toInt().coerceAtLeast(1), true)
     }
 
     companion object {
         private const val MAX_BYTES = 15L * 1024 * 1024
+        private const val HEAD_BYTES = 96L * 1024
         private const val MAX_PLAYLIST = 2L * 1024 * 1024
         private const val RETRIEVE_TIMEOUT_MS = 20_000L
     }

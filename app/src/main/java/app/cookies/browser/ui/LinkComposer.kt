@@ -235,7 +235,7 @@ internal fun LinkComposer(form: LinkForm, facts: LinkFacts, picture: suspend (St
             if (extras.isNotEmpty()) Text(extras, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         val many = info?.takeIf { it.isPlaylist }?.entries?.indices?.count { !form.playlist || form.range?.contains(it + 1) != false } ?: 0
-        WideButton(if (many > 1) "Add $many to queue" else "Add to queue", facts.canAdd, add)
+        WideButton(if (many > 1) "Add $many to queue" else "Add to queue", facts.canAdd, press = add)
         if (facts.status.isNotEmpty() || facts.busy) Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (facts.busy) {
                 CircularProgressIndicator(Modifier.size(14.dp), color = c.accentStrong, strokeWidth = 2.dp)
@@ -247,15 +247,15 @@ internal fun LinkComposer(form: LinkForm, facts: LinkFacts, picture: suspend (St
 }
 
 @Composable
-internal fun WideButton(text: String, enabled: Boolean, press: () -> Unit) {
+internal fun WideButton(text: String, enabled: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Download, press: () -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).glassSurface(RoundedCornerShape(18.dp), if (enabled) c.accent else c.accent.copy(alpha = 0.35f), alpha = 0.95f)
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).glassSurface(RoundedCornerShape(18.dp), if (enabled) c.mark else c.mark.copy(alpha = 0.35f), alpha = 0.95f)
             .pressable(press, enabled, scaleTo = ROW_PRESS),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        val on = c.onAccent.copy(alpha = if (enabled) 1f else 0.6f)
-        Icon(Icons.Rounded.Download, null, tint = on, modifier = Modifier.size(20.dp))
+        val on = c.onMark.copy(alpha = if (enabled) 1f else 0.6f)
+        Icon(icon, null, tint = on, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(9.dp))
         Text(text, style = MaterialTheme.typography.titleMedium, color = on)
     }

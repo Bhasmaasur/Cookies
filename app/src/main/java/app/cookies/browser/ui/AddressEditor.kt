@@ -78,8 +78,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The address bar, opened: a full-screen search. The box is where your toolbar is, with the lines
- * starting right next to it: your latest searches at first, then suggestions that follow what you
- * type (see [addressRows]).
+ * starting right next to it: suggestions that follow what you type, and your own searches and sites if
+ * you've asked for them (see [addressRows]).
  */
 @Composable
 fun AddressEditor(controller: BrowserController) {
@@ -133,8 +133,9 @@ private fun EditorContent(controller: BrowserController) {
     LaunchedEffect(ask.isEmpty()) { if (ask.isNotEmpty()) { delay(700); nothingBetter = true } }
 
     val version = controller.history.version
-    val rows = remember(query, version, suggested, nothingBetter, controller.settings.searchEngine, tab?.isPrivate) {
-        addressRows(query, controller.settings.searchEngine, controller.history, suggested, nothingBetter, controller.current?.isPrivate == true)
+    val mine = controller.settings.searchHistory
+    val rows = remember(query, version, suggested, nothingBetter, controller.settings.searchEngine, tab?.isPrivate, mine) {
+        addressRows(query, controller.settings.searchEngine, controller.history, suggested, nothingBetter, controller.current?.isPrivate == true, showHistory = mine)
     }
     val list = rememberLazyListState()
     LaunchedEffect(query) { list.scrollToItem(0) }

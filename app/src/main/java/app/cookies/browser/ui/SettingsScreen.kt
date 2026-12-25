@@ -137,6 +137,10 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                         else "What you type goes to ${s.searchEngine.label} as you type. Never in private tabs or with Tor on",
                         s.searchSuggestions, { s.searchSuggestions = it }, Icons.AutoMirrored.Rounded.ManageSearch, enabled = s.searchEngine.suggest != null,
                     )
+                    SwitchRow(
+                        "Show history in search", "List your past searches and visited sites when you tap the address bar",
+                        s.searchHistory, { s.searchHistory = it }, Icons.Rounded.History,
+                    )
 
                     SwitchRow(
                         "Connect to sites early", "Let Cookies connect early and let sites preload pages. This can contact a site before you open it. Off in private tabs and Tor.",

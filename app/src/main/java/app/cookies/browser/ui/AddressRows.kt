@@ -33,9 +33,11 @@ internal class AddressRow(
 /**
  * The lines under the address bar, best first.
  *
- * - Nothing typed yet: your latest searches, then sites you were on lately.
- * - Typing: sites whose name starts that way, searches of yours that do, the search engine's
- *   suggestions, then other pages you've been to that match.
+ * - Nothing typed yet: nothing. Whoever looks at the screen sees what you do next, not what you did before.
+ * - Typing: the search engine's suggestions.
+ *
+ * With [showHistory] (Settings → Search): your latest searches and the sites you were on lately at first, and
+ * while typing, sites and searches of yours that match, around the suggestions.
  *
  * [suggested] is null while the engine hasn't answered; what you typed is a line of its own only
  * when there's nothing better to show ([nothingBetter]) or it's an address.
@@ -47,13 +49,14 @@ internal fun addressRows(
     suggested: List<String>?,
     nothingBetter: Boolean,
     private: Boolean,
+    showHistory: Boolean = false,
 ): List<AddressRow> {
     val q = typed.trim()
     val rows = ArrayList<AddressRow>()
     fun recent(s: HistoryStore.Search) = AddressRow(AddressRow.Kind.RECENT, s.query, null, s.query, s.query + " ", s)
     fun site(e: HistoryStore.Entry) = AddressRow(AddressRow.Kind.SITE, e.title.ifBlank { UrlUtils.displayHost(e.url) }, e.url, e.url, e.url)
     if (q.isEmpty()) {
-        if (private) return rows
+        if (private || !showHistory) return rows
         history.searches().take(15).mapTo(rows, ::recent)
         history.all().asSequence().filter { SearchEngine.queryOf(it.url) == null }.distinctBy { UrlUtils.displayHost(it.url) }.take(6).mapTo(rows, ::site)
         return rows
@@ -67,11 +70,11 @@ internal fun addressRows(
         if (!address) rows += AddressRow(AddressRow.Kind.TYPED, q, "Search with ${engine.label}", q, "$q ")
         return rows
     }
-    val sites = history.suggest(q, 12).filter { SearchEngine.queryOf(it.url) == null && it.url != asUrl }
+    val sites = (if (showHistory) history.suggest(q, 12) else emptyList()).filter { SearchEngine.queryOf(it.url) == null && it.url != asUrl }
     val (named, others) = sites.partition { UrlUtils.displayHost(it.url).startsWith(low) }
     named.take(2).mapTo(rows, ::site)
 
-    val before = history.searches().filter { s -> s.query.lowercase().let { it.startsWith(low) || " $low" in it } }.take(3)
+    val before = (if (showHistory) history.searches() else emptyList()).filter { s -> s.query.lowercase().let { it.startsWith(low) || " $low" in it } }.take(3)
     before.mapTo(rows, ::recent)
     val said = before.mapTo(HashSet()) { it.query.lowercase() }
     suggested.orEmpty().filter { said.add(it.lowercase()) }.take(10).mapTo(rows) { AddressRow(AddressRow.Kind.SUGGESTED, it, null, it, "$it ") }

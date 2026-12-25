@@ -21,7 +21,7 @@
 **Cookies doesn’t tell its developer, Bhasmaasur, who you are, what you browse, how often you open the app or how long you use it.** GitHub counts file downloads. Cookies sends no active-user counts or usage reports.
 
 - The **Shields** feature blocks ads and trackers using local filter lists. Tap the shield in the address bar to change blocking for a site. Turn on **Customize → Privacy stats** to see your own counts, which stay on your phone.
-- **Search suggestions** can send text to your search engine as you type. **Connect to sites early** can contact sites before you open them. Both start on in normal tabs. Turn them off under **Settings → Search**.
+- **Search suggestions** can send text to your search engine as you type. **Connect to sites early** can contact sites before you open them. Both start on in normal tabs. Turn them off under **Settings → Search**. Past searches and visited sites appear under the address bar only if you turn on **Show history in search** there.
 - **Private tabs** use separate browser storage on supported devices. Downloads, bookmarks and copied text can remain after you close a tab.
 
 See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, crash reports, backups and permissions.
@@ -34,9 +34,9 @@ Cookies saves files to **Downloads → Cookies** on your phone. Only save media 
 
 Open **⋮ → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
 
-1. **Tap what you want.** Each video, picture, song and document appears once. A tap lists its qualities, sizes or formats with their file sizes. The best one is already chosen, so you can tap **Download** right away.
-2. **Or select several.** Tap the circle on each item, or **Select best** to mark everything in view. Then tap **Download** at the bottom. Each item is saved in its best quality unless you picked another.
-3. **Narrow the list.** Search by name, site, format or quality such as **1080p**. **Filter and sort** orders by quality, file size, name or page order. Press and hold an item to preview it.
+1. **Tap what you want.** Each video, picture, song and document appears once, even when the page shows the same photo in several sizes, crops or background colours. A tap lists its versions with their file sizes. The best one is already chosen, so you can tap **Download** right away. A picture marked **Full size** has an original on another site, which is only contacted when you open or download it.
+2. **Or select several.** Tap the circle on each item, or **Select best** to mark the few that stand out. Tap **−** or **+** for fewer or more. Then tap **Download** at the bottom. Each item is saved in its best quality unless you picked another.
+3. **Narrow the list.** Search by name, site, format or quality such as **1080p**. **Filter and sort** narrows it by size, shape, colour, format, website and type, and changes the order. Each choice shows how many results it leaves. Press and hold an item to preview it.
 
 Grabber reads each stream's playlist to find its qualities, and joins picture and sound on your phone when the site sends them separately. Sites that hide which files belong together can still show something twice. Copy-protected videos can't be saved.
 
@@ -93,7 +93,7 @@ Start a video or song with sound, then switch apps or turn off the screen. Use t
 
 [![All 14 app icons](orbit/icons-compact.webp)](background-colours.png)
 
-Open **Settings → Customize → App icon**. In the preview above, the top row shows Classic, Matcha, Orbit, Holi, Christmas, Diwali and Sakura. Below are New Year, Glacier, Lava, Ghost, Honey, Pirate and Neon. The browser changes immediately. Some launchers take a moment to refresh.
+Open **Settings → Customize** and tap the **App icon** folder. In the preview above, the top row shows Classic, Matcha, Orbit, Holi, Christmas, Diwali and Sakura. Below are New Year, Glacier, Lava, Ghost, Honey, Pirate and Neon. The browser changes immediately. Some launchers take a moment to refresh.
 
 ### Read something new
 

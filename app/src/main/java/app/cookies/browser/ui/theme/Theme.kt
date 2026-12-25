@@ -58,7 +58,11 @@ data class CookiesColors(
     val danger: Color,
     val sheet: Color,
     val isDark: Boolean,
-)
+) {
+    /** The accent where it has to stand out, such as a tick: a white accent on a white page gives way to one that shows. */
+    val mark: Color get() = if (contrast(accent, background) >= 1.6f && contrast(accent, raised) >= 1.6f) accent else accentStrong
+    val onMark: Color get() = onAccentFor(mark)
+}
 
 private fun lightColors(accent: Color) = CookiesColors(
     background = Color(BackgroundTone.DEFAULT.light),

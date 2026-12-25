@@ -129,11 +129,27 @@ class PrivacyDefaultsTest {
             val engine = SearchEngine.DUCKDUCKGO
             history.record(engine.searchUrl("garden plants"), "Garden plants")
             history.record("https://garden.example/", "Garden")
-            fun rows(q: String) = addressRows(q, engine, history, listOf("garden light"), true, true)
+            fun rows(q: String) = addressRows(q, engine, history, listOf("garden light"), true, true, showHistory = true)
             assertTrue(rows("").isEmpty())
             assertEquals(AddressRow.Kind.TYPED, rows("garden").single().kind)
             assertEquals("garden", rows("garden").single().value)
             assertEquals(AddressRow.Kind.ADDRESS, rows("garden.example").single().kind)
+        } finally { scope.cancel() }
+    }
+
+    @Test fun searchShowsNoHistoryUnlessAskedTo() {
+        assertFalse(Settings(RuntimeEnvironment.getApplication()).searchHistory)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        try {
+            val history = HistoryStore(RuntimeEnvironment.getApplication(), scope)
+            val engine = SearchEngine.DUCKDUCKGO
+            history.record(engine.searchUrl("garden plants"), "Garden plants")
+            history.record("https://garden.example/", "Garden")
+            fun rows(q: String, mine: Boolean) = addressRows(q, engine, history, listOf("garden light"), true, false, showHistory = mine)
+            assertTrue("nothing typed, nothing shown", rows("", false).isEmpty())
+            assertEquals("only what the search engine says", listOf("garden light"), rows("gar", false).map { it.title })
+            assertEquals(setOf(AddressRow.Kind.RECENT, AddressRow.Kind.SITE), rows("", true).map { it.kind }.toSet())
+            assertTrue(rows("gar", true).any { it.kind == AddressRow.Kind.RECENT })
         } finally { scope.cancel() }
     }
 

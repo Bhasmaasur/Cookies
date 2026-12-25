@@ -44,7 +44,7 @@ See the [1.30.0 verification record](RELEASE.md#verification) for completed auto
 ## Grabber
 
 - [ ] Scan a page with repeated file links, several picture sizes, a video in two resolutions and different files with similar names. Confirm each recommendation, select a smaller version and scan again.
-- [ ] Try each sort and filter. Search by name, format, site and resolution. Choose **Select best** with a filter active, review the selected items and check the saved files.
+- [ ] Try each sort and filter. Search by name, format, site and resolution. Choose **Select best** with a filter active, change it with **−** and **+**, review the selected items and check the saved files. On an image search page, check that duplicates are combined and originals can be saved.
 - [ ] Return from a version preview. Check selection, scroll position and file size changes as previews load.
 
 ## Updating

@@ -233,4 +233,88 @@ class LinkAndQualityTest {
         picture("grabber-quality")
         compose.onNodeWithText("Download 2160p").assertExists()
     }
+
+    // ---- pictures
+
+    private fun paint(seed: Int, wall: Int): app.cookies.browser.grabber.PictureLook {
+        val r = kotlin.random.Random(seed); val w = 200; val h = 300; val px = IntArray(w * h) { wall }
+        repeat(150) {
+            val x = 40 + r.nextInt(100); val y = 40 + r.nextInt(230); val c = (255 shl 24) or r.nextInt(0xffffff)
+            for (j in y until minOf(h, y + 4 + r.nextInt(18))) for (i in x until minOf(160, x + 4 + r.nextInt(18))) px[j * w + i] = c
+        }
+        return app.cookies.browser.grabber.PictureLook.of(px, w, h)!!
+    }
+
+    private fun gallery() {
+        val found = (1..14).map { GrabItem("https://pictures.example/p$it.${if (it % 3 == 0) "png" else "jpg"}", GrabKind.IMAGE, if (it % 4 == 0) 1600 else 500, if (it % 4 == 0) 900 else 750, label = "Picture $it") }
+        session.replaceResults(found)
+        session.scanning = false
+        val walls = listOf(0xFFC03030, 0xFF3060C0, 0xFF40A050, 0xFFF0F0F0).map { it.toInt() }
+        found.forEachIndexed { i, g -> session.sizes[g.url] = 40_000L + i * 9_000; if (i < 13) session.lookAlikes.add(g.url, paint(i, walls[i % 4])) }
+        session.looks = found.take(13).mapIndexed { i, g -> g.url to paint(i, walls[i % 4]) }.toMap()
+        // The last one is the first again, on another wall.
+        val again = paint(0, 0xFF707040.toInt())
+        session.lookAlikes.add(found.last().url, again)
+        session.looks = session.looks + (found.last().url to again)
+        session.twins = session.lookAlikes.families()
+    }
+
+    /** White on white, as someone set it: everything that matters has to show all the same. */
+    private fun page(content: @androidx.compose.runtime.Composable () -> Unit) = compose.setContent {
+        CookiesTheme(dark = false, reduceMotion = true, accent = androidx.compose.ui.graphics.Color(0xFFF4F4F1), customBackground = androidx.compose.ui.graphics.Color.White) { content() }
+    }
+
+    @Test fun theBestAreAFewAndTheSamePhotoIsOneTile() {
+        gallery()
+        assertEquals("fourteen pictures, two of them the same", 13, session.groups().size)
+        page { GrabberContent(session, GrabNet(OkHttpClient(), directMedia = { false }), "UA", GrabActions({}, {}, {}, {}, { downloads += it })) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Select best").performClick()
+        compose.waitForIdle()
+        assertEquals(5, session.selectedChoices().size)
+        assertTrue("the big ones first", session.selectedChoices().count { it.item.width == 1600 } == 3)
+        compose.onNodeWithText("Best 5").assertExists()
+        picture("grabber-best")
+        compose.onNodeWithContentDescription("Fewer").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("3 selected").assertExists()
+        // The one with company offers both.
+        compose.onNodeWithText("Clear").performClick()
+        compose.onNodeWithText("2", substring = false).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Choose a version").assertExists()
+    }
+
+    @Test fun filtersSayWhatTheyLeaveAndTheListFollows() {
+        gallery()
+        var kept = 0; var closed = false
+        page {
+            Column(Modifier.fillMaxSize().background(Cookies.colors.sheet)) {
+                GrabFilters(session, session.groups(), session.groups().count { session.view.accepts(session.facts(it)) }, GrabActions({}, {}, {}, {}, keep = { kept++ }), { closed = true })
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("13 of 13 shown").assertExists()
+        picture("filter-top")
+        compose.onNodeWithText("Landscape").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(app.cookies.browser.grabber.GrabShape.WIDE, session.view.shape)
+        compose.onNodeWithText("Show 3 results").assertExists()
+        compose.onNodeWithText("Best first").performScrollTo()
+        compose.onNodeWithText("File size").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Biggest first").performClick()
+        compose.waitForIdle()
+        assertTrue(session.reversed && kept >= 2)
+        compose.onNodeWithText("Combine duplicates").performScrollTo()
+        picture("filter-bottom")
+        compose.onNodeWithText("Combine duplicates").performClick()
+        compose.waitForIdle()
+        assertEquals(14, session.groups().size)
+        compose.onNodeWithText("Reset").performClick()
+        compose.waitForIdle()
+        assertEquals(app.cookies.browser.grabber.GrabView(), session.view)
+        compose.onNodeWithText("results", substring = true).performClick()
+        assertTrue(closed)
+    }
 }

@@ -1,5 +1,15 @@
 # Cookies changelog
 
+## 1.31.0
+
+- **Grabber combines duplicates by looking at the pictures.** The same photo in another size, crop or format, with a watermark or on another background is one tile, and tapping it shows every version. Videos count as the same when a frame and their length match. The comparing happens on your phone. Turn it off with **Filter and sort → Combine duplicates**.
+- **Full-size originals.** Search pages show small copies of pictures. Grabber finds the original behind them and offers it first. If its site doesn't hand it out, you get the size on the page.
+- **Select best** picks the few that stand out instead of everything: the largest, sharpest pictures and the highest-resolution videos, without banners and icons. Use **−** and **+** for fewer or more.
+- **Filter and sort** is new. Filter by size, shape, colour, format, website and type, with the number of results on every choice. Sort by best, resolution, file size, page order or name, either way round. Show two, three or four pictures in a row.
+- **The address bar no longer lists your past searches and visited sites.** To get them back, turn on **Settings → Search → Show history in search**. Pictures you preview from Grabber stay out of your history.
+- **Customize** keeps all app icons in one folder, sorted into groups.
+- Ticks, selected chips and main buttons in Grabber stay visible with a very light or very dark accent colour. Sizes that aren't complete yet say **At least**.
+
 ## 1.30.0
 
 **This version has a new signing key, because the old one was lost.** Android can't install it over 1.29.0 or older. Before you remove the old app, [save your bookmarks, settings and passwords](docs/MIGRATION.md#from-129-or-older).

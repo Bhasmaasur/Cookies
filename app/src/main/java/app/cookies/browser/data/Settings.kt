@@ -115,6 +115,14 @@ class Settings(context: Context) {
         set(v) { searchEngineName = v.name }
     /** Suggestions from the chosen search engine while typing in the address bar. */
     var searchSuggestions by bool("search_suggestions", true, export = false)
+    /** Your past searches and visited sites under the address bar. Off unless you ask for it. */
+    var searchHistory by bool("search_shows_history", false, export = false)
+
+    // Grabber: how its list is laid out
+    var grabSort by string("grab_sort", "BEST", maxLen = 20)
+    var grabReversed by bool("grab_reversed", false)
+    var grabColumns by int("grab_columns", 3, 2..4)
+    var grabCombine by bool("grab_combine", true)
 
     // Shields
     var blockAds by bool("block_ads", true)

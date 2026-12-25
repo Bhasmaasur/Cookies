@@ -15,6 +15,8 @@ data class GrabGroup(
     val sources: List<String> = variants.map { it.url },
     /** What "Choose a quality" lists: each quality, size or format once, best first. Never empty. */
     val choices: List<GrabChoice> = GrabChoices.of(kind, variants),
+    /** Brought together because they look the same: its versions can differ in more than their size. */
+    val alike: Boolean = false,
 ) {
     val best: GrabItem get() = variants.first()
     val count: Int get() = variants.size
@@ -39,7 +41,9 @@ object GrabGroups {
         imageDigests: Map<String, String> = emptyMap(),
         streams: Map<String, StreamInfo> = emptyMap(),
         estimated: Map<String, Boolean> = emptyMap(),
-    ): List<GrabGroup> = groupWhole(whole(items, sizes, streams), sizes, dims, imageDigests, streams, estimated)
+        /** Pictures and videos that look the same (see LookAlikes): address to the name of the family. */
+        twins: Map<String, String> = emptyMap(),
+    ): List<GrabGroup> = groupWhole(whole(items, sizes, streams), sizes, dims, imageDigests, streams, estimated, twins)
 
     /**
      * Leaves out what isn't a file of its own: a stream is played from hundreds of small pieces, and some
@@ -64,6 +68,7 @@ object GrabGroups {
         imageDigests: Map<String, String>,
         streams: Map<String, StreamInfo>,
         estimated: Map<String, Boolean>,
+        twins: Map<String, String>,
     ): List<GrabGroup> {
         // Union of two ways to know copies belong together: the page said so (the same <video> or
         // <picture>), or their addresses are the same once sizes, formats and qualities are taken out.
@@ -74,7 +79,13 @@ object GrabGroups {
         val byElement = HashMap<String, Int>()
         val byDigest = HashMap<String, Int>()
         val byFile = HashMap<String, Int>()
+        val byLook = HashMap<String, Int>()
+        val byOriginal = HashMap<String, Int>()
         items.forEachIndexed { i, item ->
+            twins[item.url]?.let { family ->
+                val l = sectionOf(item.kind) + ":" + family
+                byLook[l]?.let { join(it, i) } ?: run { byLook[l] = i }
+            }
             // The same file on two servers: one name, and to the byte the same size.
             if (item.kind == GrabKind.FILE && item.extension in Grabber.fileExt) sizes[item.url]?.takeIf { it > 0 }?.let { bytes ->
                 val same = item.url.substringBefore('?').substringBefore('#').substringAfterLast('/').lowercase(Locale.ROOT) + ":" + bytes
@@ -85,6 +96,12 @@ object GrabGroups {
             byKey[k]?.let { join(it, i) } ?: run { byKey[k] = i }
             if (item.kind == GrabKind.IMAGE) imageDigests[item.url]?.let { digest ->
                 byDigest[digest]?.let { join(it, i) } ?: run { byDigest[digest] = i }
+            }
+            // A small copy names the picture it was made from; two copies of one picture name the same.
+            if (item.kind == GrabKind.IMAGE) {
+                val full = Grabber.key(GrabOriginals.of(item.url) ?: item.url)
+                byOriginal[full]?.let { join(it, i) } ?: run { byOriginal[full] = i }
+                if (item.original) { val copy = Grabber.key(item.poster); byOriginal[copy]?.let { join(it, i) } ?: run { byOriginal[copy] = i } }
             }
             if (item.group.isNotEmpty()) {
                 val g = sectionOf(item.kind) + ":" + item.group
@@ -109,7 +126,7 @@ object GrabGroups {
             val kind = if (list.any { it.kind == GrabKind.VIDEO || it.kind == GrabKind.STREAM }) sorted.first { it.kind != GrabKind.AUDIO }.kind else sorted.first().kind
             // Ranking changes as metadata arrives. The identity must never depend on rank.
             GrabGroup(sectionOf(kind) + ":" + list.minOf { keyOf(it) }, kind, sorted, list.map { it.url },
-                GrabChoices.of(kind, sorted, streams, sizes, dims, estimated))
+                GrabChoices.of(kind, sorted, streams, sizes, dims, estimated), alike = twins.isNotEmpty() && list.any { it.url in twins })
         }
     }
 
@@ -370,6 +387,7 @@ object GrabGroups {
             item.format.isNotEmpty() -> item.format.uppercase(Locale.ROOT)
             else -> null
         }
+        if (item.original && dims == null) return listOfNotNull("Original", fmt).joinToString(" · ")
         val size = when (item.kind) {
             GrabKind.IMAGE -> (if (item.width > 0 && item.height > 0) item.width to item.height else dims)?.let { "${it.first}×${it.second}" }
                 ?: resolution(item).takeIf { it > 0 }?.let { "$it px wide" }
@@ -388,7 +406,7 @@ object GrabGroups {
     fun countLabel(group: GrabGroup): String {
         val n = group.choices.size
         return when (group.kind) {
-            GrabKind.IMAGE -> if (n == 1) "1 size" else "$n sizes"
+            GrabKind.IMAGE -> if (n == 1) "1 size" else if (group.alike || group.variants.any { it.original }) "$n versions" else "$n sizes"
             GrabKind.STREAM, GrabKind.VIDEO -> if (n == 1) "1 quality" else if (byFormat(group)) "$n formats" else "$n qualities"
             GrabKind.AUDIO -> if (n == 1) "1 version" else "$n versions"
             GrabKind.FILE -> if (n == 1) "1 format" else "$n formats"

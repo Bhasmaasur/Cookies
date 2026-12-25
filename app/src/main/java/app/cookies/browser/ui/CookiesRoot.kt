@@ -126,6 +126,7 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
                 Screen.HISTORY -> HistoryScreen(controller)
                 Screen.BOOKMARKS -> BookmarksScreen(controller)
                 Screen.CUSTOMIZE -> CustomizeScreen(controller)
+                Screen.APP_ICONS -> AppIconsScreen(controller)
                 Screen.ACCENT_MIXER, Screen.BACKGROUND_MIXER ->
                     ColourMixerScreen(controller, background = screen == Screen.BACKGROUND_MIXER)
                 Screen.PASSWORDS -> PasswordsScreen(controller)

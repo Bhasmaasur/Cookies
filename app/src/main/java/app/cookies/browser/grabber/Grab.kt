@@ -19,7 +19,7 @@ data class GrabItem(
     val height: Int = 0,
     val label: String = "",
     val fromNetwork: Boolean = false,
-    /** For a video: the player's poster picture, if the page set one. */
+    /** For a video: the player's poster picture, if the page set one. For an original: the copy to show for it. */
     val poster: String = "",
     /** A social preview picture of the page (og:image and the like). */
     val isPagePreview: Boolean = false,
@@ -31,6 +31,8 @@ data class GrabItem(
     val group: String = "",
     /** A DASH stream (saved by the download engine, which joins its picture and sound). */
     val dash: Boolean = false,
+    /** The full-size picture a small copy on the page was made from (see GrabOriginals); [poster] is that copy. */
+    val original: Boolean = false,
 ) {
     val extension: String get() = ResourceType.extensionOf(url)
     val isMedia get() = kind == GrabKind.VIDEO || kind == GrabKind.STREAM || kind == GrabKind.AUDIO
@@ -93,6 +95,7 @@ object Grabber {
                     sizeHint = if (format.isNotEmpty()) sizeIn(label) else -1,
                     group = o.optString("g"),
                     dash = MediaDetector.isDash(url),
+                    original = kind == GrabKind.IMAGE && o.optInt("o") == 1 && o.optString("p").startsWith("http"),
                 )
             )
         }
@@ -107,7 +110,8 @@ object Grabber {
         for (item in scan) {
             val k = key(item.url)
             val prev = byKey[k]
-            if (prev == null || (prev.width == 0 && item.width > 0)) byKey[k] = item
+            // The page itself shows it: then it's no longer an original that has to be asked for.
+            if (prev == null || (prev.width == 0 && item.width > 0) || (prev.original && !item.original)) byKey[k] = item
         }
         for (m in sniffedMedia) {
             val k = key(m.url)
@@ -119,7 +123,7 @@ object Grabber {
             val k = key(u)
             if (k !in byKey) byKey[k] = GrabItem(u, GrabKind.IMAGE, fromNetwork = true)
         }
-        return byKey.values.sortedBy { it.kind.ordinal }
+        return GrabOriginals.added(byKey.values.sortedBy { it.kind.ordinal })
     }
 
     /** The best stand-in picture for media that has none of its own: a video poster, else the page's preview image. */

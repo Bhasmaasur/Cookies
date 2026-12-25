@@ -64,15 +64,20 @@ import app.cookies.browser.data.Backup
 import app.cookies.browser.data.BookmarkCodec
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.downloads.ContentDisposition
+import app.cookies.browser.grabber.GrabBest
 import app.cookies.browser.grabber.GrabChoice
 import app.cookies.browser.grabber.GrabChoices
+import app.cookies.browser.grabber.GrabFacts
 import app.cookies.browser.grabber.GrabGroup
 import app.cookies.browser.grabber.GrabGroups
 import app.cookies.browser.grabber.GrabItem
 import app.cookies.browser.grabber.GrabKind
 import app.cookies.browser.grabber.GrabRoute
 import app.cookies.browser.grabber.GrabScript
+import app.cookies.browser.grabber.GrabView
 import app.cookies.browser.grabber.Grabber
+import app.cookies.browser.grabber.LookAlikes
+import app.cookies.browser.grabber.PictureLook
 import app.cookies.browser.grabber.StreamInfo
 import app.cookies.browser.downloads.MediaStoreSaver
 import app.cookies.browser.downloads.LinkInspector
@@ -93,6 +98,7 @@ import app.cookies.browser.data.HomePhoto
 import app.cookies.browser.shields.ResourceType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
@@ -106,7 +112,7 @@ import java.io.File
 enum class Screen {
     DOWNLOADS, SETTINGS, HISTORY, BOOKMARKS, GRABBER, CUSTOMIZE, PASSWORDS, SECURITY,
     SEARCH_SETTINGS, ACCOUNT_SETTINGS, PRIVACY_SETTINGS, SHIELD_SETTINGS, DOWNLOAD_SETTINGS, LIBRARY_SETTINGS, ABOUT,
-    ACCENT_MIXER, BACKGROUND_MIXER,
+    ACCENT_MIXER, BACKGROUND_MIXER, APP_ICONS,
 }
 
 sealed interface Sheet {
@@ -156,7 +162,13 @@ sealed interface Sheet {
     ) : Sheet
 }
 
-enum class GrabSort(val label: String) { QUALITY("Quality"), SIZE("File size"), NAME("Name"), PAGE("Page order") }
+enum class GrabSort(val label: String) {
+    BEST("Best"), QUALITY("Resolution"), SIZE("File size"), PAGE("Page order"), NAME("Name");
+
+    /** What the two directions are called. */
+    val down: String get() = when (this) { BEST -> "Best first"; QUALITY -> "Largest first"; SIZE -> "Biggest first"; PAGE -> "Top first"; NAME -> "A to Z" }
+    val up: String get() = when (this) { BEST -> "Best last"; QUALITY -> "Smallest first"; SIZE -> "Smallest first"; PAGE -> "Bottom first"; NAME -> "Z to A" }
+}
 
 enum class GrabFilter(val label: String) { ALL("All"), VIDEO("Video"), AUDIO("Audio"), IMAGES("Pictures"), FILES("Files") }
 
@@ -172,12 +184,18 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     /** A picture to show for media that has no poster of its own. */
     var preview by mutableStateOf<String?>(null)
     var filter by mutableStateOf(GrabFilter.ALL)
-    var hideSmall by mutableStateOf(true)
-    var sort by mutableStateOf(GrabSort.QUALITY)
+    /** What "Filter and sort" narrows the list to. */
+    var view by mutableStateOf(GrabView())
+    var sort by mutableStateOf(GrabSort.BEST)
+    /** The other way round. */
+    var reversed by mutableStateOf(false)
+    /** Pictures in a row. */
+    var columns by mutableStateOf(3)
     var search by mutableStateOf("")
     var searchOpen by mutableStateOf(false)
-    var selectedOnly by mutableStateOf(false)
-    var multipleOnly by mutableStateOf(false)
+    var selectedOnly: Boolean
+        get() = view.selectedOnly
+        set(v) { if (v != view.selectedOnly) view = view.copy(selectedOnly = v) }
     var scanGeneration = 0
     val imageDigests = mutableStateMapOf<String, String>()
     private val chosen = mutableStateMapOf<String, String>()
@@ -187,16 +205,101 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     /** The page or frame that asked for a file, when it wasn't the page itself: video hosts check it. */
     private val referers = HashMap<String, String>()
 
-    fun refererOf(url: String): String? = (referers[url] ?: pageUrl).takeIf { it.startsWith("http") }
+    /** An original is asked for plainly: its site has nothing to do with the page that showed a copy of it. */
+    fun refererOf(url: String): String? =
+        if (items.any { it.original && it.url == url }) null else (referers[url] ?: pageUrl).takeIf { it.startsWith("http") }
     fun noteReferer(url: String, referer: String) { referers[url] = referer }
 
-    fun groups() = GrabGroups.group(items, sizes, dims, imageDigests, streams, estimated)
+    // ---- what the pictures look like (see LookAlikes)
+
+    /** Show pictures and videos that look the same as one. */
+    var combine by mutableStateOf(true)
+    val lookAlikes = LookAlikes()
+    /** Address to family, for everything that has a look-alike here. */
+    var twins by mutableStateOf<Map<String, String>>(emptyMap())
+    /** What each picture looks like, by the address it's shown from. Set once all are read, so the order changes once. */
+    var looks by mutableStateOf<Map<String, PictureLook>>(emptyMap())
+    /** How many pictures are still to be compared; 0 when done. */
+    var comparing by mutableStateOf(0)
+    /** Originals that turned out not to be there. */
+    val gone = mutableStateMapOf<String, Boolean>()
+
+    /** The address a picture is shown from: an original is shown by the copy the page has. */
+    fun shownFrom(item: GrabItem): String = if (item.original) item.poster else item.url
+    fun measured(item: GrabItem): Boolean = !item.original || dims[item.url] != null || sizes[item.url] != null
+
+    fun groups() = GrabGroups.group(
+        if (gone.isEmpty()) items else items.filter { it.url !in gone }, sizes, dims, imageDigests, streams, estimated, if (combine) twins else emptyMap(),
+    )
+
+    /** Pixels of [item], or of the copy it's shown by while it hasn't been measured. */
+    fun sizeOf(item: GrabItem): Pair<Int, Int>? =
+        (if (item.width > 0 && item.height > 0) item.width to item.height else dims[item.url])
+            ?: if (item.original) dims[item.poster] ?: items.firstOrNull { it.url == item.poster && it.width > 0 && it.height > 0 }?.let { it.width to it.height } else null
+
+    private fun isSmall(g: GrabGroup): Boolean {
+        // The copy on the page says whether it's an icon; an original's size isn't known.
+        val seen = g.variants.filterNot { it.original }.ifEmpty { g.variants }
+        return seen.all { v -> val d = dims[v.url]; Grabber.isSmall(if (d == null) v else v.copy(width = d.first, height = d.second), sizes[v.url]) }
+    }
+
+    private val sites = java.util.concurrent.ConcurrentHashMap<String, String>()
+    fun siteOf(g: GrabGroup): String = choice(g).item.url.let { u -> sites.getOrPut(u) { app.cookies.browser.browser.UrlUtils.displayHost(u) } }
+
+    /** Any copy will do: only one of them is looked at. */
+    fun lookOf(g: GrabGroup): PictureLook? = looks[shownFrom(choice(g).item)] ?: g.variants.firstNotNullOfOrNull { looks[it.url] }
+
+    fun facts(g: GrabGroup): GrabFacts {
+        val c = choice(g)
+        val d = sizeOf(c.item)
+        val lines = (c.rank / 100_000L).toInt()
+        val film = g.kind == GrabKind.VIDEO || g.kind == GrabKind.STREAM
+        return GrabFacts(
+            g.kind, g.variants.mapNotNullTo(LinkedHashSet()) { v -> GrabChoices.formatOf(v).takeIf { it.isNotEmpty() && it != "Stream" && it != "DASH" } },
+            width = d?.first ?: if (film) lines * 16 / 9 else 0, height = d?.second ?: if (film) lines else 0,
+            hue = lookOf(g)?.hue, site = siteOf(g), versions = g.choices.size, small = isSmall(g), selected = isSelected(g),
+            unmeasured = !measured(c.item),
+        )
+    }
+
+    /** How much an item stands out among those of its kind (see GrabBest). */
+    fun score(g: GrabGroup): Double {
+        val c = choice(g)
+        return when (g.kind) {
+            GrabKind.IMAGE -> {
+                val d = sizeOf(c.item)
+                GrabBest.score(GrabBest.Picture(
+                    d?.first ?: 0, d?.second ?: 0, original = g.variants.any { it.original }, look = lookOf(g),
+                    furniture = g.variants.any { it.isPagePreview }, small = isSmall(g),
+                ))
+            }
+            // Of two equally sharp videos the longer one: the short ones are adverts and previews.
+            GrabKind.VIDEO, GrabKind.STREAM -> c.rank.toDouble() + (streams[c.item.url]?.seconds ?: 0.0).coerceAtMost(3_600.0)
+            else -> c.rank.toDouble()
+        }
+    }
+    private fun sorted(list: List<GrabGroup>) = list.map { it to score(it) }.sortedByDescending { it.second }.map { it.first }
+
+    /** [list] the way it's shown. */
+    fun ordered(list: List<GrabGroup>): List<GrabGroup> {
+        val down = when (sort) {
+            GrabSort.PAGE -> list
+            GrabSort.BEST -> sorted(list)
+            GrabSort.SIZE -> list.sortedByDescending { choice(it).bytes }
+            GrabSort.NAME -> list.sortedBy { Grabber.fileName(pick(it), pageTitle, 0).lowercase() }
+            GrabSort.QUALITY -> list.map { g -> g to choice(g).let { c -> if (g.kind == GrabKind.IMAGE) sizeOf(c.item)?.let { it.first.toLong() * it.second } ?: 0L else c.rank } }
+                .sortedWith(compareByDescending<Pair<GrabGroup, Long>> { it.second }.thenByDescending { choice(it.first).bytes }).map { it.first }
+        }
+        return if (reversed) down.asReversed() else down
+    }
     fun isSelected(g: GrabGroup) = g.sources.any { selected[it] == true }
 
     /** The quality to download: the one picked, or the best. */
     fun choice(g: GrabGroup): GrabChoice = g.choice(chosen[g.key] ?: g.sources.firstNotNullOfOrNull { chosen[it] })
     fun pick(g: GrabGroup): GrabItem = choice(g).item
     fun select(g: GrabGroup, on: Boolean) {
+        // Picked by hand from here on.
+        best = 0
         g.sources.forEach { selected.remove(it) }
         if (on) selected[pick(g).url] = true
         if (selected.isEmpty()) selectedOnly = false
@@ -215,16 +318,33 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
         setChoice(g, item?.url)
         select(g, true)
     }
-    fun pickBest(groups: List<GrabGroup>) = groups.forEach { choose(it, null) }
+
+    /** How many of the best are selected; 0 when it isn't the best that are. */
+    var best by mutableStateOf(0)
+
+    /** What "Select best" chooses from: a page's documents aren't better or worse than each other. */
+    fun rated(groups: List<GrabGroup>) = groups.filter { it.kind != GrabKind.FILE }
+
+    /**
+     * Selects the [count] best of [groups], each in its best quality, and nothing else: the few that stand out
+     * unless a number is given (see GrabBest).
+     */
+    fun pickBest(groups: List<GrabGroup>, count: Int = 0) {
+        val kinds = rated(groups).groupBy { g -> when (g.kind) { GrabKind.VIDEO, GrabKind.STREAM -> 0; GrabKind.AUDIO -> 2; else -> 1 } }.toSortedMap().values.map(::sorted)
+        val n = if (count > 0) count else kinds.sumOf { GrabBest.share(it.size) }
+        val picks = GrabBest.interleave(kinds).take(n)
+        selected.clear()
+        picks.forEach { choose(it, null) }
+        best = picks.size
+    }
     fun selectedChoices(groups: List<GrabGroup> = groups()): List<GrabChoice> = groups.filter(::isSelected).map(::choice).distinctBy { it.id }
     fun selectedItems(groups: List<GrabGroup> = groups()) = selectedChoices(groups).map { it.item }.distinctBy { it.url }
-    fun clearSelection() { selected.clear(); selectedOnly = false }
+    fun clearSelection() { selected.clear(); best = 0; selectedOnly = false }
     fun reviewSelected() {
         search = ""
         searchOpen = false
         filter = GrabFilter.ALL
-        multipleOnly = false
-        selectedOnly = true
+        view = GrabView(hideSmall = view.hideSmall, selectedOnly = true)
     }
 
     fun replaceResults(results: List<GrabItem>) {
@@ -237,13 +357,18 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
         val live = results.mapTo(HashSet()) { it.url }
         chosen.keys.filter { k -> chosen[k]?.let(GrabChoices::addressOf) !in live }.forEach { chosen.remove(it) }
         selected.clear()
+        val picked = best
         current.filter { it.key in keys || it.sources.any(sources::contains) }.forEach { select(it, true) }
+        best = picked
         if (selected.isEmpty()) selectedOnly = false
     }
 
     /** How far down the list you were, for coming back from a preview. */
     val scroll = androidx.compose.foundation.lazy.grid.LazyGridState()
 }
+
+/** How many pictures are compared with each other at most. */
+private const val MAX_LOOKS = 400
 
 /** How long the Grabber waits for streams' playlists before showing what it has. */
 private const val GRAB_SETTLE_MS = 3_500L
@@ -2262,12 +2387,24 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (tab == null || tab.showingHome) { showMessage("Open a page first, then grab from it"); return }
         val session = GrabSession(tab.id, tab.url, tab.title)
         session.filter = filter
+        GrabSort.entries.firstOrNull { it.name == settings.grabSort }?.let { session.sort = it }
+        session.reversed = settings.grabReversed
+        session.columns = settings.grabColumns
+        session.combine = settings.grabCombine
         grab = session
         open(Screen.GRABBER)
         scan(session)
     }
 
     fun rescanGrabber() { grab?.let { scan(it) } }
+
+    /** How the list is laid out stays as you left it; what it's narrowed to is for this page only. */
+    fun rememberGrabber(session: GrabSession) {
+        settings.grabSort = session.sort.name
+        settings.grabReversed = session.reversed
+        settings.grabColumns = session.columns
+        settings.grabCombine = session.combine
+    }
 
     /** Reuse Grabber's live DOM and image observations only for this exact, visible ordinary page.
      * A page can navigate while WebView is scanning. Recheck its identity before returning anything. */
@@ -2336,7 +2473,9 @@ class BrowserController(internal val activity: ComponentActivity) {
             val reading = learn(session, generation)
             app.appScope.launch {
                 kotlinx.coroutines.withTimeoutOrNull(GRAB_SETTLE_MS) { reading.join() }
-                if (generation == session.scanGeneration) session.scanning = false
+                if (generation != session.scanGeneration) return@launch
+                session.scanning = false
+                compareLooks(session, generation)
             }
         }
         val wv = tab?.webView
@@ -2367,6 +2506,63 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
     }
 
+    /**
+     * Looks at every picture and video found, and puts those that look the same together. The pictures are the ones the
+     * page shows anyway, in the size it shows them; they're compared on the phone.
+     */
+    private suspend fun compareLooks(session: GrabSession, generation: Int) {
+        val ua = grabAgent(session)
+        fun over() = generation != session.scanGeneration || grab !== session
+        val groups = session.groups()
+        val pictures = groups.filter { it.kind == GrabKind.IMAGE }.map { g -> (g.variants.filterNot { it.original }.minByOrNull { v -> session.sizeOf(v)?.let { it.first * it.second } ?: Int.MAX_VALUE } ?: g.best) }
+            .filter { !it.original && it.extension != "svg" && !(it.width in 1..79 && it.height in 1..79) }.distinctBy { it.url }.take(MAX_LOOKS)
+        val films = groups.filter { it.kind == GrabKind.VIDEO || it.kind == GrabKind.STREAM }.takeIf { it.size > 1 }.orEmpty().map { it.best }.take(24)
+        if (pictures.size + films.size == 0) return
+        val metered = runCatching { activity.getSystemService(android.net.ConnectivityManager::class.java).isActiveNetworkMetered }.getOrDefault(true)
+        val budget = if (metered) 30_000_000L else 120_000_000L
+        val spent = java.util.concurrent.atomic.AtomicLong()
+        val left = java.util.concurrent.atomic.AtomicInteger(pictures.size + films.size)
+        val looks = java.util.concurrent.ConcurrentHashMap<String, PictureLook>(session.looks)
+        val sizes = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, Int>>()
+        var published = session.twins
+        fun publish() {
+            if (over()) return
+            session.comparing = left.get()
+            val now = session.lookAlikes.families()
+            if (now != published) { session.twins = now; published = now }
+        }
+        session.comparing = left.get()
+        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        val work = app.appScope.launch(Dispatchers.Default) {
+            for (item in pictures) launch {
+                gate.withPermit {
+                    if (over() || spent.get() > budget) return@withPermit
+                    val look = looks[item.url] ?: app.grabNet.look(item.url, session.refererOf(item.url), ua)
+                    app.grabNet.cachedSize(item.url)?.let { if (it > 0) spent.addAndGet(it) }
+                    app.grabNet.cachedDims(item.url)?.let { sizes[item.url] = it }
+                    if (look != null) { looks[item.url] = look; session.lookAlikes.add(item.url, look) }
+                }
+                left.decrementAndGet()
+            }
+            for (item in films) launch {
+                gate.withPermit {
+                    if (over() || session.lookAlikes.knows(item.url)) return@withPermit
+                    val look = app.grabNet.mediaLook(item, session.refererOf(item.url), ua) ?: return@withPermit
+                    val seconds = session.streams[item.url]?.seconds?.takeIf { it > 0 } ?: app.grabNet.cachedLength(item.url)
+                    session.lookAlikes.add(item.url, look, seconds, video = true)
+                }
+                left.decrementAndGet()
+            }
+        }
+        // A few times a second is plenty: every change rebuilds the list.
+        while (work.isActive) { kotlinx.coroutines.delay(400); if (over()) { work.cancel(); break }; publish() }
+        if (over()) return
+        session.dims.putAll(sizes.filterKeys { it !in session.dims })
+        session.looks = looks.toMap()
+        publish()
+        session.comparing = 0
+    }
+
     /** The tab's own user agent (desktop mode included): the site's cookies may be tied to it. */
     private fun grabAgent(session: GrabSession): String =
         tabs.firstOrNull { it.id == session.tabId }?.webView?.settings?.userAgentString ?: WebViewFactory.userAgent(activity, false)
@@ -2383,7 +2579,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (chosen.isEmpty()) { buzz(Buzz.REJECT); return }
         // An app from a website is asked about, one at a time: it stays selected until then.
         val (apps, files) = chosen.partition { grabPrompt(session, it, 0).isApp }
-        files.forEachIndexed { i, c -> saveGrab(session, c, if (files.size > 1) i + 1 else 0) }
+        saveGrabs(session, files)
         session.clearSelection()
         if (files.isNotEmpty()) { buzz(Buzz.CONFIRM); grabQueued(files.size) }
         apps.firstOrNull()?.let { sheet = grabPrompt(session, it, 0) }
@@ -2394,9 +2590,30 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun downloadFromGrabber(session: GrabSession, choice: GrabChoice) {
         val prompt = grabPrompt(session, choice, 0)
         if (prompt.isApp) { sheet = prompt; return }
-        saveGrab(session, choice, 0)
+        saveGrabs(session, listOf(choice))
         buzz(Buzz.CONFIRM)
         grabQueued(1)
+    }
+
+    /**
+     * Originals are on servers nobody has asked yet: some are gone, some only answer their own site's visitors.
+     * Those are saved in the size the page shows instead.
+     */
+    private fun saveGrabs(session: GrabSession, files: List<GrabChoice>) {
+        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        files.forEachIndexed { i, c ->
+            val index = if (files.size > 1) i + 1 else 0
+            if (session.measured(c.item)) saveGrab(session, c, index)
+            else app.appScope.launch {
+                val there = gate.withPermit { app.grabNet.measure(c.url, session.refererOf(c.url), grabAgent(session)) }
+                if (there) saveGrab(session, c.copy(bytes = app.grabNet.cachedSize(c.url) ?: -1L), index)
+                else {
+                    session.gone[c.url] = true
+                    val copy = session.items.firstOrNull { it.url == c.item.poster } ?: GrabItem(c.item.poster, GrabKind.IMAGE, label = c.item.label)
+                    saveGrab(session, GrabChoice(copy.url, c.label, "", copy.url, copy, bytes = session.sizes[copy.url] ?: -1L), index)
+                }
+            }
+        }
     }
 
     private fun grabQueued(n: Int) = showMessage(if (n == 1) "Download started" else "$n downloads started", "View") { open(Screen.DOWNLOADS) }

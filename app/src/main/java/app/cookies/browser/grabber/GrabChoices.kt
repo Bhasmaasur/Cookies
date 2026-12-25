@@ -72,6 +72,7 @@ object GrabChoices {
                     rank = d?.let { it.first.toLong() * it.second } ?: (wide.toLong() * wide)
                     label = when {
                         d != null -> "${d.first} × ${d.second}"
+                        v.original -> "Original"
                         wide > 0 -> "$wide px wide"
                         i == 0 -> "Original"
                         else -> "Another copy"
@@ -86,7 +87,8 @@ object GrabChoices {
                 else -> { label = format.ifEmpty { "File" }; detail = "" }
             }
             // Two copies that look and weigh the same are one choice.
-            val key = if (label == "Another copy") v.url else "$label|$detail|" + (if (bytes > 0) bytes else "?")
+            if (v.original) detail = listOf("Original".takeIf { it != label }, format.ifEmpty { null }).filterNotNull().joinToString(" · ")
+            val key = if (label == "Another copy" || v.original) v.url else "$label|$detail|" + (if (bytes > 0) bytes else "?")
             if (key !in out) out[key] = GrabChoice(v.url, label, detail, v.url, v, bytes = bytes, estimated = estimated[v.url] == true, rank = rank)
         }
         val list = out.values.toList()

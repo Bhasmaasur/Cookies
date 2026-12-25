@@ -148,15 +148,21 @@ class GroupBarFlowTest {
         assertTrue(s.selectedItems().single().url.contains("1080p"))
         compose.onNodeWithContentDescription("Close search").performClick()
         idle()
-        compose.onNodeWithText("Select best").performClick()
+        // Of two films the sharper one, not both.
+        compose.onNodeWithText("Best 1").assertExists()
+        assertTrue(s.selectedItems().single().url.contains("River-1080p"))
+        compose.onNodeWithContentDescription("More").performClick()
         idle()
-        assertEquals(2, s.selectedItems().size)
+        assertEquals("and one more for the asking", 2, s.selectedItems().size)
         picture("grabber")
         compose.onNodeWithText("2 selected").performClick()
         idle()
         assertTrue(s.selectedOnly)
         assertEquals("", s.search)
         assertEquals(2, s.selectedItems().size)
+        compose.onNodeWithText("Clear").performClick()
+        idle()
+        compose.onNodeWithText("Select best").assertExists()
     }
 
     @Test fun backFromAPreviewReturnsToTheGrabber() {

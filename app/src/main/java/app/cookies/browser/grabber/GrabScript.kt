@@ -29,7 +29,19 @@ object GrabScript {
   }
   function abs(u) { try { return new URL(u, document.baseURI).href; } catch (e) { return null; } }
   var g = '';
-  function add(u, k, w, h, label, poster, format) {
+  // Picture search: the link around a preview (or a note on it) names the full-size picture.
+  function fullSize(im) {
+    try {
+      var a = im.closest && im.closest('a[href], [m]');
+      if (!a) return null;
+      var q = a.href ? new URL(a.href, document.baseURI).searchParams : null, keys = ['imgurl', 'mediaurl', 'img_url'];
+      for (var n = 0; q && n < keys.length; n++) if (/^https?:/i.test(q.get(keys[n]) || '')) return q.get(keys[n]);
+      var note = (im.closest('[m]') || a).getAttribute('m');
+      if (note && note.length < 6000) { var u = JSON.parse(note).murl; if (/^https?:/i.test(u || '')) return u; }
+    } catch (e) {}
+    return null;
+  }
+  function add(u, k, w, h, label, poster, format, original) {
     if (!u || typeof u !== 'string') return;
     u = abs(u.trim());
     if (!u || !/^https?:/i.test(u)) return;
@@ -47,6 +59,7 @@ object GrabScript {
     if (poster) { var p = abs(poster); if (p && /^https?:/i.test(p)) o.p = p; }
     if (format) o.f = format;
     if (g) o.g = g;
+    if (original) o.o = 1;
     seen[key] = o;
     out.push(o);
   }
@@ -88,6 +101,8 @@ object GrabScript {
       imageSet(im.getAttribute('srcset') || im.getAttribute('data-srcset'), im.alt || im.title);
       var pic = im.parentElement && im.parentElement.tagName === 'PICTURE' ? im.parentElement : null;
       if (pic) pic.querySelectorAll('source').forEach(function (s) { imageSet(s.getAttribute('srcset') || s.getAttribute('data-srcset'), im.alt || ''); });
+      var full = fullSize(im), shownAs = im.currentSrc || im.src;
+      if (full && /^https?:/i.test(shownAs || '')) add(full, 'image', 0, 0, im.alt || im.title, shownAs, null, true);
       g = '';
       var link = im.closest && im.closest('a[href]');
       if (link && fileRe.test(new URL(link.href, document.baseURI).pathname)) add(link.href, 'image', 0, 0, im.alt);

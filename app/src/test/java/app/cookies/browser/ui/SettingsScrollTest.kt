@@ -92,11 +92,28 @@ class SettingsScrollTest {
             compose.onNodeWithText(item).assertExists()
             compose.onNodeWithText("Background play").assertDoesNotExist()
             if (label == "Search") compose.onNodeWithText("Connect to sites early").assertExists()
+            if (label == "Search") compose.onNodeWithText("Show history in search").assertExists()
             if (label == "Privacy & Tor") compose.onNodeWithText("Clear browsing data now").assertExists()
             scenario.onActivity { assertTrue(ctl.handleBack()) }
             repeat(60) { frame() }
             assertEquals(Screen.SETTINGS, ctl.topScreen)
         }
+    }
+
+    @Test fun theIconsAreInAFolderOfTheirOwn() {
+        open()
+        enter("Customize")
+        compose.onNodeWithContentDescription("Holi").assertDoesNotExist()
+        scenario.saveScreen("customize-icon-folder")
+        enter("App icon")
+        assertEquals(Screen.APP_ICONS, ctl.topScreen)
+        assertEquals("every icon is on a shelf, once", CookieIcon.entries.toSet(), iconShelves.flatMap { it.second }.also { assertEquals(it.size, it.toSet().size) }.toSet())
+        for (shelf in listOf("COOKIES", "FESTIVALS", "BHASMAASUR")) compose.onNodeWithText(shelf).assertExists()
+        for (icon in CookieIcon.entries) compose.onNodeWithContentDescription(icon.label).assertExists()
+        scenario.saveScreen("app-icons")
+        scenario.onActivity { assertTrue(ctl.handleBack()) }
+        repeat(60) { frame() }
+        assertEquals(Screen.CUSTOMIZE, ctl.topScreen)
     }
 
     private fun typeColour(code: String) {

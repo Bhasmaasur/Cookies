@@ -151,7 +151,8 @@ class CookiesWebViewClient(
         if (!view.title.isNullOrBlank()) tab.title = view.title!!
         // The steps of signing in (five or six pages for "Continue with Google") aren't places you'd
         // go back to: opening one again later only fails.
-        if (tab.error == null && !tab.isPrivate && !UrlUtils.isSignInStep(url)) 
+        // Nor is a single picture you held in the Grabber for a closer look.
+        if (tab.error == null && !tab.isPrivate && !UrlUtils.isSignInStep(url) && tab.returnToGrabber == null)
             controller.history.record(controller.safety.remembered(url), controller.safety.rememberedTitle(url, tab.title))
         if (tab.webView === view) controller.passwords.onPageFinished(tab, view)
         // Reddit's own page saying it turned you away (its browser check looks like any other page,

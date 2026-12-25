@@ -101,7 +101,7 @@ fun CustomizeScreen(controller: BrowserController) {
             }
 
             SectionLabel("App icon")
-            IconPicker(controller)
+            IconFolder(controller)
 
             SectionLabel("Background photo")
             PhotoRow(controller)

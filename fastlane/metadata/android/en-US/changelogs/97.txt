@@ -1,0 +1,5 @@
+Grabber combines duplicate photos by looking at them, even with another background, and finds full-size originals.
+Select best picks the few that stand out.
+New Filter and sort: size, shape, colour, format, website.
+The address bar no longer shows your history.
+App icons are in one folder.
