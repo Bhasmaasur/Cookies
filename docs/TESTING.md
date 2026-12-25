@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [1.28.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [1.30.0 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
