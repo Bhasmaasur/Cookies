@@ -127,6 +127,67 @@ class LinkFilesTest {
         } finally { dir.deleteRecursively() }
     }
 
+    @Test fun realGifWinsOverMisleadingVideoHeadersAndName() {
+        val dir = Files.createTempDirectory("gif-link").toFile()
+        try {
+            MockWebServer().use { site ->
+                val bytes = java.util.Base64.getDecoder().decode("R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAQABAAACAkQBACH5BAAKAAAALAAAAAABAAEAAAICTAEAOw==")
+                repeat(2) {
+                    site.enqueue(MockResponse().setHeader("Content-Type", "video/mp4")
+                        .setHeader("Content-Disposition", "inline; filename=loop.mp4").setBody(Buffer().write(bytes)))
+                }
+                val url = site.url("/loop").toString()
+                val file = runBlocking { (LinkInspector(client).inspect(url, "Test") as LinkKind.File).file }
+                assertEquals(LinkFilter.GIFS, LinkFilter.of(file))
+                assertEquals("loop.gif", file.name)
+                val job = DownloadJob(1L, url, emptyMap(), File(dir, "1.part"), File(dir, "1.d"), 4, false)
+                job.singleRequest = linkPrompt(file).singleRequest
+                runBlocking { DownloadEngine(client).run(job) }
+                assertEquals("image/gif", job.mime)
+                assertEquals("loop.gif", LinkFormats.withType(job.suggestedName!!, job.mime))
+                assertArrayEquals(bytes, job.partFile.readBytes())
+            }
+        } finally { dir.deleteRecursively() }
+    }
+
+    @Test fun videoPreviewWithGifInStructuredDataAndLiveImages() {
+        val files = LinkInspector.scanHtml("""
+            <meta property="og:video" content="/player.mp4">
+            <script type="application/ld+json">{"contentUrl":"https:\/\/cdn.example.org\/full.gif?x=1\u0026id=A%2BB"}</script>
+            <video src="/player.mp4" data-gif="/loop.gif"></video>
+            <img src="original.gif" srcset="cover.webp 2x">
+            <div style="background-image:url(/anim.gif)"></div>
+        """.trimIndent(), base)
+        val page = LinkInspector.withLiveGifs(LinkKind.Page(base.toString(), "Demo", files), listOf(
+            "https://example.org/loop.gif#again", "https://example.org/fromJS?format=gif",
+            "https://name:password@example.org/skip.gif", "file:///ignore.gif", "https://example.org/blank.gif"))
+        assertEquals(5, page.files.count { LinkFilter.of(it) == LinkFilter.GIFS })
+        assertTrue(page.files.take(5).all { it.name.endsWith(".gif") })
+        assertTrue(page.files.any { it.name == "player.mp4" && it.kind == FileKind.VIDEO })
+        assertTrue(page.files.any { it.url == "https://cdn.example.org/full.gif?x=1&id=A%2BB" && !it.previewAllowed })
+    }
+
+    @Test fun opaqueAnimationLinksKeepTheirGifType() {
+        val files = LinkInspector.scanHtml("""
+            <meta property="og:image" content="/animation">
+            <meta property="og:image:type" content="image/gif">
+            <link rel="alternate" type="image/gif" href="/original">
+        """.trimIndent(), base)
+        assertEquals(listOf("animation.gif", "original.gif"), files.map { it.name })
+        assertEquals("image/gif", LinkFormats.detectedType("GIF87a".toByteArray(), "video/mp4", "x"))
+        assertEquals("x.apk", LinkFormats.withType("x.apk", "image/gif"))
+    }
+
+    @Test fun neverDisguiseRealVideosAsGifs() = runBlocking {
+        MockWebServer().use { site ->
+            site.enqueue(MockResponse().setHeader("Content-Type", "image/gif").setBody("0000ftypmp42"))
+            val f = (LinkInspector(client).inspect(site.url("/loop.gif").toString(), "Test") as LinkKind.File).file
+            assertEquals("video/mp4", f.mime)
+            assertEquals("loop.mp4", f.name)
+            assertEquals(FileKind.VIDEO, f.kind)
+        }
+    }
+
     @Test fun appsStillWarnAndPhotosUseOneRequest() {
         val page = "https://example.org/view?id=1"
         val photo = linkPrompt(PageFile("https://cdn.example.org/p.gif", "p.gif", FileKind.IMAGE), page)

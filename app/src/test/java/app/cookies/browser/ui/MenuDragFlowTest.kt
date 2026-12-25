@@ -65,6 +65,27 @@ class MenuDragFlowTest {
     private fun up() { compose.onRoot().performTouchInput { up() }; idle() }
     private val hovering get() = ctl.menuDrag.hovered != null
 
+    @Test fun splitLayoutPutsFiveActionsBelowTheAddressAndOpensSearch() {
+        start(top = false)
+        ui { ctl.settings.splitToolbar = true }
+        fun button(name: String) = compose.onNodeWithContentDescription(name)
+        fun pos(name: String) = button(name).fetchSemanticsNode().boundsInRoot.center
+        val home = pos("Home")
+        val search = pos("Search")
+        val book = pos("Bookmarks")
+        val tabs = at("1")
+        assertTrue(at("Search or enter address").y < home.y)
+        assertTrue(home.x < book.x && book.x < search.x && search.x < tabs.x && tabs.x < menuAt.x)
+        assertEquals(home.y, menuAt.y, 2f)
+        button("Search").performClick()
+        idle()
+        assertTrue(ctl.editingAddress)
+        ui { ctl.editingAddress = false }
+        button("Bookmarks").performClick()
+        idle()
+        assertEquals(Screen.BOOKMARKS, ctl.topScreen)
+    }
+
     @Test fun slideOntoAnItemAndLetGo() {
         start()
         down(menuAt)

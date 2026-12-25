@@ -19,6 +19,24 @@ import org.robolectric.annotation.Config
 class PersonalizationTest {
     private val context: Application get() = RuntimeEnvironment.getApplication()
 
+    @Test fun splitRestoresWithoutLosingOriginalToolbarPosition() {
+        val s = Settings(context)
+        s.toolbarOnTop = false
+        assertFalse(s.addressAtTop)
+        s.splitToolbar = true
+        val restored = Settings(context)
+        assertTrue(restored.addressAtTop)
+        assertFalse(restored.actionsAtTop)
+        val backup = restored.exportJson()
+        restored.splitToolbar = false
+        assertFalse(restored.addressAtTop)
+        restored.importJson(backup)
+        assertTrue(restored.splitToolbar)
+        restored.splitToolbar = false
+        restored.toolbarOnTop = true
+        assertTrue(restored.actionsAtTop)
+    }
+
     @Test fun systemColourNeverFollowsYouIntoNight() {
         val s = Settings(context)
         s.themeMode = ThemeMode.SYSTEM
@@ -94,7 +112,7 @@ class PersonalizationTest {
 
     @Test fun launcherArtworkAndEntryPointsAgree() {
         val pm = context.packageManager
-        assertEquals(14, CookieIcon.entries.size)
+        assertEquals(18, CookieIcon.entries.size)
         for (style in CookieIcon.entries) {
             assertNotNull(context.getDrawable(style.art))
             @Suppress("DEPRECATION")

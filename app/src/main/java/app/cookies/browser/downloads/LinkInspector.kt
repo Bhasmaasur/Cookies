@@ -3,6 +3,7 @@ package app.cookies.browser.downloads
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -18,6 +19,8 @@ data class PageFile(
     val linkUrl: String? = null,
     /** Found by what its button says ("EPUB, 545 KB"): fetched with one request, its size is the button's. */
     val byLabel: Boolean = false,
+    /** Never prefetch URLs found inside page data or returned by a script. */
+    val previewAllowed: Boolean = true,
 )
 
 /** What a link turned out to be before anything is downloaded. */
@@ -49,11 +52,14 @@ class LinkInspector(private val client: OkHttpClient) {
             val attachment = disposition?.substringBefore(';')?.trim().equals("attachment", true)
             val type = LinkFormats.type(resp.header("Content-Type"))
             val generic = type == null || type == "application/octet-stream" || type == "binary/octet-stream"
-            val sample = if (generic) resp.peekBody(1024).bytes() else byteArrayOf()
-            val html = isPageType(type) || (generic && looksLikeHtml(String(sample, Charsets.UTF_8)))
+            val sample = resp.peekBody(if (generic) 1024L else 12L).bytes()
+            val signature = LinkFormats.signature(sample)
+            val html = signature != "image/gif" && (isPageType(type) || (generic && looksLikeHtml(String(sample, Charsets.UTF_8))))
             if (!html || attachment) {
-                val mime = LinkFormats.signature(sample) ?: type
-                val name = LinkFormats.name(base, ContentDisposition.fileName(disposition), mime)
+                val suggested = ContentDisposition.fileName(disposition)
+                val nameHint = LinkFormats.name(base, suggested)
+                val mime = LinkFormats.detectedType(sample, if (generic) signature ?: type else type, nameHint)
+                val name = LinkFormats.name(base, suggested, mime)
                 val total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull()
                     ?: resp.body?.contentLength() ?: -1L
                 return@withContext LinkKind.File(PageFile(base.toString(), name, kindOf(name, mime), total,
@@ -67,6 +73,9 @@ class LinkInspector(private val client: OkHttpClient) {
     companion object {
         internal val SIGN_IN_PAGE = Regex("""[/?&=._-](log-?in|sign-?in|signon|auth|authenticate|account/login|users/sign_in)([/?&#=._-]|$)""", RegexOption.IGNORE_CASE)
         internal val SIGN_IN_TITLE = Regex("""\b(log ?in|sign ?in|войти|anmelden|connexion|iniciar sesi)""", RegexOption.IGNORE_CASE)
+        // Only quoted GIF URLs or CSS url() values, never arbitrary JS expressions.
+        private val GIF_ASSET = Regex("""(?:["']|url\(\s*)(?:(?:https?:)?//|/)[^"'\\<>\s()]{1,2048}\.gif(?:\?[^"'\\<>\s()]{0,2048})?(?=["')])""", RegexOption.IGNORE_CASE)
+        private val GIF_ESCAPES = Regex("""\\(?:/|u002f|u0026|u003d|u003f|u003a)""", RegexOption.IGNORE_CASE)
         private val ANCHOR = Regex("""<a\b([^>]*)>([\s\S]{0,600}?)</a>""", RegexOption.IGNORE_CASE)
         private val TAGS = Regex("""<[^>]+>""")
         private val META = Regex("""<meta\b[^>]*>""", RegexOption.IGNORE_CASE)
@@ -97,6 +106,31 @@ class LinkInspector(private val client: OkHttpClient) {
             ?.filter { it.first().isNotBlank() && !it.first().startsWith("data:", true) }
             ?.maxByOrNull { it.getOrNull(1)?.dropLast(1)?.toFloatOrNull() ?: 0f }?.first()
 
+        /** Keep a real GIF ahead of a site's video preview. Preserve original sizes and signed URLs. */
+        internal fun withLiveGifs(page: LinkKind.Page, live: List<String>): LinkKind.Page {
+            val found = page.files.associateByTo(linkedMapOf()) { it.url }
+            for (raw in live) {
+                val url = raw.toHttpUrlOrNull()?.newBuilder()?.fragment(null)?.build() ?: continue
+                if (url.username.isNotEmpty() || url.password.isNotEmpty() || JUNK.containsMatchIn(url.encodedPath)) continue
+                val name = LinkFormats.name(url)
+                val key = url.toString()
+                val kind = when {
+                    name.endsWith(".gif", true) -> FileKind.IMAGE
+                    SiteEngine.xAnimation(key) -> FileKind.VIDEO
+                    else -> continue
+                }
+                if (key !in found) found[key] = PageFile(key, name, kind, previewAllowed = false)
+                if (found.size >= 320) break
+            }
+            return page.copy(files = found.values.sortedBy {
+                when {
+                    LinkFilter.of(it) == LinkFilter.GIFS -> 0
+                    SiteEngine.xAnimation(it.url) -> 1
+                    else -> 2
+                }
+            }.take(160))
+        }
+
         /** Match actual assets, preserving signed queries. Fragment-only variants share a row. */
         fun scanHtml(html: String, base: HttpUrl): List<PageFile> {
             val out = LinkedHashMap<String, PageFile>()
@@ -109,7 +143,7 @@ class LinkInspector(private val client: OkHttpClient) {
                 return u.newBuilder().fragment(null).build()
             }
             fun add(raw: String?, hint: FileKind? = null, suggested: String? = null, type: String? = null,
-                    button: Boolean = false, size: Long = -1) {
+                    button: Boolean = false, size: Long = -1, preview: Boolean = true) {
                 if (out.size >= 160) return
                 val u = resolve(raw) ?: return
                 val s = u.toString()
@@ -120,16 +154,24 @@ class LinkInspector(private val client: OkHttpClient) {
                     LinkFormats.fromName(u.pathSegments.last()) == FileKind.APP -> FileKind.APP
                     else -> LinkFormats.fromName(name) ?: LinkFormats.fromMime(mime) ?: hint ?: return
                 }
-                if (s !in out || (button && !out.getValue(s).byLabel)) {
-                    out[s] = PageFile(s, name, kind, size, mime, byLabel = button)
+                if (s !in out || (button && !out.getValue(s).byLabel) ||
+                    (mime == "image/gif" && out[s]?.kind != FileKind.APP)) {
+                    out[s] = PageFile(s, name, kind, size, mime, byLabel = button, previewAllowed = preview)
                 }
             }
             // Social cards are useful on sites that build the rest of the page with JavaScript.
+            var socialImage: String? = null
             for (m in META.findAll(html)) {
                 val a = attrs(m.value)
-                val kind = when ((a["property"] ?: a["name"])?.lowercase()) {
+                val property = (a["property"] ?: a["name"] ?: a["itemprop"])?.lowercase()
+                if (property == "og:image:type" && LinkFormats.type(a["content"]) == "image/gif") {
+                    add(socialImage, FileKind.IMAGE, type = "image/gif")
+                    continue
+                }
+                if (property in setOf("og:image", "og:image:url", "og:image:secure_url")) socialImage = a["content"]
+                val kind = when (property) {
                     "og:video:secure_url", "og:video:url", "og:video", "twitter:player:stream" -> FileKind.VIDEO
-                    "og:image:secure_url", "og:image:url", "og:image", "twitter:image", "twitter:image:src" -> FileKind.IMAGE
+                    "image", "og:image:secure_url", "og:image:url", "og:image", "twitter:image", "twitter:image:src" -> FileKind.IMAGE
                     "og:audio", "og:audio:url", "og:audio:secure_url" -> FileKind.AUDIO
                     else -> continue
                 }
@@ -144,6 +186,12 @@ class LinkInspector(private val client: OkHttpClient) {
             for (m in TAG.findAll(html)) {
                 val a = attrs(m.value)
                 val mime = LinkFormats.type(a["type"])
+                for (attr in listOf("data-gif", "data-gif-url", "data-animated-src", "data-original-gif")) {
+                    val raw = a[attr] ?: continue
+                    if (LinkFormats.fromName(raw.substringBefore('?')) != FileKind.VIDEO) {
+                        add(raw, FileKind.IMAGE, type = "image/gif", preview = false)
+                    }
+                }
                 when (m.groupValues[1].lowercase()) {
                     "base" -> if (!hasBase) resolve(a["href"])?.let { root = it; hasBase = true }
                     "img", "source" -> {
@@ -151,6 +199,10 @@ class LinkInspector(private val client: OkHttpClient) {
                         val source = best ?: a["data-original"] ?: a["data-src"] ?: a["data-lazy-src"] ?: a["src"]
                         val image = best != null || m.groupValues[1].equals("img", true)
                         add(source, if (image) FileKind.IMAGE else FileKind.VIDEO, type = mime)
+                        for (alt in listOf("src", "data-original", "data-src", "data-lazy-src")) {
+                            val raw = a[alt] ?: continue
+                            if (raw != source && raw.substringBefore('?').endsWith(".gif", true)) add(raw, FileKind.IMAGE)
+                        }
                     }
                     "video" -> { add(a["src"], FileKind.VIDEO); add(a["poster"], FileKind.IMAGE) }
                     "audio" -> add(a["src"], FileKind.AUDIO)
@@ -160,9 +212,27 @@ class LinkInspector(private val client: OkHttpClient) {
                     }
                     "object" -> add(a["data"], type = mime)
                     "embed", "iframe" -> add(a["src"], type = mime)
-                    "link" -> if (a["rel"].equals("image_src", true)) add(a["href"], FileKind.IMAGE)
+                    "link" -> if (a["rel"].equals("image_src", true) || mime == "image/gif") add(a["href"], FileKind.IMAGE, type = mime)
                 }
                 if (out.size >= 160) break
+            }
+            // Some hosts supply only a video in the player and put the original in JSON or CSS.
+            // Decode JSON separators once. Preserve encoded path bytes, query order and signatures.
+            if (out.size < 160 && html.contains(".gif", true)) {
+                val decoded = GIF_ESCAPES.replace(html) {
+                    when (it.value.lowercase()) {
+                        "\\u0026" -> "&"
+                        "\\u003d" -> "="
+                        "\\u003f" -> "?"
+                        "\\u003a" -> ":"
+                        else -> "/"
+                    }
+                }
+                for (match in GIF_ASSET.findAll(decoded).take(256)) {
+                    val raw = unescape(match.value.substringAfter('(').trimStart('"', '\'', ' '))
+                    add(raw, FileKind.IMAGE, preview = false)
+                    if (out.size >= 160) break
+                }
             }
             // Buttons labelled "Download PDF" or "GIF, 2 MB" can point at opaque addresses.
             for (m in ANCHOR.findAll(html)) {

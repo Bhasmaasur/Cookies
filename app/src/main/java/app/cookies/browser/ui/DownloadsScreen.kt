@@ -270,6 +270,7 @@ private fun statusLine(item: DownloadItem): String {
         DownloadStatus.PAUSED -> if (item.downloadedBytes > 0) "Paused · $sizes" else "Paused"
         DownloadStatus.SAVING -> when {
             !item.processing -> "Saving to Downloads…"
+            item.site == app.cookies.browser.downloads.SiteEngine.GIF -> "Creating GIF…"
             item.site?.startsWith("a:") == true -> "Converting to ${item.site!!.substringAfter(':').uppercase()}…"
             else -> "Joining video and sound…"
         }

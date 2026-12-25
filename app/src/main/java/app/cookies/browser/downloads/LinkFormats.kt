@@ -75,7 +75,12 @@ internal object LinkFormats {
         }
         val explicit = suggested?.let(ContentDisposition::sanitize)
         val name = explicit ?: if (fromName(path) != null) path else queryName ?: path
-        val candidate = if (format != null && explicit == null && fromName(name) == null) "$name.$format" else name
+        val candidate = when {
+            explicit != null || format == null -> name
+            format == "gif" && fromName(name) in setOf(FileKind.IMAGE, FileKind.VIDEO) -> withType(name, "image/gif")
+            fromName(name) == null -> "$name.$format"
+            else -> name
+        }
         return withType(candidate, mime)
     }
 
@@ -86,10 +91,32 @@ internal object LinkFormats {
             old == "tif" && suffix == "tiff") return name
         val usefulType = extensions[suffix] == FileKind.IMAGE || suffix == "pdf"
         val replace = old in setOf("bin", "php", "aspx", "ashx", "jsp", "cgi", "download") ||
-            (usefulType && extensions[old] == FileKind.IMAGE)
+            (usefulType && extensions[old] == FileKind.IMAGE) ||
+            (suffix == "gif" && extensions[old] != FileKind.APP && (extensions[old] == FileKind.VIDEO || extensions[old] == null)) ||
+            (old == "gif" && extensions[suffix] == FileKind.VIDEO)
         if (old.isNotBlank() && !replace) return name
         val stem = if (replace) name.substringBeforeLast('.') else name
         return stem.take(179 - suffix.length) + "." + suffix
+    }
+
+    // A number of animation hosts send a video type and even a .mp4 filename for GIF bytes.
+    // Conversely, a .gif URL may serve a video rendition. Never just rename an MP4 to GIF.
+    fun detectedType(bytes: ByteArray, declared: String?, name: String): String? {
+        val detected = signature(bytes)
+        if (detected == "image/gif") return detected
+        if (declared == "image/gif" || name.endsWith(".gif", true)) {
+            if (detected != null) return detected
+            val head = String(bytes, Charsets.ISO_8859_1)
+            if (head.startsWith("ftyp", 4)) {
+                return when (head.drop(8).take(4)) {
+                    "avif", "avis" -> "image/avif"
+                    "heic", "heix" -> "image/heic"
+                    else -> "video/mp4"
+                }
+            }
+            if (head.startsWith("\u001a\u0045\u00df\u00a3")) return "video/webm"
+        }
+        return declared
     }
 
     /** A short prefix is enough on hosts that send only a generic content type. */

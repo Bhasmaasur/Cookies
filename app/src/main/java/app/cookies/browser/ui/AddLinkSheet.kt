@@ -71,9 +71,11 @@ import app.cookies.browser.downloads.FileKind
 import app.cookies.browser.downloads.LinkFilter
 import app.cookies.browser.downloads.LinkFormats
 import app.cookies.browser.downloads.LinkKind
+import app.cookies.browser.downloads.LinkInspector
 import app.cookies.browser.downloads.PageFile
 import app.cookies.browser.downloads.SiteException
 import app.cookies.browser.downloads.SiteInfo
+import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.media.MediaDetector
 import app.cookies.browser.media.MediaKind
 import app.cookies.browser.ui.theme.Cookies
@@ -142,6 +144,10 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         focus.clearFocus()
         job?.cancel()
         if (magnet) { state = LinkState.Magnet(trimmed); return }
+        if (SiteEngine.xAnimation(trimmed)) {
+            state = LinkState.OneFile(PageFile(trimmed, LinkFormats.name(parsed ?: return), FileKind.VIDEO, mime = "video/mp4"))
+            return
+        }
         if (plainFile) { saveDirect(); return }
         state = LinkState.Looking
         job = scope.launch {
@@ -149,8 +155,12 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { null }
             ensureActive()
-            state = if (kind is LinkKind.File) LinkState.OneFile(kind.file)
-                else LinkState.Results(trimmed, kind as? LinkKind.Page)
+            state = if (kind is LinkKind.File) LinkState.OneFile(kind.file) else {
+                val page = kind as? LinkKind.Page
+                val live = controller.gifLinksForPage(page?.url ?: trimmed)
+                val merged = LinkInspector.withLiveGifs(page ?: LinkKind.Page(trimmed, null, emptyList()), live)
+                LinkState.Results(trimmed, merged.takeIf { page != null || it.files.isNotEmpty() })
+            }
         }
     }
 
@@ -209,7 +219,10 @@ private fun LinkProgress(message: String) {
 private fun LinkResults(controller: BrowserController, result: LinkState.Results, saveDirect: () -> Unit) {
     val page = result.page
     val files = page?.files.orEmpty()
-    var video by remember { mutableStateOf(files.isEmpty()) }
+    val xPost = SiteEngine.xPost(result.url)
+    var video by remember { mutableStateOf(files.isEmpty() || (xPost && files.none {
+        LinkFilter.of(it) == LinkFilter.GIFS || SiteEngine.xAnimation(it.url)
+    })) }
     var requested by remember { mutableStateOf(video) }
     var info by remember { mutableStateOf<SiteInfo?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -232,7 +245,7 @@ private fun LinkResults(controller: BrowserController, result: LinkState.Results
         }
     }
     if (files.isNotEmpty() && page != null) {
-        Segmented(listOf("Files (${files.size})", "Video & audio"), if (video) 1 else 0) {
+        Segmented(listOf("Files (${files.size})", if (xPost) "GIF & video" else "Video & audio"), if (video) 1 else 0) {
             video = it == 1
             if (video) requested = true
         }
@@ -310,7 +323,7 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
                 ) {
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(c.raised), contentAlignment = Alignment.Center) {
                         val thumb by produceState<Bitmap?>(null, f.url) {
-                            if (f.kind == FileKind.IMAGE && !f.byLabel) value = preview(f)
+                            if (f.kind == FileKind.IMAGE && !f.byLabel && f.previewAllowed) value = preview(f)
                         }
                         val t = thumb
                         if (t != null) Image(t.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -338,6 +351,8 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
 
 @Composable
 private fun FileList(controller: BrowserController, page: String?, files: List<PageFile>) {
+    val loops = files.filter { SiteEngine.xAnimation(it.url) }.take(4)
+    if (loops.isNotEmpty()) GifChoices(controller, loops.map { it.url }, "Animation")
     LinkFileRows(files, save = { controller.requestDownload(linkPrompt(it, page)) },
         savePhotos = { photos ->
             // The explicit, counted batch action is limited to pictures.
@@ -414,6 +429,18 @@ private fun StatusPicker(controller: BrowserController) {
 }
 
 @Composable
+private fun GifChoices(controller: BrowserController, urls: List<String>, title: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        urls.forEachIndexed { i, url ->
+            AccentPill(if (urls.size == 1) "Save as GIF" else "Save GIF ${i + 1}",
+                { controller.saveAsGif(url, title) }, icon = Icons.Rounded.Download)
+        }
+        Text("Looping image · No sound · Up to 30 seconds", style = MaterialTheme.typography.bodySmall,
+            color = Cookies.colors.textSecondary, modifier = Modifier.padding(vertical = 8.dp))
+    }
+}
+
+@Composable
 private fun FoundCard(controller: BrowserController, info: SiteInfo) {
     val c = Cookies.colors
     val hasVideo = info.video.isNotEmpty()
@@ -450,6 +477,12 @@ private fun FoundCard(controller: BrowserController, info: SiteInfo) {
             }
         }
         Spacer(Modifier.height(16.dp))
+        if (info.animationUrls.isNotEmpty()) {
+            GifChoices(controller, info.animationUrls, info.title)
+        } else if (!info.isPlaylist && hasVideo && (info.durationSec in 1L..30L ||
+                (info.durationSec == 0L && SiteEngine.xPost(info.url)))) {
+            GifChoices(controller, listOf(info.url), info.title)
+        }
         if (hasVideo && hasAudio) {
             Segmented(listOf("Video", "Audio"), tab) { tab = it; pick = 0 }
             Spacer(Modifier.height(10.dp))
@@ -481,7 +514,11 @@ private fun FoundCard(controller: BrowserController, info: SiteInfo) {
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (tab == 0) "Video and sound are joined into one MP4" else "Saved as an audio file",
+                when {
+                    tab == 1 -> "Saved as an audio file"
+                    info.animationUrls.isNotEmpty() -> "Keep the original video"
+                    else -> "Video and sound are joined into one MP4"
+                },
                 style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))

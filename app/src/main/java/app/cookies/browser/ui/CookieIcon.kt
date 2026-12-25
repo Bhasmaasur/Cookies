@@ -40,7 +40,11 @@ internal enum class CookieIcon(val label: String, val art: Int) {
     Pirate("Pirate", R.drawable.biscuit_pirate),
     Ghost("Ghost", R.drawable.biscuit_ghost),
     Honey("Honey", R.drawable.biscuit_honey),
-    Neon("Neon", R.drawable.biscuit_neon);
+    Neon("Neon", R.drawable.biscuit_neon),
+    Bhasmaasur("Bhasmaasur", R.drawable.biscuit_bhasmaasur),
+    Crescent("Crescent", R.drawable.biscuit_crescent),
+    Inferno("Inferno", R.drawable.biscuit_inferno),
+    Grove("Grove", R.drawable.biscuit_grove);
 
     fun component(context: Context) = ComponentName(context, "app.cookies.browser.launcher." + name)
     fun activate(context: Context) {

@@ -183,6 +183,11 @@ class DownloadEngine(
             job.fallbackUrl = null
             fresh(job, fallback)
         }
+        // Check the finished file, including downloads assembled from one-byte probes and ranges.
+        val head = ByteArray(12)
+        val n = job.partFile.inputStream().use { it.read(head) }
+        val name = job.suggestedName ?: job.url.substringBefore('?').substringBefore('#')
+        if (n > 0) job.mime = LinkFormats.detectedType(head.copyOf(n), LinkFormats.type(job.mime), name)
     }
 
     /** Errors an expired or used-up file address gives, which a fresh start from the link can fix. */

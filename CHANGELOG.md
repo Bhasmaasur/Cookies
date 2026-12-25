@@ -1,5 +1,12 @@
 # Cookies changelog
 
+## 1.29.0
+
+- **Customize → Layout → Split** puts the address bar at the top and Home, Bookmarks, Search, Tabs and Menu at the bottom. Existing layouts stay as they are.
+- **Download from a link** looks for original GIFs in page data and in the matching open tab. It checks GIF bytes even when the host reports a video.
+- **Save as GIF** turns supported X animations and short clips into silent loops on the phone. Conversion is limited to 30 seconds at 12 frames per second and a 480-pixel long edge. Original GIF downloads keep their original quality.
+- Four new icons bring the collection to 18. Try Bhasmaasur, Crescent, Inferno and Grove.
+
 ## 1.28.0
 
 - **Download from a link** shows files as soon as the page scan finishes. Switch to **Video & audio** for player options.

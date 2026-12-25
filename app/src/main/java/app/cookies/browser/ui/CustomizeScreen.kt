@@ -46,7 +46,8 @@ import androidx.compose.material.icons.rounded.UnfoldLess
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -78,7 +79,7 @@ fun CustomizeScreen(controller: BrowserController) {
         TopBar("Customize", onBack = { controller.closeScreen() })
         Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             LivePreview(
-                toolbarOnTop = s.toolbarOnTop, navButtons = s.showNavButtons, name = s.greetingName, photo = controller.homePhoto,
+                toolbarOnTop = s.addressAtTop, split = s.splitToolbar, navButtons = s.showNavButtons, name = s.greetingName, photo = controller.homePhoto,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
 
@@ -114,7 +115,17 @@ fun CustomizeScreen(controller: BrowserController) {
             }
 
             SectionLabel("Layout")
-            SwitchRow("Address bar at the top", "Easier to reach with a big phone held in two hands", s.toolbarOnTop, { s.toolbarOnTop = it }, Icons.Rounded.VerticalAlignTop)
+            Segmented(listOf("Top", "Bottom", "Split"), when {
+                s.splitToolbar -> 2
+                s.toolbarOnTop -> 0
+                else -> 1
+            }) {
+                if (it != 2) s.toolbarOnTop = it == 0
+                s.splitToolbar = it == 2
+            }
+            Text("Split keeps the address bar at the top and five buttons at the bottom.",
+                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             SwitchRow("Back and forward buttons", "Shown beside the address bar", s.showNavButtons, { s.showNavButtons = it }, Icons.Rounded.SwapHoriz)
             SwitchRow("Pull down to refresh", "At the top of a page, pull down to reload it (pages that use the pull themselves keep it)", s.pullToRefresh, { s.pullToRefresh = it }, Icons.Rounded.Refresh)
             SwitchRow("Hide address bar when scrolling", "Slides away as you scroll down a page and comes back as you scroll up", s.hideBarOnScroll, { s.hideBarOnScroll = it }, Icons.Rounded.UnfoldLess)
@@ -159,7 +170,7 @@ fun CustomizeScreen(controller: BrowserController) {
 
 /** A small, live picture of Cookies with the current choices. */
 @Composable
-fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifier: Modifier = Modifier, photo: ImageBitmap? = null) {
+fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifier: Modifier = Modifier, photo: ImageBitmap? = null, split: Boolean = false) {
     val c = Cookies.colors
     val bg by animateColorAsState(c.background, tween(300), label = "bg")
     Column(
@@ -170,7 +181,7 @@ fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifi
             .background(bg)
             .border(1.dp, c.border, RoundedCornerShape(26.dp)),
     ) {
-        if (toolbarOnTop) MiniBar(navButtons, top = true)
+        if (toolbarOnTop) MiniBar(navButtons, top = true, split = split)
         Box(Modifier.weight(1f).fillMaxWidth()) {
         if (photo != null) {
             Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -197,11 +208,22 @@ fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifi
         }
         }
         if (!toolbarOnTop) MiniBar(navButtons, top = false)
+        if (split) {
+            Hairline()
+            Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Home, null, tint = c.text, modifier = Modifier.size(17.dp))
+                Icon(Icons.Outlined.BookmarkBorder, null, tint = c.text, modifier = Modifier.size(17.dp))
+                Icon(Icons.Rounded.Search, null, tint = c.text, modifier = Modifier.size(17.dp))
+                Box(Modifier.size(15.dp).border(1.3.dp, c.text, RoundedCornerShape(5.dp)))
+                Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(17.dp))
+            }
+        }
     }
 }
 
 @Composable
-private fun MiniBar(navButtons: Boolean, top: Boolean) {
+private fun MiniBar(navButtons: Boolean, top: Boolean, split: Boolean = false) {
     val c = Cookies.colors
     Column {
         if (!top) Hairline()
@@ -222,10 +244,12 @@ private fun MiniBar(navButtons: Boolean, top: Boolean) {
                 Spacer(Modifier.width(4.dp))
                 Text("example.com", style = MaterialTheme.typography.bodySmall, color = c.text)
             }
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.size(15.dp).border(1.3.dp, c.text, RoundedCornerShape(5.dp)))
-            Spacer(Modifier.width(10.dp))
-            Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(16.dp))
+            if (!split) {
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.size(15.dp).border(1.3.dp, c.text, RoundedCornerShape(5.dp)))
+                Spacer(Modifier.width(10.dp))
+                Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(16.dp))
+            }
         }
         if (top) Hairline()
     }

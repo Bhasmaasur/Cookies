@@ -60,6 +60,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import app.cookies.browser.Screen
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
@@ -137,15 +140,17 @@ fun BrowserScreen(controller: BrowserController) {
     val behind = controller.window != null
     // Where the keyboard is going, not where it is: everything makes room for it in one step.
     val imeOpen = WindowInsets.imeAnimationTarget.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0 && !behind
-    val top = controller.settings.toolbarOnTop
+    val top = controller.settings.addressAtTop
+    val split = controller.settings.splitToolbar
     val glass = LocalGlassOn.current
     val pageBackdrop = rememberLayerBackdrop()
     // With liquid glass on, the toolbar floats over the home page so the glass bends the picture
     // behind it. On a web page it sits in line with the page instead, so no part of the site is ever
     // under it, and the page is never recorded into a glass layer (that blanked pages while loading).
     val onHome = tab == null || tab.showingHome
-    val overlayBar = glass && onHome
-    val dockedGlass = glass && !onHome
+    // Split reserves space for both rows, including on the home page.
+    val overlayBar = glass && onHome && !split
+    val dockedGlass = glass && !overlayBar
     // Scrolling down a page slides the address bar away; scrolling up brings it back.
     // In the floating window (picture in picture) only the page's video shows.
     val pip = controller.inPip
@@ -176,7 +181,7 @@ fun BrowserScreen(controller: BrowserController) {
         // One padding modifier, always in the same place (see barsPadding): adding and removing
         // separate ones here crashed the app when a restored web page gave way to the home page.
         Modifier.fillMaxSize().background(if (pip) Color.Black else c.background)
-            .barsPadding(status = !dockedGlass, navigation = top && !toEdge, ime = !behind, imeAtOnce = !onHome),
+            .barsPadding(status = !dockedGlass, navigation = top && (!toEdge || (split && !barHidden && !imeOpen)), ime = !behind, imeAtOnce = !onHome),
     ) {
         if (dockedGlass) {
             Column(Modifier.fillMaxWidth().glassBar(atTop = true)) {
@@ -272,13 +277,29 @@ fun BrowserScreen(controller: BrowserController) {
                 }
             }
         }
-        // With the toolbar at the top, the tab's group has the bottom of the screen to itself (as in
-        // Brave), and goes away with the address bar while you scroll down.
+        // The group strip stays above the bottom controls in Split.
         if (top && !overlayBar) GroupStrip(
             controller, if (glass) StripLook.FLOATING else StripLook.FLAT, hidden = imeOpen || barHidden,
             modifier = Modifier.noteHeight(1).background(if (pip) Color.Black else c.background).barsPadding(navigation = true),
             shown = stripThere,
         )
+        if (split && !imeOpen && !barHidden) SplitActions(controller, glass)
+    }
+}
+
+@Composable
+private fun SplitActions(controller: BrowserController, glass: Boolean) {
+    val menu = { controller.sheet = Sheet.Menu }
+    val style = if (glass) Modifier.glassBar(atTop = false) else Modifier.background(Cookies.colors.background)
+    Row(Modifier.fillMaxWidth().then(style).height(56.dp),
+        horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+        RoundIconButton(Icons.Outlined.Home, "Home", { controller.showHome() }, size = 48.dp, iconSize = 24.dp)
+        RoundIconButton(Icons.Outlined.BookmarkBorder, "Bookmarks", { controller.open(Screen.BOOKMARKS) }, size = 48.dp, iconSize = 24.dp)
+        RoundIconButton(Icons.Rounded.Search, "Search", { controller.editingAddress = true }, size = 48.dp, iconSize = 25.dp)
+        TabsButton(controller.tabs.size, { controller.openTabSwitcher() }, size = 48.dp)
+        Box(Modifier.opensMenuByDragging(controller.menuDrag, menu)) {
+            RoundIconButton(Icons.Rounded.MoreVert, "Menu", menu, size = 48.dp, iconSize = 24.dp)
+        }
     }
 }
 
@@ -461,6 +482,7 @@ private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Bo
         menuDrag = controller.menuDrag,
         atTop = atTop,
         showNav = controller.settings.showNavButtons,
+        split = controller.settings.splitToolbar,
         onBack = { controller.handleBack() },
         onForward = { controller.goForward() },
         floating = floating,
@@ -487,6 +509,7 @@ fun BottomBarContent(
     onBookmark: () -> Unit = {},
     onBookmarkHold: () -> Unit = {},
     menuDrag: MenuDrag? = null,
+    split: Boolean = false,
 ) {
     val c = Cookies.colors
     Column(
@@ -580,9 +603,10 @@ fun BottomBarContent(
             }
             Spacer(Modifier.width(4.dp))
             accountSlot?.invoke()
-            TabsButton(state.tabCount, onTabs)
-            // Tap it, or slide off it straight onto something in the menu.
-            Box(Modifier.opensMenuByDragging(menuDrag, onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu) }
+            if (!split) {
+                TabsButton(state.tabCount, onTabs)
+                Box(Modifier.opensMenuByDragging(menuDrag, onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu) }
+            }
         }
         if (atTop && !floating) Hairline()
     }
@@ -732,7 +756,7 @@ private fun ShieldBadge(count: Int, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TabsButton(count: Int, onClick: () -> Unit) {
+private fun TabsButton(count: Int, onClick: () -> Unit, size: Dp = 44.dp) {
     val c = Cookies.colors
     // A new tab makes the square swell a little while the number rolls up; closing one rolls it down.
     val pop = remember { androidx.compose.animation.core.Animatable(1f) }
@@ -745,7 +769,7 @@ private fun TabsButton(count: Int, onClick: () -> Unit) {
         }
         last = count
     }
-    Box(Modifier.size(44.dp).clip(CircleShape).tap(onClickLabel = "Tabs", onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CircleShape).tap(onClickLabel = "Tabs", onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(22.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.border(1.7.dp, c.text, RoundedCornerShape(7.dp)),
             contentAlignment = Alignment.Center,

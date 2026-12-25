@@ -56,7 +56,7 @@ import app.cookies.browser.ui.theme.Cookies
  */
 @Composable
 fun FindBar(controller: BrowserController) {
-    val top = controller.settings.toolbarOnTop
+    val top = controller.settings.addressAtTop
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = controller.findOpen,

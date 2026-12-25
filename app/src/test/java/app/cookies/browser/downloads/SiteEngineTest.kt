@@ -23,6 +23,35 @@ class SiteEngineTest {
         assertTrue(SiteEngine.isNewFile("[download] Destination: /x/a.f137.mp4"))
     }
 
+    @Test fun xAnimationWithoutDimensionsOffersGifAndOriginalVideo() {
+        val media = "https://video.twimg.com/tweet_video/abc123.mp4?tag=12"
+        val url = "https://x.com/example/status/123456?s=19"
+        val info = SiteEngine.parseInfo(JSONObject("""{"title":"Loop","url":"$media","formats":[{"url":"$media","ext":"mp4"}]}"""), url)
+        assertEquals(listOf(media), info.animationUrls)
+        assertTrue(info.video.isNotEmpty())
+        assertTrue(info.audio.isEmpty())
+        assertTrue(SiteEngine.xPost(url))
+        assertFalse(SiteEngine.xPost(url.replace("x.com", "x.com.example.org")))
+        assertFalse(SiteEngine.xAnimation(media.replace("twimg.com", "twimg.com.example.org")))
+        assertFalse(SiteEngine.xAnimation(media.replace("tweet_video", "ext_tw_video")))
+        assertEquals("image/gif", SiteEngine.mimeFor("loop.gif"))
+        val args = SiteEngine.formatArgs(SiteEngine.GIF).toMap()
+        assertEquals("gif", args["--recode-video"])
+        assertTrue(args["--postprocessor-args"]!!.endsWith("-loop 0"))
+    }
+
+    @Test fun gifOutputMustBeComplete() {
+        val file = java.io.File.createTempFile("loop", ".gif")
+        try {
+            file.writeText("0000ftypmp420000;")
+            assertFalse(SiteEngine.validGif(file))
+            file.writeText("GIF89a00000000")
+            assertFalse(SiteEngine.validGif(file))
+            file.writeBytes(java.util.Base64.getDecoder().decode("R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAQABAAACAkQBACH5BAAKAAAALAAAAAABAAEAAAICTAEAOw=="))
+            assertTrue(SiteEngine.validGif(file))
+        } finally { file.delete() }
+    }
+
     @Test fun buildsFormatOptions() {
         val v = SiteEngine.formatArgs("v:720").toMap()
         assertEquals("bv*[height<=720]+ba/b[height<=720]/bv*+ba/b", v["-f"])

@@ -83,7 +83,7 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun AddressEditor(controller: BrowserController) {
-    val from = if (controller.settings.toolbarOnTop) -1 else 1
+    val from = if (controller.settings.addressAtTop) -1 else 1
     AnimatedVisibility(
         visible = controller.editingAddress,
         enter = fadeIn(tween(140)) + slideInVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) { from * it / 24 },
@@ -145,7 +145,7 @@ private fun EditorContent(controller: BrowserController) {
     }
     var forgetting by remember { mutableStateOf<AddressRow?>(null) }
 
-    val onTop = controller.settings.toolbarOnTop
+    val onTop = controller.settings.addressAtTop
     val box: @Composable () -> Unit = {
         SearchBox(controller, field, focus, onField = { field = it })
     }

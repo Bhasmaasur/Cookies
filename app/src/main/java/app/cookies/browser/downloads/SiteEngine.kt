@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -32,6 +33,8 @@ data class SiteInfo(
     val video: List<SiteOption>,
     val audio: List<SiteOption>,
     val entries: List<SiteEntry>,
+    /** X supplies many animated GIFs as silent MP4s, sometimes without a height or duration. */
+    val animationUrls: List<String> = emptyList(),
 ) {
     val isPlaylist get() = entries.isNotEmpty()
 }
@@ -118,7 +121,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 addOption("--continue")
                 addOption("--no-playlist")
                 addOption("--windows-filenames")
-                addOption("--embed-metadata")
+                if (spec != GIF) addOption("--embed-metadata")
                 // Many short pieces at once is where HLS and DASH speed comes from.
                 addOption("--concurrent-fragments", connections.coerceIn(1, 16))
                 // Sites like YouTube slow down long single requests; asking in 10 MB slices avoids that.
@@ -137,7 +140,11 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             } finally {
                 cookies?.delete()
             }
-            finishedFile(dir) ?: throw SiteException("yt-dlp finished but no file was made")
+            if (spec == GIF) {
+                val gif = dir.listFiles()?.firstOrNull { it.isFile && it.extension.equals("gif", true) }
+                if (gif == null || !validGif(gif)) throw SiteException("Couldn’t create the GIF. Try the original video.")
+                gif
+            } else finishedFile(dir) ?: throw SiteException("yt-dlp finished but no file was made")
         }
     }
 
@@ -188,6 +195,46 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     companion object {
         const val BUNDLED_VERSION = "2026.12.12"
         const val MAX_PLAYLIST = 200
+        const val GIF = "gif:loop"
+        private val POST = Regex("/(?:[A-Za-z0-9_]+|i/web)/status/[0-9]+(?:/video/[0-9]+)?/?")
+        fun xPost(raw: String): Boolean {
+            val url = raw.toHttpUrlOrNull() ?: return false
+            val host = url.host.removePrefix("www.").removePrefix("mobile.")
+            return (host == "x.com" || host == "twitter.com") && POST.matches(url.encodedPath)
+        }
+
+        fun xAnimation(raw: String): Boolean {
+            val url = raw.toHttpUrlOrNull() ?: return false
+            return url.isHttps && url.host == "video.twimg.com" && url.port == 443 &&
+                url.username.isEmpty() && url.password.isEmpty() &&
+                url.encodedPath.startsWith("/tweet_video/") && url.encodedPath.endsWith(".mp4", true)
+        }
+
+        private fun animations(o: JSONObject): List<String> = buildList {
+            fun collect(item: JSONObject) {
+                item.optString("url").takeIf(::xAnimation)?.let { add(it) }
+                val formats = item.optJSONArray("formats") ?: return
+                for (i in 0 until formats.length()) {
+                    formats.optJSONObject(i)?.optString("url")?.takeIf(::xAnimation)?.let { add(it) }
+                }
+            }
+            collect(o)
+            val entries = o.optJSONArray("entries") ?: return@buildList
+            for (i in 0 until entries.length()) entries.optJSONObject(i)?.let(::collect)
+        }.distinct().take(4)
+
+        internal fun validGif(file: File): Boolean = java.io.RandomAccessFile(file, "r").use { f ->
+            if (f.length() < 14L) return@use false
+            val head = ByteArray(6)
+            f.readFully(head)
+            f.seek(f.length() - 1)
+            LinkFormats.signature(head) == "image/gif" && f.read() == 0x3b
+        }
+
+        // One palette per frame bounds memory. Conversion is local and never fetches media via FFmpeg.
+        private const val GIF_ARGS = "VideoConvertor+ffmpeg_o:-filter_threads 1 -an -t 30 -vf " +
+            "fps=12,scale=480:480:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];" +
+            "[a]palettegen=stats_mode=single[p];[b][p]paletteuse=new=1:dither=bayer -loop 0"
         private val LEFTOVER = listOf(".part", ".ytdl", ".json", ".temp", ".tmp", ".jpg", ".webp", ".png")
         private val STANDARD = listOf(4320, 2160, 1440, 1080, 720, 480, 360, 240, 144)
 
@@ -198,6 +245,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
 
         /** yt-dlp options for a quality picked in the sheet: "v:best", "v:720", "a:mp3", "a:m4a", "a:opus". */
         fun formatArgs(spec: String): List<Pair<String, String?>> {
+            if (spec == GIF) return listOf("-f" to "b[ext=mp4]/bv*[ext=mp4]/b/bv*",
+                "--recode-video" to "gif", "--postprocessor-args" to GIF_ARGS, "--max-filesize" to "80M")
             val (kind, value) = spec.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "best" } }
             return if (kind == "a") {
                 val fmt = when (value) { "m4a" -> "ba[ext=m4a]/ba/b"; "opus" -> "ba[acodec^=opus]/ba/b"; else -> "ba/b" }
@@ -210,11 +259,13 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         }
 
         fun labelFor(spec: String): String {
+            if (spec == GIF) return "Animated GIF"
             val (kind, value) = spec.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "best" } }
             return if (kind == "a") value.uppercase() + " audio" else if (value == "best") "Best quality" else "${value}p"
         }
 
         fun mimeFor(name: String): String? = when (name.substringAfterLast('.', "").lowercase()) {
+            "gif" -> "image/gif"
             "mp4", "m4v" -> "video/mp4"
             "webm" -> "video/webm"
             "mkv" -> "video/x-matroska"
@@ -292,6 +343,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             val title = o.optString("title").ifBlank { o.optString("id").ifBlank { "Video" } }
             val site = o.optString("extractor_key").ifBlank { o.optString("extractor") }.ifBlank { null }
                 ?.takeUnless { it.equals("generic", true) }
+            val loops = animations(o)
             val entriesJson = o.optJSONArray("entries")
             if (o.optString("_type") == "playlist" || entriesJson != null) {
                 val entries = buildList {
@@ -306,7 +358,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 val thumb = thumbnailOf(o) ?: entriesJson?.optJSONObject(0)?.let { thumbnailOf(it) }
                 val video = listOf("v:best", "v:1080", "v:720", "v:480", "v:360").map { SiteOption(it, labelFor(it), null, -1) }
                 val audio = listOf("a:mp3", "a:m4a", "a:opus").map { SiteOption(it, labelFor(it), null, -1) }
-                return SiteInfo(url, title, site, o.optString("uploader").ifBlank { null }, thumb, 0, video, audio, entries)
+                return SiteInfo(url, title, site, o.optString("uploader").ifBlank { null }, thumb, 0, video, audio, entries, loops)
             }
             val duration = o.optDouble("duration", 0.0).toLong()
             val formats = o.optJSONArray("formats") ?: JSONArray().put(o)
@@ -318,8 +370,10 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                     if (proto.startsWith("mhtml")) continue // storyboards
                     val v = f.optString("vcodec", "unknown")
                     val a = f.optString("acodec", "unknown")
-                    val hasV = v != "none" && (f.optInt("height", 0) > 0 || v != "unknown")
-                    val hasA = a != "none"
+                    val loop = xAnimation(f.optString("url")) || (loops.isNotEmpty() && formats.length() == 1)
+                    val hasV = loop || (v != "none" && (f.optInt("height", 0) > 0 || v != "unknown" ||
+                        (xPost(url) && f.optString("ext") == "mp4")))
+                    val hasA = !loop && a != "none"
                     if (!hasV && !hasA) continue
                     val tbr = f.optDouble("tbr", 0.0).takeUnless { it.isNaN() } ?: 0.0
                     val size = f.optLong("filesize", 0).takeIf { it > 0 } ?: f.optLong("filesize_approx", 0).takeIf { it > 0 }
@@ -353,7 +407,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             ) else emptyList()
             if (video.isEmpty() && audio.isEmpty()) throw SiteException("Nothing to download was found on that page", unsupported = true)
             return SiteInfo(url, title, site, o.optString("uploader").ifBlank { o.optString("channel") }.ifBlank { null },
-                thumbnailOf(o), duration, video, audio, emptyList())
+                thumbnailOf(o), duration, video, audio, emptyList(), loops)
         }
 
         private fun thumbnailOf(o: JSONObject): String? {

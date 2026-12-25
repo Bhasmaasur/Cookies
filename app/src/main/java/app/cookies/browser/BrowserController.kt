@@ -80,6 +80,7 @@ import androidx.lifecycle.coroutineScope
 import app.cookies.browser.media.MediaDetector
 import app.cookies.browser.media.MediaKind
 import app.cookies.browser.tor.TorState
+import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.downloads.SiteInfo
 import app.cookies.browser.downloads.SiteOption
 import androidx.compose.ui.graphics.asImageBitmap
@@ -2092,6 +2093,13 @@ class BrowserController(internal val activity: ComponentActivity) {
         sheet = null
     }
 
+    fun saveAsGif(url: String, title: String) {
+        askNotificationPermission()
+        buzz(Buzz.CONFIRM)
+        downloads.enqueueSite(url, title, SiteEngine.GIF, null, -1)
+        sheet = null
+    }
+
     /** Queues a page link read by yt-dlp: the one video, or every video of a playlist. */
     fun startSiteDownload(info: SiteInfo, option: SiteOption) {
         askNotificationPermission()
@@ -2213,6 +2221,32 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     fun rescanGrabber() { grab?.let { scan(it) } }
+
+    /** Reuse Grabber's live DOM and image observations only for this exact, visible ordinary page.
+     * A page can navigate while WebView is scanning. Recheck its identity before returning anything. */
+    internal suspend fun gifLinksForPage(url: String): List<String> {
+        val tab = current ?: return emptyList()
+        val target = url.toHttpUrlOrNull() ?: return emptyList()
+        val view = tab.webView
+        fun matches() = current === tab && tab.webView === view && !tab.isPrivate && !tab.showingHome &&
+            tab.error == null && !settings.useTor && !safety.locked && tab.url.toHttpUrlOrNull() == target &&
+            (view == null || view.url?.toHttpUrlOrNull() == target)
+        if (!matches()) return emptyList()
+        val result = if (view == null) null else kotlinx.coroutines.withTimeoutOrNull(1200L) {
+            kotlinx.coroutines.suspendCancellableCoroutine<String?> { pending ->
+                view.evaluateJavascript(GrabScript.SCAN) { raw ->
+                    if (pending.isActive) pending.resumeWith(Result.success(raw))
+                }
+            }
+        }
+        if (!matches()) return emptyList()
+        val urls = tab.sniffedImages.toList() + tab.media.map { it.url }.filter { SiteEngine.xAnimation(it) }
+        return withContext(Dispatchers.Default) {
+            val json = runCatching { JSONTokener(result ?: "null").nextValue() as? String }.getOrNull() ?: "[]"
+            val images = Grabber.parseScan(json).filter { it.kind == GrabKind.IMAGE || SiteEngine.xAnimation(it.url) }
+            images.map { it.url } + urls
+        }.takeIf { matches() }.orEmpty()
+    }
 
     /**
      * Touch and hold in the Grabber: the picture, video or file opens in a tab of its own to look at

@@ -205,6 +205,9 @@ class Settings(context: Context) {
     val customBackground: Int? get() = ColourCode.parse(backgroundName)
     var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
     var toolbarOnTop by bool("toolbar_top", true)
+    var splitToolbar by bool("toolbar_split", false)
+    val addressAtTop get() = splitToolbar || toolbarOnTop
+    val actionsAtTop get() = !splitToolbar && toolbarOnTop
     var showNavButtons by bool("nav_buttons", false)
     /** Pull down at the top of a page to reload it. */
     var pullToRefresh by bool("pull_to_refresh", true)

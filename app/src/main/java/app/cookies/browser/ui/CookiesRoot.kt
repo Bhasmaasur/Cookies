@@ -152,11 +152,11 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
         val onBrowser = controller.topScreen == null && !controller.editingAddress
         MessageHost(
             controller,
-            Modifier.align(if (onBrowser && controller.settings.toolbarOnTop) Alignment.BottomCenter else Alignment.BottomCenter)
+            Modifier.align(Alignment.BottomCenter)
                 .navigationBarsPadding()
                 // Above the group bar, when it's there.
                 .padding(bottom = if (onBrowser && controller.sheet != Sheet.Tabs && controller.groupBarShowing && controller.current?.barHidden != true) 60.dp else 0.dp)
-                .padding(bottom = if (controller.sheet == Sheet.Tabs) 92.dp /* clear of the switcher's + and ⋮ */ else if (onBrowser && !controller.settings.toolbarOnTop) (if (glassOn) 92.dp else 76.dp) else if (controller.topScreen == Screen.GRABBER) 96.dp else 24.dp),
+                .padding(bottom = if (controller.sheet == Sheet.Tabs) 92.dp /* clear of the switcher's + and ⋮ */ else if (onBrowser && !controller.settings.actionsAtTop) (if (glassOn) 92.dp else 76.dp) else if (controller.topScreen == Screen.GRABBER) 96.dp else 24.dp),
         )
       }
         FullscreenHost(controller)

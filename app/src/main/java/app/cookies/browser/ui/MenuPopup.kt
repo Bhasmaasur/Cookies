@@ -96,7 +96,7 @@ import kotlin.math.exp
 @Composable
 fun MenuPopup(controller: BrowserController) {
     val open = controller.sheet == Sheet.Menu
-    val top = controller.settings.toolbarOnTop
+    val top = controller.settings.actionsAtTop
     val close = { if (controller.sheet == Sheet.Menu) controller.sheet = null }
     if (open) BackHandler(onBack = close)
     val drag = controller.menuDrag
@@ -150,7 +150,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
     val reduce = Cookies.reduceMotion
     val scroll = rememberScrollState()
     val density = LocalDensity.current
-    val fromTop = controller.settings.toolbarOnTop
+    val fromTop = controller.settings.actionsAtTop
     // The light under the finger: it glides from item to item, and a little past each.
     val content = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val light = remember { Animatable(Rect.Zero, Rect.VectorConverter) }
