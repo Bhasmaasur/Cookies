@@ -18,7 +18,7 @@ Android 10 or newer · ARM 32-bit and 64-bit · 122 MB
 
 ## Verification
 
-The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/51957217025) checked [revision 1c672ee](https://github.com/Bhasmaasur/Cookies/tree/1c672eedd162a8b1ec2481c1c75401af192fa5e7), tagged `v2.1.0`. The published APK comes from the same app source, built in [an earlier run](https://github.com/Bhasmaasur/Cookies/actions/runs/51937968453) and then signed. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `100`.
+The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/51957217025) checked [revision 1c672ee](https://github.com/Bhasmaasur/Cookies/tree/1c672eedd162a8b1ec2481c1c75401af192fa5e7), tagged `v2.1.0`. The published APK was built from the same app source in a separate run and then signed. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `100`.
 
 | Check | Result |
 | --- | --- |
