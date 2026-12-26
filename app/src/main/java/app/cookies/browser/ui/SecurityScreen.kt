@@ -53,8 +53,8 @@ fun SecurityScreen(controller: BrowserController) {
                 Column(Modifier.weight(1f)) {
                     Text("Always protected", style = MaterialTheme.typography.titleMedium, color = c.text)
                     Text(
-                        "Banks, payment, tax and password sites open encrypted only, can\u2019t be captured in screenshots and leave nothing behind. " +
-                            "Fake copies of them are stopped. It works by itself and can\u2019t be turned off.",
+                        "Banks, payment, tax and password sites open encrypted only, can\u2019t be captured in screenshots, and only their address stays in your history. " +
+                            "An address that imitates one is stopped with a warning. This is always on.",
                         style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 3.dp),
                     )
                 }
