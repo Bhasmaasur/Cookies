@@ -60,7 +60,6 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Https
 import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
@@ -433,18 +432,6 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
                         style = MaterialTheme.typography.bodySmall, color = c.accentStrong,
                     )
                 }
-            }
-        }
-        if (p.isApp) {
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.danger.copy(alpha = 0.12f)).padding(14.dp)) {
-                Icon(Icons.Rounded.GppMaybe, null, tint = c.danger, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "This is an app. Fake banking, delivery and support apps come from websites and can read your messages and codes. " +
-                        "Banks only offer theirs in the Play Store. Download it only if you trust ${from.ifEmpty { "this site" }}.",
-                    style = MaterialTheme.typography.bodySmall, color = c.text,
-                )
             }
         }
         Spacer(Modifier.height(16.dp))

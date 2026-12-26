@@ -322,7 +322,9 @@ class BankingFlowTest {
         ui { ctl.settings.askBeforeDownload = false }
         ui { ctl.requestDownload(Sheet.DownloadPrompt("https://hdfc-support.example/HDFC-Bank.apk", "HDFC-Bank.apk", 5_000_000, "application/octet-stream", null, null, false)) }
         assertTrue(ctl.sheet is Sheet.DownloadPrompt)
-        assertEquals(1, compose.onAllNodesWithText("This is an app.", substring = true).fetchSemanticsNodes().size)
+        compose.onNodeWithText("Download file?").assertExists()
+        assertEquals("no lecture", 0, compose.onAllNodesWithText("bank", substring = true, ignoreCase = true).fetchSemanticsNodes().count { "HDFC-Bank.apk" !in it.config.toString() && "hdfc-support" !in it.config.toString() })
+        picture("download-app")
         ui { ctl.sheet = null }
         val n = ctl.downloads.items.size
         ui { ctl.handleIntent(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://files.example/a.zip")) }
