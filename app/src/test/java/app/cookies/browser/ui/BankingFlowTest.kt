@@ -383,7 +383,8 @@ class BankingFlowTest {
 
     @Test fun theEndOfALongAddressIsAlwaysInSight() {
         start()
-        visit("https://paypal.com.account-security-check.customers.evil-site.example/")
+        ui { ctl.load(ctl.current!!, "https://paypal.com.account-security-check.customers.evil-site.example/") }
+        assertNotNull("stopped first, whatever the settings", ctl.current!!.error?.warning)
         ui { ctl.safety.answer(ctl.current!!, app.cookies.browser.security.SafetyGuard.Answer.PROCEED) }
         page(ctl.current!!, "https://paypal.com.account-security-check.customers.evil-site.example/")
         val shown = compose.onAllNodesWithText("evil-site.example", substring = true, useUnmergedTree = true).fetchSemanticsNodes()
