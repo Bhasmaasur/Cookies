@@ -1,0 +1,48 @@
+install: Serving...
+Performing Incremental Install
+Success
+Install command complete in 8343 ms
+    primaryCpuAbi=arm64-v8a
+    versionCode=101 minSdk=29 targetSdk=35
+    versionName=2.1.1
+
+['Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+
+tapped Menu
+tapped Customize
+tapped Light
+LIGHT <string name="theme_mode">LIGHT</string>
+tapped Accounts
+tapped Google
+tapped Email
+tapped Back
+tapped Other
+tapped Accounts
+tapped Add an account
+tapped Back
+tapped Sam Lee
+tapped Edit name and address
+DARK <string name="theme_mode">DARK</string>
+tapped Accounts
+tapped Google
+tapped Back
+tapped Other
+tapped Accounts
+tapped Add an account
+tapped Back
+tapped Sam Lee
+NIGHT <string name="theme_mode">NIGHT</string>
+tapped Accounts
+tapped Google
+tapped Back
+tapped Other
+tapped Accounts
+tapped Add an account
+tapped Back
+tapped Sam Lee
+LIGHT <string name="theme_mode">LIGHT</string>
+tapped Accounts
+tapped Google
+tapped Accounts
+tapped Accounts
+tapped Accounts

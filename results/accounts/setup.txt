@@ -1,0 +1,57 @@
++ export PATH=/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/lib/android/sdk/platform-tools
++ PATH=/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/lib/android/sdk/platform-tools
++ echo /usr/local/lib/android/sdk/platform-tools
++ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'
++ sudo tee /etc/udev/rules.d/99-kvm4all.rules
++ sudo udevadm control --reload-rules
++ sudo udevadm trigger --name-match=kvm
++ sudo apt-get update -q
++ sudo apt-get install -yq ffmpeg
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
++ I='system-images;android-34;google_apis;x86_64'
++ yes
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager emulator platform-tools 'build-tools;35.0.0' 'system-images;android-34;google_apis;x86_64'
+yes: standard output: Broken pipe
++ true
++ echo no
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager create avd -n phone -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
++ echo disk.dataPartition.size=6G
++ keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -keysize 2048 -dname CN=test -validity 30
++ nohup /usr/local/lib/android/sdk/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect
++ /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner sign --ks t.p12 --ks-pass pass:throwaway --out signed.apk unsigned.apk
++ bash .github/build-check/site.sh
+#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_aud",NAME="audio_3",DEFAULT=YES,URI="out_3.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=3440800,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2",AUDIO="group_aud"
+out_0.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=1790800,RESOLUTION=1280x720,CODECS="avc1.64001f,mp4a.40.2",AUDIO="group_aud"
+out_1.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=690800,RESOLUTION=640x360,CODECS="avc1.64001e,mp4a.40.2",AUDIO="group_aud"
+out_2.m3u8
+
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=1725900,RESOLUTION=1280x720,CODECS="avc1.64001f,mp4a.40.2"
+level_0.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=625900,RESOLUTION=640x360,CODECS="avc1.64001e,mp4a.40.2"
+level_1.m3u8
+
++ cd site
++ nohup python3 -m http.server 8000
++ timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
