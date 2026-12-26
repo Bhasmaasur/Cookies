@@ -81,7 +81,7 @@ class SettingsScrollTest {
         scenario.saveScreen("settings-folders")
         val folders = mapOf(
             "Search" to "Search suggestions", "Customize" to "Quotes",
-            "Accounts & passwords" to "Passwords", "Security" to "Extra protection",
+            "Accounts & passwords" to "Passwords", "Security" to "Always protected",
             "Privacy & Tor" to "Browse through Tor", "Shields" to "Block ads & trackers",
             "Downloads" to "Confirm before downloading", "Library & backup" to "Export settings & bookmarks",
             "About Cookies" to "Check for updates",

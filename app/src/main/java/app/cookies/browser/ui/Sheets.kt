@@ -264,8 +264,10 @@ private fun ThisSite(controller: BrowserController, tab: app.cookies.browser.bro
         }
     }
     SwitchRow(
-        "Extra protection", "For banking and other important sites: encrypted only, no screenshots, nothing of it kept, no scripts of Cookies\u2019 own",
-        controller.safety.isProtected(host), { controller.setProtectionForCurrentSite(it) }, Icons.Rounded.Security, enabled = s.protectImportant,
+        "Extra protection",
+        if (controller.safety.sites.isCertain(host)) "Always on for this site: encrypted only, no screenshots, nothing of it kept, no scripts of Cookies\u2019 own"
+        else "For banking and other important sites: encrypted only, no screenshots, nothing of it kept, no scripts of Cookies\u2019 own",
+        controller.safety.isProtected(host), { controller.setProtectionForCurrentSite(it) }, Icons.Rounded.Security, enabled = !controller.safety.sites.isCertain(host),
     )
 }
 

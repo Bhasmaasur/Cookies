@@ -79,7 +79,7 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
-| Check protections for important sites | Open **Settings → Security** to review extra protection, screenshot blocking and warnings about lookalike sites. |
+| Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and fake copies of them are stopped. To protect another site too, tap the shield and turn on **Extra protection**. |
 | Mix an accent or background | In **Settings → Customize → Colour mixer**, tap **Accent colour** or **Background colour**. |
 | Restore a colour | Open its mixer, tap **Default** and then **Apply**. |
 | Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |

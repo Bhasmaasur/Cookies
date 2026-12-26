@@ -138,17 +138,13 @@ class Settings(context: Context) {
     var savePasswords by bool("pw_offer_save", true)
     /** Offer saved passwords (and strong new ones) above the keyboard in sign-in forms. */
     var fillPasswords by bool("pw_fill", true)
-    /** Ask for the fingerprint, face or screen lock before filling a saved password. */
-    var authBeforeFill by bool("pw_auth_fill", false, export = false)
+    /** Ask for the fingerprint, face or screen lock before filling a saved password (a phone without one isn't asked). */
+    var authBeforeFill by bool("pw_auth_fill", true, export = false)
     var filtersUpdatedAt by long("filters_updated_at", 0L)
 
-    // Security. None of it in backups: a backup file from elsewhere must not be able to switch it off.
-    /** Extra protection for banking and other important sites (see security/SafetyGuard). */
-    var protectImportant by bool("protect_important", true, export = false)
-    /** No screenshots or screen recording while one of those is showing. */
-    var blockScreenshots by bool("protect_no_screenshots", true, export = false)
-    /** Warn before opening an address that imitates a bank's or another important site's. */
-    var warnLookalikes by bool("warn_lookalikes", true, export = false)
+    // Security. The protection of banks and other important sites, and the warning about their fake copies, are always
+    // on (see security/SafetyGuard): whoever holds the phone for a minute, or talks you into it, can't switch them off.
+    // None of this in backups: a backup file from elsewhere must not change it either.
     /** Ask for the fingerprint, face or screen lock when you open Cookies. */
     var appLock by bool("app_lock", false, export = false)
     /** Said once: what the extra protection is. */

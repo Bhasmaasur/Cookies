@@ -39,7 +39,7 @@ class SafetyGuard(private val controller: BrowserController) {
      * payment service's or a site you have a password for. The page's place shows the warning.
      */
     fun stops(tab: BrowserTab, url: String): Boolean {
-        if (!settings.warnLookalikes || !url.startsWith("http")) return false
+        if (!url.startsWith("http")) return false
         val host = UrlUtils.host(url)
         if (host.isEmpty() || UrlUtils.site(host) in trustedForNow) return false
         val fake = SafeSites.lookalike(host)
@@ -170,7 +170,7 @@ class SafetyGuard(private val controller: BrowserController) {
 
     /** No screenshots, screen recording or picture in the recent apps. */
     val screenSecret: Boolean
-        get() = controller.front?.isPrivate == true || passwordsShowing || locked || (protectedInFront && settings.blockScreenshots)
+        get() = controller.front?.isPrivate == true || passwordsShowing || locked || protectedInFront
 
     /** Other apps' windows may not lie over Cookies (Android 12 and later): a fake keypad over a bank's page can't. */
     val nothingOnTop: Boolean get() = protectedInFront || passwordsShowing || locked

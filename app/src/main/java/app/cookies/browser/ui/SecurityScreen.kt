@@ -14,15 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Fingerprint
-import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.NoPhotography
-import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
@@ -44,24 +44,30 @@ fun SecurityScreen(controller: BrowserController) {
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         TopBar("Security", onBack = { controller.closeScreen() })
         Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            SectionLabel("Banking and important sites")
-            SwitchRow(
-                "Extra protection", "Require HTTPS, limit history to the site address and ask for your screen lock before filling a password. Cookies tries to clear session cookies on close. Sign out on the site too.",
-                s.protectImportant, { s.protectImportant = it; controller.onSettingsChanged(); controller.updateSecureWindow() }, Icons.Rounded.Security,
-            )
-            SwitchRow("Block screenshots there", "Also screen recording, and the picture in the recent apps", s.blockScreenshots,
-                { s.blockScreenshots = it; controller.updateSecureWindow() }, Icons.Rounded.NoPhotography, enabled = s.protectImportant)
-            SwitchRow("Warn about fake copies", "Addresses that imitate a bank\u2019s, or a site you have a password for", s.warnLookalikes, { s.warnLookalikes = it }, Icons.Rounded.GppMaybe)
-            Text(
-                "On by itself for banks, payment, investing, tax and password sites Cookies knows or recognises. For any other site, open it, tap the shield and turn on Extra protection.",
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),
-            )
-            s.siteProtection.toSortedMap().forEach { (site, on) ->
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface).padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.VerifiedUser, null, tint = c.accentStrong, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Always protected", style = MaterialTheme.typography.titleMedium, color = c.text)
+                    Text(
+                        "Banks, payment, tax and password sites open encrypted only, can\u2019t be captured in screenshots and leave nothing behind. " +
+                            "Fake copies of them are stopped. It works by itself and can\u2019t be turned off.",
+                        style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 3.dp),
+                    )
+                }
+            }
+            // Sites you added with the shield, or took off because Cookies was mistaken about them.
+            val chosen = s.siteProtection.filterKeys { !controller.safety.sites.isCertain(it) }.toSortedMap()
+            if (chosen.isNotEmpty()) SectionLabel("Your choices")
+            chosen.forEach { (site, on) ->
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen, null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(18.dp))
                     Text(site, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
-                    Text(if (on) "added" else "off", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    Text(if (on) "protected too" else "not a bank", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                     RoundIconButton(Icons.Rounded.Close, "Forget this choice", { s.setSiteProtection(site, null); controller.updateSecureWindow() }, tint = c.textTertiary, size = 40.dp, iconSize = 18.dp)
                 }
             }

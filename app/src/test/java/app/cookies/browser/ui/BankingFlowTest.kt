@@ -238,15 +238,16 @@ class BankingFlowTest {
         assertFalse(secret())
         ui { ctl.closeScreen() }
         assertTrue(secret())
-        ui { ctl.settings.blockScreenshots = false }
-        assertFalse(secret())
-        ui { ctl.settings.blockScreenshots = true }
-        // Taken off for this site by you.
+        // Nobody can take it off a site that's known for what it is.
+        ui { ctl.setProtectionForCurrentSite(false) }
+        assertTrue(secret())
+        assertTrue(ctl.safety.isProtected("www.paypal.com"))
+        assertTrue(ctl.settings.siteProtection.isEmpty())
+        // One that only sounds like a bank can be put right.
+        page(tab, "https://lakesidebank.example/")
+        assertTrue(secret())
         ui { ctl.setProtectionForCurrentSite(false) }
         assertFalse(secret())
-        assertFalse(ctl.safety.isProtected("www.paypal.com"))
-        ui { ctl.setProtectionForCurrentSite(true) }
-        assertTrue(ctl.settings.siteProtection.isEmpty())
         // And on for any other.
         page(tab, "https://webmail.example/")
         ui { ctl.setProtectionForCurrentSite(true) }
@@ -370,21 +371,22 @@ class BankingFlowTest {
         compose.onNodeWithText("Device checks passed").assertDoesNotExist()
         compose.onNodeWithText("Device settings only.", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Phishing and scam sites are blocked").assertDoesNotExist()
-        compose.onNodeWithText("Block screenshots there").assertExists()
-        compose.onNodeWithText("Warn about fake copies").assertExists()
+        compose.onNodeWithText("Block screenshots there").assertDoesNotExist()
+        compose.onNodeWithText("Warn about fake copies").assertDoesNotExist()
+        compose.onNodeWithText("Extra protection").assertDoesNotExist()
+        compose.onNodeWithText("Always protected").assertExists()
         compose.onNodeWithText("Lock Cookies").assertExists()
-        compose.onNodeWithText("Extra protection").assertExists()
         picture("security-screen")
     }
 
     @Test fun theEndOfALongAddressIsAlwaysInSight() {
         start()
-        ui { ctl.settings.warnLookalikes = false }
         visit("https://paypal.com.account-security-check.customers.evil-site.example/")
+        ui { ctl.safety.answer(ctl.current!!, app.cookies.browser.security.SafetyGuard.Answer.PROCEED) }
+        page(ctl.current!!, "https://paypal.com.account-security-check.customers.evil-site.example/")
         val shown = compose.onAllNodesWithText("evil-site.example", substring = true, useUnmergedTree = true).fetchSemanticsNodes()
         assertTrue("whose site it is shows in the address bar", shown.isNotEmpty())
         picture("long-address")
-        ui { ctl.settings.warnLookalikes = true }
     }
 
     private fun request(url: String, main: Boolean = true) = object : android.webkit.WebResourceRequest {
