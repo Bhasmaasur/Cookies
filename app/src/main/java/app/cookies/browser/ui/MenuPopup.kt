@@ -1,6 +1,5 @@
 package app.cookies.browser.ui
 
-import androidx.compose.material.icons.rounded.AddLink
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -25,35 +24,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DesktopWindows
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FindInPage
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -87,6 +64,7 @@ import app.cookies.browser.Sheet
 import app.cookies.browser.tor.TorState
 import app.cookies.browser.ui.theme.Cookies
 import kotlin.math.exp
+import app.cookies.browser.data.Settings
 
 /**
  * The three-dot menu: a vertical list that drops from the menu button, like Chrome and Brave.
@@ -116,9 +94,9 @@ fun MenuPopup(controller: BrowserController) {
             modifier = Modifier
                 .align(if (top) Alignment.TopEnd else Alignment.BottomEnd)
                 .barsPadding(status = top, navigation = !top)
-                .padding(top = 6.dp, bottom = 6.dp, end = 6.dp),
+                .padding(top = 8.dp, bottom = 8.dp, end = 12.dp),
             enter = scaleIn(
-                spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.85f,
+                spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.62f,
                 transformOrigin = TransformOrigin(1f, if (top) 0f else 1f),
             ) + fadeIn(tween(120)),
             exit = scaleOut(tween(120), targetScale = 0.92f, transformOrigin = TransformOrigin(1f, if (top) 0f else 1f)) + fadeOut(tween(110)),
@@ -193,7 +171,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
     val mark = c.text.copy(alpha = if (c.isDark) 0.13f else 0.08f)
     Column(
         Modifier
-            .width(268.dp)
+            .width(280.dp)
             .onGloballyPositioned { drag.card = it }
             .graphicsLayer {
                 if (stretch != 0f && size.height > 0f) {
@@ -202,8 +180,8 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
                 }
             }
             .glass(
-                RoundedCornerShape(22.dp), fallback = c.sheet, fallbackShadow = 14.dp,
-                tint = c.sheet.copy(alpha = if (c.isDark) 0.62f else 0.7f), blur = 14.dp,
+                RoundedCornerShape(32.dp), fallback = c.sheet, fallbackShadow = 18.dp,
+                tint = glassTint(if (c.isDark) 0.28f else 0.20f), blur = 14.dp, refraction = 20.dp, bend = 44.dp,
             )
             // All of it when it fits: sliding to the last item shouldn't take scrolling.
             .heightIn(max = 860.dp)
@@ -216,10 +194,10 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
                 val row = r.width > 100.dp.toPx()
                 val inset = if (row) 6.dp.toPx() else 3.dp.toPx()
                 val s = Size((r.width - inset * 2).coerceAtLeast(0f), (r.height - (if (row) 2.dp.toPx() else inset * 2)).coerceAtLeast(0f))
-                val round = if (row) 14.dp.toPx() else s.minDimension / 2f
+                val round = if (row) 18.dp.toPx() else s.minDimension / 2f
                 drawRoundRect(mark, Offset(r.left + inset, r.center.y - s.height / 2f), s, CornerRadius(round, round), alpha = glow)
             }
-            .padding(vertical = 6.dp),
+            .padding(vertical = 10.dp),
     ) {
         // Quick page actions, as in Chrome's top row.
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -273,7 +251,7 @@ private fun QuickAction(icon: ImageVector, label: String, enabled: Boolean, acti
     ) {
         Icon(
             icon, label, modifier = Modifier.size(22.dp).popUnderFinger(target),
-            tint = when { active -> c.accent; enabled -> c.text; else -> c.textTertiary.copy(alpha = 0.5f) },
+            tint = when { active -> c.accentStrong; enabled -> c.text; else -> c.textTertiary.copy(alpha = 0.5f) },
         )
     }
 }
@@ -291,23 +269,16 @@ private fun MenuRow(
     val c = Cookies.colors
     val target = rememberMenuTarget(enabled, onClick)
     Row(
-        Modifier.fillMaxWidth().menuTarget(target).appearIn().tap(enabled = enabled, onClick = onClick, scaleTo = ROW_PRESS).padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().menuTarget(target).appearIn().tap(enabled = enabled, onClick = onClick, scaleTo = 1f).padding(start = 22.dp, end = 20.dp, top = 11.dp, bottom = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = tint ?: if (enabled) c.textSecondary else c.textTertiary.copy(alpha = 0.5f), modifier = Modifier.size(21.dp).popUnderFinger(target))
+        Icon(icon, null, tint = tint ?: if (enabled) c.text else c.textTertiary.copy(alpha = 0.5f), modifier = Modifier.size(21.dp).popUnderFinger(target))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = if (enabled) c.text else c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (checked != null) {
-            Box(
-                Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(if (checked) (tint ?: c.accent) else c.surface),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (checked) Icon(Icons.Rounded.Check, null, tint = c.onAccent, modifier = Modifier.size(15.dp))
-            }
-        }
+        if (checked == true) Icon(Icons.Rounded.Check, null, tint = tint ?: c.accentStrong, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -321,5 +292,5 @@ private fun Modifier.popUnderFinger(t: MenuDrag.Target): Modifier {
 
 @Composable
 private fun Divider() {
-    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Cookies.colors.border))
+    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp).height(0.7.dp).background(Cookies.colors.text.copy(alpha = 0.14f)))
 }

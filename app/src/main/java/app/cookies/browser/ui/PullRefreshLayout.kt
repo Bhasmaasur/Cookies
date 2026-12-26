@@ -21,6 +21,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
+import androidx.compose.animation.core.animate
 
 /**
  * Pull down at the top of a page to reload it, as in Chrome.

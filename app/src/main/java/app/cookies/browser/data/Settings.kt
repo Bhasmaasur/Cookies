@@ -14,7 +14,7 @@ enum class ThemeMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK
 
 /** Decode the adaptive backgrounds in 1.23 settings and backups. No longer offered as presets. */
 enum class BackgroundTone(val label: String, val light: Long, val dark: Long, val night: Long) {
-    DEFAULT("Default", 0xFFFAF9F5, 0xFF262624, 0xFF000000),
+    DEFAULT("Default", 0xFFF2F2F7, 0xFF1C1C1E, 0xFF000000),
     SLATE("Slate", 0xFFE3E8EF, 0xFF242C38, 0xFF0B111B),
     BLUE("Blue", 0xFFDBEBFF, 0xFF152E4B, 0xFF04152C),
     LAVENDER("Lavender", 0xFFEBE2FF, 0xFF34264B, 0xFF180C2A),
@@ -213,7 +213,7 @@ class Settings(context: Context) {
         set(v) { backgroundName = v.name }
     val customBackground: Int? get() = ColourCode.parse(backgroundName)
     var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
-    var toolbarOnTop by bool("toolbar_top", true)
+    var toolbarOnTop by bool("toolbar_top", false)
     var splitToolbar by bool("toolbar_split", false)
     val addressAtTop get() = splitToolbar || toolbarOnTop
     val actionsAtTop get() = !splitToolbar && toolbarOnTop
@@ -221,7 +221,8 @@ class Settings(context: Context) {
     /** Pull down at the top of a page to reload it. */
     var pullToRefresh by bool("pull_to_refresh", true)
     var hideBarOnScroll by bool("hide_bar_on_scroll", true)
-    var serifHeadings by bool("serif_headings", true)
+    // A new key: the redesign starts with its own typeface, and the book type is there for who wants it.
+    var serifHeadings by bool("serif_headings_v2", false)
     var greetingName by string("greeting_name", "", maxLen = 30)
     private var shortcutsName by string("home_shortcuts", HomeShortcuts.BOOKMARKS_FIRST.name, allowed = HomeShortcuts.entries.map { it.name }.toSet())
     var homeShortcuts: HomeShortcuts

@@ -19,9 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.SwapVert
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import app.cookies.browser.GrabFilter
 import app.cookies.browser.GrabSession
 import app.cookies.browser.GrabSort
-import app.cookies.browser.grabber.GrabFacts
 import app.cookies.browser.grabber.GrabGroup
 import app.cookies.browser.grabber.GrabShape
 import app.cookies.browser.grabber.GrabView
@@ -82,7 +79,7 @@ internal fun ColumnScope.GrabFilters(session: GrabSession, all: List<GrabGroup>,
             }.padding(horizontal = 12.dp, vertical = 8.dp),
         )
     })
-    Column(Modifier.weight(1f, fill = false).elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    Column(Modifier.weight(1f, fill = false).elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Part("Sort by") {
             GrabSort.entries.forEach { s -> Pick(s.label, session.sort == s) { if (session.sort != s) { session.sort = s; session.reversed = false }; actions.keep() } }
         }
@@ -142,7 +139,7 @@ private fun tally(all: List<String>): List<String> = all.groupingBy { it }.eachC
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Part(title: String, content: @Composable () -> Unit) {
-    Text(title, style = MaterialTheme.typography.labelMedium, color = Cookies.colors.textSecondary, modifier = Modifier.padding(top = 18.dp, bottom = 9.dp))
+    Text(title, style = MaterialTheme.typography.titleSmall, color = Cookies.colors.textSecondary, modifier = Modifier.padding(top = 20.dp, bottom = 9.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
@@ -154,12 +151,11 @@ private fun Note(text: String) =
 @Composable
 private fun Pick(text: String, on: Boolean, count: Int = -1, mark: (@Composable (Color) -> Unit)? = null, onClick: () -> Unit) {
     val c = Cookies.colors
-    val shape = RoundedCornerShape(12.dp)
     val ink = if (on) c.onMark else if (count == 0) c.textTertiary else c.text
     Row(
-        Modifier.clip(shape).background(if (on) c.mark else c.raised).border(1.dp, if (on) c.mark else c.border, shape)
+        (if (on) Modifier.filled(CircleShape, c.mark) else Modifier.clip(CircleShape).background(c.fill))
             .semantics { selected = on; role = Role.RadioButton }.tap(buzz = Buzz.TICK, onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 9.dp),
+            .padding(horizontal = 15.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (mark != null) { mark(ink); Spacer(Modifier.width(7.dp)) }
@@ -208,10 +204,6 @@ private fun Choice(title: String, detail: String?, on: Boolean, change: (Boolean
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         }
         Spacer(Modifier.width(14.dp))
-        Box(
-            Modifier.size(width = 46.dp, height = 28.dp).clip(RoundedCornerShape(50)).background(if (on) c.mark else c.surface)
-                .border(1.5.dp, if (on) c.mark else c.textTertiary, RoundedCornerShape(50)).padding(4.dp),
-            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
-        ) { Box(Modifier.size(if (on) 20.dp else 15.dp).clip(CircleShape).background(if (on) c.onMark else c.textTertiary)) }
+        GlassSwitch(on, null)
     }
 }

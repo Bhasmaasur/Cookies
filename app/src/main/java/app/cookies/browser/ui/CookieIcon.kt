@@ -8,11 +8,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,8 +31,41 @@ import app.cookies.browser.R
 import app.cookies.browser.ui.theme.Cookies
 
 // PackageManager keeps this choice across upgrades. No separate preference can get out of sync.
-internal enum class CookieIcon(val label: String, val art: Int) {
-    Classic("Classic", R.drawable.cookies_icon_fg),
+internal enum class CookieIcon(
+    val label: String,
+    /** The whole icon, for showing it as a tile. */
+    val art: Int,
+    /** Just the cookie, see-through around it; none for the drawn scenes. */
+    val cookie: Int? = null,
+) {
+    /** The app's own mark. (Its launcher entry keeps the name it had, so nobody's home screen loses it.) */
+    Classic("Golden", R.drawable.glaze_golden, R.drawable.glaze_golden_fg),
+    Midnight("Midnight", R.drawable.glaze_midnight, R.drawable.glaze_midnight_fg),
+    Clear("Clear", R.drawable.glaze_clear, R.drawable.glaze_clear_fg),
+    DoubleChoc("Double Choc", R.drawable.glaze_doublechoc, R.drawable.glaze_doublechoc_fg),
+    Strawberry("Strawberry", R.drawable.glaze_strawberry, R.drawable.glaze_strawberry_fg),
+    Pistachio("Pistachio", R.drawable.glaze_pistachio, R.drawable.glaze_pistachio_fg),
+    MintChip("Mint Chip", R.drawable.glaze_mintchip, R.drawable.glaze_mintchip_fg),
+    Blueberry("Blueberry", R.drawable.glaze_blueberry, R.drawable.glaze_blueberry_fg),
+    RedVelvet("Red Velvet", R.drawable.glaze_redvelvet, R.drawable.glaze_redvelvet_fg),
+    Lemon("Lemon", R.drawable.glaze_lemon, R.drawable.glaze_lemon_fg),
+    Lavender("Lavender", R.drawable.glaze_lavender, R.drawable.glaze_lavender_fg),
+    Confetti("Confetti", R.drawable.glaze_confetti, R.drawable.glaze_confetti_fg),
+    Sunset("Sunset", R.drawable.glaze_sunset, R.drawable.glaze_sunset_fg),
+    Ocean("Ocean", R.drawable.glaze_ocean, R.drawable.glaze_ocean_fg),
+    Forest("Forest", R.drawable.glaze_forest, R.drawable.glaze_forest_fg),
+    Berry("Berry", R.drawable.glaze_berry, R.drawable.glaze_berry_fg),
+    Aurora("Aurora", R.drawable.glaze_aurora, R.drawable.glaze_aurora_fg),
+    Flame("Flame", R.drawable.glaze_flame, R.drawable.glaze_flame_fg),
+    Gold("Gold", R.drawable.glaze_gold, R.drawable.glaze_gold_fg),
+    RoseGold("Rose Gold", R.drawable.glaze_rosegold, R.drawable.glaze_rosegold_fg),
+    Silver("Silver", R.drawable.glaze_silver, R.drawable.glaze_silver_fg),
+    Paper("Paper", R.drawable.glaze_paper, R.drawable.glaze_paper_fg),
+    Ink("Ink", R.drawable.glaze_ink, R.drawable.glaze_ink_fg),
+    Heart("Heart", R.drawable.glaze_heart, R.drawable.glaze_heart_fg),
+    Star("Star", R.drawable.glaze_star, R.drawable.glaze_star_fg),
+    Flower("Flower", R.drawable.glaze_flower, R.drawable.glaze_flower_fg),
+    Original("Original", R.drawable.cookies_icon_fg),
     Christmas("Christmas", R.drawable.biscuit_christmas),
     NewYear("New Year", R.drawable.biscuit_newyear),
     Orbit("Orbit", R.drawable.biscuit_orbit),
@@ -82,24 +112,25 @@ internal val LocalCookieIcon = compositionLocalOf { CookieIcon.Classic }
 
 @Composable
 internal fun CookieTile(style: CookieIcon, size: Dp, modifier: Modifier = Modifier) {
-    if (style == CookieIcon.Classic) {
-        androidx.compose.runtime.CompositionLocalProvider(LocalCookieIcon provides CookieIcon.Classic) {
-            CookieMark(size, modifier)
-        }
-    } else {
-        val shape = RoundedCornerShape(28)
-        Image(painterResource(style.art), null, modifier.size(size).clip(shape)
-            .border(1.dp, Color.White.copy(alpha = 0.13f), shape))
-    }
+    if (style == CookieIcon.Original) { OriginalTile(size, modifier); return }
+    val shape = RoundedCornerShape(27)
+    // The rim of a glass tile: bright where the light comes from, and again where it leaves.
+    val rim = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.32f)))
+    Image(painterResource(style.art), null, modifier.size(size).clip(shape).border(0.8.dp, rim, shape))
 }
 
 /** Icons that belong together, as they lie in the folder. */
 internal val iconShelves: List<Pair<String, List<CookieIcon>>> = listOf(
-    "Cookies" to listOf(CookieIcon.Classic, CookieIcon.Matcha, CookieIcon.Orbit, CookieIcon.Neon),
+    "Cookies" to listOf(CookieIcon.Classic, CookieIcon.Midnight, CookieIcon.Clear, CookieIcon.DoubleChoc),
+    "Flavours" to listOf(CookieIcon.Strawberry, CookieIcon.Pistachio, CookieIcon.MintChip, CookieIcon.Blueberry, CookieIcon.RedVelvet, CookieIcon.Lemon, CookieIcon.Lavender, CookieIcon.Confetti),
+    "Moods" to listOf(CookieIcon.Sunset, CookieIcon.Ocean, CookieIcon.Forest, CookieIcon.Berry, CookieIcon.Aurora, CookieIcon.Flame),
+    "Metals" to listOf(CookieIcon.Gold, CookieIcon.RoseGold, CookieIcon.Silver, CookieIcon.Paper, CookieIcon.Ink),
+    "Shapes" to listOf(CookieIcon.Heart, CookieIcon.Star, CookieIcon.Flower),
     "Festivals" to listOf(CookieIcon.Holi, CookieIcon.Diwali, CookieIcon.Christmas, CookieIcon.NewYear),
-    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Honey, CookieIcon.Glacier, CookieIcon.Lava),
-    "Characters" to listOf(CookieIcon.Pirate, CookieIcon.Ghost),
+    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Honey, CookieIcon.Glacier, CookieIcon.Lava, CookieIcon.Matcha),
+    "Characters" to listOf(CookieIcon.Pirate, CookieIcon.Ghost, CookieIcon.Orbit, CookieIcon.Neon),
     "Bhasmaasur" to listOf(CookieIcon.Bhasmaasur, CookieIcon.Crescent, CookieIcon.Inferno, CookieIcon.Grove),
+    "Where it began" to listOf(CookieIcon.Original),
 )
 
 /** All the icons in one line of Customize: a folder, like on the phone's own home screen, with the one in use in front. */
@@ -108,24 +139,22 @@ internal fun IconFolder(controller: BrowserController) {
     val c = Cookies.colors
     val current = LocalCookieIcon.current
     Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
-            .tap(onClickLabel = "Choose an app icon") { controller.open(app.cookies.browser.Screen.APP_ICONS) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().tap(onClickLabel = "Choose an app icon", scaleTo = 1f) { controller.open(app.cookies.browser.Screen.APP_ICONS) }.padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val inside = remember(current) { listOf(current) + listOf(CookieIcon.Holi, CookieIcon.Orbit, CookieIcon.Bhasmaasur, CookieIcon.Sakura).filter { it != current }.take(3) }
+        val inside = remember(current) { listOf(current) + listOf(CookieIcon.Sunset, CookieIcon.Aurora, CookieIcon.Strawberry, CookieIcon.Heart).filter { it != current }.take(3) }
         Column(
-            Modifier.size(54.dp).clip(RoundedCornerShape(17.dp)).background(c.text.copy(alpha = 0.08f)).padding(6.dp),
+            Modifier.size(64.dp).clip(RoundedCornerShape(19.dp)).background(c.fillStrong).padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            inside.chunked(2).forEach { two -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { two.forEach { CookieTile(it, 19.dp) } } }
+            inside.chunked(2).forEach { two -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { two.forEach { CookieTile(it, 22.dp) } } }
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text("App icon", color = c.text, style = MaterialTheme.typography.bodyLarge)
-            Text(current.label + " · ${CookieIcon.entries.size} to choose from", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(current.label + " \u00b7 ${CookieIcon.entries.size} to choose from", color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
         }
-        Icon(Icons.Rounded.ChevronRight, null, tint = c.textSecondary)
+        Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -134,18 +163,17 @@ internal fun IconFolder(controller: BrowserController) {
 internal fun AppIconsScreen(controller: BrowserController) {
     val c = Cookies.colors
     val current = LocalCookieIcon.current
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("App icon", onBack = { controller.closeScreen() })
-        Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                CookieTile(current, 84.dp)
-                Spacer(Modifier.height(10.dp))
-                Text(current.label, style = MaterialTheme.typography.titleLarge, color = c.text)
-                Text("On your home screen and in the browser", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-            }
-            for ((shelf, icons) in iconShelves) {
-                SectionLabel(shelf)
-                Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(c.surface).padding(horizontal = 4.dp, vertical = 10.dp)) {
+    Page("App icon", onBack = { controller.closeScreen() }) {
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            CookieTile(current, 112.dp)
+            Spacer(Modifier.height(14.dp))
+            Text(current.label, style = MaterialTheme.typography.headlineSmall, color = c.text)
+            Text("On your home screen and in the browser", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+        }
+        for ((shelf, icons) in iconShelves) {
+            Column(Modifier.fillMaxWidth().padding(start = PageMargin, end = PageMargin, bottom = 20.dp)) {
+                GroupTitle(shelf)
+                Column(Modifier.clip(CardShape).background(c.surface).padding(horizontal = 6.dp, vertical = 12.dp)) {
                     icons.chunked(4).forEach { row ->
                         Row(Modifier.fillMaxWidth()) {
                             row.forEach { style -> IconChoice(controller, style, style == current, Modifier.weight(1f)) }
@@ -154,11 +182,11 @@ internal fun AppIconsScreen(controller: BrowserController) {
                     }
                 }
             }
-            Text(
-                "Some home screens take a moment to show the new icon.", style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-            )
         }
+        Text(
+            "Some home screens take a moment to show the new icon.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+            modifier = Modifier.padding(horizontal = 32.dp),
+        )
     }
 }
 
@@ -166,17 +194,17 @@ internal fun AppIconsScreen(controller: BrowserController) {
 private fun IconChoice(controller: BrowserController, style: CookieIcon, chosen: Boolean, modifier: Modifier) {
     val c = Cookies.colors
     Column(
-        modifier.clip(RoundedCornerShape(16.dp))
+        modifier.clip(RoundedCornerShape(18.dp))
             .semantics(mergeDescendants = true) { contentDescription = style.label; selected = chosen; role = Role.RadioButton }
             .tap(onClickLabel = "Use " + style.label) { (controller.activity as? MainActivity)?.chooseIcon(style) }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(62.dp).then(if (chosen) Modifier.border(2.dp, c.accentStrong, RoundedCornerShape(32)) else Modifier),
+            Modifier.size(70.dp).then(if (chosen) Modifier.border(2.5.dp, c.mark, RoundedCornerShape(31)) else Modifier),
             contentAlignment = Alignment.Center,
-        ) { CookieTile(style, 50.dp) }
-        Spacer(Modifier.height(4.dp))
-        Text(style.label, style = MaterialTheme.typography.bodySmall, color = if (chosen) c.text else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ) { CookieTile(style, 60.dp) }
+        Spacer(Modifier.height(5.dp))
+        Text(style.label, style = if (chosen) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (chosen) c.text else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

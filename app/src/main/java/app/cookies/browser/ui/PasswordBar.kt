@@ -24,13 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.AlternateEmail
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Key
-import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.Person
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -121,10 +115,9 @@ fun PasswordBar(controller: BrowserController) {
 @Composable
 private fun BarChip(icon: ImageVector, text: String, detail: String?, accent: Boolean = false, onClick: () -> Unit) {
     val c = Cookies.colors
-    val bg = if (accent) c.accent else c.surface
-    val fg = if (accent) c.onAccent else c.text
+    val fg = if (accent) c.onMark else c.text
     Row(
-        Modifier.height(38.dp).clip(RoundedCornerShape(19.dp)).background(bg).pressable(onClick).padding(horizontal = 12.dp),
+        Modifier.height(38.dp).then(if (accent) Modifier.filled(RoundedCornerShape(50), c.mark) else Modifier.clip(RoundedCornerShape(50)).background(c.fill)).pressable(onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = if (accent) fg else c.textSecondary, modifier = Modifier.size(17.dp))

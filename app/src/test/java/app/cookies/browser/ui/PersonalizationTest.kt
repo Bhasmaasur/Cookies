@@ -112,7 +112,7 @@ class PersonalizationTest {
 
     @Test fun launcherArtworkAndEntryPointsAgree() {
         val pm = context.packageManager
-        assertEquals(18, CookieIcon.entries.size)
+        assertEquals(44, CookieIcon.entries.size)
         for (style in CookieIcon.entries) {
             assertNotNull(context.getDrawable(style.art))
             @Suppress("DEPRECATION")

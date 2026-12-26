@@ -62,6 +62,7 @@ class AccountFlowTest {
     }
 
     private fun start() {
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         s.onActivity { a -> ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController }

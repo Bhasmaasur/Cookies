@@ -32,7 +32,7 @@ Cookies saves files to **Downloads → Cookies** on your phone. Only save media 
 
 ### Grabber
 
-Open **⋮ → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
+Open **••• → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
 
 1. **Tap what you want.** Each video, picture, song and document appears once, even when the page shows the same photo in several sizes, crops or background colours. A tap lists its versions with their file sizes. The best one is already chosen, so you can tap **Download** right away. A picture marked **Full size** has an original on another site, which is only contacted when you open or download it.
 2. **Or select several.** Tap the circle on each item, or **Select best** to mark the few that stand out. Tap **−** or **+** for fewer or more. Then tap **Download** at the bottom. Each item is saved in its best quality unless you picked another.
@@ -51,7 +51,7 @@ Grabber reads each stream's playlist to find its qualities, and joins picture an
 
 ### Download from a link
 
-Open **⋮ → Download from a link** and tap **Paste**. Cookies reads the link and shows its title, picture and sizes.
+Open **••• → Download from a link** and tap **Paste**. Cookies reads the link and shows its title, picture and sizes.
 
 - **Video:** choose **Best available** or a resolution from 360p to 4K.
 - **Audio:** choose MP3 with a bitrate, M4A, Opus or WAV.
@@ -65,7 +65,7 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 ### WhatsApp Status downloads
 
 1. View the photo or video in WhatsApp first. Cookies can only show statuses that are still on your phone.
-2. In Cookies, open **⋮ → Download from a link → WhatsApp Status**. The first time, select WhatsApp’s `.Statuses` folder and allow access.
+2. In Cookies, open **••• → Download from a link → WhatsApp Status**. The first time, select WhatsApp’s `.Statuses` folder and allow access.
 3. Select the photos and videos you want and tap **Save**, or tap **Save all**.
 
 ## Quick reference
@@ -80,7 +80,7 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and an address that imitates one is stopped with a warning. To protect another site too, tap the shield and turn on **Extra protection**. |
-| Mix an accent or background | In **Settings → Customize → Colour mixer**, tap **Accent colour** or **Background colour**. |
+| Mix an accent or background | In **Settings → Customize → Colours**, tap **Accent colour** or **Background colour**. |
 | Restore a colour | Open its mixer, tap **Default** and then **Apply**. |
 | Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |
 | Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
@@ -91,9 +91,9 @@ Start a video or song with sound, then switch apps or turn off the screen. Use t
 
 ### Choose your Cookies icon
 
-[![All 14 app icons](orbit/icons-compact.webp)](background-colours.png)
+![The Cookies app icons](orbit/icons-compact.webp)
 
-Open **Settings → Customize** and tap the **App icon** folder. In the preview above, the top row shows Classic, Matcha, Orbit, Holi, Christmas, Diwali and Sakura. Below are New Year, Glacier, Lava, Ghost, Honey, Pirate and Neon. The browser changes immediately. Some launchers take a moment to refresh.
+Open **Settings → Customize** and tap the **App icon** folder. The 44 icons are sorted into groups such as Flavours, Moods, Metals, Festivals and Characters. The browser changes immediately. Some launchers take a moment to refresh.
 
 ### Read something new
 

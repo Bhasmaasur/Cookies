@@ -63,6 +63,7 @@ class RelaunchFlowTest {
 
     @Test fun swipedAwayThenReopened() {
         compose.mainClock.autoAdvance = false
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val first = ActivityScenario.launch(MainActivity::class.java)
         idle()
         first.onActivity { controllerOf(first).submit("example.com") }
@@ -71,6 +72,7 @@ class RelaunchFlowTest {
         idle(5)
         first.close() // the activity is destroyed, the process lives on
         idle(2)
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val second = ActivityScenario.launch(MainActivity::class.java)
         idle(3)
         closeOnlyTabAndTapPlus(second)
@@ -83,6 +85,7 @@ class RelaunchFlowTest {
      */
     @Test fun layoutChangesAfterReopeningOnAPage() {
         compose.mainClock.autoAdvance = false
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val first = ActivityScenario.launch(MainActivity::class.java)
         idle()
         first.onActivity { controllerOf(first).submit("example.com") }
@@ -90,6 +93,7 @@ class RelaunchFlowTest {
         first.moveToState(Lifecycle.State.CREATED)
         first.close()
         idle()
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle(2)
         val c = controllerOf(s)
@@ -114,6 +118,7 @@ class RelaunchFlowTest {
     /** A page's picture report opens the menu only during a real touch and hold, once per press. */
     @Test fun pagePressOpensThePictureMenuOnlyDuringAHold() {
         compose.mainClock.autoAdvance = false
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         val c = controllerOf(s)
@@ -151,6 +156,7 @@ class RelaunchFlowTest {
 
     @Test fun backgroundedThenReopened() {
         compose.mainClock.autoAdvance = false
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         s.onActivity { controllerOf(s).submit("example.com") }

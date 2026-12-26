@@ -4,12 +4,12 @@
          straight to the page instead of showing a big cookie on a light card first. On Android 13
          and later the app picks the one that matches its theme (setSplashScreenTheme). -->
     <style name="Cookies.Splash.Light" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowSplashScreenBackground">#FAF9F5</item>
+        <item name="android:windowSplashScreenBackground">#F2F2F7</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
     <style name="Cookies.Splash.Dark" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowSplashScreenBackground">#262624</item>
+        <item name="android:windowSplashScreenBackground">#1C1C1E</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cookies_bg">#FAF9F5</color>
-    <color name="cookies_accent">#D97757</color>
+    <color name="cookies_bg">#F2F2F7</color>
+    <color name="cookies_accent">#C05308</color>
     <color name="cookies_logo_bg">#000000</color>
 </resources>

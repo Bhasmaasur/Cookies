@@ -7,17 +7,12 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Restore
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,29 +51,22 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ColourControls(controller: BrowserController) {
     val c = Cookies.colors
-    Column(Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(c.surface)) {
-        ColourRow("Background colour", c.background) { controller.open(Screen.BACKGROUND_MIXER) }
-        Hairline(Modifier.padding(start = 68.dp, end = 16.dp))
-        ColourRow("Accent colour", c.accent) { controller.open(Screen.ACCENT_MIXER) }
-    }
+    ColourRow("Background colour", c.background) { controller.open(Screen.BACKGROUND_MIXER) }
+    ColourRow("Accent colour", c.accent) { controller.open(Screen.ACCENT_MIXER) }
 }
 
 @Composable
 private fun ColourRow(label: String, color: Color, onClick: () -> Unit) {
     val c = Cookies.colors
-    Row(
-        Modifier.fillMaxWidth().tap(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(38.dp).background(color, CircleShape).border(1.dp, c.text.copy(alpha = 0.35f), CircleShape))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, color = c.text, style = MaterialTheme.typography.bodyLarge)
-            Text(ColourCode.format(color.toArgb()), color = c.textSecondary, style = MaterialTheme.typography.bodySmall)
-        }
-        Icon(Icons.Rounded.ChevronRight, null, tint = c.textSecondary)
+    RowFrame(label, Modifier.tap(onClick = onClick, scaleTo = 1f), subtitle = ColourCode.format(color.toArgb())) {
+        Box(Modifier.size(30.dp).background(color, CircleShape).border(1.dp, c.text.copy(alpha = 0.2f), CircleShape))
+        Spacer(Modifier.width(8.dp))
+        Icon(Icons.Rounded.ChevronRight, null, tint = c.textTertiary, modifier = Modifier.size(18.dp))
     }
 }
+
+/** Colours that go well with the app's glass, to start from. */
+private val accents = listOf(0xFFC05308, 0xFFD6336C, 0xFFE03131, 0xFFB7791F, 0xFF2B8A3E, 0xFF0B7285, 0xFF1864D6, 0xFF5F3DC4, 0xFF9C36B5, 0xFF3A3A40)
 
 /** A local draft keeps dragging smooth. Only Apply writes preferences or changes photo matching. */
 @Composable
@@ -140,18 +128,24 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
         controller.closeScreen()
     }
 
-    Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding().imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        TopBar(if (background) "Background colour" else "Accent colour", onBack = { controller.closeScreen() })
-        Column(
-            Modifier.weight(1f).widthIn(max = 540.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-        ) {
+    Page(
+        if (background) "Background colour" else "Accent colour", onBack = { controller.closeScreen() }, modifier = Modifier.imePadding(),
+        footer = {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(bg)
-                    .border(1.dp, c.text.copy(alpha = 0.24f), RoundedCornerShape(22.dp)).padding(20.dp),
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().widthIn(max = 540.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    Modifier.weight(1f).height(52.dp).glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 6.dp).tap { controller.closeScreen() }, contentAlignment = Alignment.Center,
+                ) { Text("Cancel", color = c.text, style = MaterialTheme.typography.titleMedium) }
+                MainButton("Apply", { applyColour() }, Modifier.weight(1f), enabled = rgb != null)
+            }
+        },
+    ) {
+        Column(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 540.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 70.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clip(CardShape).background(bg)
+                    .border(1.dp, c.text.copy(alpha = 0.14f), CardShape).padding(22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -164,7 +158,20 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Check, null, tint = onAccentFor(accent)) }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
+            if (!background) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    accents.forEach { a ->
+                        val one = Color(a)
+                        Box(
+                            Modifier.size(28.dp).clip(CircleShape).background(one).semantics { contentDescription = "Accent " + ColourCode.format(one.toArgb()) }
+                                .tap(buzz = Buzz.TICK) { updateCode(ColourCode.format(one.toArgb()).drop(1)) },
+                            contentAlignment = Alignment.Center,
+                        ) { if (preview.toArgb() == one.toArgb()) Icon(Icons.Rounded.Check, null, tint = onAccentFor(one), modifier = Modifier.size(16.dp)) }
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+            }
             ShadeField(hue, saturation, value) { sat, v -> adjust(hue, sat, v) }
             Spacer(Modifier.height(8.dp))
             HueStrip(hue) { h ->
@@ -180,7 +187,7 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(c.surface)
-                        .padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("#", color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
                     BasicTextField(
@@ -226,19 +233,6 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
                 "Applying a new accent turns off photo matching.",
                 color = c.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp),
             )
-        }
-        Row(
-            Modifier.widthIn(max = 540.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(Modifier.weight(1f).clip(CircleShape).background(c.surface).tap { controller.closeScreen() }
-                .padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
-                Text("Cancel", color = c.text, style = MaterialTheme.typography.labelLarge)
-            }
-            Box(Modifier.weight(1f).clip(CircleShape).background(if (rgb != null) c.text else c.border)
-                .tap(enabled = rgb != null) { applyColour() }.padding(vertical = 15.dp), contentAlignment = Alignment.Center) {
-                Text("Apply", color = if (rgb != null) c.background else c.textSecondary, style = MaterialTheme.typography.labelLarge)
-            }
         }
     }
 }

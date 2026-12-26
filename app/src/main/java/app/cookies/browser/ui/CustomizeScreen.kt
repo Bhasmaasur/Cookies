@@ -1,15 +1,9 @@
 package app.cookies.browser.ui
 
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.FormatQuote
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -22,36 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.FormatSize
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.UnfoldLess
-import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,93 +35,83 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.ui.theme.Cookies
 import kotlin.math.roundToInt
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
 
 @Composable
 fun CustomizeScreen(controller: BrowserController) {
     val c = Cookies.colors
     val s = controller.settings
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("Customize", onBack = { controller.closeScreen() })
-        Column(Modifier.weight(1f).elastic().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            LivePreview(
-                toolbarOnTop = s.addressAtTop, split = s.splitToolbar, navButtons = s.showNavButtons, name = s.greetingName, photo = controller.homePhoto,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-            )
-
-            SectionLabel("Theme")
-            Segmented(ThemeMode.entries.map { it.label }, ThemeMode.entries.indexOf(s.themeMode)) {
-                s.themeMode = ThemeMode.entries[it]
-                controller.applyThemeMode()
-                controller.onSettingsChanged()
-            }
-
-            SectionLabel("Colour mixer")
-            ColourControls(controller)
-            if (controller.homePhoto != null) {
-                Text(
-                    "Your photo covers the home page. Remove it to see the background colour there too.",
-                    style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
-                )
-            }
-
-            SectionLabel("App icon")
-            IconFolder(controller)
-
-            SectionLabel("Background photo")
+    Page("Customize", onBack = { controller.closeScreen() }) {
+        LivePreview(
+            toolbarOnTop = s.addressAtTop, split = s.splitToolbar, navButtons = s.showNavButtons, name = s.greetingName, photo = controller.homePhoto,
+            modifier = Modifier.padding(start = PageMargin, end = PageMargin, bottom = 22.dp),
+        )
+        GroupTitle("Theme", Modifier.padding(horizontal = PageMargin))
+        Segmented(ThemeMode.entries.map { it.label }, ThemeMode.entries.indexOf(s.themeMode)) {
+            s.themeMode = ThemeMode.entries[it]
+            controller.applyThemeMode()
+            controller.onSettingsChanged()
+        }
+        Spacer(Modifier.height(22.dp))
+        Group { IconFolder(controller) }
+        Group(
+            "Colours", inset = 16.dp,
+            note = if (controller.homePhoto != null) "Your photo covers the home page. Remove it to see the background colour there too." else null,
+        ) { ColourControls(controller) }
+        Group("Background photo") {
             PhotoRow(controller)
-            if (controller.homePhoto != null) {
-                SwitchRow(
-                    "Match colours to photo",
-                    if (s.themeMode == ThemeMode.NIGHT || s.backgroundName != BackgroundTone.DEFAULT.name) "Use the accent from your photo"
-                    else "Use your photo for the accent and background tint",
-                    s.matchPhotoColors, { s.matchPhotoColors = it }, Icons.Rounded.AutoAwesome,
-                )
-            }
-
-            SectionLabel("Layout")
-            Segmented(listOf("Top", "Bottom", "Split"), when {
-                s.splitToolbar -> 2
-                s.toolbarOnTop -> 0
-                else -> 1
-            }) {
-                if (it != 2) s.toolbarOnTop = it == 0
-                s.splitToolbar = it == 2
-            }
-            Text("Split keeps the address bar at the top and five buttons at the bottom.",
-                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-            SwitchRow("Back and forward buttons", "Shown beside the address bar", s.showNavButtons, { s.showNavButtons = it }, Icons.Rounded.SwapHoriz)
-            SwitchRow("Pull down to refresh", "At the top of a page, pull down to reload it (pages that use the pull themselves keep it)", s.pullToRefresh, { s.pullToRefresh = it }, Icons.Rounded.Refresh)
-            SwitchRow("Hide address bar when scrolling", "Slides away as you scroll down a page and comes back as you scroll up", s.hideBarOnScroll, { s.hideBarOnScroll = it }, Icons.Rounded.UnfoldLess)
-            SwitchRow("Serif headings", "The calm book-style type for titles", s.serifHeadings, { s.serifHeadings = it }, Icons.Rounded.TextFields)
-            SwitchRow(
-                "Liquid glass", glassSubtitle(),
-                s.liquidGlass, { s.liquidGlass = it }, Icons.Rounded.BlurOn,
+            if (controller.homePhoto != null) SwitchRow(
+                "Match colours to photo",
+                if (s.themeMode == ThemeMode.NIGHT || s.backgroundName != BackgroundTone.DEFAULT.name) "Use the accent from your photo"
+                else "Use your photo for the accent and background tint",
+                s.matchPhotoColors, { s.matchPhotoColors = it }, Icons.Rounded.AutoAwesome,
             )
+        }
 
-            SectionLabel("Home page")
-            Text("Your name, for the greeting", style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(start = 20.dp, bottom = 6.dp))
-            Box(Modifier.padding(horizontal = 20.dp)) { FieldBox(s.greetingName, { s.greetingName = it.take(30) }, "Optional") }
-            Spacer(Modifier.height(14.dp))
+        GroupTitle("Address bar", Modifier.padding(horizontal = PageMargin))
+        Segmented(listOf("Top", "Bottom", "Split"), when {
+            s.splitToolbar -> 2
+            s.toolbarOnTop -> 0
+            else -> 1
+        }) {
+            if (it != 2) s.toolbarOnTop = it == 0
+            s.splitToolbar = it == 2
+        }
+        Text("Split keeps the address bar at the top and five buttons at the bottom.",
+            style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
+            modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 8.dp, bottom = 16.dp))
+        Group {
+            SwitchRow("Back and forward buttons", "Shown beside the address bar", s.showNavButtons, { s.showNavButtons = it }, Icons.Rounded.SwapHoriz)
+            SwitchRow("Hide address bar when scrolling", "Slides away as you scroll down a page and comes back as you scroll up", s.hideBarOnScroll, { s.hideBarOnScroll = it }, Icons.Rounded.UnfoldLess)
+            SwitchRow("Pull down to refresh", "At the top of a page, pull down to reload it (pages that use the pull themselves keep it)", s.pullToRefresh, { s.pullToRefresh = it }, Icons.Rounded.Refresh)
+        }
+
+        Group("Look and feel") {
+            SwitchRow("Liquid glass", glassSubtitle(), s.liquidGlass, { s.liquidGlass = it }, Icons.Rounded.BlurOn)
+            SwitchRow("Serif headings", "The calm book-style type for titles", s.serifHeadings, { s.serifHeadings = it }, Icons.Rounded.TextFields)
+            SwitchRow("Reduce motion", "Fewer animations and no glow", s.reduceMotion, { s.reduceMotion = it }, Icons.Rounded.Animation)
+            SwitchRow("Haptic feedback", "A gentle tap for buttons, switches, tabs and gestures", s.haptics, { s.haptics = it }, Icons.Rounded.Vibration)
+        }
+
+        Group("Home page", note = "Verses with English meanings and short lessons work offline. Cookies also saves quotes from ZenQuotes on your phone.") {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text("Your name, for the greeting", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(start = 2.dp, bottom = 7.dp))
+                Box(Modifier.clip(RoundedCornerShape(14.dp)).background(c.fill)) { PlainField(s.greetingName, { s.greetingName = it.take(30) }, "Optional") }
+            }
             SwitchRow("Privacy stats", "What Shields blocked, on the home page", s.showStats, { s.showStats = it }, Icons.Rounded.BarChart)
             SwitchRow(
                 "Quotes", "Rotate quotes, Sanskrit verses and short lessons",
                 s.showQuotes, { s.showQuotes = it; if (it && controller.front?.isPrivate == false) controller.app.quotes.onAppOpened(true) }, Icons.Rounded.FormatQuote,
             )
-            Text(
-                "Verses with English meanings and short lessons work offline. Cookies also saves quotes from ZenQuotes on your phone.",
-                style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-            )
+        }
 
-            SectionLabel("Web pages")
+        Group("Web pages") {
             StepSlider(Icons.Rounded.FormatSize, "Text size", s.textZoom, 70..200, 10, { "$it%" }) {
                 s.textZoom = it
                 controller.onSettingsChanged()
@@ -158,12 +119,7 @@ fun CustomizeScreen(controller: BrowserController) {
             SwitchRow("Darken websites", "Shows every site dark, even in Light theme", s.darkenWebsites, {
                 s.darkenWebsites = it; controller.onSettingsChanged()
             }, Icons.Rounded.DarkMode)
-
-            SectionLabel("Feel")
-            SwitchRow("Reduce motion", "Fewer animations and no glow", s.reduceMotion, { s.reduceMotion = it }, Icons.Rounded.Animation)
-            SwitchRow("Haptic feedback", "A gentle tap for buttons, switches, tabs and gestures", s.haptics, { s.haptics = it }, Icons.Rounded.Vibration)
             SwitchRow("Reopen tabs on start", "Otherwise Cookies starts on a fresh home page", s.restoreTabs, { s.restoreTabs = it }, Icons.Rounded.Restore)
-            Spacer(Modifier.height(28.dp))
         }
     }
 }
@@ -173,105 +129,61 @@ fun CustomizeScreen(controller: BrowserController) {
 fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifier: Modifier = Modifier, photo: ImageBitmap? = null, split: Boolean = false) {
     val c = Cookies.colors
     val bg by animateColorAsState(c.background, tween(300), label = "bg")
-    Column(
-        modifier
-            .fillMaxWidth()
-            .height(250.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(bg)
-            .border(1.dp, c.border, RoundedCornerShape(26.dp)),
-    ) {
-        if (toolbarOnTop) MiniBar(navButtons, top = true, split = split)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+    val shape = RoundedCornerShape(30.dp)
+    Box(modifier.fillMaxWidth().height(256.dp).clip(shape).background(bg).homeLight(photo == null).border(1.dp, c.text.copy(alpha = 0.10f), shape)) {
         if (photo != null) {
             Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f)))
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            CookieMark(30.dp, breathing = true)
-            Spacer(Modifier.height(6.dp))
+            CookieMark(58.dp, breathing = true)
+            Spacer(Modifier.height(12.dp))
             Text(
                 greeting() + if (name.isNotBlank()) ", ${name.trim()}" else "",
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, lineHeight = 26.sp), color = if (photo != null) Color.White else c.text,
+                style = MaterialTheme.typography.headlineSmall, color = if (photo != null) Color.White else c.text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(14.dp)).background(c.raised)
-                    .border(1.dp, c.border, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Search, null, tint = c.textTertiary, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Search privately", style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
-            }
         }
-        }
-        if (!toolbarOnTop) MiniBar(navButtons, top = false)
-        if (split) {
-            Hairline()
-            Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Home, null, tint = c.text, modifier = Modifier.size(17.dp))
-                Icon(Icons.Outlined.BookmarkBorder, null, tint = c.text, modifier = Modifier.size(17.dp))
-                Icon(Icons.Rounded.Search, null, tint = c.text, modifier = Modifier.size(17.dp))
-                Box(Modifier.size(15.dp).border(1.3.dp, c.text, RoundedCornerShape(5.dp)))
-                Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(17.dp))
+        MiniBar(navButtons, split, Modifier.align(if (toolbarOnTop) Alignment.TopCenter else Alignment.BottomCenter))
+        if (split) MiniGlass(Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
+                for (i in listOf(Icons.Outlined.Home, Icons.Outlined.BookmarkBorder, Icons.Rounded.Search, Icons.Rounded.Tabs, Icons.Rounded.MoreVert)) Icon(i, null, tint = c.text, modifier = Modifier.size(17.dp))
             }
         }
     }
 }
 
 @Composable
-private fun MiniBar(navButtons: Boolean, top: Boolean, split: Boolean = false) {
+private fun MiniGlass(modifier: Modifier, content: @Composable () -> Unit) {
     val c = Cookies.colors
-    Column {
-        if (!top) Hairline()
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (navButtons) {
+    Box(
+        modifier.height(36.dp).shadow(8.dp, CircleShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+            .clip(CircleShape).background(c.raised.copy(alpha = 0.92f)).glassEdge(CircleShape).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) { content() }
+}
+
+@Composable
+private fun MiniBar(navButtons: Boolean, split: Boolean, modifier: Modifier) {
+    val c = Cookies.colors
+    Row(modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (navButtons) MiniGlass(Modifier) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = c.text, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(10.dp))
                 Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = c.textTertiary, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(10.dp))
-            }
-            Row(
-                Modifier.weight(1f).height(32.dp).glassSurface(RoundedCornerShape(16.dp), c.surface).padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Shield, null, tint = c.accentStrong, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(6.dp))
-                Icon(Icons.Rounded.Lock, null, tint = c.textTertiary, modifier = Modifier.size(10.dp))
-                Spacer(Modifier.width(4.dp))
-                Text("example.com", style = MaterialTheme.typography.bodySmall, color = c.text)
-            }
-            if (!split) {
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.size(15.dp).border(1.3.dp, c.text, RoundedCornerShape(5.dp)))
-                Spacer(Modifier.width(10.dp))
-                Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(16.dp))
             }
         }
-        if (top) Hairline()
-    }
-}
-
-@Composable
-fun Segmented(options: List<String>, selected: Int, inset: androidx.compose.ui.unit.Dp = 20.dp, onPick: (Int) -> Unit) {
-    val c = Cookies.colors
-    // Dark surfaces are nearly the same shade: the picked half has to be lifted to be seen.
-    val thumb = if (c.isDark) androidx.compose.ui.graphics.lerp(c.raised, c.text, 0.16f) else c.raised
-    Row(
-        Modifier.padding(horizontal = inset).fillMaxWidth().glassSurface(RoundedCornerShape(50), c.surface).padding(4.dp),
-    ) {
-        options.forEachIndexed { i, label ->
-            val on = i == selected
-            val bg by animateColorAsState(if (on) thumb else thumb.copy(alpha = 0f), tween(200), label = "seg")
-            Box(
-                Modifier.weight(1f).then(if (on) Modifier.glassSurface(RoundedCornerShape(50), bg, alpha = 0.9f) else Modifier.clip(RoundedCornerShape(50)))
-                    .tap(buzz = Buzz.TICK) { onPick(i) }.padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) c.text else c.textSecondary, maxLines = 1)
+        MiniGlass(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Shield, null, tint = c.mark, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("example.com", style = MaterialTheme.typography.bodySmall, color = c.text, maxLines = 1)
+            }
+        }
+        if (!split) MiniGlass(Modifier) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Rounded.Tabs, null, tint = c.text, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.MoreVert, null, tint = c.text, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -279,33 +191,18 @@ fun Segmented(options: List<String>, selected: Int, inset: androidx.compose.ui.u
 
 @Composable
 fun StepSlider(icon: ImageVector, title: String, value: Int, range: IntRange, step: Int, format: (Int) -> String, onChange: (Int) -> Unit) {
-    val c = Cookies.colors
     var v by remember(value) { mutableFloatStateOf(value.toFloat()) }
     val shown = ((v / step).roundToInt() * step).coerceIn(range)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = c.textSecondary, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(16.dp))
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.weight(1f))
-            Text(
-                format(shown), style = MaterialTheme.typography.titleMedium, color = c.accentStrong,
-                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.accentSoft).padding(horizontal = 10.dp, vertical = 3.dp),
-            )
-        }
-        val buzzer = LocalBuzzer.current
-        Slider(
-            value = v,
-            onValueChange = { n ->
+    val buzzer = LocalBuzzer.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+        RowFrame(title, icon = icon) { Text(format(shown), style = MaterialTheme.typography.titleMedium, color = Cookies.colors.textSecondary) }
+        GlassSlider(
+            v,
+            { n ->
                 if (((n / step).roundToInt() * step).coerceIn(range) != shown) buzzer.buzz(Buzz.SEGMENT)
                 v = n
             },
-            onValueChangeFinished = { onChange(shown) },
-            valueRange = range.first.toFloat()..range.last.toFloat(), steps = (range.last - range.first) / step - 1,
-            colors = SliderDefaults.colors(
-                thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.surface,
-                activeTickColor = c.onAccent.copy(alpha = 0.5f), inactiveTickColor = c.textTertiary.copy(alpha = 0.4f),
-            ),
-            modifier = Modifier.padding(start = 38.dp),
+            range.first.toFloat()..range.last.toFloat(), Modifier.padding(horizontal = 18.dp), steps = (range.last - range.first) / step - 1, onDone = { onChange(shown) },
         )
     }
 }
@@ -315,24 +212,22 @@ fun StepSlider(icon: ImageVector, title: String, value: Int, range: IntRange, st
 private fun PhotoRow(controller: BrowserController) {
     val c = Cookies.colors
     val photo = controller.homePhoto
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 64.dp, height = 84.dp).glassSurface(RoundedCornerShape(14.dp), c.surface), contentAlignment = Alignment.Center) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 62.dp, height = 84.dp).clip(RoundedCornerShape(16.dp)).background(c.fill), contentAlignment = Alignment.Center) {
             if (photo != null) Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            else Icon(Icons.Rounded.Image, null, tint = c.textTertiary, modifier = Modifier.size(26.dp))
+            else Icon(Icons.Rounded.Image, null, tint = c.textTertiary, modifier = Modifier.size(24.dp))
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(if (photo != null) "Your photo" else "No photo", style = MaterialTheme.typography.bodyLarge, color = c.text)
             Text("Shown behind the home page", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccentPill(if (photo != null) "Change" else "Choose from gallery", { controller.pickHomePhoto() }, icon = Icons.Rounded.PhotoLibrary)
-                if (photo != null) {
-                    Text(
-                        "Remove", style = MaterialTheme.typography.labelLarge, color = c.danger,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).tap { controller.removeHomePhoto() }.padding(horizontal = 12.dp, vertical = 10.dp),
-                    )
-                }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                QuietPill(if (photo != null) "Change" else "Choose from gallery", { controller.pickHomePhoto() })
+                if (photo != null) Text(
+                    "Remove", style = MaterialTheme.typography.labelLarge, color = c.danger,
+                    modifier = Modifier.clip(CircleShape).tap { controller.removeHomePhoto() }.padding(horizontal = 14.dp, vertical = 9.dp),
+                )
             }
         }
     }

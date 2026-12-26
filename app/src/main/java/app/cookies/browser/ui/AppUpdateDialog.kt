@@ -7,15 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +56,7 @@ internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean 
         "Checks GitHub on open and every minute while browsing. Skips private tabs and Tor.",
         settings.checkAppUpdates,
         { on -> if (on) withConsent { settings.checkAppUpdates = true } else settings.checkAppUpdates = false },
+        icon = Icons.Rounded.Refresh,
         enabled = !BuildConfig.DEBUG,
     )
     consentFor?.let { action ->
@@ -74,9 +70,7 @@ internal fun OutsideFdroidConsent(onNo: () -> Unit, onYes: () -> Unit) {
     val c = Cookies.colors
     AlertDialog(
         onDismissRequest = onNo,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Check outside F-Droid?", color = c.text, style = MaterialTheme.typography.headlineSmall) },
+        title = { Text("Check outside F-Droid?", color = c.text) },
         text = {
             Text(
                 "Cookies can check GitHub for the developer’s own APK. F-Droid doesn’t build or review that file, " +
@@ -168,9 +162,7 @@ internal fun AppUpdateDialog(controller: BrowserController) {
     }
     AlertDialog(
         onDismissRequest = close,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Cookies updates", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text("Cookies updates") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(detail, color = c.textSecondary)
@@ -211,9 +203,7 @@ internal fun UpdateOffer(version: String, size: Long, onLater: () -> Unit, onUpd
     val c = Cookies.colors
     AlertDialog(
         onDismissRequest = onLater,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Update available", color = c.text, style = MaterialTheme.typography.headlineSmall) },
+        title = { Text("Update available", color = c.text) },
         text = {
             Text(
                 "Download Cookies $version (" + formatBytes(size) + ") from GitHub?",
@@ -221,10 +211,7 @@ internal fun UpdateOffer(version: String, size: Long, onLater: () -> Unit, onUpd
             )
         },
         confirmButton = {
-            Button(
-                onClick = tapped(action = onUpdate),
-                colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent),
-            ) { Text("Update") }
+            TextButton(onClick = tapped(action = onUpdate)) { Text("Update", color = c.accentStrong) }
         },
         dismissButton = {
             TextButton(onClick = tapped(action = onLater)) { Text("Later", color = c.textSecondary) }

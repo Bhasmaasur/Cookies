@@ -19,14 +19,14 @@
   <a href="docs/GUIDE.md#grabber"><img src="docs/orbit/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
   <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/orbit/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
   <a href="docs/GUIDE.md#background-play"><img src="docs/orbit/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
-  <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/orbit/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 14 icons."></a>
+  <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/orbit/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 44 icons."></a>
   <a href="docs/GUIDE.md#read-something-new"><img src="docs/orbit/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>
 </p>
 
 <p align="center">
   <a href="docs/GUIDE.md#choose-your-cookies-icon"><picture>
     <source media="(max-width: 600px)" srcset="docs/orbit/icons-compact.webp">
-    <img src="docs/orbit/icons.webp" width="100%" alt="All 14 Cookies icons, from Classic and Orbit to Sakura, Ghost and Neon">
+    <img src="docs/orbit/icons.webp" width="100%" alt="The Cookies app icons, from Golden and Strawberry to Aurora, Holi and Bhasmaasur">
   </picture></a>
 </p>
 

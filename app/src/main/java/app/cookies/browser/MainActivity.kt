@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
             // The cookie is 44 of its drawing's 108 across: drawn to take 70% of the picture.
             val half = (px * 0.70f * 108f / 44f / 2f).toInt()
             val style = appIcon.value
-            if (style == CookieIcon.Classic) {
+            if (style == CookieIcon.Original) {
                 getDrawable(R.drawable.cookies_icon_fg)!!.apply { setBounds(px / 2 - half, px / 2 - half, px / 2 + half, px / 2 + half); draw(canvas) }
             } else {
                 getDrawable(style.art)!!.apply { setBounds(0, 0, px, px); draw(canvas) }

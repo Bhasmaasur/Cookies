@@ -28,11 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.LockOpen
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +75,7 @@ fun SiteWindow(controller: BrowserController) {
     AnimatedVisibility(dimmed, enter = fadeIn(tween(200)), exit = fadeOut(tween(220))) {
         // The page behind is out of reach until the window is gone.
         Box(
-            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.34f))
                 .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
         )
     }
@@ -122,10 +118,10 @@ private fun WindowCard(controller: BrowserController, w: BrowserTab, here: Boole
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .clip(RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
                 // Its edge shows against a page as dark as itself: a pixel of the border's colour on top.
                 .background(c.border).padding(top = 1.dp)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .clip(RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp))
                 .background(c.sheet)
                 .draggable(
                     rememberDraggableState { d -> pulled = (pulled + d).coerceAtLeast(0f) },
@@ -138,7 +134,7 @@ private fun WindowCard(controller: BrowserController, w: BrowserTab, here: Boole
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(7.dp))
-            Box(Modifier.size(34.dp, 4.dp).clip(CircleShape).background(c.border))
+            Box(Modifier.size(38.dp, 5.dp).clip(CircleShape).background(c.text.copy(alpha = 0.22f)))
             Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundIconButton(Icons.Rounded.Close, "Close this window", { controller.closeTab(w) })
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

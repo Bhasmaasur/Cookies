@@ -28,10 +28,12 @@ val SerifFamily = FontFamily(
     Font(R.font.cookies_serif_medium, FontWeight.Medium),
 )
 
+/** Inter: made for screens, with the open shapes and even weight of a system typeface. */
 val SansFamily = FontFamily(
-    Font(R.font.cookies_sans_regular, FontWeight.Normal),
-    Font(R.font.cookies_sans_medium, FontWeight.Medium),
-    Font(R.font.cookies_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
 )
 
 /** Choose the higher-contrast foreground for each swatch, button and icon. */
@@ -62,62 +64,77 @@ data class CookiesColors(
     /** The accent where it has to stand out, such as a tick: a white accent on a white page gives way to one that shows. */
     val mark: Color get() = if (contrast(accent, background) >= 1.6f && contrast(accent, raised) >= 1.6f) accent else accentStrong
     val onMark: Color get() = onAccentFor(mark)
+
+    /** A quiet wash for a field, a chip or a control: see-through, so it sits right on any card, sheet or glass. */
+    val fill: Color get() = if (isDark) Color(0x3D787880) else Color(0x1F767680)
+    val fillStrong: Color get() = if (isDark) Color(0x5C787880) else Color(0x33767680)
+}
+
+/** These colours on their way to [other]. */
+internal fun CookiesColors.towards(other: CookiesColors, t: Float): CookiesColors {
+    fun mix(of: (CookiesColors) -> Color) = lerp(of(this), of(other), t)
+    return CookiesColors(
+        background = mix { it.background }, surface = mix { it.surface }, raised = mix { it.raised }, border = mix { it.border },
+        text = mix { it.text }, textSecondary = mix { it.textSecondary }, textTertiary = mix { it.textTertiary },
+        accent = mix { it.accent }, accentStrong = mix { it.accentStrong }, accentSoft = mix { it.accentSoft }, onAccent = mix { it.onAccent },
+        danger = mix { it.danger }, sheet = mix { it.sheet }, isDark = if (t < 0.5f) isDark else other.isDark,
+    )
 }
 
 private fun lightColors(accent: Color) = CookiesColors(
     background = Color(BackgroundTone.DEFAULT.light),
-    surface = Color(0xFFF0EEE6),
+    surface = Color(0xFFFFFFFF),
     raised = Color(0xFFFFFFFF),
-    border = Color(0xFFE5E2D8),
-    text = Color(0xFF1F1E1D),
-    textSecondary = Color(0xFF6B6A63),
-    textTertiary = Color(0xFF9C9A92),
+    border = Color(0xFFDCDCE1),
+    text = Color(0xFF0B0B0D),
+    textSecondary = Color(0xFF636368),
+    textTertiary = Color(0xFF8A8A8F),
     accent = accent,
     accentStrong = lerp(accent, Color.Black, 0.12f),
     accentSoft = accent.copy(alpha = 0.12f),
     onAccent = onAccentFor(accent),
-    danger = Color(0xFFB4442E),
-    sheet = Color(0xFFFAF9F5),
+    danger = Color(0xFFD70015),
+    sheet = Color(0xFFF2F2F7),
     isDark = false,
 )
 
 private fun darkColors(accent: Color) = CookiesColors(
     background = Color(BackgroundTone.DEFAULT.dark),
-    surface = Color(0xFF30302E),
-    raised = Color(0xFF34332F),
-    border = Color(0xFF3F3E3A),
-    text = Color(0xFFF5F4EF),
-    textSecondary = Color(0xFFADABA2),
-    textTertiary = Color(0xFF7F7D76),
+    surface = Color(0xFF2C2C2E),
+    raised = Color(0xFF38383A),
+    border = Color(0xFF444447),
+    text = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFAEAEB2),
+    textTertiary = Color(0xFF8E8E93),
     accent = accent,
     accentStrong = lerp(accent, Color.White, 0.18f),
-    accentSoft = accent.copy(alpha = 0.17f),
+    accentSoft = accent.copy(alpha = 0.22f),
     onAccent = onAccentFor(accent),
-    danger = Color(0xFFE5826B),
-    sheet = Color(0xFF2B2A28),
+    danger = Color(0xFFFF6961),
+    sheet = Color(0xFF242426),
     isDark = true,
 )
 
-/** Night: pure black, for OLED screens and dark rooms. Surfaces are only just lifted off the black. */
+/** Night: pure black, for OLED screens and dark rooms. Cards are lifted off the black. */
 private fun nightColors(accent: Color) = CookiesColors(
     background = Color(BackgroundTone.DEFAULT.night),
-    surface = Color(0xFF111111),
-    raised = Color(0xFF161616),
-    border = Color(0xFF242424),
-    text = Color(0xFFF2F2F2),
-    textSecondary = Color(0xFFA3A3A3),
-    textTertiary = Color(0xFF6E6E6E),
+    surface = Color(0xFF1C1C1E),
+    raised = Color(0xFF2C2C2E),
+    border = Color(0xFF363638),
+    text = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFA1A1A6),
+    textTertiary = Color(0xFF8E8E93),
     accent = accent,
     accentStrong = lerp(accent, Color.White, 0.18f),
-    accentSoft = accent.copy(alpha = 0.18f),
+    accentSoft = accent.copy(alpha = 0.24f),
     onAccent = onAccentFor(accent),
-    danger = Color(0xFFE5826B),
-    sheet = Color(0xFF0A0A0A),
+    danger = Color(0xFFFF6961),
+    sheet = Color(0xFF161618),
     isDark = true,
 )
 
-val LightCookies = lightColors(Color(0xFFD97757))
-val DarkCookies = darkColors(Color(0xFFD97757))
+val LightCookies = lightColors(Color(0xFFC05308))
+val DarkCookies = darkColors(Color(0xFFC05308))
 
 val LocalCookies = staticCompositionLocalOf { LightCookies }
 
@@ -131,31 +148,41 @@ object Cookies {
         @Composable get() = LocalReduceMotion.current
 }
 
+/**
+ * One scale for the whole app, from the large title of a screen down to a caption. Big type is bold and
+ * set tight, small type is regular and set a little looser, so a page reads at a glance: where am I,
+ * what's here, what's it about.
+ */
 private fun typography(serifHeadings: Boolean): Typography {
     val heading = if (serifHeadings) SerifFamily else SansFamily
-    val headWeight = if (serifHeadings) FontWeight.Normal else FontWeight.Medium
+    val bold = if (serifHeadings) FontWeight.Medium else FontWeight.Bold
+    val semi = if (serifHeadings) FontWeight.Medium else FontWeight.SemiBold
+    fun head(w: FontWeight, size: Double, line: Double, track: Double) =
+        TextStyle(fontFamily = heading, fontWeight = w, fontSize = size.sp, lineHeight = line.sp, letterSpacing = (if (serifHeadings) track / 2 else track).sp)
+    fun text(w: FontWeight, size: Double, line: Double, track: Double) =
+        TextStyle(fontFamily = SansFamily, fontWeight = w, fontSize = size.sp, lineHeight = line.sp, letterSpacing = track.sp)
     return Typography(
-        displaySmall = TextStyle(fontFamily = heading, fontWeight = headWeight, fontSize = 34.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp),
-        headlineMedium = TextStyle(fontFamily = heading, fontWeight = headWeight, fontSize = 29.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp),
-        headlineSmall = TextStyle(fontFamily = heading, fontWeight = headWeight, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.2).sp),
-        titleLarge = TextStyle(fontFamily = heading, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 27.sp),
-        titleMedium = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp),
-        titleSmall = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, lineHeight = 20.sp),
-        bodyLarge = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 23.sp),
-        bodyMedium = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Normal, fontSize = 14.5.sp, lineHeight = 20.sp),
-        bodySmall = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Normal, fontSize = 12.5.sp, lineHeight = 17.sp),
-        labelLarge = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, lineHeight = 20.sp),
-        labelMedium = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, lineHeight = 16.sp),
-        labelSmall = TextStyle(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.3.sp),
+        displaySmall = head(bold, 33.0, 40.0, -1.05),
+        headlineMedium = head(bold, 27.0, 33.0, -0.8),
+        headlineSmall = head(bold, 21.5, 27.0, -0.5),
+        titleLarge = head(semi, 19.5, 25.0, -0.42),
+        titleMedium = text(FontWeight.SemiBold, 16.5, 22.0, -0.3),
+        titleSmall = text(FontWeight.SemiBold, 14.5, 20.0, -0.2),
+        bodyLarge = text(FontWeight.Normal, 16.5, 22.0, -0.3),
+        bodyMedium = text(FontWeight.Normal, 14.5, 20.0, -0.18),
+        bodySmall = text(FontWeight.Normal, 12.5, 17.0, -0.06),
+        labelLarge = text(FontWeight.SemiBold, 15.0, 20.0, -0.22),
+        labelMedium = text(FontWeight.Medium, 12.5, 16.0, -0.06),
+        labelSmall = text(FontWeight.Medium, 11.0, 14.0, 0.0),
     )
 }
 
 private val shapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(34.dp),
 )
 
 /**
@@ -211,9 +238,14 @@ private fun mixedBackground(bg: Color, accent: Color): CookiesColors {
         return if (contrast(candidate, ink) >= 4.5f) candidate
         else lerp(bg, if (dark) Color.Black else Color.White, amount)
     }
+    // On a light colour, cards are lighter still, like paper on a table. On white there's nothing lighter: a touch of grey.
+    val paper = lerp(bg, Color.White, 0.72f)
+    val lift = !dark && contrast(paper, bg) >= 1.05f
     return base.copy(
-        background = bg, surface = shade(0.065f), raised = shade(0.105f),
-        sheet = shade(0.035f), border = shade(0.19f),
+        background = bg,
+        surface = if (lift) paper else shade(if (dark) 0.065f else 0.045f),
+        raised = if (lift) lerp(bg, Color.White, 0.86f) else shade(if (dark) 0.105f else 0.03f),
+        sheet = if (lift) lerp(bg, Color.White, 0.12f) else shade(0.035f), border = shade(0.19f),
         isDark = dark,
     )
 }
@@ -250,7 +282,7 @@ fun CookiesTheme(
     dark: Boolean,
     /** All-black Night theme (implies [dark]). */
     night: Boolean = false,
-    accent: Color = Color(0xFFD97757),
+    accent: Color = Color(0xFFC05308),
     customBackground: Color? = null,
     backgroundTone: BackgroundTone = BackgroundTone.DEFAULT,
     serifHeadings: Boolean = true,

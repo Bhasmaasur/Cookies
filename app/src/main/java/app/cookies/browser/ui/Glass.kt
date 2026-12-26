@@ -9,7 +9,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
@@ -24,11 +23,15 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.isRenderEffectSupported
 import com.kyant.backdrop.isRuntimeShaderSupported
+import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.lerp
 
 /**
- * Liquid glass, the way iOS 26 draws it: what is behind a surface is blurred, made more vivid,
- * and bent at the rounded edges like light through a lens, with a thin bright rim.
+ * Liquid glass: what is behind a surface is blurred a little, made more vivid, and bent at the rounded
+ * edges like light through a lens, with a thin bright rim. It's kept for what floats above a screen
+ * (bars, buttons, menus, sheets); what you read lies on plain cards underneath, so it's never behind glass.
  * Drawn by Kyant0's Backdrop (AGSL shaders on Android 13+, blur only on Android 12).
  */
 
@@ -41,8 +44,8 @@ val LocalGlassOn = compositionLocalOf { false }
 fun glassSupported(): Boolean = isRenderEffectSupported()
 
 fun glassSubtitle(): String = when {
-    isRuntimeShaderSupported() -> "See-through toolbar, menu and tab switcher that blur and bend what's behind them"
-    isRenderEffectSupported() -> "See-through, blurred toolbar, menu and tab switcher (the light-bending edge needs Android 13)"
+    isRuntimeShaderSupported() -> "Bars, buttons, menus and sheets blur and bend what's behind them"
+    isRenderEffectSupported() -> "Bars, buttons, menus and sheets blur what's behind them (the bending edge needs Android 13)"
     else -> "Needs Android 12 or newer. On this phone, Cookies keeps its solid look."
 }
 
@@ -59,19 +62,19 @@ fun Modifier.glass(
     shape: CornerBasedShape,
     fallback: Color,
     tint: Color = Color.Unspecified,
-    blur: Dp = 10.dp,
-    refraction: Dp = 14.dp,
-    bend: Dp = 26.dp,
+    blur: Dp = 7.dp,
+    refraction: Dp = 16.dp,
+    bend: Dp = 34.dp,
     shadow: Boolean = true,
     fallbackShadow: Dp = 0.dp,
 ): Modifier {
     val backdrop = LocalGlassBackdrop.current
-    if (!(LocalGlassOn.current && backdrop != null && glassSupported())) {
-        val base = if (fallbackShadow > 0.dp) this.shadow(fallbackShadow, shape) else this
-        return base.clip(shape).background(fallback)
-    }
     val c = Cookies.colors
-    val wash = if (tint.isSpecified) tint else c.background.copy(alpha = if (c.isDark) 0.42f else 0.5f)
+    if (!(LocalGlassOn.current && backdrop != null && glassSupported())) {
+        val base = if (fallbackShadow > 0.dp) this.shadow(fallbackShadow, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.5f)) else this
+        return base.clip(shape).background(fallback).glassEdge(shape)
+    }
+    val wash = if (tint.isSpecified) tint else glassTint()
     return this
         .drawBackdrop(
             backdrop = backdrop,
@@ -81,13 +84,32 @@ fun Modifier.glass(
                 blur(blur.toPx())
                 lens(refraction.toPx(), bend.toPx())
             },
-            highlight = { Highlight.Default.copy(alpha = if (c.isDark) 0.6f else 0.9f) },
+            highlight = { Highlight(width = 0.9.dp, blurRadius = 0.6.dp, alpha = if (c.isDark) 0.75f else 1f) },
             shadow = if (shadow) {
-                { Shadow(radius = 18.dp, color = Color.Black.copy(alpha = if (c.isDark) 0.35f else 0.12f)) }
+                { Shadow(radius = 22.dp, color = Color.Black.copy(alpha = if (c.isDark) 0.42f else 0.13f)) }
             } else null,
+            innerShadow = { InnerShadow(radius = 5.dp, color = if (c.isDark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.65f)) },
             onDrawSurface = { drawRect(wash) },
         )
         .clip(shape)
+}
+
+/** The milk in the glass: enough of it that text stays easy to read, whatever is behind. */
+@Composable
+fun glassTint(more: Float = 0f): Color {
+    val c = Cookies.colors
+    return if (c.isDark) lerpColor(c.surface, Color.White, 0.03f).copy(alpha = 0.50f + more) else lerpColor(c.surface, Color.White, 0.6f).copy(alpha = 0.54f + more)
+}
+
+/** A hairline of light around a floating shape: on any phone, glass or not. */
+@Composable
+fun Modifier.glassEdge(shape: androidx.compose.ui.graphics.Shape): Modifier {
+    val dark = Cookies.colors.isDark
+    val rim = androidx.compose.ui.graphics.Brush.linearGradient(
+        if (dark) listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.18f))
+        else listOf(Color.White, Color.White.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.06f), Color.White.copy(alpha = 0.8f)),
+    )
+    return this.border(0.8.dp, rim, shape)
 }
 
 /** A full-screen frosted layer (no edge bending): the app behind, blurred and washed. */
@@ -109,30 +131,12 @@ fun Modifier.frosted(fallback: Color, wash: Color, blur: Dp = 28.dp): Modifier {
 }
 
 /**
- * The glass finish for buttons, fields, cards and controls that sit on a screen rather than over
- * it: a see-through tint of [base], a soft sheen from the top, and a bright rim that fades down the
- * edge, the way light catches the top of a glass button. It is plain Compose drawing (no shaders and
- * no layers), so it is cheap enough for every control and can never fail on any phone.
- * With liquid glass off, it is the usual solid [base].
+ * What lies on a screen rather than floats over it: a card, a field, a chip. Plain [base], no shine: the
+ * glass is for what's above, and what you read shouldn't compete with it.
  */
 @Composable
-fun Modifier.glassSurface(shape: androidx.compose.ui.graphics.Shape, base: Color, alpha: Float = 0.72f): Modifier {
-    if (!LocalGlassOn.current) return this.clip(shape).background(base)
-    val c = Cookies.colors
-    val dark = c.isDark
-    val sheen = androidx.compose.ui.graphics.Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = if (dark) 0.10f else 0.45f), Color.White.copy(alpha = if (dark) 0.02f else 0.08f)),
-    )
-    val rim = androidx.compose.ui.graphics.Brush.verticalGradient(
-        if (dark) listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.12f))
-        else listOf(Color.White, Color.White.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.07f)),
-    )
-    return this
-        .clip(shape)
-        .background(base.copy(alpha = base.alpha * alpha))
-        .background(sheen)
-        .border(1.dp, rim, shape)
-}
+fun Modifier.glassSurface(shape: androidx.compose.ui.graphics.Shape, base: Color, @Suppress("UNUSED_PARAMETER") alpha: Float = 1f): Modifier =
+    this.clip(shape).background(base)
 
 /** Just the bright glass rim, for surfaces that already have their own see-through colour. */
 @Composable
@@ -145,37 +149,6 @@ fun Modifier.glassRim(shape: androidx.compose.ui.graphics.Shape): Modifier {
     return this.border(1.dp, rim, shape)
 }
 
-/**
- * The glass panel behind the status bar and toolbar (or the navigation bar) over a web page: a
- * see-through tint with a soft sheen and a bright edge where it meets the page. It is drawn as a
- * plain colour wash, never a capture of the page, so web pages always draw straight to the screen.
- */
-@Composable
-fun Modifier.glassBar(atTop: Boolean): Modifier {
-    val c = Cookies.colors
-    val dark = c.isDark
-    val base = if (dark) lerpColor(c.background, Color.White, 0.11f) else c.background
-    val wash = androidx.compose.ui.graphics.Brush.verticalGradient(
-        if (atTop) listOf(base.copy(alpha = if (dark) 0.80f else 0.82f), base.copy(alpha = if (dark) 0.66f else 0.72f))
-        else listOf(base.copy(alpha = if (dark) 0.62f else 0.70f), base.copy(alpha = if (dark) 0.80f else 0.84f)),
-    )
-    val sheen = androidx.compose.ui.graphics.Brush.verticalGradient(
-        listOf(Color.White.copy(alpha = if (dark) 0.08f else 0.30f), Color.Transparent),
-    )
-    val rim = Color.White.copy(alpha = if (dark) 0.14f else 0.7f)
-    val shade = Color.Black.copy(alpha = if (dark) 0.35f else 0.06f)
-    return this
-        .background(wash)
-        .background(sheen)
-        .drawWithContent {
-            drawContent()
-            val y = if (atTop) size.height - 1.dp.toPx() else 0f
-            drawRect(rim, topLeft = androidx.compose.ui.geometry.Offset(0f, y), size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx()))
-            val sy = if (atTop) size.height else -2.dp.toPx()
-            drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(0f, sy), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
-        }
-}
-
 private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t)
 
 /**
@@ -184,7 +157,7 @@ private fun lerpColor(a: Color, b: Color, t: Float) = androidx.compose.ui.graphi
  */
 @Composable
 fun glassPopupColor(base: Color): Color =
-    if (!LocalGlassOn.current) base else base.copy(alpha = if (blurBehindAvailable()) (if (Cookies.colors.isDark) 0.8f else 0.86f) else 0.95f)
+    if (!LocalGlassOn.current) base else base.copy(alpha = if (blurBehindAvailable()) (if (Cookies.colors.isDark) 0.74f else 0.78f) else 0.97f)
 
 /** The bright glass rim for a menu or dialog; null (no rim) with glass off. */
 @Composable
@@ -221,7 +194,7 @@ fun blurBehindAvailable(): Boolean {
  * Blurs everything behind the sheet, dialog or menu this sits in, so a busy web page can't show
  * through and make its text hard to read. Must be applied inside that window's own content.
  */
-fun Modifier.blurBehind(radius: Dp = 22.dp): Modifier = composed {
+fun Modifier.blurBehind(radius: Dp = 26.dp): Modifier = composed {
     val view = androidx.compose.ui.platform.LocalView.current
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { radius.roundToPx() }
     val glassOn = LocalGlassOn.current

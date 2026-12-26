@@ -14,20 +14,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Search
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -49,6 +41,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import kotlinx.coroutines.delay
 
 /**
  * Find in page, as in Chrome: a bar over the toolbar with the search, "3/12", previous, next and
@@ -83,20 +78,20 @@ private fun FindBarContent(controller: BrowserController, top: Boolean) {
             controller.find(field.text)
         }
     }
+    // Over the toolbar, on the same ground, in the same pieces.
     Column(
         Modifier.fillMaxWidth().background(c.background)
             .barsPadding(status = top, navigation = !top, ime = !top),
     ) {
-        if (!top) Hairline()
         Row(
-            Modifier.fillMaxWidth().padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
-                Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(c.surface).padding(start = 14.dp, end = 12.dp),
+                Modifier.weight(1f).height(BarHeight).glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp).padding(start = 16.dp, end = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Search, null, tint = c.textTertiary, modifier = Modifier.padding(end = 8.dp))
+                Icon(Icons.Rounded.Search, null, tint = c.textSecondary, modifier = Modifier.padding(end = 9.dp).size(20.dp))
                 Box(Modifier.weight(1f)) {
                     if (field.text.isEmpty()) Text("Find in page", style = MaterialTheme.typography.bodyLarge, color = c.textTertiary)
                     BasicTextField(
@@ -121,10 +116,11 @@ private fun FindBarContent(controller: BrowserController, top: Boolean) {
                     )
                 }
             }
-            RoundIconButton(Icons.Rounded.KeyboardArrowUp, "Previous match", { controller.findNext(false) }, enabled = controller.findCount > 0, size = 42.dp)
-            RoundIconButton(Icons.Rounded.KeyboardArrowDown, "Next match", { controller.findNext(true) }, enabled = controller.findCount > 0, size = 42.dp)
-            RoundIconButton(Icons.Rounded.Close, "Close find in page", { controller.closeFind() }, tint = c.textSecondary, size = 42.dp)
+            GlassGroup(height = BarHeight) {
+                RoundIconButton(Icons.Rounded.KeyboardArrowUp, "Previous match", { controller.findNext(false) }, enabled = controller.findCount > 0, size = 40.dp)
+                RoundIconButton(Icons.Rounded.KeyboardArrowDown, "Next match", { controller.findNext(true) }, enabled = controller.findCount > 0, size = 40.dp)
+                RoundIconButton(Icons.Rounded.Close, "Close find in page", { controller.closeFind() }, size = 40.dp)
+            }
         }
-        if (top) Hairline()
     }
 }

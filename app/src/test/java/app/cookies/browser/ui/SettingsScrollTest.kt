@@ -108,7 +108,7 @@ class SettingsScrollTest {
         enter("App icon")
         assertEquals(Screen.APP_ICONS, ctl.topScreen)
         assertEquals("every icon is on a shelf, once", CookieIcon.entries.toSet(), iconShelves.flatMap { it.second }.also { assertEquals(it.size, it.toSet().size) }.toSet())
-        for (shelf in listOf("COOKIES", "FESTIVALS", "BHASMAASUR")) compose.onNodeWithText(shelf).assertExists()
+        for (shelf in listOf("Flavours", "Festivals", "Characters")) compose.onNodeWithText(shelf).assertExists()
         for (icon in CookieIcon.entries) compose.onNodeWithContentDescription(icon.label).assertExists()
         scenario.saveScreen("app-icons")
         scenario.onActivity { assertTrue(ctl.handleBack()) }
@@ -131,7 +131,7 @@ class SettingsScrollTest {
         typeColour("zz12")
         compose.onNodeWithText("Apply").assertIsNotEnabled()
         typeColour("#7550d8")
-        assertEquals("white", ctl.settings.accent)
+        assertEquals("caramel", ctl.settings.accent)
         enter("Apply")
         assertEquals("#7550D8", ctl.settings.accent)
         enter("Background colour")
@@ -169,12 +169,12 @@ class SettingsScrollTest {
         enter("Apply")
         val picked = Color(requireNotNull(ctl.settings.customBackground))
         assertTrue(picked.blue in 0.82f..0.88f && picked.green in 0.20f..0.28f && picked.red in 0.40f..0.55f)
-        assertEquals("white", ctl.settings.accent)
+        assertEquals("caramel", ctl.settings.accent)
         enter("Accent colour")
         typeColour("FF0000")
         scenario.onActivity { assertTrue(ctl.handleBack()) }
         repeat(60) { frame() }
-        assertEquals("white", ctl.settings.accent)
+        assertEquals("caramel", ctl.settings.accent)
         assertEquals(picked.toArgb(), ctl.settings.customBackground)
     }
 

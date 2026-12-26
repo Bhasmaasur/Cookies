@@ -1,10 +1,6 @@
 package app.cookies.browser.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,25 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,10 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
@@ -57,23 +42,28 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.platform.LocalDensity
 
+/** Search within a screen: a glass capsule at the bottom, where the thumb is, that rises with the keyboard. */
 @Composable
 fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     val c = Cookies.colors
     Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .height(46.dp)
-            .glassSurface(RoundedCornerShape(23.dp), c.surface)
-            .padding(start = 14.dp, end = 4.dp),
+        modifier.navigationBarsPadding().imePadding().fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .height(50.dp)
+            .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
+            .padding(start = 17.dp, end = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Search, null, tint = c.textTertiary, modifier = Modifier.size(19.dp))
+        Icon(Icons.Rounded.Search, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.textTertiary)
+            if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
             BasicTextField(
                 value, onChange, singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
@@ -82,31 +72,19 @@ fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, 
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (value.isNotEmpty()) RoundIconButton(Icons.Rounded.Close, "Clear", { onChange("") }, tint = c.textTertiary, size = 38.dp, iconSize = 17.dp)
+        if (value.isNotEmpty()) RoundIconButton(Icons.Rounded.Close, "Clear", { onChange("") }, tint = c.textSecondary, size = 40.dp, iconSize = 18.dp)
     }
 }
 
 @Composable
-private fun EmptyNote(title: String, body: String, modifier: Modifier = Modifier) {
-    val c = Cookies.colors
-    Column(modifier.elasticArea().fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        CookieMark(40.dp)
-        Spacer(Modifier.height(16.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = c.text, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center)
-    }
-}
-
-@Composable
-private fun PageRow(title: String, subtitle: String, onClick: () -> Unit, trailing: @Composable () -> Unit) {
+private fun PageRow(title: String, subtitle: String, first: Boolean, last: Boolean, onClick: () -> Unit, trailing: @Composable () -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.fillMaxWidth().tap(onClick = onClick, scaleTo = ROW_PRESS).padding(start = 18.dp, end = 6.dp, top = 9.dp, bottom = 9.dp),
+        Modifier.onCard(first, last).tap(onClick = onClick, scaleTo = 1f).padding(start = 16.dp, end = 6.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SiteIcon(UrlUtils.displayHost(subtitle.substringBefore(" ·")).ifEmpty { title }, null, 38.dp, corner = 12.dp)
-        Spacer(Modifier.width(14.dp))
+        SiteIcon(UrlUtils.displayHost(subtitle.substringBefore(" \u00b7")).ifEmpty { title }, null, 38.dp, corner = 11.dp)
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -160,44 +138,40 @@ fun HistoryContent(
     val c = Cookies.colors
     var confirm by remember { mutableStateOf(false) }
     val groups = remember(entries) { entries.groupBy { dayLabel(it.lastVisit) } }
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("History", onBack = onBack) {
-            if (hasAny) RoundIconButton(Icons.Rounded.DeleteOutline, "Clear history", { confirm = true }, tint = c.textSecondary)
-        }
-        SearchField(query, onQuery, "Search history")
-        if (entries.isEmpty()) {
-            EmptyNote(
-                if (query.isEmpty()) "No history yet" else "No matches",
-                if (query.isEmpty()) "Pages you visit show up here. They stay on this phone." else "Try a different word or site name.",
-                Modifier.weight(1f),
-            )
-        } else {
-            LazyColumn(Modifier.weight(1f).elastic(), contentPadding = PaddingValues(bottom = 40.dp)) {
-                groups.forEach { (day, list) ->
-                    stickyHeader(key = "d-$day") {
-                        Text(
-                            day, style = MaterialTheme.typography.labelLarge, color = c.textSecondary,
-                            modifier = Modifier.fillMaxWidth().background(c.background).padding(start = 20.dp, top = 14.dp, bottom = 6.dp),
-                        )
-                    }
-                    items(list, key = { it.url }) { e ->
-                        val time = Instant.ofEpochMilli(e.lastVisit).atZone(ZoneId.systemDefault()).format(timeFormat)
-                        Box(Modifier.animateItem()) {
-                            PageRow(e.title.ifBlank { UrlUtils.displayHost(e.url) }, "${UrlUtils.displayHost(e.url)} · $time", onClick = { onOpen(e.url) }) {
-                                RoundIconButton(Icons.Rounded.Close, "Remove from history", { onDelete(e.url) }, tint = c.textTertiary, size = 40.dp, iconSize = 18.dp)
-                            }
+    val state = rememberLazyListState()
+    val px = with(LocalDensity.current) { 46.dp.toPx() }
+    PageFrame(
+        "History", onBack, { state.titleGone(px) },
+        actions = if (hasAny) { { RoundIconButton(Icons.Rounded.DeleteOutline, "Clear history", { confirm = true }, size = 42.dp) } } else null,
+        footer = if (hasAny) { { SearchField(query, onQuery, "Search history", Modifier.align(Alignment.BottomCenter)) } } else null,
+    ) { room ->
+        LazyColumn(Modifier.fillMaxSize().elastic(), state, contentPadding = PaddingValues(top = room.calculateTopPadding(), bottom = room.calculateBottomPadding() + 64.dp)) {
+            item(key = "title") { LargeTitle("History") }
+            if (entries.isEmpty()) item(key = "none") {
+                NothingHere(
+                    if (query.isEmpty()) "No history yet" else "No matches",
+                    if (query.isEmpty()) "Pages you visit show up here. They stay on this phone." else "Try a different word or site name.",
+                    Modifier.padding(top = 60.dp),
+                )
+            }
+            groups.forEach { (day, list) ->
+                item(key = "d-$day") { GroupTitle(day, Modifier.padding(start = PageMargin, end = PageMargin, top = 12.dp)) }
+                itemsIndexed(list, key = { _, e -> e.url }) { i, e ->
+                    val time = Instant.ofEpochMilli(e.lastVisit).atZone(ZoneId.systemDefault()).format(timeFormat)
+                    Box(Modifier.animateItem()) {
+                        PageRow(e.title.ifBlank { UrlUtils.displayHost(e.url) }, "${UrlUtils.displayHost(e.url)} \u00b7 $time", i == 0, i == list.lastIndex, onClick = { onOpen(e.url) }) {
+                            RoundIconButton(Icons.Rounded.Close, "Remove from history", { onDelete(e.url) }, tint = c.textTertiary, size = 40.dp, iconSize = 17.dp)
                         }
                     }
                 }
+                item(key = "e-$day") { Spacer(Modifier.height(10.dp)) }
             }
         }
     }
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            containerColor = glassPopupColor(c.raised),
-            modifier = Modifier.glassDialog(),
-            title = { Text("Clear all history?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text("Clear all history?") },
             text = { Text("This removes every page from your history on this phone. Bookmarks stay.", color = c.textSecondary) },
             confirmButton = { TextButton(onClick = tapped { onClear(); confirm = false }) { Text("Clear", color = c.danger) } },
             dismissButton = { TextButton(onClick = tapped { confirm = false }) { Text("Cancel", color = c.textSecondary) } },
@@ -245,27 +219,30 @@ fun BookmarksContent(all: List<Bookmark>, actions: BookmarkActions) {
     val q = query.trim().lowercase()
     val list = all.filter { q.isEmpty() || it.url.lowercase().contains(q) || it.title.lowercase().contains(q) }
 
-    Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
-        TopBar("Bookmarks", onBack = actions.back) {
+    val state = rememberLazyListState()
+    val px = with(LocalDensity.current) { 46.dp.toPx() }
+    PageFrame(
+        "Bookmarks", actions.back, { state.titleGone(px) },
+        actions = {
             Box {
-                RoundIconButton(Icons.Rounded.MoreVert, "More", { menu = true }, tint = c.textSecondary)
-                DropdownMenu(menu, { menu = false }, containerColor = glassPopupColor(c.raised), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
+                RoundIconButton(Icons.Rounded.MoreVert, "More", { menu = true }, size = 42.dp)
+                DropdownMenu(menu, { menu = false }) {
                     DropdownMenuItem(text = { Text("Import bookmarks (HTML)") }, onClick = tapped { menu = false; actions.importHtml() })
                     DropdownMenuItem(text = { Text("Export bookmarks (HTML)") }, enabled = all.isNotEmpty(), onClick = tapped { menu = false; actions.exportHtml() })
                 }
             }
-        }
-        if (all.isNotEmpty()) SearchField(query, { query = it }, "Search bookmarks")
-        when {
-            all.isEmpty() -> EmptyNote(
-                "No bookmarks yet",
-                "On any page, open the menu and tap Bookmark. You can also import bookmarks from Chrome, Brave or Firefox.",
-                Modifier.weight(1f),
-            )
-            list.isEmpty() -> EmptyNote("No matches", "Try a different word or site name.", Modifier.weight(1f))
-            else -> LazyColumn(Modifier.weight(1f).elastic(), contentPadding = PaddingValues(top = 4.dp, bottom = 40.dp)) {
-                items(list, key = { it.id }) { b ->
-                    Box(Modifier.animateItem()) { BookmarkRow(b, actions) { editing = b } }
+        },
+        footer = if (all.isNotEmpty()) { { SearchField(query, { query = it }, "Search bookmarks", Modifier.align(Alignment.BottomCenter)) } } else null,
+    ) { room ->
+        LazyColumn(Modifier.fillMaxSize().elastic(), state, contentPadding = PaddingValues(top = room.calculateTopPadding(), bottom = room.calculateBottomPadding() + 64.dp)) {
+            item(key = "title") { LargeTitle("Bookmarks") }
+            when {
+                all.isEmpty() -> item(key = "none") {
+                    NothingHere("No bookmarks yet", "On any page, open the menu and tap Bookmark. You can also import bookmarks from Chrome, Brave or Firefox.", Modifier.padding(top = 60.dp))
+                }
+                list.isEmpty() -> item(key = "none") { NothingHere("No matches", "Try a different word or site name.", Modifier.padding(top = 60.dp)) }
+                else -> itemsIndexed(list, key = { _, b -> b.id }) { i, b ->
+                    Box(Modifier.animateItem()) { BookmarkRow(b, i == 0, i == list.lastIndex, actions) { editing = b } }
                 }
             }
         }
@@ -274,13 +251,13 @@ fun BookmarksContent(all: List<Bookmark>, actions: BookmarkActions) {
 }
 
 @Composable
-private fun BookmarkRow(b: Bookmark, actions: BookmarkActions, onEdit: () -> Unit) {
+private fun BookmarkRow(b: Bookmark, first: Boolean, last: Boolean, actions: BookmarkActions, onEdit: () -> Unit) {
     val c = Cookies.colors
     var menu by remember { mutableStateOf(false) }
-    PageRow(b.title, UrlUtils.displayHost(b.url).ifEmpty { b.url }, onClick = { actions.open(b.url) }) {
+    PageRow(b.title, UrlUtils.displayHost(b.url).ifEmpty { b.url }, first, last, onClick = { actions.open(b.url) }) {
         Box {
             RoundIconButton(Icons.Rounded.MoreVert, "More", { menu = true }, tint = c.textTertiary, size = 40.dp)
-            DropdownMenu(menu, { menu = false }, containerColor = glassPopupColor(c.raised), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
+            DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(text = { Text("Open in new tab") }, onClick = tapped { menu = false; actions.openNewTab(b.url) })
                 DropdownMenuItem(text = { Text("Edit") }, onClick = tapped { menu = false; onEdit() })
                 DropdownMenuItem(text = { Text("Copy link") }, onClick = tapped { menu = false; actions.copy(b.url) })
@@ -298,9 +275,7 @@ internal fun EditBookmarkDialog(b: Bookmark, onDismiss: () -> Unit, onDelete: ((
     val valid = UrlUtils.host(url.trim()).isNotEmpty()
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Edit bookmark", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text("Edit bookmark") },
         text = {
             Column {
                 Text("Name", style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(bottom = 6.dp))
@@ -312,10 +287,8 @@ internal fun EditBookmarkDialog(b: Bookmark, onDismiss: () -> Unit, onDelete: ((
         },
         confirmButton = { TextButton(enabled = valid, onClick = tapped { onSave(url, title) }) { Text("Save", color = if (valid) c.accentStrong else c.textTertiary) } },
         dismissButton = {
-            Row {
-                if (onDelete != null) TextButton(onClick = tapped(Buzz.TOGGLE_OFF, onDelete)) { Text("Remove", color = c.danger) }
-                TextButton(onClick = tapped(action = onDismiss)) { Text("Cancel", color = c.textSecondary) }
-            }
+            if (onDelete != null) TextButton(onClick = tapped(Buzz.TOGGLE_OFF, onDelete)) { Text("Remove", color = c.danger) }
+            TextButton(onClick = tapped(action = onDismiss)) { Text("Cancel", color = c.textSecondary) }
         },
     )
 }

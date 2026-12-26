@@ -45,7 +45,7 @@ class BottomEdgeTest {
 
     private fun pageBottomGap(glass: Boolean, nav: Int, tappable: Int): Int {
         // The look is read when the screen is first drawn, so set it before the activity opens.
-        androidx.test.core.app.ApplicationProvider.getApplicationContext<app.cookies.browser.CookiesApp>().settings.liquidGlass = glass
+        androidx.test.core.app.ApplicationProvider.getApplicationContext<app.cookies.browser.CookiesApp>().settings.let { it.liquidGlass = glass; it.toolbarOnTop = true }
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         var c: BrowserController? = null

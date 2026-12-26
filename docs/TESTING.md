@@ -30,7 +30,7 @@ See the [1.30.0 verification record](RELEASE.md#verification) for completed auto
 ## Personalization and public pages
 
 - [ ] Set a pale System background and switch to Night. Confirm a black background without a flash. Mix a Night colour, go back to System and check both choices after reopening.
-- [ ] Try all 14 icons on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
+- [ ] Try the icons in **Customize → App icon** on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
 - [ ] Check home readings offline on several opens, including at large text sizes. Confirm no content appears in private tabs.
 - [ ] Try supported test accounts, a missing picture, a second address and a gallery override. Check that using initials stops syncing.
 - [ ] Browse a public Instagram profile. Check the floating sign-up promotion with Shields on and off. Confirm intentional sign-in, forms and post links still work.

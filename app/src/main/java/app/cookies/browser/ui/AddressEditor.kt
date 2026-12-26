@@ -13,7 +13,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,19 +35,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.NorthWest
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -75,6 +64,13 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.key
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 /**
  * The address bar, opened: a full-screen search. The box is where your toolbar is, with the lines
@@ -148,7 +144,13 @@ private fun EditorContent(controller: BrowserController) {
 
     val onTop = controller.settings.addressAtTop
     val box: @Composable () -> Unit = {
-        SearchBox(controller, field, focus, onField = { field = it })
+        // Glass on this screen's own ground: the toolbar it covers must not shine through.
+        val ground = rememberLayerBackdrop()
+        val glass = LocalGlassOn.current && glassSupported()
+        Box {
+            Box(Modifier.matchParentSize().then(if (glass) Modifier.layerBackdrop(ground) else Modifier).background(c.background))
+            CompositionLocalProvider(LocalGlassBackdrop provides if (glass) ground else null) { SearchBox(controller, field, focus, onField = { field = it }) }
+        }
     }
     Column(
         Modifier
@@ -183,9 +185,7 @@ private fun EditorContent(controller: BrowserController) {
     forgetting?.let { r ->
         AlertDialog(
             onDismissRequest = { forgetting = null },
-            containerColor = glassPopupColor(c.raised),
-            modifier = Modifier.glassDialog(),
-            title = { Text(r.title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            title = { Text(r.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             text = { Text("Remove this from your history?", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary) },
             confirmButton = {
                 TextButton(onClick = tapped(Buzz.CONFIRM) {
@@ -211,22 +211,19 @@ private fun SearchBox(controller: BrowserController, field: TextFieldValue, focu
     val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.takeIf { it.isNotBlank() }?.let(controller::submit)
     }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", { controller.editingAddress = false })
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, "Back", { controller.editingAddress = false }, size = BarHeight)
         Row(
             Modifier
                 .weight(1f)
-                .height(46.dp)
-                .then(
-                    if (LocalGlassOn.current) Modifier.glassSurface(RoundedCornerShape(23.dp), c.surface)
-                    else Modifier.clip(RoundedCornerShape(23.dp)).background(c.surface).border(1.dp, c.border, RoundedCornerShape(23.dp)),
-                )
-                .padding(start = 18.dp, end = 4.dp),
+                .height(BarHeight)
+                .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
+                .padding(start = 19.dp, end = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f)) {
                 if (field.text.isEmpty()) {
-                    Text("Search or enter address", style = MaterialTheme.typography.bodyLarge, color = c.textTertiary, maxLines = 1)
+                    Text("Search or enter address", style = MaterialTheme.typography.bodyLarge, color = c.textSecondary, maxLines = 1)
                 }
                 BasicTextField(
                     value = field,
@@ -247,15 +244,15 @@ private fun SearchBox(controller: BrowserController, field: TextFieldValue, focu
             }
         }
         if (field.text.isEmpty() && hears) {
-            RoundIconButton(Icons.Rounded.Mic, "Search by voice", {
+            GlassCircle(Icons.Rounded.Mic, "Search by voice", {
                 runCatching {
                     voice.launch(
                         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH),
                     )
                 }.onFailure { controller.showMessage("Voice search didn't open") }
-            })
-        } else Spacer(Modifier.width(8.dp))
+            }, size = BarHeight)
+        }
     }
 }
 
@@ -265,17 +262,17 @@ private fun Line(r: AddressRow, query: String, onClick: () -> Unit, onFill: () -
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .tap(scaleTo = ROW_PRESS, onLongClick = onHold, onClick = onClick)
-            .padding(start = 16.dp, end = 4.dp),
+            .heightIn(min = 52.dp)
+            .tap(scaleTo = 1f, onLongClick = onHold, onClick = onClick)
+            .padding(start = 24.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             when (r.kind) {
                 AddressRow.Kind.SITE -> SiteIcon(UrlUtils.displayHost(r.value), null, 24.dp, corner = 7.dp)
-                AddressRow.Kind.ADDRESS -> Icon(Icons.Rounded.Public, null, tint = c.text, modifier = Modifier.size(22.dp))
-                AddressRow.Kind.RECENT -> Icon(Icons.Rounded.History, null, tint = c.text, modifier = Modifier.size(22.dp))
-                else -> Icon(Icons.Rounded.Search, null, tint = c.text, modifier = Modifier.size(22.dp))
+                AddressRow.Kind.ADDRESS -> Icon(Icons.Rounded.Public, null, tint = c.textSecondary, modifier = Modifier.size(21.dp))
+                AddressRow.Kind.RECENT -> Icon(Icons.Rounded.History, null, tint = c.textSecondary, modifier = Modifier.size(21.dp))
+                else -> Icon(Icons.Rounded.Search, null, tint = c.textSecondary, modifier = Modifier.size(21.dp))
             }
         }
         Spacer(Modifier.width(18.dp))
@@ -286,7 +283,7 @@ private fun Line(r: AddressRow, query: String, onClick: () -> Unit, onFill: () -
             if (r.subtitle != null) Text(r.subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (r.kind != AddressRow.Kind.TYPED && r.kind != AddressRow.Kind.ADDRESS) {
-            RoundIconButton(Icons.Rounded.NorthWest, "Put \u201c${r.title}\u201d in the box", onFill, tint = c.textSecondary, iconSize = 20.dp)
+            RoundIconButton(Icons.Rounded.NorthWest, "Put \u201c${r.title}\u201d in the box", onFill, tint = c.textTertiary, iconSize = 19.dp)
         }
     }
 }

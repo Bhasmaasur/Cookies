@@ -18,7 +18,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateColorAsState
@@ -27,7 +26,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,8 +43,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -69,6 +65,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,61 +73,62 @@ import androidx.compose.ui.unit.sp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.UiMessage
 import app.cookies.browser.ui.theme.Cookies
-import app.cookies.browser.ui.theme.SerifFamily
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 
 /**
- * The app's mark, as on the launcher icon: a black rounded tile with a white cookie whose bite and
- * chips are cut out, optionally breathing with a soft glow. With a [color], just the cookie
- * silhouette in that colour (for muted or tinted uses).
+ * The app's mark: the cookie of the icon in use, on its own, its glass catching the light. With
+ * [breathing], a warm glow behind it swells and settles. With a [color], just the cookie's silhouette
+ * in that colour (for muted or tinted uses).
  */
 @Composable
 fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = false, color: Color = Color.Unspecified) {
-    val logo = color == Color.Unspecified
-    val dark = Cookies.colors.isDark
     val style = LocalCookieIcon.current
-    if (logo && style != CookieIcon.Classic) {
-        CookieTile(style, size, modifier)
+    if (color != Color.Unspecified) {
+        val shapes = remember { CookieShape.build() }
+        Canvas(modifier.size(size)) {
+            val k = this.size.minDimension / (CookieShape.RADIUS * 2f)
+            scale(k, k, pivot = Offset.Zero) { translate(CookieShape.RADIUS, CookieShape.RADIUS) { drawPath(shapes.silhouette, color) } }
+        }
         return
     }
-    val glowColor = if (logo) Color.White else color
+    val art = style.cookie
+    if (art == null) { CookieTile(style, size, modifier); return }
     val glow = if (breathing && !Cookies.reduceMotion) {
         val t = rememberInfiniteTransition(label = "cookie")
-        t.animateFloat(0.10f, 0.26f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow").value
-    } else 0f
+        t.animateFloat(0.20f, 0.42f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow").value
+    } else if (breathing) 0.30f else 0f
+    val warm = Cookies.colors.accent
+    val picture = androidx.compose.ui.graphics.ImageBitmap.imageResource(art)
+    Canvas(modifier.size(size)) {
+        val s = this.size.minDimension
+        val middle = Offset(s / 2, s / 2)
+        if (glow > 0f) drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = glow), Color.Transparent), center = middle, radius = s * 0.95f), radius = s * 0.95f, center = middle)
+        // The cookie is 752 of its drawing's 1536 across; its shadow lies around it.
+        val whole = (s * 1536f / 752f).toInt()
+        drawImage(
+            picture, dstOffset = androidx.compose.ui.unit.IntOffset(((s - whole) / 2).toInt(), ((s - whole) / 2).toInt()),
+            dstSize = androidx.compose.ui.unit.IntSize(whole, whole), filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        )
+    }
+}
+
+/** The first icon: a black tile with a white cookie. */
+@Composable
+internal fun OriginalTile(size: Dp, modifier: Modifier = Modifier) {
+    val dark = Cookies.colors.isDark
     val shapes = remember { CookieShape.build() }
     Canvas(modifier.size(size)) {
         val s = this.size.minDimension
-        if (glow > 0f) {
-            drawCircle(
-                Brush.radialGradient(listOf(glowColor.copy(alpha = glow), Color.Transparent), center = Offset(s / 2, s / 2), radius = s * 0.72f),
-                radius = s * 0.72f, center = Offset(s / 2, s / 2),
-            )
-        }
-        if (logo) {
-            // The app icon: a black rounded tile with the white cookie, its chips and bite cut out.
-            val corner = androidx.compose.ui.geometry.CornerRadius(s * 0.3f, s * 0.3f)
-            drawRoundRect(LogoBlack, cornerRadius = corner)
-            if (dark) {
-                // A faint rim so the tile still reads on the all-black Night theme.
-                drawRoundRect(Color.White.copy(alpha = 0.16f), cornerRadius = corner, style = androidx.compose.ui.graphics.drawscope.Stroke(width = s * 0.025f))
-            }
-            val inner = s * 0.64f
-            val k = inner / (CookieShape.RADIUS * 2f)
-            translate((s - inner) / 2f, (s - inner) / 2f) {
-                scale(k, k, pivot = Offset.Zero) {
-                    translate(CookieShape.RADIUS, CookieShape.RADIUS) { drawPath(shapes.silhouette, Color.White) }
-                }
-            }
-        } else {
-            val k = s / (CookieShape.RADIUS * 2f)
-            scale(k, k, pivot = Offset.Zero) {
-                translate(CookieShape.RADIUS, CookieShape.RADIUS) { drawPath(shapes.silhouette, color) }
-            }
-        }
+        val corner = androidx.compose.ui.geometry.CornerRadius(s * 0.27f, s * 0.27f)
+        drawRoundRect(LogoBlack, cornerRadius = corner)
+        // A faint rim so the tile still reads on black.
+        if (dark) drawRoundRect(Color.White.copy(alpha = 0.16f), cornerRadius = corner, style = androidx.compose.ui.graphics.drawscope.Stroke(width = s * 0.025f))
+        val inner = s * 0.64f
+        val k = inner / (CookieShape.RADIUS * 2f)
+        translate((s - inner) / 2f, (s - inner) / 2f) { scale(k, k, pivot = Offset.Zero) { translate(CookieShape.RADIUS, CookieShape.RADIUS) { drawPath(shapes.silhouette, Color.White) } } }
     }
 }
 
@@ -311,19 +309,20 @@ fun RoundIconButton(
 @Composable
 fun AccentPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
     val c = Cookies.colors
+    val ink = if (enabled) c.onMark else c.textTertiary
     Row(
         modifier
-            .glassSurface(RoundedCornerShape(50), if (enabled) c.accent else c.accent.copy(alpha = 0.4f), alpha = 0.92f)
+            .filled(RoundedCornerShape(50), if (enabled) c.mark else c.fill)
             .pressable(onClick, enabled)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = c.onAccent, modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = ink, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = c.onAccent)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = ink)
     }
 }
 
@@ -332,32 +331,32 @@ fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val c = Cookies.colors
     Row(
         modifier
-            .glassSurface(RoundedCornerShape(50), c.surface)
+            .clip(RoundedCornerShape(50)).background(c.fill)
             .pressable(onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = c.text, modifier = Modifier.size(18.dp))
+            Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(17.dp))
             Spacer(Modifier.width(7.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = c.text)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = c.accentStrong)
     }
 }
 
-/** A site's favicon, or its first letter in the serif face on a warm tile. */
+/** A site's favicon, or its first letter, on a small tile. */
 @Composable
 fun SiteIcon(label: String, bitmap: Bitmap?, size: Dp, modifier: Modifier = Modifier, corner: Dp = size / 3) {
     val c = Cookies.colors
     Box(
-        modifier.size(size).glassSurface(RoundedCornerShape(corner), c.surface),
+        modifier.size(size).clip(RoundedCornerShape(corner)).background(c.fill),
         contentAlignment = Alignment.Center,
     ) {
         if (bitmap != null) {
             Image(bitmap.asImageBitmap(), null, Modifier.size(size * 0.56f))
         } else {
             val letter = label.trim().removePrefix("www.").firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "•"
-            Text(letter, fontFamily = SerifFamily, fontSize = (size.value * 0.44f).sp, color = c.text)
+            Text(letter, style = MaterialTheme.typography.titleMedium, fontSize = (size.value * 0.44f).sp, color = c.textSecondary)
         }
     }
 }
@@ -371,48 +370,27 @@ fun SwitchRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    val c = Cookies.colors
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .appearIn()
-            .tap(enabled = enabled, buzz = if (checked) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = ROW_PRESS) { onChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Icon(icon, null, tint = if (enabled) c.textSecondary else c.textTertiary, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(16.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) c.text else c.textTertiary)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(
-            checked = checked, onCheckedChange = toggled(onChange), enabled = enabled,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accentStrong,
-                uncheckedThumbColor = c.textTertiary, uncheckedTrackColor = c.surface, uncheckedBorderColor = c.border,
-            ),
-        )
-    }
+    RowFrame(
+        title, Modifier.appearIn().tap(enabled = enabled, buzz = if (checked) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = 1f) { onChange(!checked) },
+        subtitle = subtitle, icon = icon, enabled = enabled,
+    ) { GlassSwitch(checked, toggled(onChange), enabled = enabled) }
 }
 
+/** The name of what follows, where it isn't a card's own title (see [Group]). */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(), style = MaterialTheme.typography.labelSmall, color = Cookies.colors.textTertiary,
-        modifier = modifier.appearIn().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 6.dp),
+        text, style = MaterialTheme.typography.titleSmall, color = Cookies.colors.textSecondary,
+        modifier = modifier.appearIn().padding(start = 32.dp, end = 32.dp, top = 16.dp, bottom = 8.dp),
     )
 }
 
 @Composable
 fun Hairline(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(0.75.dp).background(Cookies.colors.border))
+    Box(modifier.fillMaxWidth().height(0.7.dp).background(Cookies.colors.text.copy(alpha = 0.12f)))
 }
 
-/** Short messages, Claude-style: a dark pill that floats up, then goes away by itself. */
+/** Short messages: a glass capsule that floats up, then goes away by itself. */
 @Composable
 fun MessageHost(controller: BrowserController, modifier: Modifier = Modifier) {
     val c = Cookies.colors
@@ -438,12 +416,12 @@ fun MessageHost(controller: BrowserController, modifier: Modifier = Modifier) {
             Modifier
                 .padding(horizontal = 16.dp)
                 .widthIn(max = 520.dp)
-                .glass(RoundedCornerShape(22.dp), fallback = c.text, tint = c.text.copy(alpha = 0.7f))
-                .padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                .glass(RoundedCornerShape(26.dp), fallback = c.raised, tint = glassTint(0.12f), blur = 12.dp, fallbackShadow = 12.dp)
+                .padding(start = 20.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                shown.text, style = MaterialTheme.typography.bodyMedium, color = c.background,
+                shown.text, style = MaterialTheme.typography.bodyMedium, color = c.text,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
             )

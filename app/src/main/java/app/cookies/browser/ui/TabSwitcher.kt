@@ -2,12 +2,10 @@ package app.cookies.browser.ui
 
 import androidx.compose.ui.composed
 import androidx.activity.compose.BackHandler
-import android.os.Build
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.Orientation
@@ -20,7 +18,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -33,7 +30,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +51,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -63,27 +58,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material.icons.rounded.CreateNewFolder
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.DriveFileMove
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.LinkOff
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +86,18 @@ import app.cookies.browser.browser.BrowserTab
 import app.cookies.browser.browser.TabGroup
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.animation.core.animateFloatAsState
+import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.foundation.layout.WindowInsets
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 
 /** The tab switcher's feedback: through the app's shared haptics (see Haptics.kt). */
 private class Haptics(private val buzzer: Buzzer) {
@@ -172,26 +162,15 @@ private fun SwitcherContent(controller: BrowserController) {
         androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 380f), label = "groupDepth",
     )
 
-    Box(Modifier.fillMaxSize().frosted(fallback = c.background, wash = c.background.copy(alpha = if (c.isDark) 0.72f else 0.66f))) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().graphicsLayer {
+    // The cards run from edge to edge; the glass at the top and bottom bends them as they pass.
+    val cards = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+    val glass = LocalGlassOn.current && glassSupported()
+    val glassSees = if (glass) cards else null
+    Box(Modifier.fillMaxSize().frosted(fallback = c.background, wash = c.background.copy(alpha = if (c.isDark) 0.80f else 0.74f), blur = 34.dp)) {
+        Column(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(cards) else Modifier).graphicsLayer {
             val k = 1f - 0.06f * depth
             scaleX = k; scaleY = k; alpha = 1f - 0.5f * depth
         }) {
-            // Header: Tabs / Groups switch in the middle, back to the page on the right.
-            Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Row(
-                    Modifier.align(Alignment.Center).glass(RoundedCornerShape(50), fallback = c.surface, tint = c.surface.copy(alpha = 0.5f)).padding(4.dp),
-                ) {
-                    SegmentIcon(page == 0, "Tabs", { page = 0 }) { TabCountGlyph(controller.tabs.size, if (page == 0) c.text else c.textSecondary) }
-                    SegmentIcon(page == 1, "Tab groups", { page = 1 }) {
-                        Icon(Icons.Rounded.GridView, null, tint = if (page == 1) c.text else c.textSecondary, modifier = Modifier.size(22.dp))
-                    }
-                }
-                RoundIconButton(Icons.Rounded.Close, "Back to page", close, modifier = Modifier.align(Alignment.CenterEnd), tint = c.textSecondary)
-            }
-            SearchField(query, { query = it }, "Search your tabs")
-            Spacer(Modifier.height(10.dp))
-
             val q = query.trim()
             val entries: List<Entry> = when {
                 q.isNotEmpty() -> controller.tabs.filter {
@@ -219,7 +198,7 @@ private fun SwitcherContent(controller: BrowserController) {
                     },
                     when {
                         page == 1 && q.isEmpty() -> "Touch and hold a tab, drag it onto another and hold until it lights up: let go and the two make a group. " +
-                            "Or choose Select tabs in the \u22ee menu. A window a site opens joins its page's group by itself."
+                            "Or choose Select tabs in the \u2022\u2022\u2022 menu. A window a site opens joins its page's group by itself."
                         q.isEmpty() && controller.tabs.isEmpty() -> "Tap + to open a new tab"
                         else -> null
                     },
@@ -241,17 +220,50 @@ private fun SwitcherContent(controller: BrowserController) {
                             if (ids.all { it in picked }) picked.removeAll(ids) else ids.forEach { if (it !in picked) picked.add(it) }
                         },
                     ),
-                    canGroup = q.isEmpty(),
+                    canGroup = q.isEmpty(), overlaid = true,
                 )
             }
         }
 
+        ScrollEdge(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 66.dp, atTop = true, modifier = Modifier.align(Alignment.TopCenter).graphicsLayer { alpha = 0.9f * (1f - depth) })
+        ScrollEdge(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 84.dp, atTop = false, modifier = Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = 0.8f * (1f - depth) })
+        // At the top: find a tab, and what else there is to do.
+        androidx.compose.runtime.CompositionLocalProvider(LocalGlassBackdrop provides glassSees) {
+        Row(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth().graphicsLayer { alpha = 1f - depth }.statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TabSearch(query, { query = it }, "Search your tabs", Modifier.weight(1f))
+            Box {
+                GlassCircle(Icons.Rounded.MoreVert, "More", { more = true }, size = 48.dp)
+                DropdownMenu(more, { more = false }) {
+                    DropdownMenuItem(
+                        { Text("Select tabs") },
+                        onClick = tapped { more = false; page = 0; selecting = true },
+                    )
+                    DropdownMenuItem(
+                        { Text("New tab group") },
+                        onClick = tapped {
+                            more = false
+                            val t = controller.newTab(select = false)
+                            val g = controller.newGroup(listOf(t), name = "Group ${controller.groups.size + 1}")
+                            controller.namingGroupId = g.id
+                            controller.switcherGroupId = g.id
+                        },
+                    )
+                    DropdownMenuItem(
+                        { Text("Close all tabs", color = c.danger) },
+                        onClick = tapped { more = false; confirmCloseAll = true },
+                    )
+                }
+            }
+        }
         if (selecting) {
             // Picking tabs: what to do with them, in place of the new-tab button.
             val chosen = controller.tabs.filter { it.id in picked }
             Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)
-                    .glass(RoundedCornerShape(26.dp), fallback = c.raised).padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                    .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp).padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RoundIconButton(Icons.Rounded.Close, "Stop selecting", endPicking, tint = c.textSecondary)
@@ -273,33 +285,21 @@ private fun SwitcherContent(controller: BrowserController) {
                 }
             }
         } else {
-            // Bottom: new tab in the middle, more options on the right.
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                NewTabButton(Modifier.align(Alignment.Center)) { controller.openNewTab(); close() }
-                Box(Modifier.align(Alignment.CenterEnd)) {
-                    RoundIconButton(Icons.Rounded.MoreVert, "More", { more = true }, tint = c.text)
-                    DropdownMenu(more, { more = false }, containerColor = glassPopupColor(c.sheet), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
-                        DropdownMenuItem(
-                            { Text("Select tabs") },
-                            onClick = tapped { more = false; page = 0; selecting = true },
-                        )
-                        DropdownMenuItem(
-                            { Text("New tab group") },
-                            onClick = tapped {
-                                more = false
-                                val t = controller.newTab(select = false)
-                                val g = controller.newGroup(listOf(t), name = "Group ${controller.groups.size + 1}")
-                                controller.namingGroupId = g.id
-                                controller.switcherGroupId = g.id
-                            },
-                        )
-                        DropdownMenuItem(
-                            { Text("Close all tabs") },
-                            onClick = tapped { more = false; confirmCloseAll = true },
-                        )
+            // At the bottom: a new tab, all tabs or groups, and back to the page.
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().graphicsLayer { alpha = 1f - depth }.navigationBarsPadding().padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                NewTabButton(Modifier) { controller.openNewTab(); close() }
+                GlassGroup(height = 54.dp) {
+                    SegmentIcon(page == 0, "Tabs", { page = 0 }) { TabCountGlyph(controller.tabs.size, if (page == 0) c.text else c.textSecondary) }
+                    SegmentIcon(page == 1, "Tab groups", { page = 1 }) {
+                        Icon(Icons.Rounded.GridView, null, tint = if (page == 1) c.text else c.textSecondary, modifier = Modifier.size(22.dp))
                     }
                 }
+                GlassCircle(Icons.Rounded.Check, "Back to page", close, size = 54.dp)
             }
+        }
         }
 
         if (openGroup != null) BackHandler { controller.switcherGroupId = null }
@@ -322,9 +322,7 @@ private fun SwitcherContent(controller: BrowserController) {
     if (confirmCloseAll) {
         AlertDialog(
             onDismissRequest = { confirmCloseAll = false },
-            containerColor = glassPopupColor(c.raised),
-            modifier = Modifier.glassDialog(),
-            title = { Text("Close all ${controller.tabs.size} tabs?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text("Close all ${controller.tabs.size} tabs?") },
             text = { Text("Tab groups close too.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary) },
             confirmButton = { TextButton(tapped { confirmCloseAll = false; controller.closeAllTabs() }) { Text("Close all", color = c.danger) } },
             dismissButton = { TextButton(tapped { confirmCloseAll = false }) { Text("Cancel", color = c.textSecondary) } },
@@ -335,9 +333,9 @@ private fun SwitcherContent(controller: BrowserController) {
 @Composable
 private fun SegmentIcon(on: Boolean, label: String, onClick: () -> Unit, content: @Composable () -> Unit) {
     val c = Cookies.colors
-    val bg by animateColorAsState(if (on) c.raised else c.surface, tween(200), label = "seg")
+    val bg by animateColorAsState(if (on) c.fillStrong else c.fillStrong.copy(alpha = 0f), tween(200), label = "seg")
     Box(
-        Modifier.size(width = 64.dp, height = 44.dp).clip(RoundedCornerShape(50)).background(bg).tap(onClickLabel = label, onClick = onClick, buzz = Buzz.TICK),
+        Modifier.size(width = 66.dp, height = 46.dp).clip(RoundedCornerShape(50)).background(bg).tap(onClickLabel = label, onClick = onClick, buzz = Buzz.TICK),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -350,10 +348,10 @@ private fun TabCountGlyph(count: Int, color: Color) {
 }
 
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String) {
+private fun TabSearch(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier) {
     val c = Cookies.colors
     Row(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(48.dp).glassSurface(RoundedCornerShape(24.dp), c.surface).padding(horizontal = 16.dp),
+        modifier.height(48.dp).glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 6.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Rounded.Search, null, tint = c.textTertiary, modifier = Modifier.size(20.dp))
@@ -374,18 +372,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: 
 }
 
 @Composable
-private fun EmptyNote(title: String, body: String?, modifier: Modifier) {
-    val c = Cookies.colors
-    Column(modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        CookieMark(40.dp)
-        Spacer(Modifier.height(14.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, color = c.text)
-        if (body != null) {
-            Spacer(Modifier.height(6.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        }
-    }
-}
+private fun EmptyNote(title: String, body: String?, modifier: Modifier) = NothingHere(title, body, modifier)
 
 /** In the tab switcher's "Select tabs": which tabs are picked, and what tapping a card or a group does. */
 private class Picking(val ids: List<Long>, val onTab: (BrowserTab) -> Unit, val onGroup: (TabGroup) -> Unit)
@@ -403,6 +390,8 @@ private fun TabGrid(
     picking: Picking? = null,
     /** Dropping a tab on another makes a group; not inside a group's own page. */
     canGroup: Boolean = true,
+    /** Glass floats over the first and last cards: room for it, inside what scrolls. */
+    overlaid: Boolean = false,
 ) {
     val haptics = rememberHaptics(controller)
     val gridState = rememberLazyGridState()
@@ -480,13 +469,15 @@ private fun TabGrid(
         }
         dragKey = null; dragOffset = Offset.Zero; hover = null; mergeKey = null
     }
+    val clock = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val gesture = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(150.dp),
         state = gridState,
         modifier = modifier.fillMaxWidth().elastic(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = if (overlaid) clock + 76.dp else 6.dp, bottom = gesture + 96.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (header != null) item(span = { GridItemSpan(maxLineSpan) }) { header() }
         items(entries, key = { e -> when (e) { is Entry.One -> "t${e.tab.id}"; is Entry.Group -> "g${e.group.id}" } }) { e ->
@@ -494,7 +485,7 @@ private fun TabGrid(
             // The card a dragged tab will group with grows a little and lights up.
             val target by androidx.compose.animation.core.animateFloatAsState(if (mergeKey == key) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "dropTarget")
             val lit = Modifier.graphicsLayer { val k = 1f + 0.05f * target; scaleX = k; scaleY = k }
-                .then(if (mergeKey == key) Modifier.border(3.dp, Cookies.colors.accent, RoundedCornerShape(20.dp)) else Modifier)
+                .then(if (mergeKey == key) Modifier.border(3.dp, Cookies.colors.mark, RoundedCornerShape(26.dp)) else Modifier)
             when (e) {
                 is Entry.One -> {
                     val dragging = dragKey == key
@@ -508,7 +499,7 @@ private fun TabGrid(
                                 translationX = dragOffset.x; translationY = dragOffset.y
                                 val k = if (mergeKey != null) 0.9f else 1.05f
                                 scaleX = k; scaleY = k; alpha = if (mergeKey != null) 0.85f else 1f
-                                shadowElevation = 18.dp.toPx(); shape = RoundedCornerShape(20.dp); clip = false
+                                shadowElevation = 18.dp.toPx(); shape = RoundedCornerShape(26.dp); clip = false
                             } else Modifier.animateItem())
                                 .then(if (picking != null) Modifier else Modifier.pointerInput(key) {
                                     detectDragGesturesAfterLongPress(
@@ -546,11 +537,11 @@ private fun TabGrid(
 private fun PickMark(on: Boolean, modifier: Modifier) {
     val c = Cookies.colors
     Box(
-        modifier.size(26.dp).clip(CircleShape).background(if (on) c.accent else Color.Black.copy(alpha = 0.3f))
-            .border(1.8.dp, if (on) c.accent else Color.White.copy(alpha = 0.9f), CircleShape),
+        modifier.size(26.dp).clip(CircleShape).background(if (on) c.mark else Color.Black.copy(alpha = 0.3f))
+            .border(1.8.dp, if (on) c.mark else Color.White.copy(alpha = 0.9f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (on) Icon(Icons.Rounded.Check, null, tint = c.onAccent, modifier = Modifier.size(17.dp))
+        if (on) Icon(Icons.Rounded.Check, null, tint = c.onMark, modifier = Modifier.size(17.dp))
     }
 }
 
@@ -593,31 +584,37 @@ private fun TabCard(
     modifier: Modifier = Modifier,
 ) {
     val c = Cookies.colors
-    val frame = if (selected) c.accent else c.surface
-    val onFrame = if (selected) c.onAccent else c.text
+    val shape = RoundedCornerShape(26.dp)
+    // The page is the card; its name stands underneath.
     Column(
         modifier
             .swipeToClose(tab.id, onClose)
-            .aspectRatio(0.74f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(frame)
+            .aspectRatio(0.70f)
+            .clip(shape)
             .tap(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.fillMaxWidth().height(42.dp).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).fillMaxWidth().clip(shape).border(if (selected) 3.dp else 0.8.dp, if (selected) c.mark else c.text.copy(alpha = 0.12f), shape)) {
+            PagePreview(tab, Modifier.fillMaxSize())
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(7.dp).size(32.dp).clip(CircleShape).background(c.raised.copy(alpha = 0.82f)).glassEdge(CircleShape)
+                    .tap(onClickLabel = "Close tab", scaleTo = 0.86f, onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.Close, "Close tab", tint = c.text, modifier = Modifier.size(17.dp)) }
+        }
+        Row(Modifier.height(34.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (group != null) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(if (selected) c.onAccent else groupColor(group)))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(groupColor(group)))
                 Spacer(Modifier.width(6.dp))
             }
             if (tab.isPrivate) {
-                Box(Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(PrivateSlate), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.VisibilityOff, "Private tab", tint = Color.White, modifier = Modifier.size(13.dp))
+                Box(Modifier.size(17.dp).clip(RoundedCornerShape(5.dp)).background(PrivateSlate), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.VisibilityOff, "Private tab", tint = Color.White, modifier = Modifier.size(11.dp))
                 }
-            } else if (tab.showingHome) CookieMark(20.dp) else SiteIcon(UrlUtils.displayHost(tab.url), tab.favicon, 20.dp, corner = 6.dp)
-            Spacer(Modifier.width(8.dp))
-            Text(tab.displayTitle, style = MaterialTheme.typography.labelLarge, color = onFrame, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            RoundIconButton(Icons.Rounded.Close, "Close tab", onClose, tint = onFrame.copy(alpha = 0.8f), size = 36.dp, iconSize = 18.dp)
+            } else if (tab.showingHome) CookieMark(17.dp) else SiteIcon(UrlUtils.displayHost(tab.url), tab.favicon, 18.dp, corner = 5.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(tab.displayTitle, style = if (selected) MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp) else MaterialTheme.typography.bodySmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        PagePreview(tab, Modifier.weight(1f).fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp).clip(RoundedCornerShape(16.dp)))
     }
 }
 
@@ -627,7 +624,7 @@ private fun PagePreview(tab: BrowserTab, modifier: Modifier) {
     Box(modifier.background(c.raised), contentAlignment = Alignment.Center) {
         val thumb = tab.thumbnail
         when {
-            tab.showingHome -> CookieMark(30.dp)
+            tab.showingHome -> Box(Modifier.fillMaxSize().homeLight(true), contentAlignment = Alignment.Center) { CookieMark(46.dp) }
             thumb != null -> Image(thumb.asImageBitmap(), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
             else -> SiteIcon(UrlUtils.displayHost(tab.url), tab.favicon, 44.dp, corner = 14.dp)
         }
@@ -641,39 +638,43 @@ private fun GroupCard(
 ) {
     val c = Cookies.colors
     val color = groupColor(group)
+    val shape = RoundedCornerShape(26.dp)
     Column(
         modifier
             .swipeToClose("g${group.id}", onClose)
-            .aspectRatio(0.74f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(c.surface)
-            .border(if (current) 2.5.dp else 1.5.dp, color, RoundedCornerShape(20.dp))
+            .aspectRatio(0.70f)
+            .clip(shape)
             .tap(onClick = onClick, onLongClick = onLongClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-            Spacer(Modifier.width(8.dp))
-            Text(group.name, style = MaterialTheme.typography.labelLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text("${members.size}", style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
-        }
         // Up to four tabs, as a 2 × 2 mosaic.
-        Column(Modifier.weight(1f).fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().clip(shape).background(c.surface).border(if (current) 3.dp else 1.4.dp, color, shape).padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             for (row in 0 until 2) {
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (col in 0 until 2) {
                         val i = row * 2 + col
                         val t = members.getOrNull(i)
-                        val cell = Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(10.dp))
+                        val cell = Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(14.dp))
                         when {
-                            i == 3 && members.size > 4 -> Box(cell.background(c.raised), contentAlignment = Alignment.Center) {
+                            i == 3 && members.size > 4 -> Box(cell.background(c.fill), contentAlignment = Alignment.Center) {
                                 Text("+${members.size - 3}", style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
                             }
                             t != null -> PagePreview(t, cell)
-                            else -> Box(cell.background(c.raised.copy(alpha = 0.5f)))
+                            else -> Box(cell.background(c.fill))
                         }
                     }
                 }
             }
+        }
+        Row(Modifier.height(34.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(6.dp))
+            Text(group.name, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Spacer(Modifier.width(6.dp))
+            Text("${members.size}", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         }
     }
 }
@@ -696,16 +697,16 @@ private fun GroupDetail(
     val members = controller.tabsIn(group)
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "All tabs", onBack)
-                Spacer(Modifier.width(4.dp))
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, "All tabs", onBack)
+                Spacer(Modifier.width(14.dp))
                 Box(Modifier.size(12.dp).clip(CircleShape).background(groupColor(group)))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(group.name, style = MaterialTheme.typography.headlineSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (members.size == 1) "1 tab" else "${members.size} tabs", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
                 }
-                RoundIconButton(Icons.Rounded.Edit, "Rename group", { renaming = true }, tint = c.textSecondary)
+                GlassCircle(Icons.Rounded.Edit, "Rename group", { renaming = true })
             }
             Row(
                 Modifier.fillMaxWidth().elastic(vertical = false).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
@@ -739,9 +740,7 @@ private fun GroupDetail(
         var name by remember { mutableStateOf(group.name) }
         AlertDialog(
             onDismissRequest = { renaming = false },
-            containerColor = glassPopupColor(c.raised),
-            modifier = Modifier.glassDialog(),
-            title = { Text("Name this group", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text("Name this group") },
             text = { FieldBox(name, { name = it.take(40) }, "Group name") },
             confirmButton = { TextButton(tapped { controller.renameGroup(group, name); renaming = false }) { Text("Save", color = c.accentStrong) } },
             dismissButton = { TextButton(tapped { renaming = false }) { Text("Cancel", color = c.textSecondary) } },
@@ -751,9 +750,7 @@ private fun GroupDetail(
     if (confirmClose) {
         AlertDialog(
             onDismissRequest = { confirmClose = false },
-            containerColor = glassPopupColor(c.raised),
-            modifier = Modifier.glassDialog(),
-            title = { Text("Close \u201c${group.name}\u201d?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text("Close \u201c${group.name}\u201d?") },
             text = { Text("Its ${members.size} tabs close too.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary) },
             confirmButton = { TextButton(tapped { confirmClose = false; onBack(); controller.closeGroup(group) }) { Text("Close group", color = c.danger) } },
             dismissButton = { TextButton(tapped { confirmClose = false }) { Text("Cancel", color = c.textSecondary) } },
@@ -765,7 +762,7 @@ private fun GroupDetail(
 private fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.glassSurface(RoundedCornerShape(50), c.surface).tap(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(c.fill).tap(onClick = onClick).padding(horizontal = 15.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = c.textSecondary, modifier = Modifier.size(17.dp))
@@ -778,10 +775,10 @@ private fun ActionChip(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun NewTabButton(modifier: Modifier, onClick: () -> Unit) {
     val c = Cookies.colors
     Box(
-        modifier.size(56.dp).shadow(8.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(c.accent).pressable(onClick),
+        modifier.size(54.dp).shadow(10.dp, CircleShape, ambientColor = c.mark, spotColor = c.mark).filled(CircleShape, c.mark).pressable(onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Add, "New tab", tint = c.onAccent, modifier = Modifier.size(28.dp))
+        Icon(Icons.Rounded.Add, "New tab", tint = c.onMark, modifier = Modifier.size(27.dp))
     }
 }
 
@@ -793,9 +790,7 @@ private fun TabOptions(controller: BrowserController, tab: BrowserTab, dismiss: 
     val others = controller.groups.filter { it.id != tab.groupId }
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text(tab.displayTitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(tab.displayTitle, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             Column {
                 OptionRow(Icons.Rounded.CreateNewFolder, "Add to new group") {
@@ -838,9 +833,7 @@ private fun GroupOptions(controller: BrowserController, group: TabGroup, dismiss
     val c = Cookies.colors
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text(group.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text(group.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
             Column {
                 ColorDots(group.color) { controller.setGroupColor(group, it) }
@@ -862,9 +855,7 @@ private fun AddTabsDialog(controller: BrowserController, group: TabGroup, dismis
     val ticked = remember { androidx.compose.runtime.mutableStateListOf<Long>() }
     AlertDialog(
         onDismissRequest = dismiss,
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Add to \u201c${group.name}\u201d", style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        title = { Text("Add to \u201c${group.name}\u201d", maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.heightIn(max = 380.dp).elastic().verticalScroll(rememberScrollState())) {
                 others.forEach { t ->
@@ -961,7 +952,7 @@ private fun GroupStripContent(controller: BrowserController, tab: BrowserTab, gr
             StripLook.FLAT -> Modifier.fillMaxWidth().background(c.background)
             StripLook.CLEAR -> Modifier.fillMaxWidth()
             StripLook.FLOATING -> Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)
-                .glass(RoundedCornerShape(30.dp), fallback = c.background, fallbackShadow = 8.dp)
+                .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
         },
     ) {
         if (look == StripLook.FLAT) Hairline()

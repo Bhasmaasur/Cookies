@@ -7,22 +7,15 @@ import androidx.activity.compose.BackHandler
 import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +51,15 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.Screen
 import app.cookies.browser.Sheet
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import app.cookies.browser.ui.icons.Icons
 
 @Composable
 fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
@@ -66,13 +68,18 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
     BackHandler { if (!controller.handleBack()) onExit() }
     LaunchedEffect(controller.shields.scriptVersion) { controller.refreshWebViews() }
 
-    // Status and navigation bar icons follow the app's own light/dark choice, not just the system's.
+    // Status and navigation bar icons follow the app's own light/dark choice, not just the system's; beside a web
+    // page, the page: dark icons over a white one.
     val view = LocalView.current
-    LaunchedEffect(c.isDark) {
+    val besidePage = controller.settings.liquidGlass && glassSupported() && controller.topScreen == null && !controller.editingAddress &&
+        controller.sheet != Sheet.Tabs && controller.front?.let { !it.showingHome && it.error == null } == true
+    val clockOnLight = (if (besidePage) controller.pageLight.topIsLight else null) ?: !c.isDark
+    val buttonsOnLight = (if (besidePage && !controller.settings.actionsAtTop && controller.current?.barHidden != true) controller.pageLight.bottomIsLight else null) ?: !c.isDark
+    LaunchedEffect(clockOnLight, buttonsOnLight) {
         (view.context as? Activity)?.window?.let { w ->
             WindowCompat.getInsetsController(w, view).apply {
-                isAppearanceLightStatusBars = !c.isDark
-                isAppearanceLightNavigationBars = !c.isDark
+                isAppearanceLightStatusBars = clockOnLight
+                isAppearanceLightNavigationBars = buttonsOnLight
             }
         }
     }
@@ -89,6 +96,9 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
     // menus and sheets use their solid look; the home page keeps the full glass.
     val webShowing = controller.front?.let { !it.showingHome } == true
     val recordApp = glassOn && !webShowing
+    // Over a web page the menu's glass sees the small picture the bars have of it (see PageLight).
+    val pictured = remember(c.background) { PageBackdrop(controller.pageLight, c.background) }
+    val menuOverPage = glassOn && webShowing && controller.topScreen == null && (controller.sheet == Sheet.Menu || controller.sheet == Sheet.Tabs)
     // Screenshots, the recent apps and other apps' windows follow what's on screen.
     val safety = controller.safety
     LaunchedEffect(safety.screenSecret, safety.nothingOnTop, safety.protectedInFront, controller.settings.appLock) { controller.updateSecureWindow() }
@@ -135,7 +145,9 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
             } }
         }
       }
-      if (!controller.inPip) CompositionLocalProvider(LocalGlassBackdrop provides if (recordApp) appBackdrop else null) {
+      if (!controller.inPip) CompositionLocalProvider(
+          LocalGlassBackdrop provides when { recordApp -> appBackdrop; menuOverPage && controller.pageLight.whole != null -> pictured; else -> null },
+      ) {
         SiteWindow(controller)
         FindBar(controller)
         PasswordBar(controller)
@@ -174,9 +186,7 @@ private fun ImportDialog(controller: BrowserController) {
     var historyToo by remember(p) { mutableStateOf(p.history.isNotEmpty()) }
     AlertDialog(
         onDismissRequest = { controller.importPreview = null },
-        containerColor = glassPopupColor(c.raised),
-        modifier = Modifier.glassDialog(),
-        title = { Text("Import backup?", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text("Import backup?") },
         text = {
             Column {
                 Text(
@@ -198,13 +208,30 @@ private fun ImportDialog(controller: BrowserController) {
     )
 }
 
+/** Something to include or not: a round tick, as when choosing mail or photos. */
 @Composable
 fun CheckRow(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = Cookies.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).tap(buzz = if (checked) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = ROW_PRESS) { onChange(!checked) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, toggled(onChange), colors = CheckboxDefaults.colors(checkedColor = c.accent, checkmarkColor = c.onAccent, uncheckedColor = c.textTertiary))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = c.text)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .semantics { role = androidx.compose.ui.semantics.Role.Checkbox; toggleableState = androidx.compose.ui.state.ToggleableState(checked) }
+            .tap(buzz = if (checked) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = 1f) { onChange(!checked) }.heightIn(min = 44.dp).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Tick(checked)
+        Spacer(Modifier.width(12.dp))
+        Text(text, style = MaterialTheme.typography.bodyLarge, color = c.text)
     }
+}
+
+/** A round tick mark, filled when chosen. */
+@Composable
+fun Tick(on: Boolean, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 24.dp) {
+    val c = Cookies.colors
+    Box(
+        modifier.size(size).then(if (on) Modifier.filled(CircleShape, c.mark) else Modifier.border(1.8.dp, c.textTertiary, CircleShape)),
+        contentAlignment = Alignment.Center,
+    ) { if (on) Icon(Icons.Rounded.Check, null, tint = c.onMark, modifier = Modifier.size(size * 0.66f)) }
 }
 
 @Composable

@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,18 +31,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Tune
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -67,11 +58,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.downloads.SiteInfo
 import app.cookies.browser.downloads.SiteOptions
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.foundation.shape.CircleShape
 
 /** Everything about the link that isn't the person's choice: what was found, and what to say about it. */
 data class LinkFacts(
@@ -86,17 +77,17 @@ data class LinkFacts(
     val inList: Boolean = false,
 )
 
-private val CARD = RoundedCornerShape(20.dp)
+private val CARD = CardShape
 
 @Composable
 private fun LinkCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Cookies.colors
-    Column(modifier.fillMaxWidth().glassSurface(CARD, c.raised, alpha = 0.85f).then(if (LocalGlassOn.current) Modifier else Modifier.border(1.dp, c.border, CARD)).padding(14.dp), content = content)
+    Column(modifier.fillMaxWidth().clip(CARD).background(c.surface).padding(16.dp), content = content)
 }
 
 @Composable
 private fun Caption(text: String, modifier: Modifier = Modifier) = Text(
-    text.uppercase(), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.9.sp), color = Cookies.colors.textSecondary, modifier = modifier,
+    text, style = MaterialTheme.typography.titleSmall, color = Cookies.colors.textSecondary, modifier = modifier,
 )
 
 /** The address, with Paste inside it (or a way to clear it once there's something in it). */
@@ -104,11 +95,10 @@ private fun Caption(text: String, modifier: Modifier = Modifier) = Text(
 internal fun LinkAddress(url: String, change: (String) -> Unit, paste: () -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp).glassSurface(CARD, c.raised, alpha = 0.85f)
-            .then(if (LocalGlassOn.current) Modifier else Modifier.border(1.dp, c.border, CARD)).padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(CARD).background(c.surface).padding(start = 18.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Download, null, tint = c.accentStrong, modifier = Modifier.size(21.dp))
+        Icon(Icons.Rounded.Link, null, tint = c.textSecondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (url.isEmpty()) Text("Paste or type a link", style = MaterialTheme.typography.bodyLarge, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -121,8 +111,7 @@ internal fun LinkAddress(url: String, change: (String) -> Unit, paste: () -> Uni
         Spacer(Modifier.width(8.dp))
         if (url.isEmpty()) Text(
             "Paste", style = MaterialTheme.typography.labelLarge, color = c.accentStrong,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(c.accentSoft).border(1.dp, c.accent.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                .tap(onClick = paste).padding(horizontal = 16.dp, vertical = 11.dp),
+            modifier = Modifier.clip(CircleShape).background(c.fill).tap(onClick = paste).padding(horizontal = 18.dp, vertical = 11.dp),
         ) else RoundIconButton(Icons.Rounded.Close, "Clear the link", { change("") }, tint = c.textSecondary)
     }
 }
@@ -131,11 +120,10 @@ internal fun LinkAddress(url: String, change: (String) -> Unit, paste: () -> Uni
 @Composable
 private fun PickChip(text: String, on: Boolean, pick: () -> Unit) {
     val c = Cookies.colors
-    val shape = RoundedCornerShape(12.dp)
     Text(
-        text, style = MaterialTheme.typography.labelLarge, color = if (on) c.accentStrong else c.textSecondary, maxLines = 1,
-        modifier = Modifier.clip(shape).background(if (on) c.accentSoft else c.surface).border(1.dp, if (on) c.accent else c.border, shape)
-            .tap(buzz = Buzz.TICK, onClick = pick).semantics { selected = on; role = Role.RadioButton }.padding(horizontal = 14.dp, vertical = 10.dp),
+        text, style = MaterialTheme.typography.labelLarge, color = if (on) c.onMark else c.text, maxLines = 1,
+        modifier = (if (on) Modifier.filled(CircleShape, c.mark) else Modifier.clip(CircleShape).background(c.fill))
+            .tap(buzz = Buzz.TICK, onClick = pick).semantics { selected = on; role = Role.RadioButton }.padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }
 
@@ -247,19 +235,8 @@ internal fun LinkComposer(form: LinkForm, facts: LinkFacts, picture: suspend (St
 }
 
 @Composable
-internal fun WideButton(text: String, enabled: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Download, press: () -> Unit) {
-    val c = Cookies.colors
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 54.dp).glassSurface(RoundedCornerShape(18.dp), if (enabled) c.mark else c.mark.copy(alpha = 0.35f), alpha = 0.95f)
-            .pressable(press, enabled, scaleTo = ROW_PRESS),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val on = c.onMark.copy(alpha = if (enabled) 1f else 0.6f)
-        Icon(icon, null, tint = on, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(9.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, color = on)
-    }
-}
+internal fun WideButton(text: String, enabled: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Download, press: () -> Unit) =
+    MainButton(text, press, icon = icon, enabled = enabled)
 
 // ---------------------------------------------------------------- advanced options
 
@@ -268,21 +245,15 @@ private fun OptionRow(title: String, detail: String?, on: Boolean, change: (Bool
     val c = Cookies.colors
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .tap(buzz = if (on) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = ROW_PRESS) { change(!on) }.padding(vertical = 5.dp),
+            .tap(buzz = if (on) Buzz.TOGGLE_OFF else Buzz.TOGGLE_ON, scaleTo = 1f) { change(!on) }.padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, color = c.text)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.text)
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         }
         Spacer(Modifier.width(10.dp))
-        Switch(
-            on, toggled(change),
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = c.onAccent, checkedTrackColor = c.accent, checkedBorderColor = c.accentStrong,
-                uncheckedThumbColor = c.textTertiary, uncheckedTrackColor = c.surface, uncheckedBorderColor = c.border,
-            ),
-        )
+        GlassSwitch(on, toggled(change))
     }
 }
 
@@ -292,8 +263,8 @@ private fun Field(label: String, value: String, hint: String, modifier: Modifier
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(c.surface).border(1.dp, c.border, RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 11.dp), contentAlignment = Alignment.CenterStart,
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp)).background(c.fill)
+                .padding(horizontal = 14.dp, vertical = 11.dp), contentAlignment = Alignment.CenterStart,
         ) {
             if (value.isEmpty()) Text(hint, style = MaterialTheme.typography.bodyMedium, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(

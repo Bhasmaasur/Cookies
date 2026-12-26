@@ -24,19 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FolderZip
-import androidx.compose.material.icons.rounded.Hub
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.PlayCircle
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +65,8 @@ import app.cookies.browser.media.MediaKind
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /** What the sheet shows below the address. */
 private sealed interface LinkView {
@@ -335,9 +325,9 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (entry in listOf<LinkFilter?>(null) + LinkFilter.entries.filter { it in groups }) {
                 val active = entry == filter
-                Text(entry?.label ?: "All", color = if (active) c.onAccent else c.text,
+                Text(entry?.label ?: "All", color = if (active) c.onMark else c.text,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (active) c.accent else c.raised)
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(if (active) c.mark else c.fill)
                         .tap(buzz = Buzz.TICK) { filter = entry }.padding(horizontal = 14.dp, vertical = 11.dp))
             }
         }
@@ -355,7 +345,7 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
                     Modifier.fillMaxWidth().tap(scaleTo = ROW_PRESS) { save(f) }.padding(horizontal = side, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(c.raised), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(48.dp).clip(RoundedCornerShape(13.dp)).background(c.fill), contentAlignment = Alignment.Center) {
                         val thumb by produceState<Bitmap?>(null, f.url) {
                             if (f.kind == FileKind.IMAGE && !f.byLabel && f.previewAllowed) value = preview(f)
                         }

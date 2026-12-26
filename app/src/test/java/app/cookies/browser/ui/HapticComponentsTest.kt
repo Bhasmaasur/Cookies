@@ -1,8 +1,7 @@
 package app.cookies.browser.ui
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue

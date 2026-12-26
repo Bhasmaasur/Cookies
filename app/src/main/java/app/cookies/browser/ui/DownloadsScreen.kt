@@ -16,7 +16,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,31 +28,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.Audiotrack
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,8 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -80,6 +57,9 @@ import app.cookies.browser.downloads.DownloadStatus
 import app.cookies.browser.downloads.DownloadRepository
 import app.cookies.browser.downloads.MediaStoreSaver
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 
 /** What a download card can ask for. */
 class DownloadActions(
@@ -127,54 +107,28 @@ fun DownloadsContent(
     onAdd: () -> Unit,
     onClearFinished: () -> Unit,
 ) {
-    val c = Cookies.colors
-    Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TopBar("Downloads", onBack = onBack) {
-                if (items.any { it.status == DownloadStatus.COMPLETED }) {
-                    RoundIconButton(Icons.Rounded.DoneAll, "Clear finished from list", onClearFinished, tint = c.textSecondary)
-                }
+    val state = rememberLazyListState()
+    val px = with(LocalDensity.current) { 46.dp.toPx() }
+    PageFrame(
+        "Downloads", onBack, { state.titleGone(px) },
+        actions = if (items.any { it.status == DownloadStatus.COMPLETED }) { { RoundIconButton(Icons.Rounded.DoneAll, "Clear finished from list", onClearFinished, size = 42.dp) } } else null,
+        footer = { GlassCircle(Icons.Rounded.Add, "Download from a link", onAdd, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(18.dp), size = 58.dp) },
+    ) { room ->
+        LazyColumn(
+            Modifier.fillMaxSize().elastic(), state,
+            contentPadding = PaddingValues(top = room.calculateTopPadding(), bottom = room.calculateBottomPadding() + 80.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "title") { LargeTitle("Downloads") }
+            if (items.isEmpty()) item(key = "none") {
+                NothingHere(
+                    "No downloads in progress",
+                    "Finished files are saved to Downloads/${MediaStoreSaver.FOLDER} and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.",
+                    Modifier.padding(top = 50.dp),
+                )
             }
-            if (items.isEmpty()) {
-                EmptyDownloads(Modifier.weight(1f).elasticArea())
-            } else {
-                LazyColumn(
-                    Modifier.weight(1f).elastic(),
-                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 110.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(items, key = { it.id }) { item ->
-                        DownloadCard(item, actions, Modifier.animateItem())
-                    }
-                }
-            }
+            items(items, key = { it.id }) { item -> DownloadCard(item, actions, Modifier.animateItem().padding(horizontal = PageMargin)) }
         }
-    }
-}
-
-@Composable
-fun TopBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
-    val c = Cookies.colors
-    Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack)
-        Spacer(Modifier.width(6.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = c.text, modifier = Modifier.weight(1f))
-        actions()
-    }
-}
-
-@Composable
-private fun EmptyDownloads(modifier: Modifier) {
-    val c = Cookies.colors
-    Column(modifier.fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        CookieMark(44.dp)
-        Spacer(Modifier.height(18.dp))
-        Text("No downloads in progress", style = MaterialTheme.typography.headlineSmall, color = c.text, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Finished files are saved to Downloads/${MediaStoreSaver.FOLDER} and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.",
-            style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, textAlign = TextAlign.Center,
-        )
     }
 }
 
@@ -186,9 +140,9 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
     Column(
         modifier
             .fillMaxWidth()
-            .glassSurface(RoundedCornerShape(20.dp), c.raised, alpha = 0.85f)
+            .clip(CardShape).background(c.surface)
             .tap(enabled = done, scaleTo = ROW_PRESS) { actions.open(item) }
-            .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 14.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val thumb by produceState<Bitmap?>(null, item.url, item.contentUri) { value = actions.thumbnail(item) }
@@ -218,7 +172,7 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
             }
             Box {
                 RoundIconButton(Icons.Rounded.MoreVert, "More", { menu = true }, tint = c.textTertiary, size = 40.dp)
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = glassPopupColor(c.raised), shape = RoundedCornerShape(18.dp), border = glassBorder(), shadowElevation = glassMenuShadow(), tonalElevation = 0.dp, modifier = Modifier.blurBehind(12.dp)) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (done) {
                         DropdownMenuItem(text = { Text("Open") }, onClick = tapped { menu = false; actions.open(item) })
                         DropdownMenuItem(text = { Text("Share") }, onClick = tapped { menu = false; actions.share(item) })
@@ -296,10 +250,10 @@ private fun SegmentedProgress(item: DownloadItem) {
     val fill = when (item.status) {
         DownloadStatus.PAUSED -> c.textTertiary
         DownloadStatus.FAILED -> c.danger.copy(alpha = 0.6f)
-        else -> c.accent
+        else -> c.mark
     }
-    Canvas(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))) {
-        drawRect(c.surface)
+    Canvas(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))) {
+        drawRect(c.fillStrong)
         when {
             !known && running -> {
                 val w = size.width * 0.3f
@@ -313,7 +267,7 @@ private fun SegmentedProgress(item: DownloadItem) {
                     if (x1 > x0) drawRect(fill, topLeft = Offset(x0, 0f), size = Size(x1 - x0, size.height))
                 }
                 for (b in bars) if (b.start > 0f) {
-                    drawRect(c.raised, topLeft = Offset(b.start * size.width - 1f, 0f), size = Size(2f, size.height))
+                    drawRect(c.surface, topLeft = Offset(b.start * size.width - 1f, 0f), size = Size(2f, size.height))
                 }
             }
             else -> drawRect(fill, size = Size(size.width * overall, size.height))
@@ -329,22 +283,20 @@ fun breakable(name: String): String {
     return base.replace(Regex("([-_.])"), "$1\u200B") + ext
 }
 
+/** A file's kind, as a coloured tile: films violet, sound red, pictures pink, documents blue. */
 @Composable
 fun FileTypeIcon(name: String, mime: String?, size: Dp) {
-    val c = Cookies.colors
     val ext = name.substringAfterLast('.', "").lowercase()
     val m = mime ?: ""
-    val icon: ImageVector = when {
-        m.startsWith("video/") || ext in setOf("mp4", "mkv", "webm", "mov", "avi", "ts", "m4v") -> Icons.Rounded.Movie
-        m.startsWith("audio/") || ext in setOf("mp3", "m4a", "flac", "wav", "ogg", "opus", "aac") -> Icons.Rounded.Audiotrack
-        m.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "svg") -> Icons.Rounded.Image
-        ext == "pdf" -> Icons.Rounded.PictureAsPdf
-        ext in setOf("apk", "apks", "xapk") -> Icons.Rounded.Android
-        ext in setOf("zip", "rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "iso") -> Icons.Rounded.Inventory2
-        ext in setOf("doc", "docx", "txt", "md", "rtf", "odt", "epub", "xls", "xlsx", "csv", "ppt", "pptx") -> Icons.Rounded.Description
-        else -> Icons.AutoMirrored.Rounded.InsertDriveFile
+    val (icon, color) = when {
+        m.startsWith("video/") || ext in setOf("mp4", "mkv", "webm", "mov", "avi", "ts", "m4v") -> Icons.Rounded.Movie to Color(0xFF6A5CE8)
+        m.startsWith("audio/") || ext in setOf("mp3", "m4a", "flac", "wav", "ogg", "opus", "aac") -> Icons.Rounded.Audiotrack to Color(0xFFF0453A)
+        m.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "gif", "webp", "heic", "svg") -> Icons.Rounded.Image to Color(0xFFE8427C)
+        ext == "pdf" -> Icons.Rounded.PictureAsPdf to Color(0xFFE0382E)
+        ext in setOf("apk", "apks", "xapk") -> Icons.Rounded.Android to Color(0xFF2DB457)
+        ext in setOf("zip", "rar", "7z", "tar", "gz", "tgz", "xz", "bz2", "iso") -> Icons.Rounded.Inventory2 to Color(0xFFB07A45)
+        ext in setOf("doc", "docx", "txt", "md", "rtf", "odt", "epub", "xls", "xlsx", "csv", "ppt", "pptx") -> Icons.Rounded.Description to Color(0xFF1A7CF5)
+        else -> Icons.AutoMirrored.Rounded.InsertDriveFile to Color(0xFF83838A)
     }
-    Box(Modifier.size(size).clip(RoundedCornerShape(size / 3.2f)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(size * 0.48f))
-    }
+    IconTile(icon, color = color, size = size)
 }

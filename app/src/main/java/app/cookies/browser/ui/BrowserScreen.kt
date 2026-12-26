@@ -5,12 +5,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.ui.graphics.Color
 import app.cookies.browser.tor.TorState
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -27,7 +25,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,43 +36,23 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.GppMaybe
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.BookmarkBorder
+import app.cookies.browser.ui.icons.Icons
 import app.cookies.browser.Screen
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.RemoveModerator
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,7 +62,6 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.animation.core.animateFloat
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
@@ -106,8 +82,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.ui.unit.Dp
 import app.cookies.browser.browser.SearchEngine
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -115,13 +89,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import app.cookies.browser.BrowserController
-import app.cookies.browser.GrabFilter
 import app.cookies.browser.Sheet
 import app.cookies.browser.browser.BrowserTab
 import app.cookies.browser.browser.PageError
 import app.cookies.browser.browser.CookiesWebView
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.buildAnnotatedString
+import kotlin.math.sin
+import kotlinx.coroutines.delay
+import androidx.compose.ui.res.painterResource
 
 /**
  * Whether a web page runs all the way to the bottom of the screen: when Android's navigation area
@@ -144,13 +126,14 @@ fun BrowserScreen(controller: BrowserController) {
     val split = controller.settings.splitToolbar
     val glass = LocalGlassOn.current
     val pageBackdrop = rememberLayerBackdrop()
-    // With liquid glass on, the toolbar floats over the home page so the glass bends the picture
-    // behind it. On a web page it sits in line with the page instead, so no part of the site is ever
-    // under it, and the page is never recorded into a glass layer (that blanked pages while loading).
+    val light = controller.pageLight
+    // On the home page the bar floats over the page, so its glass bends the picture behind it. On a web page
+    // it sits in line with the page instead, so no part of the site is ever under it, on a ground that
+    // reflects the page's edge (see PageLight): the page itself is never recorded into a glass layer (that
+    // blanked pages while loading).
     val onHome = tab == null || tab.showingHome
-    // Split reserves space for both rows, including on the home page.
-    val overlayBar = glass && onHome && !split
-    val dockedGlass = glass && !overlayBar
+    val overlayBar = onHome
+    val docked = !overlayBar
     // Scrolling down a page slides the address bar away; scrolling up brings it back.
     // In the floating window (picture in picture) only the page's video shows.
     val pip = controller.inPip
@@ -159,19 +142,19 @@ fun BrowserScreen(controller: BrowserController) {
     val barExit = shrinkVertically(tween(180)) + fadeOut(tween(140))
     // The page isn't laid out again at every step while a bar slides (a heavy page can't keep up, and
     // shook): it's as tall as it will be without the bar from the first step to the last, only moving.
-    val barThere = remember(top, overlayBar, dockedGlass) { MutableTransitionState(!barHidden) }.apply { targetState = !barHidden }
+    val barThere = remember(top, overlayBar) { MutableTransitionState(!barHidden) }.apply { targetState = !barHidden }
     val stripShown = controller.groupBarShowing && !imeOpen && !barHidden
     val stripThere = remember(top, overlayBar) { MutableTransitionState(stripShown) }.apply { targetState = stripShown }
     val barSlides = top && !overlayBar && !pip && !barThere.isIdle
     val stripSlides = top && !overlayBar && !pip && !stripThere.isIdle
     val heights = remember { IntArray(2) }
     fun Modifier.noteHeight(i: Int) = layout { m, cons -> val p = m.measure(cons); heights[i] = p.height; layout(p.width, p.height) { p.place(0, 0) } }
-    // On a web page with glass on, the status bar and toolbar share one see-through glass panel. The
-    // panel is tinted, not a backdrop capture, so the web page is never drawn through a layer.
     // At the bottom, a web page runs to the edge of the screen when Android shows only its thin
     // gesture line there (no strip over it, no empty band under it); with the three navigation
     // buttons it stops above them, so they never sit on the page's text.
     val density = androidx.compose.ui.platform.LocalDensity.current
+    // Split: the five buttons under the page.
+    val splitShown = split && docked && !imeOpen && !barHidden
     val toEdge = pageRunsUnderGestureLine(
         onHome,
         WindowInsets.navigationBars.getBottom(density),
@@ -181,25 +164,13 @@ fun BrowserScreen(controller: BrowserController) {
         // One padding modifier, always in the same place (see barsPadding): adding and removing
         // separate ones here crashed the app when a restored web page gave way to the home page.
         Modifier.fillMaxSize().background(if (pip) Color.Black else c.background)
-            .barsPadding(status = !dockedGlass, navigation = top && (!toEdge || (split && !barHidden && !imeOpen)), ime = !behind, imeAtOnce = !onHome),
+            .barsPadding(navigation = top && docked && !toEdge && !splitShown, ime = !behind, imeAtOnce = !onHome),
     ) {
-        if (dockedGlass) {
-            Column(Modifier.fillMaxWidth().glassBar(atTop = true)) {
+        if (docked) {
+            Ground(light, atTop = true, reflects = !onHome && !pip) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 if (top) {
                     AnimatedVisibility(barThere, enter = barEnter, exit = barExit, modifier = Modifier.noteHeight(0)) {
-                        Column {
-                            BottomBar(controller, tab, atTop = true, floating = true)
-                            // The tab group bar under the address bar was removed on request; groups live in the tab switcher.
-                            Spacer(Modifier.height(4.dp))
-                        }
-                    }
-                }
-            }
-        } else {
-            if (top && !overlayBar) {
-                AnimatedVisibility(barThere, enter = barEnter, exit = barExit, modifier = Modifier.noteHeight(0)) {
-                    Column {
                         BottomBar(controller, tab, atTop = true)
                     }
                 }
@@ -237,16 +208,19 @@ fun BrowserScreen(controller: BrowserController) {
                         }
                     }
                 }
-                ProgressLine(tab, Modifier.align(if (top || glass) Alignment.TopCenter else Alignment.BottomCenter))
+                ProgressLine(tab, Modifier.align(if (top) Alignment.TopCenter else Alignment.BottomCenter))
             }
             if (overlayBar) {
                 CompositionLocalProvider(LocalGlassBackdrop provides pageBackdrop) {
                     if (top) {
-                        Column(Modifier.align(Alignment.TopCenter)) {
-                            BottomBar(controller, tab, atTop = true, floating = true)
+                        Column(Modifier.align(Alignment.TopCenter).barsPadding(status = true)) {
+                            BottomBar(controller, tab, atTop = true)
                         }
-                        // The tab's group, at the bottom of the screen (as in Brave).
-                        GroupStrip(controller, StripLook.FLOATING, hidden = imeOpen, modifier = Modifier.align(Alignment.BottomCenter).barsPadding(navigation = true))
+                        // The tab's group, at the bottom of the screen (as in Brave), and under it Split's buttons.
+                        Column(Modifier.align(Alignment.BottomCenter)) {
+                            GroupStrip(controller, StripLook.FLOATING, hidden = imeOpen, modifier = Modifier.barsPadding(navigation = !split || imeOpen))
+                            if (split && !imeOpen) SplitRow(controller)
+                        }
                     } else {
                         androidx.compose.animation.AnimatedVisibility(
                             visible = !imeOpen,
@@ -256,7 +230,7 @@ fun BrowserScreen(controller: BrowserController) {
                         ) {
                             Column {
                                 GroupStrip(controller, StripLook.FLOATING)
-                                BottomBar(controller, tab, atTop = false, floating = true)
+                                BottomBar(controller, tab, atTop = false)
                             }
                         }
                     }
@@ -266,39 +240,69 @@ fun BrowserScreen(controller: BrowserController) {
         // For the keyboard it's gone at once, and the page takes its place in the same step; the
         // keyboard uncovers it again as it goes down.
         if (!top && !overlayBar && !imeOpen) {
-            AnimatedVisibility(
-                visible = !barHidden,
-                enter = slideInVertically(tween(180)) { it } + fadeIn(tween(180)),
-                exit = slideOutVertically(tween(120)) { it } + fadeOut(tween(100)),
-            ) {
-                Column(if (dockedGlass) Modifier.fillMaxWidth().glassBar(atTop = false).padding(top = 4.dp) else Modifier) {
-                    GroupStrip(controller, if (dockedGlass) StripLook.CLEAR else StripLook.FLAT)
-                    BottomBar(controller, tab, atTop = false, floating = dockedGlass)
+            // The ground is there from the first step to the last; only the bar slides over it.
+            Ground(light, atTop = false, reflects = true) {
+                AnimatedVisibility(
+                    visible = !barHidden,
+                    enter = slideInVertically(tween(180)) { it } + fadeIn(tween(180)),
+                    exit = slideOutVertically(tween(120)) { it } + fadeOut(tween(100)),
+                ) {
+                    Column {
+                        GroupStrip(controller, StripLook.CLEAR)
+                        BottomBar(controller, tab, atTop = false)
+                    }
                 }
             }
         }
+        // Scrolled away: the page still stops above Android's three buttons.
+        if (!top && docked && !toEdge && !imeOpen && !pip && barHidden && barThere.isIdle) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         // The group strip stays above the bottom controls in Split.
         if (top && !overlayBar) GroupStrip(
-            controller, if (glass) StripLook.FLOATING else StripLook.FLAT, hidden = imeOpen || barHidden,
-            modifier = Modifier.noteHeight(1).background(if (pip) Color.Black else c.background).barsPadding(navigation = true),
+            controller, StripLook.FLOATING, hidden = imeOpen || barHidden,
+            modifier = Modifier.noteHeight(1).background(if (pip) Color.Black else c.background).barsPadding(navigation = !splitShown),
             shown = stripThere,
         )
-        if (split && !imeOpen && !barHidden) SplitActions(controller, glass)
+        if (splitShown) Ground(light, atTop = false, reflects = true) { SplitRow(controller) }
+    }
+    // Colours of the page's edges, for the ground under the bars. Not on pages with extra protection: those aren't pictured at all.
+    val seen = tab?.takeIf { glass && !onHome && !pip && it.error == null && !controller.safety.isProtected(it.pageHost) }
+    val clear = controller.resumed && controller.topScreen == null && !controller.editingAddress && !controller.findOpen && !behind &&
+        controller.sheet != Sheet.Menu && controller.sheet != Sheet.Tabs
+    FollowPage(light, seen?.webView, clear, with(density) { 96.dp.roundToPx() })
+    LaunchedEffect(tab?.id, tab?.progress, tab?.loading, tab?.painted) { light.stir() }
+}
+
+/** What a bar beside a web page stands on: a reflection of the page's edge, which the bar's glass then bends. */
+@Composable
+private fun Ground(light: PageLight, atTop: Boolean, reflects: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val ground = rememberLayerBackdrop()
+    val glass = LocalGlassOn.current && glassSupported()
+    OnPage(if (!reflects || !glass) null else if (atTop) light.topIsLight else light.bottomIsLight) {
+        Box(Modifier.fillMaxWidth()) {
+        Box(
+            Modifier.matchParentSize().then(if (glass) Modifier.layerBackdrop(ground) else Modifier)
+                .then(if (reflects && glass) Modifier.pageLight(light, atTop) else Modifier.background(Cookies.colors.background)),
+        )
+        CompositionLocalProvider(LocalGlassBackdrop provides if (glass) ground else null) { Column(Modifier.fillMaxWidth(), content = content) }
+        }
     }
 }
 
+/** Split's five buttons, in one piece of glass. */
 @Composable
-private fun SplitActions(controller: BrowserController, glass: Boolean) {
+private fun SplitRow(controller: BrowserController) {
     val menu = { controller.sheet = Sheet.Menu }
-    val style = if (glass) Modifier.glassBar(atTop = false) else Modifier.background(Cookies.colors.background)
-    Row(Modifier.fillMaxWidth().then(style).height(56.dp),
-        horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-        RoundIconButton(Icons.Outlined.Home, "Home", { controller.showHome() }, size = 48.dp, iconSize = 24.dp)
-        RoundIconButton(Icons.Outlined.BookmarkBorder, "Bookmarks", { controller.open(Screen.BOOKMARKS) }, size = 48.dp, iconSize = 24.dp)
-        RoundIconButton(Icons.Rounded.Search, "Search", { controller.editingAddress = true }, size = 48.dp, iconSize = 25.dp)
+    Row(
+        Modifier.fillMaxWidth().barsPadding(navigation = true).padding(horizontal = 12.dp, vertical = 8.dp).height(54.dp)
+            .glass(RoundedCornerShape(50), fallback = Cookies.colors.raised, fallbackShadow = 8.dp),
+        horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RoundIconButton(Icons.Outlined.Home, "Home", { controller.showHome() }, size = 48.dp, iconSize = 23.dp)
+        RoundIconButton(Icons.Outlined.BookmarkBorder, "Bookmarks", { controller.open(Screen.BOOKMARKS) }, size = 48.dp, iconSize = 23.dp)
+        RoundIconButton(Icons.Rounded.Search, "Search", { controller.editingAddress = true }, size = 48.dp, iconSize = 23.dp)
         TabsButton(controller.tabs.size, { controller.openTabSwitcher() }, size = 48.dp)
         Box(Modifier.opensMenuByDragging(controller.menuDrag, menu)) {
-            RoundIconButton(Icons.Rounded.MoreVert, "Menu", menu, size = 48.dp, iconSize = 24.dp)
+            RoundIconButton(Icons.Rounded.MoreVert, "Menu", menu, size = 48.dp, iconSize = 23.dp)
         }
     }
 }
@@ -317,8 +321,18 @@ internal fun WebPage(tab: BrowserTab, controller: BrowserController, here: Boole
     // and the window shows its video part, zoomed to fit, everything around it cut away.
     val frozen = controller.pipPageSize
     var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    val light = controller.pageLight
+    // A touch or a scroll may change what's at the page's edges.
+    androidx.compose.runtime.DisposableEffect(wv) {
+        val moved = android.view.ViewTreeObserver.OnScrollChangedListener { light.stir() }
+        val watched = wv.viewTreeObserver
+        watched.addOnScrollChangedListener(moved)
+        onDispose { runCatching { (if (watched.isAlive) watched else wv.viewTreeObserver).removeOnScrollChangedListener(moved) } }
+    }
     val pageModifier = Modifier.fillMaxSize()
         .onSizeChanged { area = it }
+        .onGloballyPositioned { light.at = it }
+        .pointerInput(light) { awaitPointerEventScope { while (true) { awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial); light.stir() } } }
         .then(
             if (frozen == null) Modifier
             else Modifier.layout { m, cons ->
@@ -419,7 +433,7 @@ internal fun ProgressLine(tab: BrowserTab, modifier: Modifier) {
     val p by animateFloatAsState(if (trip) most.coerceAtLeast(0.08f) else 1f, tween(280), label = "progress")
     val alpha by animateFloatAsState(if (trip && !tab.showingHome) 1f else 0f, tween(if (trip) 120 else 450), label = "progressAlpha")
     Box(modifier.fillMaxWidth().height(2.5.dp).graphicsLayer { this.alpha = alpha }) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(p).clip(RoundedCornerShape(50)).background(c.accent))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(p).clip(RoundedCornerShape(50)).background(c.mark))
     }
 }
 
@@ -448,7 +462,7 @@ data class BarState(
 )
 
 @Composable
-private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Boolean, floating: Boolean = false) {
+private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Boolean) {
     val home = tab == null || tab.showingHome
     BottomBarContent(
         BarState(
@@ -485,9 +499,9 @@ private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Bo
         split = controller.settings.splitToolbar,
         onBack = { controller.handleBack() },
         onForward = { controller.goForward() },
-        floating = floating,
-        // Your account, beside the tabs on the home page, as in Chrome (not in private tabs or with Tor).
-        accountSlot = if (home && tab?.isPrivate != true && controller.tor.state != TorState.ON) { { AccountButton(controller) } } else null,
+        // Your account, beside the tabs on the home page (not in private tabs or with Tor). With the bar at the
+        // bottom it has the top corner of the page to itself (see HomePage).
+        accountSlot = if (atTop && home && tab?.isPrivate != true && controller.tor.state != TorState.ON) { { AccountButton(controller) } } else null,
     )
 }
 
@@ -504,7 +518,7 @@ fun BottomBarContent(
     showNav: Boolean = false,
     onBack: () -> Unit = {},
     onForward: () -> Unit = {},
-    floating: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") floating: Boolean = true,
     accountSlot: (@Composable () -> Unit)? = null,
     onBookmark: () -> Unit = {},
     onBookmarkHold: () -> Unit = {},
@@ -512,34 +526,24 @@ fun BottomBarContent(
     split: Boolean = false,
 ) {
     val c = Cookies.colors
-    Column(
-        Modifier.fillMaxWidth().then(if (floating) Modifier else Modifier.background(c.background))
-            .barsPadding(navigation = floating && !atTop)
-            .then(if (floating) Modifier.padding(horizontal = 10.dp, vertical = 8.dp) else Modifier),
+    // Three pieces of glass side by side: where you've been, where you are, and everything else.
+    Row(
+        Modifier.fillMaxWidth().barsPadding(navigation = !atTop).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (!atTop && !floating) Hairline()
+        if (showNav) GlassGroup(height = BarHeight) {
+            RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, enabled = state.canBack, size = 42.dp, iconSize = 24.dp)
+            RoundIconButton(Icons.AutoMirrored.Rounded.ArrowForward, "Forward", onForward, enabled = state.canForward, size = 42.dp, iconSize = 24.dp)
+        }
         Row(
-            Modifier.fillMaxWidth().barsPadding(navigation = !floating && !atTop).then(
-                if (floating) Modifier.glass(RoundedCornerShape(30.dp), fallback = c.background, fallbackShadow = 10.dp)
-                    .padding(start = if (showNav) 2.dp else 6.dp, end = 2.dp, top = 6.dp, bottom = 6.dp)
-                else Modifier.padding(start = if (showNav) 2.dp else 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-            ),
+            Modifier
+                .weight(1f)
+                .height(BarHeight)
+                .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
+                .tap(scaleTo = 0.985f, onClick = onAddress)
+                .padding(start = 5.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showNav) {
-                RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, enabled = state.canBack, size = 40.dp)
-                RoundIconButton(Icons.AutoMirrored.Rounded.ArrowForward, "Forward", onForward, enabled = state.canForward, size = 40.dp)
-            }
-            Row(
-                Modifier
-                    .weight(1f)
-                    .height(46.dp)
-                    .clip(RoundedCornerShape(23.dp))
-                    .background(if (floating) c.surface.copy(alpha = if (c.isDark) 0.45f else 0.55f) else c.surface)
-                    .tap(scaleTo = 0.98f, onClick = onAddress)
-                    .padding(start = 4.dp, end = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
                 // On the home page the left of the bar picks the search engine; on a site it's Shields.
                 if (state.home && state.engine != null) EngineBadge(state.engine, onEngine)
                 else ShieldBadge(count = state.blocked, on = state.shieldsOn, onClick = onShields)
@@ -557,20 +561,22 @@ fun BottomBarContent(
                     )
                     Spacer(Modifier.width(6.dp))
                 }
-                if (!state.home && state.secure) {
-                    if (state.genuine) Icon(Icons.Rounded.VerifiedUser, "The site\u2019s own address, secure connection", tint = c.accentStrong, modifier = Modifier.size(15.dp))
-                    else Icon(Icons.Rounded.Lock, "Secure connection", tint = c.textTertiary, modifier = Modifier.size(13.dp))
-                    Spacer(Modifier.width(5.dp))
-                }
-                if (!state.home && state.insecure) {
-                    Text("Not secure", style = MaterialTheme.typography.labelMedium, color = c.danger, maxLines = 1)
-                    Spacer(Modifier.width(7.dp))
-                }
                 if (state.home) Text(
                     text = "Search or enter address",
-                    style = MaterialTheme.typography.bodyLarge, color = c.textTertiary,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                ) else HostText(state.host, MaterialTheme.typography.bodyLarge, Modifier.weight(1f))
+                    style = MaterialTheme.typography.bodyLarge, color = c.textSecondary,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 3.dp),
+                ) else Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    if (state.secure) {
+                        if (state.genuine) Icon(Icons.Rounded.VerifiedUser, "The site\u2019s own address, secure connection", tint = c.accentStrong, modifier = Modifier.size(15.dp))
+                        else Icon(Icons.Rounded.Lock, "Secure connection", tint = c.textSecondary, modifier = Modifier.size(12.dp))
+                        Spacer(Modifier.width(5.dp))
+                    }
+                    if (state.insecure) {
+                        Text("Not secure", style = MaterialTheme.typography.labelMedium, color = c.danger, maxLines = 1)
+                        Spacer(Modifier.width(7.dp))
+                    }
+                    HostText(state.host, MaterialTheme.typography.bodyLarge, Modifier.weight(1f, fill = false))
+                }
                 if (!state.home && state.bookmarked != null) BookmarkStar(state.bookmarked, onBookmark, onBookmarkHold)
                 if (!state.home) {
                     // Reload turns its arrow once as it starts; stop and reload swap with a quarter turn.
@@ -601,16 +607,16 @@ fun BottomBarContent(
                     }
                 }
             }
-            Spacer(Modifier.width(4.dp))
+        if (!split) GlassGroup(height = BarHeight) {
             accountSlot?.invoke()
-            if (!split) {
-                TabsButton(state.tabCount, onTabs)
-                Box(Modifier.opensMenuByDragging(menuDrag, onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu) }
-            }
-        }
-        if (atTop && !floating) Hairline()
+            TabsButton(state.tabCount, onTabs, size = 42.dp)
+            Box(Modifier.opensMenuByDragging(menuDrag, onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu, size = 42.dp, iconSize = 23.dp) }
+        } else accountSlot?.let { slot -> GlassGroup(height = BarHeight) { slot() } }
     }
 }
+
+/** How tall the bar's pieces of glass are. */
+internal val BarHeight = 50.dp
 
 /**
  * Bookmark the page in one tap, right in the address bar (no menu to open): the star fills with a
@@ -657,20 +663,17 @@ private fun EngineBadge(engine: SearchEngine, onPick: (SearchEngine) -> Unit) {
             EngineMark(engine, 22.dp)
             Icon(Icons.Rounded.ArrowDropDown, "Choose search engine", tint = c.textTertiary, modifier = Modifier.size(18.dp))
         }
-        androidx.compose.material3.DropdownMenu(
+        DropdownMenu(
             expanded = open, onDismissRequest = { open = false },
-            // Nearly solid, so the home page's cookie doesn't show through the list.
-            shape = RoundedCornerShape(20.dp), containerColor = c.sheet.copy(alpha = 0.97f), border = glassBorder(),
-            shadowElevation = glassMenuShadow(), tonalElevation = 0.dp,
-            modifier = Modifier.blurBehind(12.dp).widthIn(min = 240.dp, max = 320.dp).heightIn(max = 520.dp),
+            modifier = Modifier.widthIn(min = 240.dp, max = 320.dp).heightIn(max = 520.dp),
         ) {
             @Composable
             fun header(text: String, top: Dp) = Text(
-                text, style = MaterialTheme.typography.labelMedium, color = c.textTertiary,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = top, bottom = 4.dp),
+                text, style = MaterialTheme.typography.titleSmall, color = c.textSecondary,
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = top, bottom = 4.dp),
             )
             @Composable
-            fun row(e: SearchEngine) = androidx.compose.material3.DropdownMenuItem(
+            fun row(e: SearchEngine) = DropdownMenuItem(
                 text = {
                     Column {
                         Text(e.label, style = MaterialTheme.typography.bodyLarge, color = c.text)
@@ -771,7 +774,7 @@ private fun TabsButton(count: Int, onClick: () -> Unit, size: Dp = 44.dp) {
     }
     Box(Modifier.size(size).clip(CircleShape).tap(onClickLabel = "Tabs", onClick = onClick), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(22.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.border(1.7.dp, c.text, RoundedCornerShape(7.dp)),
+            Modifier.size(22.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.border(1.8.dp, c.text, RoundedCornerShape(7.dp)),
             contentAlignment = Alignment.Center,
         ) {
             AnimatedContent(
@@ -797,22 +800,18 @@ fun MediaPill(label: String, visible: Boolean, onClick: () -> Unit, modifier: Mo
         enter = scaleIn(spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.6f) + fadeIn(tween(160)),
         exit = scaleOut(targetScale = 0.8f) + fadeOut(tween(140)),
     ) {
-        val glassy = glassActive()
         Row(
             Modifier
-                .glass(RoundedCornerShape(50), fallback = c.text, tint = c.text.copy(alpha = 0.62f))
+                .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
                 .pressable(onClick)
-                .padding(start = 14.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+                .padding(start = 10.dp, end = 18.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(22.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Download, null, tint = c.onAccent, modifier = Modifier.size(14.dp))
+            Box(Modifier.size(28.dp).filled(CircleShape, c.mark), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Download, null, tint = c.onMark, modifier = Modifier.size(16.dp))
             }
-            Spacer(Modifier.width(9.dp))
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge, color = if (glassy) c.background else c.background,
-            )
+            Spacer(Modifier.width(10.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = c.text)
         }
     }
 }
@@ -830,15 +829,15 @@ internal fun ErrorPage(
         verticalArrangement = Arrangement.Center,
     ) {
         // The cookie, with a small badge saying what's wrong.
-        Box(Modifier.size(72.dp)) {
-            CookieMark(64.dp, Modifier.align(Alignment.TopStart))
+        Box(Modifier.size(124.dp)) {
+            CookieMark(108.dp, Modifier.align(Alignment.TopStart))
             Box(
-                Modifier.align(Alignment.BottomEnd).size(30.dp).glassSurface(CircleShape, c.surface),
+                Modifier.align(Alignment.BottomEnd).size(42.dp).clip(CircleShape).background(c.raised).glassEdge(CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     when { error.waitingForTor -> OnionIcon; error.canRetry -> Icons.Rounded.CloudOff; else -> Icons.Rounded.Lock },
-                    null, tint = if (error.waitingForTor) TorPurple else c.textSecondary, modifier = Modifier.size(17.dp),
+                    null, tint = if (error.waitingForTor) TorPurple else c.textSecondary, modifier = Modifier.size(22.dp),
                 )
             }
         }

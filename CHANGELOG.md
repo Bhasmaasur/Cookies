@@ -1,5 +1,20 @@
 # Cookies changelog
 
+## 2.0.0
+
+**A new look for the whole app.** Every screen is redrawn, with one set of buttons, lists and colours.
+
+- **Liquid glass.** The address bar, menu, tab buttons and sheets are clear glass that bends the light behind them. Over a website they take on the colours of the page. Below Android 13 the glass is simpler, and you can turn it off under **Customize → Look and feel**.
+- **A new logo:** a golden cookie with a bite out of it.
+- **44 app icons.** 26 are new, such as Midnight, Strawberry, Mint, Aurora, Gold and Heart. They sit in the **App icon** folder on Customize, and the 18 you had are all there. The first black and white icon is now called **Original**.
+- **The address bar is at the bottom**, where your thumb is. If you chose a position before, it stays there. Move it under **Customize → Address bar**.
+- **The home page** has your cookie, with a soft glow, over one search field.
+- **Tabs** are larger cards with the page's name below. Search your tabs at the top of the list.
+- **Settings** are grouped in cards with an icon for every row. Titles shrink into the bar as you scroll.
+- **The address bar stays apart from the page.** Websites are never covered by it, so nothing at the end of a page is out of reach.
+- New icons and a new typeface throughout. The book-style headings are still there under **Customize → Serif headings**.
+- The first accent colour is now caramel. A colour you picked yourself stays.
+
 ## 1.31.0
 
 - **Grabber combines duplicates by looking at the pictures.** The same photo in another size, crop or format, with a watermark or on another background is one tile, and tapping it shows every version. Videos count as the same when a frame and their length match. The comparing happens on your phone. Turn it off with **Filter and sort → Combine duplicates**.

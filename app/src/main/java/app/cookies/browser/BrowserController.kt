@@ -107,6 +107,7 @@ import org.json.JSONTokener
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import app.cookies.browser.ui.PageLight
 import java.io.File
 
 enum class Screen {
@@ -969,6 +970,8 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     /** Sliding from the ⋮ button into its menu. */
     val menuDrag = MenuDrag(::buzz)
+    /** The colours of the open page, for the glass around it (see PageLight). */
+    val pageLight = PageLight()
 
     fun selectTab(tab: BrowserTab) {
         if (currentId != tab.id) {

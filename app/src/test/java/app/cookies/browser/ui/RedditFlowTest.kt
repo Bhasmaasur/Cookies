@@ -114,8 +114,11 @@ class RedditFlowTest {
             assertEquals("Cookies", d.label)
             @Suppress("DEPRECATION") val icon: Bitmap = d.icon
             assertTrue(icon.width >= 96)
-            assertEquals("the icon's black, to the corners", Color.BLACK, icon.getPixel(0, 0))
-            assertEquals("the cookie", Color.WHITE, (0 until icon.width).map { icon.getPixel(it, icon.height * 7 / 10) }.maxByOrNull { Color.red(it) })
+            val corner = icon.getPixel(0, 0)
+            assertEquals("the icon fills its square", 255, Color.alpha(corner))
+            // The golden cookie, off its centre chip: much more red than blue.
+            val cookie = (0 until icon.width).map { icon.getPixel(it, icon.height * 7 / 10) }.maxOf { Color.red(it) - Color.blue(it) }
+            assertTrue("the cookie ($cookie)", cookie > 90)
             java.io.File("build/pictures").mkdirs()
             java.io.FileOutputStream("build/pictures/recents-icon.png").use { icon.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

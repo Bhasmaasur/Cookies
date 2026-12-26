@@ -25,18 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Inbox
-import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.rounded.ManageAccounts
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,6 +53,7 @@ import app.cookies.browser.accounts.AccountProvider
 import app.cookies.browser.data.Account
 import app.cookies.browser.data.AccountStore
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.ui.semantics.selected
 
 // ------------------------------------------------------------------ avatars
 
@@ -127,7 +117,7 @@ fun AccountButton(controller: BrowserController) {
     ) {
         Box(
             Modifier.size(32.dp).clip(CircleShape)
-                .then(if (main?.signedIn == true) Modifier.border(1.6.dp, c.accent, CircleShape) else Modifier)
+                .then(if (main?.signedIn == true) Modifier.border(1.8.dp, c.mark, CircleShape) else Modifier)
                 .padding(if (main?.signedIn == true) 2.5.dp else 0.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -159,31 +149,32 @@ fun AccountsSheet(controller: BrowserController) {
             }
         } else {
             MainAccountCard(controller, main)
-            others.forEach { a -> AccountRow(controller, a) }
-            Row(
-                Modifier.fillMaxWidth().appearIn().tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.AddAccount() }
-                    .padding(horizontal = 22.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(c.surface), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Add, null, tint = c.text, modifier = Modifier.size(22.dp))
+            Group(inset = 72.dp) {
+                others.forEach { a -> AccountRow(controller, a) }
+                Row(
+                    Modifier.fillMaxWidth().appearIn().tap(scaleTo = 1f) { controller.sheet = Sheet.AddAccount() }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Add, null, tint = c.accentStrong, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Text("Add another account", style = MaterialTheme.typography.bodyLarge, color = c.accentStrong)
                 }
-                Spacer(Modifier.width(14.dp))
-                Text("Add another account", style = MaterialTheme.typography.bodyLarge, color = c.text)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        SwitchRow(
-            "Offer my emails in sign-in forms",
-            "Above the keyboard when a site asks for your email (not in private tabs or with Tor)",
-            s.offerAccountEmails, { s.offerAccountEmails = it },
-        )
-        Text(
-            "Accounts stay on this phone. You sign in on each service's own page; Cookies keeps only the address and name " +
+        Spacer(Modifier.height(if (main == null) 20.dp else 4.dp))
+        Group(
+            inset = 16.dp, note = "Accounts stay on this phone. You sign in on each service's own page; Cookies keeps only the address and name " +
                 "(and the password too, if you save it in Passwords).",
-            style = MaterialTheme.typography.bodySmall, color = c.textTertiary,
-            modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 4.dp, bottom = 22.dp),
-        )
+        ) {
+            SwitchRow(
+                "Offer my emails in sign-in forms",
+                "Above the keyboard when a site asks for your email (not in private tabs or with Tor)",
+                s.offerAccountEmails, { s.offerAccountEmails = it },
+            )
+        }
     }
 }
 
@@ -192,7 +183,7 @@ private fun MainAccountCard(controller: BrowserController, a: Account) {
     val c = Cookies.colors
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).appearIn()
-            .clip(RoundedCornerShape(22.dp)).background(c.surface)
+            .clip(CardShape).background(c.surface)
             .tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.Account(a.id) }
             .padding(16.dp),
     ) {
@@ -216,7 +207,7 @@ private fun MainAccountCard(controller: BrowserController, a: Account) {
             if (a.provider.manageUrl != null) QuietPill("Account", { controller.accounts.manage(a) }, icon = Icons.Rounded.ManageAccounts)
         }
     }
-    Spacer(Modifier.height(6.dp))
+    Spacer(Modifier.height(16.dp))
 }
 
 @Composable
@@ -240,12 +231,12 @@ private fun SignInStatus(a: Account) {
 private fun AccountRow(controller: BrowserController, a: Account) {
     val c = Cookies.colors
     Row(
-        Modifier.fillMaxWidth().appearIn().tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.Account(a.id) }
-            .padding(horizontal = 22.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().appearIn().tap(scaleTo = 1f) { controller.sheet = Sheet.Account(a.id) }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AccountAvatar(controller, a, 40.dp)
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(a.title, style = MaterialTheme.typography.bodyLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             SignInStatus(a)
@@ -265,8 +256,8 @@ private fun ProviderGrid(selected: AccountProvider?, onPick: (AccountProvider) -
             val on = p == selected
             Row(
                 Modifier.height(44.dp).clip(RoundedCornerShape(22.dp))
-                    .background(if (on) c.accent.copy(alpha = 0.16f) else c.surface)
-                    .then(if (on) Modifier.border(1.5.dp, c.accent, RoundedCornerShape(22.dp)) else Modifier)
+                    .background(if (on) c.accentSoft else c.surface)
+                    .then(if (on) Modifier.border(1.8.dp, c.mark, RoundedCornerShape(22.dp)) else Modifier)
                     .tap(buzz = Buzz.TICK) { onPick(p) }
                     .padding(start = 6.dp, end = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -405,6 +396,7 @@ fun AccountSheet(controller: BrowserController, id: String) {
                 }
             }
         }
+        Group {
         if (a.provider != AccountProvider.OTHER) {
             if (a.signedIn) AccountAction(Icons.AutoMirrored.Rounded.Logout, "Sign out of ${a.provider.label}",
                 if (a.provider.signOutUrl != null) "Signs out every ${a.provider.label} account in Cookies" else "On ${a.provider.label}'s page") {
@@ -423,17 +415,18 @@ fun AccountSheet(controller: BrowserController, id: String) {
                 "Open the account page. A matching photo can replace your current one.") { controller.accounts.refreshPicture(a) }
         }
         if (a.photo != null || (a.syncPhoto && a.provider != AccountProvider.OTHER)) AccountAction(Icons.Rounded.AccountCircle, "Use initials instead", "Stop syncing this picture") { controller.accounts.removePhoto(a.id) }
+        }
+        Group {
         AccountAction(Icons.Rounded.DeleteOutline, "Remove from Cookies", "Doesn't sign you out", tint = c.danger) { confirmRemove = true }
-        Spacer(Modifier.height(16.dp))
+        }
     }
     if (confirmRemove) {
-        androidx.compose.material3.AlertDialog(
+        AlertDialog(
             onDismissRequest = { confirmRemove = false },
             title = { Text("Remove ${a.title}?") },
             text = { Text("It won't be offered in sign-in forms any more." + if (a.signedIn) " You stay signed in to ${a.provider.label} in Cookies until you sign out." else "") },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = tapped { confirmRemove = false; controller.accounts.remove(a) }) { Text("Remove", color = c.danger) } },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = tapped { confirmRemove = false }) { Text("Cancel") } },
-            containerColor = c.sheet,
+            confirmButton = { TextButton(onClick = tapped { confirmRemove = false; controller.accounts.remove(a) }) { Text("Remove", color = c.danger) } },
+            dismissButton = { TextButton(onClick = tapped { confirmRemove = false }) { Text("Cancel") } },
         )
     }
 }
@@ -444,17 +437,10 @@ private fun AccountAction(
     tint: Color = Cookies.colors.textSecondary, enabled: Boolean = true, onClick: () -> Unit,
 ) {
     val c = Cookies.colors
-    Row(
-        Modifier.fillMaxWidth().appearIn().tap(enabled = enabled, scaleTo = ROW_PRESS, onClick = onClick).padding(horizontal = 22.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = if (tint == c.danger) c.danger else c.text)
-            if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
+    RowFrame(
+        text, Modifier.appearIn().tap(enabled = enabled, scaleTo = 1f, onClick = onClick), subtitle = detail, icon = icon,
+        titleColor = if (tint == c.danger) c.danger else c.text,
+    )
 }
 
 /** Your main account or an invitation to add one in Accounts & passwords. */
@@ -464,13 +450,12 @@ fun AccountsSettingsRow(controller: BrowserController) {
     val store = controller.accounts.store
     val main = store.main
     Row(
-        Modifier.fillMaxWidth().appearIn().padding(horizontal = 14.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(20.dp)).background(c.surface)
-            .tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.Accounts }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().appearIn()
+            .tap(scaleTo = 1f) { controller.sheet = Sheet.Accounts }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AccountAvatar(controller, main, 44.dp)
+        AccountAvatar(controller, main, 52.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(main?.title ?: "Add your accounts", style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

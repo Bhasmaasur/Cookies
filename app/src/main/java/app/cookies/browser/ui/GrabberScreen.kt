@@ -13,7 +13,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,21 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Audiotrack
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.LiveTv
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.UnfoldMore
-import androidx.compose.material.icons.rounded.Videocam
+import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -96,7 +81,13 @@ import app.cookies.browser.grabber.GrabNet
 import app.cookies.browser.grabber.GrabShape
 import app.cookies.browser.grabber.GrabView
 import app.cookies.browser.grabber.Grabber
+import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.foundation.layout.RowScope
 import app.cookies.browser.ui.theme.Cookies
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 private enum class Section(val title: String) { VIDEO("Videos"), AUDIO("Audio"), IMAGES("Pictures"), FILES("Files") }
 
@@ -168,23 +159,26 @@ fun GrabberContent(session: GrabSession, net: GrabNet, ua: String, actions: Grab
     val selectedChoices = session.selectedChoices(all)
     if (toolsOpen) GrabFilterSheet(session, all, visible.size, actions) { toolsOpen = false }
 
+    // What's found runs down to the edge; the bar for what's chosen floats over it in glass.
+    val found = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+    val glass = LocalGlassOn.current && glassSupported()
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TopBar("Grabber", onBack = actions.back) {
+        Column(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(found) else Modifier).background(c.background).statusBarsPadding()) {
+            GrabBar(actions.back) {
                 RoundIconButton(if (session.searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
                     if (session.searchOpen) "Close search" else "Search results", {
                         session.searchOpen = !session.searchOpen
                         session.search = ""
-                    }, tint = c.textSecondary)
+                    }, size = 42.dp)
                 val on = session.view.active
                 Box {
-                    RoundIconButton(Icons.Rounded.Tune, "Filter and sort", { toolsOpen = true }, tint = if (on > 0) c.text else c.textSecondary)
+                    RoundIconButton(Icons.Rounded.Tune, "Filter and sort", { toolsOpen = true }, size = 42.dp)
                     if (on > 0) Text(
                         "$on", style = MaterialTheme.typography.labelSmall, color = c.onMark, textAlign = TextAlign.Center,
                         modifier = Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 2.dp).clip(CircleShape).background(c.mark).size(16.dp),
                     )
                 }
-                RoundIconButton(Icons.Rounded.Refresh, "Scan again", actions.rescan, tint = c.textSecondary)
+                RoundIconButton(Icons.Rounded.Refresh, "Scan again", actions.rescan, size = 42.dp)
             }
             if (session.searchOpen) Box(Modifier.padding(horizontal = 16.dp)) {
                 FieldBox(session.search, { session.search = it.take(100) }, "Name, format, quality or site")
@@ -226,8 +220,17 @@ fun GrabberContent(session: GrabSession, net: GrabNet, ua: String, actions: Grab
             enter = slideInVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) { it } + fadeIn(tween(150)),
             exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(150)),
         ) {
-            SelectionBar(actions, session, selectedChoices)
+            androidx.compose.runtime.CompositionLocalProvider(LocalGlassBackdrop provides if (glass) found else null) { SelectionBar(actions, session, selectedChoices) }
         }
+    }
+}
+
+@Composable
+private fun GrabBar(back: () -> Unit, tools: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, "Back", back)
+        Text("Grabber", style = MaterialTheme.typography.headlineSmall, color = Cookies.colors.text, maxLines = 1, modifier = Modifier.weight(1f).padding(horizontal = 14.dp))
+        GlassGroup(content = tools)
     }
 }
 
@@ -238,10 +241,10 @@ private fun BestControl(session: GrabSession, rated: List<GrabGroup>) {
     val n = session.best
     if (n == 0) {
         Text("Select best", style = MaterialTheme.typography.labelLarge, color = c.accentStrong,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).tap { session.pickBest(rated) }.padding(10.dp))
+            modifier = Modifier.clip(CircleShape).background(c.fill).tap { session.pickBest(rated) }.padding(horizontal = 15.dp, vertical = 9.dp))
         return
     }
-    Row(Modifier.clip(RoundedCornerShape(50)).background(c.surface), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(c.fill), verticalAlignment = Alignment.CenterVertically) {
         RoundIconButton(Icons.Rounded.Remove, "Fewer", { session.pickBest(rated, GrabBest.step(n, rated.size, more = false)) },
             tint = if (n > 1) c.text else c.textTertiary, size = 38.dp, iconSize = 18.dp)
         Text("Best $n", style = MaterialTheme.typography.labelLarge, color = c.text)
@@ -273,7 +276,7 @@ private fun FilterRow(session: GrabSession, shown: List<GrabGroup>) {
             if (v.severalOnly) add("Several versions" to { session.view = v.copy(severalOnly = false) })
             if (!v.hideSmall) add("With tiny pictures" to { session.view = v.copy(hideSmall = true) })
         }
-        if (off.isNotEmpty() || session.selected.isNotEmpty() || v.selectedOnly) Box(Modifier.width(1.dp).height(22.dp).background(c.border))
+        if (off.isNotEmpty() || session.selected.isNotEmpty() || v.selectedOnly) Box(Modifier.width(1.dp).height(22.dp).background(c.text.copy(alpha = 0.16f)))
         off.forEach { (label, clear) -> Chip(label, true, closes = true, onClick = clear) }
         if (v.selectedOnly || session.selected.isNotEmpty()) Chip("Selected", v.selectedOnly, closes = v.selectedOnly) {
             if (v.selectedOnly) session.selectedOnly = false else session.reviewSelected()
@@ -285,9 +288,9 @@ private fun FilterRow(session: GrabSession, shown: List<GrabGroup>) {
 private fun Chip(text: String, on: Boolean, closes: Boolean = false, onClick: () -> Unit) {
     val c = Cookies.colors
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (on) c.mark else c.surface)
+        (if (on) Modifier.filled(CircleShape, c.mark) else Modifier.clip(CircleShape).background(c.fill))
             .tap(onClick = onClick, buzz = Buzz.TICK, onClickLabel = if (closes) "Remove this filter" else null)
-            .padding(start = 14.dp, end = if (closes) 9.dp else 14.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 15.dp, end = if (closes) 10.dp else 15.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) c.onMark else c.text, maxLines = 1)
@@ -302,8 +305,8 @@ private fun Chip(text: String, on: Boolean, closes: Boolean = false, onClick: ()
 private fun CenterNote(breathing: Boolean, title: String, body: String?, modifier: Modifier) {
     val c = Cookies.colors
     Column(modifier.elasticArea().fillMaxWidth().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        CookieMark(44.dp, breathing = breathing)
-        Spacer(Modifier.height(16.dp))
+        CookieMark(84.dp, breathing = breathing)
+        Spacer(Modifier.height(24.dp))
         Text(title, style = MaterialTheme.typography.headlineSmall, color = c.text, textAlign = TextAlign.Center)
         if (body != null) {
             Spacer(Modifier.height(8.dp))
@@ -329,7 +332,7 @@ private fun GrabGrid(actions: GrabActions, session: GrabSession, visible: List<G
             item(key = "h-$section", span = { GridItemSpan(maxLineSpan) }) {
                 val allOn = list.all { session.isSelected(it) }
                 Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(section.title, style = MaterialTheme.typography.titleMedium, color = c.text)
+                    Text(section.title, style = MaterialTheme.typography.titleLarge, color = c.text)
                     Spacer(Modifier.width(8.dp))
                     Text("${list.size}", style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                     Spacer(Modifier.weight(1f))
@@ -417,7 +420,7 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
     Box(
         modifier
             .aspectRatio(1f)
-            .glassSurface(RoundedCornerShape(14.dp), c.surface)
+            .clip(RoundedCornerShape(18.dp)).background(c.fill)
             // A tap asks which size to download. While you're selecting several, it selects.
             .tap(buzz = if (picking) Buzz.TICK else Buzz.TAP, onLongClick = { actions.openInTab(item.url) }) {
                 if (picking) session.select(group, !selected) else onFormats(group)
@@ -432,22 +435,22 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
                 if (item.extension.isNotEmpty()) Text(item.extension.uppercase(), style = MaterialTheme.typography.labelSmall, color = c.textTertiary)
             }
         }
-        if (selected) Box(Modifier.fillMaxSize().border(3.dp, c.mark, RoundedCornerShape(14.dp)))
+        if (selected) Box(Modifier.fillMaxSize().border(3.dp, c.mark, RoundedCornerShape(18.dp)))
         SelectButton(selected, Modifier.align(Alignment.TopEnd), onDark = true) { session.select(group, !selected) }
         if (label != null) {
             Text(
                 label, color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(6.dp))
-                    .background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 5.dp, vertical = 2.dp),
+                modifier = Modifier.align(Alignment.BottomStart).padding(7.dp).clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.42f)).padding(horizontal = 7.dp, vertical = 2.5.dp),
             )
         }
         if (copies > 1) {
             // The same picture in other sizes, formats or colours: one tile, and this opens the list of them.
             ExactTouch {
                 Row(
-                    Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = 0.55f)).tap(buzz = Buzz.TAP, onClickLabel = "Choose a size") { onFormats(group) }
-                        .padding(start = 6.dp, end = 3.dp, top = 2.dp, bottom = 2.dp),
+                    Modifier.align(Alignment.TopStart).padding(7.dp).clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.5f)).tap(buzz = Buzz.TAP, onClickLabel = "Choose a size") { onFormats(group) }
+                        .padding(start = 8.dp, end = 5.dp, top = 3.dp, bottom = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("$copies", color = Color.White, fontSize = 10.sp, style = MaterialTheme.typography.labelSmall)
@@ -487,19 +490,17 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) c.accentSoft else c.raised)
+            .clip(RoundedCornerShape(22.dp))
+            .background(if (selected) c.accentSoft else c.surface)
             // A tap asks which quality to download. While you're selecting several, it selects.
             .tap(buzz = if (picking) Buzz.TICK else Buzz.TAP, scaleTo = ROW_PRESS, onLongClick = { actions.openInTab(item.url) }) {
                 if (picking) session.select(group, !selected) else onFormats(group)
             }
-            .padding(start = 10.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 12.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (item.isMedia) MediaThumb(session, item, net, ua, icon)
-        else Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = c.accentStrong, modifier = Modifier.size(21.dp))
-        }
+        else FileTypeIcon(Grabber.fileName(item, session.pageTitle, 0), null, 44.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(breakable(Grabber.fileName(item, session.pageTitle, 0)), style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -512,9 +513,9 @@ private fun GrabRow(actions: GrabActions, session: GrabSession, group: GrabGroup
                 // Other formats and qualities of the same thing, in one list instead of one row each.
                 ExactTouch {
                     Row(
-                        Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(c.accentSoft)
+                        Modifier.padding(top = 7.dp).clip(CircleShape).background(c.fill)
                             .tap(buzz = Buzz.TAP, onClickLabel = "Choose a format") { onFormats(group) }
-                            .padding(start = 8.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                            .padding(start = 11.dp, end = 7.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -563,7 +564,7 @@ private fun MediaThumb(session: GrabSession, item: GrabItem, net: GrabNet, ua: S
     }
     val audio = item.kind == GrabKind.AUDIO
     Box(
-        Modifier.width(if (audio) 48.dp else 68.dp).height(48.dp).clip(RoundedCornerShape(12.dp)).background(c.accentSoft),
+        Modifier.width(if (audio) 48.dp else 68.dp).height(48.dp).clip(RoundedCornerShape(13.dp)).background(c.fill),
         contentAlignment = Alignment.Center,
     ) {
         val b = bmp
@@ -609,7 +610,7 @@ internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, 
     }
     Text(
         when (group.kind) { GrabKind.IMAGE -> if (group.alike) "Choose a version" else "Choose a size"; GrabKind.STREAM, GrabKind.VIDEO, GrabKind.AUDIO -> if (GrabGroups.byFormat(group)) "Choose a format" else "Choose a quality"; else -> "Choose a format" },
-        style = MaterialTheme.typography.labelMedium, color = c.textSecondary, modifier = Modifier.padding(start = 22.dp, top = 16.dp, bottom = 6.dp),
+        style = MaterialTheme.typography.titleSmall, color = c.textSecondary, modifier = Modifier.padding(start = 32.dp, top = 18.dp, bottom = 8.dp),
     )
     Column(
         Modifier.weight(1f, fill = false).elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -617,9 +618,9 @@ internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, 
     ) {
         group.choices.forEachIndexed { i, choice ->
             val on = choice.id == current.id
-            val shape = RoundedCornerShape(14.dp)
+            val shape = RoundedCornerShape(20.dp)
             Row(
-                Modifier.fillMaxWidth().clip(shape).background(if (on) c.accentSoft else c.raised).border(1.dp, if (on) c.mark else c.border, shape)
+                Modifier.fillMaxWidth().clip(shape).background(c.surface).border(2.dp, if (on) c.mark else Color.Transparent, shape)
                     .tap(buzz = Buzz.TICK, scaleTo = ROW_PRESS) {
                         val marked = session.isSelected(group)
                         session.setChoice(group, choice.id)
@@ -643,7 +644,7 @@ internal fun ColumnScope.QualityChoices(session: GrabSession, group: GrabGroup, 
                     if (i == 0 && group.choices.size > 1 && choice.label != "Best available") {
                         Spacer(Modifier.width(8.dp))
                         Text("Best", style = MaterialTheme.typography.labelSmall, color = c.onMark,
-                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(c.mark).padding(horizontal = 6.dp, vertical = 2.dp))
+                            modifier = Modifier.clip(CircleShape).background(c.mark).padding(horizontal = 7.dp, vertical = 2.dp))
                     }
                     if (choice.detail.isNotEmpty()) {
                         Spacer(Modifier.width(8.dp))
@@ -719,21 +720,20 @@ private fun SelectionBar(actions: GrabActions, session: GrabSession, chosen: Lis
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(12.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(c.text)
-            .padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .glass(RoundedCornerShape(50), fallback = c.raised, tint = glassTint(0.10f), blur = 12.dp, fallbackShadow = 12.dp)
+            .padding(start = 24.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).tap(onClickLabel = "Review selected items") {
+        Column(Modifier.weight(1f).tap(onClickLabel = "Review selected items") {
             session.reviewSelected()
         }.heightIn(min = 44.dp), verticalArrangement = Arrangement.Center) {
-            Text("$count selected", style = MaterialTheme.typography.titleSmall, color = c.background)
-            if (bytes > 0) Text(prefix + formatBytes(bytes), style = MaterialTheme.typography.bodySmall, color = c.background.copy(alpha = 0.7f))
+            Text("$count selected", style = MaterialTheme.typography.titleSmall, color = c.text)
+            if (bytes > 0) Text(prefix + formatBytes(bytes), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         }
         Text(
-            "Clear", style = MaterialTheme.typography.labelLarge, color = c.background.copy(alpha = 0.8f),
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).tap { session.clearSelection() }.padding(horizontal = 12.dp, vertical = 10.dp),
+            "Clear", style = MaterialTheme.typography.labelLarge, color = c.text,
+            modifier = Modifier.clip(CircleShape).tap { session.clearSelection() }.padding(horizontal = 14.dp, vertical = 11.dp),
         )
         AccentPill("Download", actions.download, icon = Icons.Rounded.Download)
     }

@@ -1,4 +1,4 @@
-# Third-party components in Cookies 1.27.0
+# Third-party components in Cookies 2.0.0
 
 The [signed APK and matching project](../docs/RELEASE.md#verification) use the versions below. The application ZIP contains the Cookies project. Its [Gradle configuration](../app/build.gradle.kts) also pulls in dependencies from upstream projects.
 
@@ -51,7 +51,7 @@ search engine.
 
 - The bundled HaGeZi Multi PRO and native tracking lists are from [HaGeZi DNS blocklists](https://github.com/hagezi/dns-blocklists). Keep the list headers and upstream license with redistributed data.
 - The bundled Peter Lowe hosts list retains its [source](https://pgl.yoyo.org/adservers/) and [hostname inclusion policy](https://pgl.yoyo.org/adservers/policy.php). Its author’s [license](https://pgl.yoyo.org/license/) allows any use except making money from it, so it is not a free software license. It applies to that list only. Get the author’s permission or leave the list out before selling Cookies or distributing it commercially.
-- The user interface includes [DM Sans](DM_Sans_OFL.txt), [Source Serif 4](Source_Serif_4_OFL.txt) and [Backdrop](backdrop-APACHE-2.0.txt).
+- The user interface includes [Inter](Inter_OFL.txt), icons from [Lucide](Lucide_ISC.txt), [Source Serif 4](Source_Serif_4_OFL.txt) and [Backdrop](backdrop-APACHE-2.0.txt).
 - The project also uses [AndroidX and Compose](https://android.googlesource.com/platform/frameworks/support/), [Kotlin](https://github.com/JetBrains/kotlin), [coroutines](https://github.com/Kotlin/kotlinx.coroutines/tree/1.9.0) and [OkHttp](https://github.com/square/okhttp). They use the [Apache License 2.0](APACHE-2.0.txt). Keep the applicable notices with redistributed copies.
 - The offline signing helper uses the Android Open Source Project’s [apksig](https://android.googlesource.com/platform/tools/apksig/) under [Apache 2.0](apksig-APACHE-2.0.txt). It runs on the owner’s computer.
 - Cookies itself is licensed under [GPL version 3](../LICENSE). [The same text](GPL-3.0.txt) covers the GPL components. For redistribution, check the complete set of transitive libraries, corresponding source archives, build scripts, patches and notices. The upstream references above identify components but do not certify a complete licence review. A ZIP of this application alone may not cover all third-party source obligations. See [GPLv3 section 6](https://www.gnu.org/licenses/gpl-3.0.html#section6).

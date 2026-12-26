@@ -35,6 +35,7 @@ class BookmarkStarTest {
     }
 
     @Test fun starBookmarksInOneTap() {
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         var c: BrowserController? = null

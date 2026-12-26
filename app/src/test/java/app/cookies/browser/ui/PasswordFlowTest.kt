@@ -200,6 +200,7 @@ class PasswordFlowTest {
     }
 
     @Test fun signInPopupThatClosesItselfOffersToSave() {
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
         val s = ActivityScenario.launch(MainActivity::class.java)
         idle()
         val c = controllerOf(s)
@@ -236,7 +237,7 @@ class PasswordFlowTest {
         }
         idle(2)
         assertTrue(Screen.PASSWORDS in c.screens)
-        compose.onNodeWithText("2 SAVED").assertExists()
+        compose.onNodeWithText("2 saved").assertExists()
         compose.onNodeWithText("accounts.example.com").assertExists()
         compose.onNodeWithText("octo").performClick()
         idle()

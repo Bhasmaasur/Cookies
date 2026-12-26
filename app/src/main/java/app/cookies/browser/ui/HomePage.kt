@@ -17,8 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,8 +50,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.ui.theme.Cookies
-import app.cookies.browser.ui.theme.SerifFamily
+import androidx.compose.ui.graphics.toArgb
 import java.time.LocalTime
+import androidx.compose.runtime.getValue
 
 fun greeting(hour: Int = LocalTime.now().hour) = when (hour) {
     in 5..11 -> "Morning"
@@ -89,6 +88,9 @@ fun HomePage(controller: BrowserController) {
         photo = if (private) null else controller.homePhoto,
         blocked = sh.blockedTotal, upgrades = sh.upgradesTotal, popups = sh.popupsTotal,
         showStats = !private && st.showStats,
+        barAtTop = st.addressAtTop,
+        barAtBottom = !st.addressAtTop || st.splitToolbar,
+        corner = if (!st.addressAtTop && !private && controller.tor.state != app.cookies.browser.tor.TorState.ON) { { AccountButton(controller) } } else null,
     )
 }
 
@@ -103,6 +105,10 @@ fun HomeContent(
     showStats: Boolean = true,
     intro: Boolean = false,
     onLanded: () -> Unit = {},
+    /** Room the floating bar takes, and what sits in the top corner. */
+    barAtTop: Boolean = false,
+    barAtBottom: Boolean = !barAtTop,
+    corner: (@Composable () -> Unit)? = null,
 ) {
     val c = Cookies.colors
     val onPhoto = photo != null
@@ -139,7 +145,7 @@ fun HomeContent(
             shape = RoundedCornerShape(r)
             clip = p < 1f
             shadowElevation = with(density) { (18.dp * (1f - p).coerceIn(0f, 1f)).toPx() }
-        }.background(c.background),
+        }.background(c.background).homeLight(photo == null),
     ) {
         val minH = maxHeight
         if (photo != null) {
@@ -157,7 +163,8 @@ fun HomeContent(
                 .elastic()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = minH)
-                .padding(horizontal = 22.dp),
+                .barsPadding(status = true, navigation = true)
+                .padding(start = 22.dp, end = 22.dp, top = if (barAtTop) 66.dp else 0.dp, bottom = if (barAtBottom) 66.dp else 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // The cookie, greeting and quote sit in the middle of the page; the address bar is the only search field.
@@ -169,11 +176,11 @@ fun HomeContent(
                 scaleX = sc; scaleY = sc
                 alpha = m.coerceIn(0f, 1f)
                 rotationZ = -50f * (1f - m)
-            }) { CookieMark(52.dp, breathing = true) }
-            Spacer(Modifier.height(14.dp))
+            }) { CookieMark(116.dp, breathing = !onPhoto) }
+            Spacer(Modifier.height(30.dp))
             Text(
                 modifier = Modifier.graphicsLayer { alpha = words.value; translationY = rise * (1f - words.value) },
-                text = greeting, style = MaterialTheme.typography.headlineMedium.copy(shadow = if (onPhoto) TextShadow else null),
+                text = greeting, style = MaterialTheme.typography.displaySmall.copy(shadow = if (onPhoto) TextShadow else null),
                 color = if (onPhoto) Color.White else c.text, textAlign = TextAlign.Center,
             )
             AnimatedContent(quote, modifier = Modifier.graphicsLayer { alpha = rest.value; translationY = rise * (1f - rest.value) }, transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(200)) }, label = "quote") { q ->
@@ -181,8 +188,6 @@ fun HomeContent(
                     Column(Modifier.widthIn(max = 480.dp).padding(top = 10.dp, start = 8.dp, end = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             if (q.meaning != null || q.lesson) q.text else "“${q.text}”",
-                            fontFamily = if (q.lesson) null else SerifFamily,
-                            fontStyle = if (q.meaning != null || q.lesson) FontStyle.Normal else FontStyle.Italic,
                             style = MaterialTheme.typography.bodyLarge.copy(shadow = if (onPhoto) TextShadow else null),
                             color = if (onPhoto) Color.White.copy(alpha = 0.92f) else c.textSecondary,
                             textAlign = TextAlign.Center,
@@ -206,7 +211,30 @@ fun HomeContent(
             if (showStats) Box(Modifier.graphicsLayer { alpha = rest.value; translationY = rise * (1f - rest.value) }) { PrivacyStats(blocked, upgrades, popups) }
             Spacer(Modifier.height(18.dp))
         }
+        if (corner != null) Box(Modifier.align(Alignment.TopEnd).barsPadding(status = true).padding(top = 8.dp, end = 14.dp).graphicsLayer { alpha = rest.value }) { corner() }
     }
+    }
+}
+
+/**
+ * Soft light behind the home page, in the accent's own warmth: a glow from above and one from below. It's
+ * what the glass bars have to bend when there's no photo.
+ */
+@Composable
+internal fun Modifier.homeLight(on: Boolean): Modifier {
+    if (!on) return this
+    val c = Cookies.colors
+    val near = c.mark
+    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(near.toArgb(), it) }
+    fun turned(by: Float) = Color.hsv((hsv[0] + by + 360f) % 360f, (hsv[1] * 0.9f).coerceIn(0f, 1f), hsv[2].coerceAtLeast(0.85f))
+    val gold = remember(near) { turned(16f) }
+    val rose = remember(near) { turned(-34f) }
+    val k = if (c.isDark) 0.30f else 0.26f
+    return this.drawBehind {
+        val r = size.maxDimension
+        drawRect(Brush.radialGradient(listOf(gold.copy(alpha = k), gold.copy(alpha = 0f)), Offset(size.width * 0.10f, -size.height * 0.02f), r * 0.62f))
+        drawRect(Brush.radialGradient(listOf(rose.copy(alpha = k * 0.85f), rose.copy(alpha = 0f)), Offset(size.width * 1.02f, size.height * 0.30f), r * 0.52f))
+        drawRect(Brush.radialGradient(listOf(near.copy(alpha = k * 0.95f), near.copy(alpha = 0f)), Offset(size.width * 0.35f, size.height * 1.06f), r * 0.56f))
     }
 }
 
@@ -219,8 +247,8 @@ private fun PrivacyStats(blocked: Long, upgrades: Long, popups: Long) {
         Modifier
             .widthIn(max = 560.dp)
             .fillMaxWidth()
-            .glassSurface(RoundedCornerShape(20.dp), c.surface)
-            .padding(vertical = 14.dp, horizontal = 8.dp),
+            .clip(CardShape).background(c.raised.copy(alpha = 0.72f)).glassEdge(CardShape)
+            .padding(vertical = 16.dp, horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         Stat(formatCount(blocked), "ads & trackers\nblocked")
@@ -233,7 +261,7 @@ private fun PrivacyStats(blocked: Long, upgrades: Long, popups: Long) {
 private fun Stat(value: String, label: String) {
     val c = Cookies.colors
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Text(value, fontFamily = SerifFamily, style = MaterialTheme.typography.titleLarge, color = c.text)
+        Text(value, style = MaterialTheme.typography.headlineSmall, color = c.text)
         Spacer(Modifier.height(2.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = c.textSecondary, textAlign = TextAlign.Center)
     }

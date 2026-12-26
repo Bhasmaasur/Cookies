@@ -2,9 +2,10 @@ package app.cookies.browser.data
 
 /** Store opaque sRGB colours as #RRGGBB. Legacy keys are read only for old settings and backups. */
 internal object ColourCode {
-    const val DEFAULT_ACCENT = "white"
+    const val DEFAULT_ACCENT = "caramel"
     private val hex = Regex("#[a-fA-F0-9]{6}")
     private val legacy = mapOf(
+        "caramel" to 0xFFC05308.toInt(),
         "crimson" to 0xFFBE354D.toInt(),
         "terracotta" to 0xFFD97757.toInt(),
         "apricot" to 0xFFF39C56.toInt(),
