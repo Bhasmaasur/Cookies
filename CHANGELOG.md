@@ -7,6 +7,7 @@
 - **Select best** picks the few that stand out instead of everything: the largest, sharpest pictures and the highest-resolution videos, without banners and icons. Use **−** and **+** for fewer or more.
 - **Filter and sort** is new. Filter by size, shape, colour, format, website and type, with the number of results on every choice. Sort by best, resolution, file size, page order or name, either way round. Show two, three or four pictures in a row.
 - **The address bar no longer lists your past searches and visited sites.** To get them back, turn on **Settings → Search → Show history in search**. Pictures you preview from Grabber stay out of your history.
+- A picture whose address says JPG or PNG is saved as JPG or PNG, not as the WEBP or AVIF some shops send instead.
 - **Protection is always on.** Banks, payment, tax and password sites always open encrypted only, can't be captured in screenshots and keep only their address in your history. An address that imitates one is always stopped with a warning. The switches for this are gone, and earlier choices to turn it off no longer count. Cookies also asks for your fingerprint or screen lock before it fills any saved password, unless you turn that off under **Passwords**.
 - The **Download file?** window for apps no longer has the long warning about fake banking apps. Cookies still always asks before it downloads an app.
 - **Customize** keeps all app icons in one folder, sorted into groups.

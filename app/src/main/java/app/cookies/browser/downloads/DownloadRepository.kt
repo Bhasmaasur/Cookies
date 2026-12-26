@@ -219,7 +219,7 @@ class DownloadRepository(
             // What Chrome sends with a tapped link: without these, sites that guard their files take
             // the download for a script and refuse it (one answered "517").
             val locales = android.os.LocaleList.getDefault().let { l -> (0 until l.size()).map { l[it] } }
-            putAll(BrowserHeaders.forDownload(ua, locales, browserBrands, item.isStream))
+            putAll(BrowserHeaders.forDownload(ua, locales, browserBrands, item.isStream, item.url))
             item.referer?.let { put("Referer", it) }
             item.postBody?.let { put(DownloadEngine.POST_BODY, it) }
             // Cookies come from the browser's store for each address on the way (see WebViewCookieJar).

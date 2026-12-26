@@ -303,7 +303,8 @@ class GrabNet(
         withContext(Dispatchers.IO) {
             runCatching {
                 val req = request(url, referer, userAgent).header("Range", "bytes=0-${HEAD_BYTES - 1}").header("Accept-Encoding", "identity")
-                    .header("Accept", "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8").build()
+                    // Asked for the way it will be downloaded: the size said here is the size you get.
+                    .header("Accept", if (app.cookies.browser.downloads.BrowserHeaders.isPlainPicture(url)) "image/apng,image/png,image/jpeg,image/*;q=0.8" else "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8").build()
                 client.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) return@use false
                     val src = resp.body?.source() ?: return@use false

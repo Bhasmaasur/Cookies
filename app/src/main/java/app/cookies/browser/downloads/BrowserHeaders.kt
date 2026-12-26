@@ -16,6 +16,17 @@ object BrowserHeaders {
     const val NAVIGATE_ACCEPT =
         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
 
+    private val PLAIN_PICTURE = Regex("^[^?#]*\\.(jpe?g|png|gif)(?:[?#].*)?$", RegexOption.IGNORE_CASE)
+
+    /**
+     * Whether [url] names a JPG, PNG or GIF. Many shops answer such an address with a WEBP or AVIF made from it when
+     * told those are welcome: saved, that's a second-hand copy which not every app opens. So they aren't mentioned.
+     */
+    fun isPlainPicture(url: String): Boolean = PLAIN_PICTURE.matches(url)
+
+    /** What to accept for saving [url]. */
+    fun accept(url: String): String = if (isPlainPicture(url)) NAVIGATE_ACCEPT.replace("image/avif,image/webp,", "") else NAVIGATE_ACCEPT
+
     /** The phone's languages as Chrome lists them: "en-IN,en;q=0.9,hi;q=0.8". */
     fun acceptLanguage(locales: List<Locale>): String {
         val tags = LinkedHashSet<String>()
@@ -49,11 +60,11 @@ object BrowserHeaders {
      * Everything a tapped link to a file carries, besides cookies (WebViewCookieJar) and the user
      * agent. [stream]: pieces of a video stream, which the page fetches itself rather than opens.
      */
-    fun forDownload(userAgent: String, locales: List<Locale>, brands: List<Pair<String, String>>, stream: Boolean): Map<String, String> {
+    fun forDownload(userAgent: String, locales: List<Locale>, brands: List<Pair<String, String>>, stream: Boolean, url: String = ""): Map<String, String> {
         val desktop = "Windows NT" in userAgent || "Macintosh" in userAgent || "X11;" in userAgent
         val hints = clientHints(brands.ifEmpty { brandsFromUserAgent(userAgent) }, !desktop, if (desktop) "Windows" else "Android")
         return buildMap {
-            put("Accept", if (stream) "*/*" else NAVIGATE_ACCEPT)
+            put("Accept", if (stream) "*/*" else accept(url))
             put("Accept-Language", acceptLanguage(locales))
             putAll(hints)
             if (stream) {

@@ -106,6 +106,11 @@ class BrowserDownloadTest {
         assertEquals("cors", stream["Sec-Fetch-Mode"])
         assertFalse(stream.containsKey("Sec-Fetch-User"))
         // Sec-Fetch-Site per hop, as Chrome reports it.
+        // A JPG is saved as the JPG it is, not as the WEBP or AVIF a shop would rather send.
+        for (u in listOf("https://shop.example/a/saree.jpg?v=1&width=1080", "https://shop.example/A.JPEG", "https://shop.example/logo.png#x"))
+            BrowserHeaders.accept(u).let { assertFalse(u, "webp" in it || "avif" in it); assertTrue("*/*" in it && it.startsWith("text/html")) }
+        for (u in listOf("https://shop.example/a.webp", "https://shop.example/img?name=a.jpg", "https://shop.example/file.zip"))
+            assertEquals(BrowserHeaders.NAVIGATE_ACCEPT, BrowserHeaders.accept(u))
         assertEquals("same-origin", BrowserHeaders.site("https://books.example/b/1", "https://books.example/dl/1".toHttpUrl()))
         assertEquals("same-site", BrowserHeaders.site("https://books.example/b/1", "https://dl.books.example/f/1".toHttpUrl()))
         assertEquals("cross-site", BrowserHeaders.site("https://books.example/b/1", "https://cdn.files.net/f/1".toHttpUrl()))
