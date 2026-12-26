@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.downloads.SiteEngineTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:33.870Z" hostname="runnervmdxvd2" time="0.017">
+  <properties/>
+  <testcase name="readsPlaylists" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.002"/>
+  <testcase name="buildsFormatOptions" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.002"/>
+  <testcase name="writesCookieFile" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.0"/>
+  <testcase name="readsProgressLines" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <testcase name="gifOutputMustBeComplete" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.004"/>
+  <testcase name="xAnimationWithoutDimensionsOffersGifAndOriginalVideo" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <testcase name="tellsFilesFromPages" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <testcase name="knowsEveryQualitysSizeAndUprightVideos" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.003"/>
+  <testcase name="readsTitlesAndCutsFromProgress" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.0"/>
+  <testcase name="readsVideoInfo" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <testcase name="describesCauseChain" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <testcase name="explainsErrors" classname="app.cookies.browser.downloads.SiteEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

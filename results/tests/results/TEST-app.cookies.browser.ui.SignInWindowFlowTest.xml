@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.SignInWindowFlowTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:24:07.850Z" hostname="runnervmdxvd2" time="8.658">
+  <properties/>
+  <testcase name="closingItHalfWayIsNotSigningIn" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.731"/>
+  <testcase name="itCanBecomeATab" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.85"/>
+  <testcase name="yourAddressIsOfferedInItAndTheQuestionsWait" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="1.146"/>
+  <testcase name="thePageIsLaidOutOnceWhenTheAddressBarMoves" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="1.019"/>
+  <testcase name="whichWindowsAreTabs" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="1.196"/>
+  <testcase name="anotherTabHidesItAndComingBackShowsIt" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.746"/>
+  <testcase name="thePageMakesRoomForTheKeyboardInOneStep" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.511"/>
+  <testcase name="signInStepsStayOutOfHistory" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.537"/>
+  <testcase name="leavingIt" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.994"/>
+  <testcase name="signingInWithGoogleOpensOverThePage" classname="app.cookies.browser.ui.SignInWindowFlowTest" time="0.926"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

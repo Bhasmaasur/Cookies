@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.UpdatePromptTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:24:21.130Z" hostname="runnervmdxvd2" time="1.009">
+  <properties/>
+  <testcase name="offerOpensByItselfAndLaterSurvivesReopeningWithoutStartingADownload" classname="app.cookies.browser.ui.UpdatePromptTest" time="0.591"/>
+  <testcase name="optOutPrivateTabTorAndOverlaysDeferTheOfferUntilNormalBrowsing" classname="app.cookies.browser.ui.UpdatePromptTest" time="0.418"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

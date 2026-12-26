@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.grabber.GrabGroupsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:34.488Z" hostname="runnervmdxvd2" time="0.081">
+  <properties/>
+  <testcase name="knownPixelsDecide" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="keepIdentifiersEvenWhenSizesAndHostsMatch" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="onePhotoInManySizesAndFormatsIsOneThing" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="aStreamsQualitiesAreOneStream" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.003"/>
+  <testcase name="manyCopiesSortWithoutTrouble" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.049"/>
+  <testcase name="oneFullLinkPerQualityAcrossTemporaryLinksAndRanges" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="groupIdentitySurvivesRankingChanges" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="imageCdnParametersAndPathsAreSizesNotThings" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.004"/>
+  <testcase name="differentPhotosStayApart" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="picksAndLabels" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="thePageSaysWhichSourcesBelongTogether" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="aPreviewMustNotBringBackDuplicates" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <testcase name="kindsNeverMix" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="numberedPlaylistsKeepTheirOwnResolution" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="oneVideoInSeveralQualitiesAndFormats" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.004"/>
+  <testcase name="identicalPictureBytesCollapseEvenWhenRenamed" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.001"/>
+  <testcase name="preferHigherAudioBitrateAndRecogniseResolutionLabels" classname="app.cookies.browser.grabber.GrabGroupsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.grabber.GrabOriginalsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:34.842Z" hostname="runnervmdxvd2" time="0.016">
+  <properties/>
+  <testcase name="aTallPictureIsntTakenForAWideOne" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.004"/>
+  <testcase name="aCopyAsBigAsItsOriginalIsntListedAgain" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="aPageThatKnowsTheOriginalsSizeIsBelievedUntilItsMeasured" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.002"/>
+  <testcase name="aSearchPageShowsEachPictureOnceWithItsOriginalFirst" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="theWholePictureComesFirstAndTheRestIsKeptInCaseItIsntThere" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.002"/>
+  <testcase name="lookAlikesBecomeOneWithEveryVersionToChooseFrom" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="shopsHaveMoreThanTheyShow" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="otherSitesDoTheirOwnWay" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="everySizeAShopShowsIsOnePicture" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <testcase name="anOrdinaryAddressNamesNone" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.0"/>
+  <testcase name="braveSearchNamesTheOriginal" classname="app.cookies.browser.grabber.GrabOriginalsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

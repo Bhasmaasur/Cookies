@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.shields.HostRuleTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:50.133Z" hostname="runnervmdxvd2" time="0.007">
+  <properties/>
+  <testcase name="exceptionsStillWin" classname="app.cookies.browser.shields.HostRuleTest" time="0.006"/>
+  <testcase name="bigDomainListsCount" classname="app.cookies.browser.shields.HostRuleTest" time="0.001"/>
+  <testcase name="pathRulesDontStopPages" classname="app.cookies.browser.shields.HostRuleTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

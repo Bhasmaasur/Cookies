@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.AccountFlowTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:55.597Z" hostname="runnervmdxvd2" time="9.847">
+  <properties/>
+  <testcase name="theSheetWithAccounts" classname="app.cookies.browser.ui.AccountFlowTest" time="5.812"/>
+  <testcase name="clearingSiteDataSignsEveryAccountOut" classname="app.cookies.browser.ui.AccountFlowTest" time="0.252"/>
+  <testcase name="leavingASignInPageIsNotSigningIn" classname="app.cookies.browser.ui.AccountFlowTest" time="0.49"/>
+  <testcase name="pickingAServiceInTheSheet" classname="app.cookies.browser.ui.AccountFlowTest" time="0.853"/>
+  <testcase name="anAddressLeftOutIsTakenFromTheSignIn" classname="app.cookies.browser.ui.AccountFlowTest" time="0.458"/>
+  <testcase name="yourAddressesAreOfferedInSignInForms" classname="app.cookies.browser.ui.AccountFlowTest" time="0.311"/>
+  <testcase name="addingAnAccountOpensItsSignInAndNoticesWhenDone" classname="app.cookies.browser.ui.AccountFlowTest" time="0.446"/>
+  <testcase name="theHomePageHasTheAccountButton" classname="app.cookies.browser.ui.AccountFlowTest" time="0.463"/>
+  <testcase name="signingInElsewhereOffersToAddTheAccountOnce" classname="app.cookies.browser.ui.AccountFlowTest" time="0.762"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.FilterEngineTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:15.626Z" hostname="runnervmdxvd2" time="0.602">
+  <properties/>
+  <testcase name="unsupportedOptionsAreSkippedNotMisapplied" classname="app.cookies.browser.FilterEngineTest" time="0.001"/>
+  <testcase name="realCosmeticListIsReasonable" classname="app.cookies.browser.FilterEngineTest" time="0.005"/>
+  <testcase name="leavesOrdinaryContentAlone" classname="app.cookies.browser.FilterEngineTest" time="0.012"/>
+  <testcase name="typeOptions" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="blocksWellKnownAdsAndTrackers" classname="app.cookies.browser.FilterEngineTest" time="0.002"/>
+  <testcase name="documentExceptionTurnsOffBlockingOnThatSite" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="pathPatternsAndAnchors" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="matchingIsFast" classname="app.cookies.browser.FilterEngineTest" time="0.578"/>
+  <testcase name="exceptionsOverrideBlocks" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="importantBeatsExceptions" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="thirdPartyAndDomainOptions" classname="app.cookies.browser.FilterEngineTest" time="0.0"/>
+  <testcase name="cosmeticRules" classname="app.cookies.browser.FilterEngineTest" time="0.001"/>
+  <system-out><![CDATA[Loaded 307179 network + 42569 cosmetic rules in 579 ms; host=7310/547 token=8535/1462 domain=1493/139 loose=247/1 generic=13955 siteHide=11743
+Generic cosmetic: 13955 selectors, 544 KB
+Average match: 17.0 µs
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.grabber.GrabNetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:34.575Z" hostname="runnervmdxvd2" time="0.262">
+  <properties/>
+  <testcase name="readsAStreamAndItsLengthAfterARedirect" classname="app.cookies.browser.grabber.GrabNetTest" time="0.246"/>
+  <testcase name="aPageThatIsntAPlaylistIsNotAStream" classname="app.cookies.browser.grabber.GrabNetTest" time="0.008"/>
+  <testcase name="cookiesStayWithTheirSite" classname="app.cookies.browser.grabber.GrabNetTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

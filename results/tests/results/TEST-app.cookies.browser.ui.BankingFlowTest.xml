@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.BankingFlowTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:19.914Z" hostname="runnervmdxvd2" time="16.753">
+  <properties/>
+  <testcase name="appsAreAskedAboutAndOtherAppsCantStartDownloads" classname="app.cookies.browser.ui.BankingFlowTest" time="5.088"/>
+  <testcase name="aFakeBankReachedFromAPageIsStoppedToo" classname="app.cookies.browser.ui.BankingFlowTest" time="0.881"/>
+  <testcase name="aBadCertificateIsNotAWayAroundEncryption" classname="app.cookies.browser.ui.BankingFlowTest" time="0.753"/>
+  <testcase name="theLock" classname="app.cookies.browser.ui.BankingFlowTest" time="1.293"/>
+  <testcase name="aFakeBankIsStoppedBeforeAnythingLoads" classname="app.cookies.browser.ui.BankingFlowTest" time="1.093"/>
+  <testcase name="theEndOfALongAddressIsAlwaysInSight" classname="app.cookies.browser.ui.BankingFlowTest" time="0.586"/>
+  <testcase name="aCopyOfASiteYouHaveAPasswordFor" classname="app.cookies.browser.ui.BankingFlowTest" time="0.75"/>
+  <testcase name="screenshotsAreOffOnTheBankOnly" classname="app.cookies.browser.ui.BankingFlowTest" time="0.776"/>
+  <testcase name="theSecurityScreenAndTheBar" classname="app.cookies.browser.ui.BankingFlowTest" time="0.528"/>
+  <testcase name="aBankNeverOpensWithoutEncryption" classname="app.cookies.browser.ui.BankingFlowTest" time="0.34"/>
+  <testcase name="aSlowSiteIsWaitedForNotGivenUpOn" classname="app.cookies.browser.ui.BankingFlowTest" time="0.474"/>
+  <testcase name="aCopiedPasswordDoesntStay" classname="app.cookies.browser.ui.BankingFlowTest" time="0.675"/>
+  <testcase name="knownScamPagesDontOpen" classname="app.cookies.browser.ui.BankingFlowTest" time="0.795"/>
+  <testcase name="aSiteWithoutEncryptionOpensOnYourWord" classname="app.cookies.browser.ui.BankingFlowTest" time="1.077"/>
+  <testcase name="keyboardsLearnNothingAndCoveredTouchesAreDropped" classname="app.cookies.browser.ui.BankingFlowTest" time="0.395"/>
+  <testcase name="noScriptsOfTheListsInTheBanksPage" classname="app.cookies.browser.ui.BankingFlowTest" time="0.174"/>
+  <testcase name="yourBankPasswordTypedElsewhere" classname="app.cookies.browser.ui.BankingFlowTest" time="0.79"/>
+  <testcase name="nothingOfTheBankStaysOnThePhone" classname="app.cookies.browser.ui.BankingFlowTest" time="0.282"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

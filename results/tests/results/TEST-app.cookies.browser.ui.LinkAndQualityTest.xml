@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.LinkAndQualityTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:03.352Z" hostname="runnervmdxvd2" time="3.132">
+  <properties/>
+  <testcase name="theBestAreAFewAndTheSamePhotoIsOneTile" classname="app.cookies.browser.ui.LinkAndQualityTest" time="1.104"/>
+  <testcase name="whatTheLinkSaysFillsIn" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.263"/>
+  <testcase name="everythingIsThereBeforeALinkIs" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.145"/>
+  <testcase name="theQualityListForAPerson" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.151"/>
+  <testcase name="filesAskForTheirFormatToo" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.138"/>
+  <testcase name="aTapAsksWhichQualityAndTheBestIsReady" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.242"/>
+  <testcase name="selectingSeveralStillTakesOneTapEach" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.131"/>
+  <testcase name="filtersSayWhatTheyLeaveAndTheListFollows" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.442"/>
+  <testcase name="advancedOptionsOpenAndReadBack" classname="app.cookies.browser.ui.LinkAndQualityTest" time="0.516"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.ElasticTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:38.072Z" hostname="runnervmdxvd2" time="2.521">
+  <properties/>
+  <testcase name="goingBackGivesTheStretchBackBeforeScrolling" classname="app.cookies.browser.ui.ElasticTest" time="0.329"/>
+  <testcase name="rowsStretchSideways" classname="app.cookies.browser.ui.ElasticTest" time="0.229"/>
+  <testcase name="shortPagesAndEmptyScreensStretchToo" classname="app.cookies.browser.ui.ElasticTest" time="0.234"/>
+  <testcase name="aSheetKeepsThePullThatClosesIt" classname="app.cookies.browser.ui.ElasticTest" time="0.2"/>
+  <testcase name="aLongPageStretchesAtBothEnds" classname="app.cookies.browser.ui.ElasticTest" time="0.418"/>
+  <testcase name="reduceMotionTurnsItOff" classname="app.cookies.browser.ui.ElasticTest" time="0.261"/>
+  <testcase name="rubberGetsHarder" classname="app.cookies.browser.ui.ElasticTest" time="0.135"/>
+  <testcase name="aFlingBouncesOffTheEnd" classname="app.cookies.browser.ui.ElasticTest" time="0.713"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.data.PrivacyDefaultsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:28.505Z" hostname="runnervmdxvd2" time="3.026">
+  <properties/>
+  <testcase name="perDeviceChoicesAreNotImported" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="2.134"/>
+  <testcase name="backupsCannotSwitchOffBuiltInPlayback" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.053"/>
+  <testcase name="freshSettingsAreTheOwnersOwn" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.054"/>
+  <testcase name="customColoursSurviveRestartAndBackupAndRejectMalformedCodes" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.138"/>
+  <testcase name="unicodeLowercaseExpansionDoesNotChangeTheDisplayedWord" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.064"/>
+  <testcase name="freshSettingsEnableDailyChecksAndPreserveOptOuts" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.076"/>
+  <testcase name="searchShowsNoHistoryUnlessAskedTo" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.082"/>
+  <testcase name="privateEditorShowsOnlyWhatWasTyped" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.035"/>
+  <testcase name="backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.106"/>
+  <testcase name="automaticUpdateChoicesAndTimersStayOnThisDevice" classname="app.cookies.browser.data.PrivacyDefaultsTest" time="0.283"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

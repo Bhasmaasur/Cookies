@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.AddressSearchTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:05.449Z" hostname="runnervmdxvd2" time="5.504">
+  <properties/>
+  <testcase name="theArrowFillsTheBoxAndATapSearches" classname="app.cookies.browser.ui.AddressSearchTest" time="1.007"/>
+  <testcase name="holdOneToForgetIt" classname="app.cookies.browser.ui.AddressSearchTest" time="0.608"/>
+  <testcase name="latestSearchesFirstThenWhatFollowsYourTyping" classname="app.cookies.browser.ui.AddressSearchTest" time="0.675"/>
+  <testcase name="withoutAnAnswerWhatYouTypedIsThere" classname="app.cookies.browser.ui.AddressSearchTest" time="0.746"/>
+  <testcase name="boldIsWhatYouHaventTyped" classname="app.cookies.browser.ui.AddressSearchTest" time="0.08"/>
+  <testcase name="whatTheEnginesResultsPagesSay" classname="app.cookies.browser.ui.AddressSearchTest" time="0.061"/>
+  <testcase name="atTheBottomTheBestLineIsNextToTheBox" classname="app.cookies.browser.ui.AddressSearchTest" time="1.231"/>
+  <testcase name="addressesAndSitesYouKnow" classname="app.cookies.browser.ui.AddressSearchTest" time="1.095"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

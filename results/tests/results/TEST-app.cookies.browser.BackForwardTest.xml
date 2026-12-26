@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.BackForwardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:07.279Z" hostname="runnervmdxvd2" time="0.015">
+  <properties/>
+  <testcase name="keepsOnlyTheRecentPages" classname="app.cookies.browser.BackForwardTest" time="0.012"/>
+  <testcase name="fragmentsDontMatterAndOldRequestsExpire" classname="app.cookies.browser.BackForwardTest" time="0.0"/>
+  <testcase name="aPageKeptAsItWasIsLeftAlone" classname="app.cookies.browser.BackForwardTest" time="0.0"/>
+  <testcase name="backToARebuiltPageReturnsToYourPlace" classname="app.cookies.browser.BackForwardTest" time="0.0"/>
+  <testcase name="nothingToDoAtTheTopOrForUnknownPages" classname="app.cookies.browser.BackForwardTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

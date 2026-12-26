@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.grabber.PictureLookTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:37.105Z" hostname="runnervmdxvd2" time="0.876">
+  <properties/>
+  <testcase name="videosAlsoHaveToBeEquallyLong" classname="app.cookies.browser.grabber.PictureLookTest" time="0.173"/>
+  <testcase name="onePhotoOnTwoBackgroundsIsOnePhoto" classname="app.cookies.browser.grabber.PictureLookTest" time="0.168"/>
+  <testcase name="coloursAreNamedAsAPersonWould" classname="app.cookies.browser.grabber.PictureLookTest" time="0.089"/>
+  <testcase name="resizedCroppedMarkedAndFadedCopiesAreRecognised" classname="app.cookies.browser.grabber.PictureLookTest" time="0.204"/>
+  <testcase name="familiesFormAsPicturesComeIn" classname="app.cookies.browser.grabber.PictureLookTest" time="0.043"/>
+  <testcase name="plainDrawingsHaveToBeAlikeAllOver" classname="app.cookies.browser.grabber.PictureLookTest" time="0.032"/>
+  <testcase name="twoPhotosOnOneBackgroundAreTwoPhotos" classname="app.cookies.browser.grabber.PictureLookTest" time="0.166"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

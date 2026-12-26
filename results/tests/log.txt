@@ -1,0 +1,298 @@
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: We recommend using a newer Android Gradle plugin to use compile SDK version 37.0
+
+This Android Gradle plugin (8.11.1) was tested up to compile SDK version 36.0.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compile SDK version 37.0.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compile SDK version 37.0 is available.
+
+For more information refer to the compatibility table:
+https://d.android.com/r/tools/api-level-support
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=37,37.0
+to this project's gradle.properties.
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:3359:15 'fun addQuicHints(p0: (@NonNull() MutableSet<@NonNull() String>..@NonNull() Set<@NonNull() String>)): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/browser/WebViewFactory.kt:90:13 'var saveFormData: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/tor/TorManager.kt:15:8 'class LocalBroadcastManager : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/tor/TorManager.kt:131:9 'class LocalBroadcastManager : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/tor/TorManager.kt:149:23 'class LocalBroadcastManager : Any' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/ui/BrowserScreen.kt:486:38 Condition is always 'false'.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:85:51 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:85:71 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:97:98 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:97:118 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/BankingFlowTest.kt:180:141 'constructor(p0: String!, p1: String!, p2: String!, p3: String!): SslCertificate' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/BankingFlowTest.kt:186:141 'constructor(p0: String!, p1: String!, p2: String!, p3: String!): SslCertificate' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/LoadingRecoveryTest.kt:59:29 'class NetworkInfo : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/LoadingRecoveryTest.kt:59:41 'enum class DetailedState : Enum<NetworkInfo.DetailedState!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/LoadingRecoveryTest.kt:59:86 'static field TYPE_WIFI: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/LoadingRecoveryTest.kt:59:118 'class NetworkInfo : Any, Parcelable' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/ui/LoadingRecoveryTest.kt:59:130 'enum class State : Enum<NetworkInfo.State!>' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugUnitTestJavaWithJavac
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+OpenGLRenderer W 12-26 17:22:06  3503  3585 Trying to start new animators on 0x7fe5dfe9d850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:06  3503  3585 Trying to start new animators on 0x7fe5dfe9d850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:06  3503  3585 Trying to start new animators on 0x7fe5dfe9d850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:08  3503  3585 Trying to start new animators on 0x7fe5ac91b7d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:08  3503  3585 Trying to start new animators on 0x7fe5ac91b7d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:08  3503  3585 Trying to start new animators on 0x7fe5ac91b7d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:36  3686  3753 Trying to start new animators on 0x7f974beb1870 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:37  3686  3753 Trying to start new animators on 0x7f974beb1870 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:52  3911  3944 Trying to start new animators on 0x7fab69f73580 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:52  3911  3944 Trying to start new animators on 0x7fab6a197650 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:52  3911  3944 Trying to start new animators on 0x7fab69f73580 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:52  3911  3944 Trying to start new animators on 0x7fab6a197650 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:22:54  3911  3944 Trying to start new animators on 0x7fab482abe90 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:04  3911  3944 Trying to start new animators on 0x7fab6a1b0b10 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:04  3911  3944 Trying to start new animators on 0x7fab6a234d80 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:05  3911  3944 Trying to start new animators on 0x7fab508c04f0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:05  3911  3944 Trying to start new animators on 0x7fab51a00500 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:05  3911  3944 Trying to start new animators on 0x7fab6998e6d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:06  3911  3944 Trying to start new animators on 0x7fab514c29d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:06  3911  3944 Trying to start new animators on 0x7fab6a075fd0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:06  3911  3944 Trying to start new animators on 0x7fab50d63670 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:06  3911  3944 Trying to start new animators on 0x7fab6a1155d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:06  3911  3944 Trying to start new animators on 0x7fab50406a50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:20  4113  4147 Trying to start new animators on 0x7f672c689a30 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:21  4113  4147 Trying to start new animators on 0x7f672c689a30 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:21  4113  4147 Trying to start new animators on 0x7f672c689a30 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:21  4113  4147 Trying to start new animators on 0x7f672c689a30 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:23  4113  4147 Trying to start new animators on 0x7f6752db7be0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:23:23  4113  4147 Trying to start new animators on 0x7f6752db7be0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:06  4362  4393 Trying to start new animators on 0x7f1f254d59c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:06  4362  4393 Trying to start new animators on 0x7f1f254d59c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:06  4362  4393 Trying to start new animators on 0x7f1f254d59c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:06  4362  4393 Trying to start new animators on 0x7f1f254d59c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:08  4362  4393 Trying to start new animators on 0x7f1f27a846c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:08  4362  4393 Trying to start new animators on 0x7f1f27a846c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:09  4362  4393 Trying to start new animators on 0x7f1f267afbe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:09  4362  4393 Trying to start new animators on 0x7f1f267afbe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:09  4362  4393 Trying to start new animators on 0x7f1f267afbe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:15  4362  4393 Trying to start new animators on 0x7f1f27bd7660 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:15  4362  4393 Trying to start new animators on 0x7f1f27bd7660 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 12-26 17:24:15  4362  4393 Trying to start new animators on 0x7f1f27bd7660 (UnprojectedRipple) without an animation handle!
+
+BUILD SUCCESSFUL in 5m 44s
+29 actionable tasks: 28 executed, 1 from cache
+
+> test
+> node personalization-test.js && node surveyor-test.js ../../app/build/cookies-page-script.js && node longpress-test.js ../../app/build/cookies-page-script.js && node passwords-test.js ../../app/build/cookies-page-script-passwords.js && node grabber-test.js ../../app/build/cookies-grab-scan.js && node youtube-test.js ../../app/build && node page-download-test.js ../../app/build/cookies-page-script.js && node back-forward-test.js ../../app/build/cookies-page-script.js && node preconnect-test.js ../../app/build/cookies-page-script.js && node media-test.js ../../app/build/cookies-page-script.js
+
+Instagram and provider photo page tests passed
+{"cssRequest":true,"reportsClassesAndIds":true,"eachOnce":true,"appliesReturnedCss":true,"reportsAddedNodes":true,"reportsClassChanges":true}
+{
+ "layerOverPhoto": true,
+ "cssBackground": true,
+ "textStaysSelectable": true,
+ "plainImageLeftToApp": true,
+ "blockedMenu": true,
+ "spacerOverlay": true,
+ "pointerEventsNone": true,
+ "swallowedTouch": true,
+ "linkAndPicture": true,
+ "noWallpaper": true,
+ "ignoresFakeEvents": true
+}
+PASS focusUserReported
+PASS focusPasswordReported
+PASS blurReported
+PASS fillsUserAndPassword
+PASS fillFiresInputAndChange
+PASS fillBypassesPageSetter
+PASS noFillWithoutAsking
+PASS signUpIsNew
+PASS generatedFillsBoth
+PASS changePasswordKinds
+PASS changeKeepsCurrent
+PASS changeReportsNewPassword
+PASS searchBoxIgnored
+PASS submitReported
+PASS goneMeansOk
+PASS wrongPasswordStays
+PASS noOkWhileStaying
+PASS slowSignInOk
+PASS pagehideWhileChecking
+PASS abandonedFormSilent
+PASS showPasswordNotASend
+PASS scriptSignInReported
+PASS eyeButtonInFormNotASend
+PASS twoStepUserFocus
+PASS twoStepUsernameReported
+PASS twoStepFillUser
+PASS hiddenTrapNotFilled
+PASS reportedOnce
+28/28 passed
+PASS declaredWidths
+PASS declaredHeight
+PASS buttonFound
+PASS buttonLabelKept
+PASS hiddenFormatsFound
+PASS downloadAddressFound
+PASS plainFileLinkAsBefore
+PASS articlesIgnored
+PASS otherButtonsIgnored
+PASS scriptLinksIgnored
+PASS coverStillFound
+PASS pictureCopiesTogether
+PASS videoSourcesTogether
+PASS posterIsItsOwnThing
+14/14 passed
+PASS pageCountsAsVisible
+PASS adsRemovedFromPlayer
+PASS videoKeptInPlayer
+PASS jsonAdsPruned
+PASS jsonVideoKept
+PASS videoRequestsUntouched
+PASS backgroundPauseDefused
+PASS desktopAdsRemoved
+PASS desktopPlayerFetchPruned
+PASS desktopVideoRequestsUntouched
+PASS desktopVisibilityUntouched
+PASS mutedAutoplayAllowed
+PASS soundWaitsForATap
+PASS autoplayWithSoundStopped
+PASS audioContextWaits
+PASS soundAfterTapAllowed
+PASS playLooksNative
+PASS toStringLooksNative
+PASS toStringStillThrowsOnNonFunctions
+PASS guardOnElsewhere
+PASS guardLooksNative
+PASS guardOffOnYouTube
+22/22 passed
+PASS saysHello
+PASS waitsForEachAck
+PASS fileArrivesWhole
+PASS headerSaysWhatItIs
+PASS inLargePieces
+PASS withTheBrowsersCookies
+PASS refusalReported
+PASS networkErrorReported
+PASS formsResent
+PASS revokeDeferred
+PASS builtFileArrives
+PASS builtFileNotFetched
+PASS objectUrlLooksNative
+13/13 passed
+PASS helloWithAddress
+PASS reportsWhereYouAre
+PASS smallMovesNotReported
+PASS reportsWhenLeaving
+PASS helloAgainWhenKept
+PASS waitsForThePageToGrow
+PASS notHalfway
+PASS backToYourPlace
+PASS keptWhileSettling
+PASS thenLeftToYou
+PASS yourScrollWins
+PASS siteDoesItItself
+PASS manualSiteThatForgets
+PASS webAppBackKnowsTheAddress
+PASS webAppWaitsForTheList
+PASS webAppBackToWhereYouTapped
+PASS webAppForwardToo
+PASS hashChangesLeftAlone
+PASS pushStateLooksNative
+19/19 passed
+PASS linkToAnotherSite
+PASS onlyTheOrigin
+PASS nothingElse
+3/3 passed
+PASS reportsPlaying
+PASS usesSitesMetadata
+PASS namesItsSource
+PASS pauseFromTheApp
+PASS playFromTheApp
+PASS skipsForward
+PASS notBeforeTheStart
+PASS seeksTo
+PASS knowsTheSiteHasNext
+PASS nextGoesToTheSite
+PASS pageThinksItsVisible
+PASS leavingIsKeptFromIt
+PASS pausedPageSeesTheTruth
+PASS andHearsIt
+PASS mutedVideoGetsNoBackgroundPlay
+PASS hiddenGetterRetainsOriginalText
+PASS idlePageKeepsItsVisibility
+PASS playbackIsBuiltIn
+PASS rectOfThePlayingVideo
+PASS pageLeftAsItWas
+PASS scrolledIntoViewFirst
+PASS biggestPlayerWhenNothingPlaysHere
+PASS protectedReported
+PASS protectedSourceNotOffered
+PASS shadowPlayerSeen
+PASS hlsWithoutAName
+PASS dashByType
+PASS wholeFileNotAPiece
+PASS piecesOfAStreamSkipped
+PASS playlistByItsText
+PASS xhrToo
+PASS pagesIgnored
+PASS fetchWrappedUnseen
+33/33 passed

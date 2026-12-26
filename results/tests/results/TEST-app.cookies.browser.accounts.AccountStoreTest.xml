@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.accounts.AccountStoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:26.928Z" hostname="runnervmdxvd2" time="0.639">
+  <properties/>
+  <testcase name="addingTwiceUpdates" classname="app.cookies.browser.accounts.AccountStoreTest" time="0.168"/>
+  <testcase name="backupsCarryTheAddressesOnly" classname="app.cookies.browser.accounts.AccountStoreTest" time="0.124"/>
+  <testcase name="keptAndReloaded" classname="app.cookies.browser.accounts.AccountStoreTest" time="0.116"/>
+  <testcase name="theSitesOwnServiceIsOfferedFirst" classname="app.cookies.browser.accounts.AccountStoreTest" time="0.11"/>
+  <testcase name="removingAndSigningOut" classname="app.cookies.browser.accounts.AccountStoreTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

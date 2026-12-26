@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.LibraryAndGrabberTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:16.231Z" hostname="runnervmdxvd2" time="0.024">
+  <properties/>
+  <testcase name="classifiesWhatThePageOffers" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.002"/>
+  <testcase name="writesGrabScriptForBrowserCheck" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.001"/>
+  <testcase name="backupRejectsOtherFilesAndNewerVersions" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.008"/>
+  <testcase name="keepsVideoPostersAndPagePreview" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.001"/>
+  <testcase name="smallImagesAreRecognised" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.0"/>
+  <testcase name="fileNames" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.003"/>
+  <testcase name="bookmarksHtmlRoundTripAndChromeImport" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.005"/>
+  <testcase name="parsesScanAndMergesSniffedItems" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.003"/>
+  <testcase name="parsesQuotes" classname="app.cookies.browser.LibraryAndGrabberTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

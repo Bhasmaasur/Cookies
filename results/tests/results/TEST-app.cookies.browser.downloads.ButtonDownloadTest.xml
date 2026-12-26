@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.downloads.ButtonDownloadTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:32.782Z" hostname="runnervmdxvd2" time="0.406">
+  <properties/>
+  <testcase name="cookieJarGivesEachHostItsOwnCookies" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.014"/>
+  <testcase name="linkCheckFindsButtonsInPagesAndSpotsSignInPages" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.017"/>
+  <testcase name="pastedLinkWhoseFileAddressOnlyWorksOnceStillDownloads" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.078"/>
+  <testcase name="grabbedButtonDownloadsWithOneVisitAndTheServersName" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.024"/>
+  <testcase name="grabberListsAndNamesButtonFiles" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.014"/>
+  <testcase name="writesTheGrabberScanForPageTests" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.01"/>
+  <testcase name="recognizesDownloadButtonsByWhatTheySay" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.028"/>
+  <testcase name="tappedButtonWhoseAddressWebViewAlreadyUsedStartsAgainFromTheLink" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.024"/>
+  <testcase name="mislabelledFilesAndRealPageDownloadsStillSave" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.06"/>
+  <testcase name="signInPageIsNeverSavedAsTheBook" classname="app.cookies.browser.downloads.ButtonDownloadTest" time="0.133"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

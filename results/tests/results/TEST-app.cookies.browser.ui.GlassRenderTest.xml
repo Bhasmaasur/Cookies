@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.GlassRenderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:40.693Z" hostname="runnervmdxvd2" time="0.763">
+  <properties/>
+  <testcase name="drawsGlassLayout" classname="app.cookies.browser.ui.GlassRenderTest" time="0.338"/>
+  <testcase name="drawsSolidLayout" classname="app.cookies.browser.ui.GlassRenderTest" time="0.33"/>
+  <testcase name="shadersCompile" classname="app.cookies.browser.ui.GlassRenderTest" time="0.095"/>
+  <system-out><![CDATA[drawn glass=true draws=3 hardware=true
+drawn glass=false draws=3 hardware=true
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

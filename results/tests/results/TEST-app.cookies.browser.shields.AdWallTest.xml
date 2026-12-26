@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.shields.AdWallTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:45.974Z" hostname="runnervmdxvd2" time="4.149">
+  <properties/>
+  <testcase name="onASiteThatChecksTheyLookAsIfTheyWorked" classname="app.cookies.browser.shields.AdWallTest" time="3.005"/>
+  <testcase name="blockedRequestsStillFailOnOrdinarySites" classname="app.cookies.browser.shields.AdWallTest" time="0.06"/>
+  <testcase name="nearlyAllOfTheListsScriptletsRun" classname="app.cookies.browser.shields.AdWallTest" time="0.653"/>
+  <testcase name="everyStandInTheListsNameExists" classname="app.cookies.browser.shields.AdWallTest" time="0.43"/>
+  <system-out><![CDATA[scriptlets supported: 13571 of 13874
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

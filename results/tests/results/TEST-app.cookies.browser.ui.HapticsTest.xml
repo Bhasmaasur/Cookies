@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.HapticsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:01.776Z" hostname="runnervmdxvd2" time="1.547">
+  <properties/>
+  <testcase name="buttonsAndCopiesAreFeltThroughTheApp" classname="app.cookies.browser.ui.HapticsTest" time="1.359"/>
+  <testcase name="everyEventUsesTheSameSoftPulse" classname="app.cookies.browser.ui.HapticsTest" time="0.039"/>
+  <testcase name="tabAndSystemFeedbackDoNotStack" classname="app.cookies.browser.ui.HapticsTest" time="0.147"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.media.MediaHubTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:37.986Z" hostname="runnervmdxvd2" time="3.742">
+  <properties/>
+  <testcase name="closingTheTabEndsIt" classname="app.cookies.browser.media.MediaHubTest" time="2.975"/>
+  <testcase name="readsWhatThePageReports" classname="app.cookies.browser.media.MediaHubTest" time="0.157"/>
+  <testcase name="startsWhilePlayingOnScreenAndStopsWhenItEnds" classname="app.cookies.browser.media.MediaHubTest" time="0.19"/>
+  <testcase name="somethingPlayingElsewhereKeepsTheControls" classname="app.cookies.browser.media.MediaHubTest" time="0.163"/>
+  <testcase name="controlsGoToTheFrameThatPlays" classname="app.cookies.browser.media.MediaHubTest" time="0.134"/>
+  <testcase name="mutingAndUnmutingUpdateTheControlsAutomatically" classname="app.cookies.browser.media.MediaHubTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

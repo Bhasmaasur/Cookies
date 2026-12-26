@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.security.SafeSitesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:45.579Z" hostname="runnervmdxvd2" time="0.388">
+  <properties/>
+  <testcase name="numbersAddressesAndPasswordsAreNotSentAsYouType" classname="app.cookies.browser.security.SafeSitesTest" time="0.003"/>
+  <testcase name="everyIndianBankIsASiteOfItsOwn" classname="app.cookies.browser.security.SafeSitesTest" time="0.066"/>
+  <testcase name="whichSitesAreProtected" classname="app.cookies.browser.security.SafeSitesTest" time="0.012"/>
+  <testcase name="cookiesForVideoPagesOnlyTravelEncrypted" classname="app.cookies.browser.security.SafeSitesTest" time="0.003"/>
+  <testcase name="fakeCopiesAreFoundOut" classname="app.cookies.browser.security.SafeSitesTest" time="0.045"/>
+  <testcase name="aCopyOfASiteYouHaveAPasswordFor" classname="app.cookies.browser.security.SafeSitesTest" time="0.001"/>
+  <testcase name="realSitesAreLeftAlone" classname="app.cookies.browser.security.SafeSitesTest" time="0.024"/>
+  <testcase name="closingABankSignsOutButTheBankStillKnowsThePhone" classname="app.cookies.browser.security.SafeSitesTest" time="0.004"/>
+  <testcase name="theListOfScamSites" classname="app.cookies.browser.security.SafeSitesTest" time="0.225"/>
+  <testcase name="incompleteOrUnsortedProtectionCachesAreIgnored" classname="app.cookies.browser.security.SafeSitesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.accounts.AccountProvidersTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:19.349Z" hostname="runnervmdxvd2" time="7.542">
+  <properties/>
+  <testcase name="webmailOfOtherServices" classname="app.cookies.browser.accounts.AccountProvidersTest" time="6.788"/>
+  <testcase name="addressesFindTheirService" classname="app.cookies.browser.accounts.AccountProvidersTest" time="0.104"/>
+  <testcase name="sitesBelongToTheirService" classname="app.cookies.browser.accounts.AccountProvidersTest" time="0.174"/>
+  <testcase name="signInPagesAreToldFromTheRest" classname="app.cookies.browser.accounts.AccountProvidersTest" time="0.173"/>
+  <testcase name="whatWasTypedBecomesAnAddress" classname="app.cookies.browser.accounts.AccountProvidersTest" time="0.148"/>
+  <testcase name="everyServiceHasItsPages" classname="app.cookies.browser.accounts.AccountProvidersTest" time="0.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

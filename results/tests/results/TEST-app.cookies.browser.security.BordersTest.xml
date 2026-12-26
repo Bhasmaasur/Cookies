@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.security.BordersTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:45.327Z" hostname="runnervmdxvd2" time="0.241">
+  <properties/>
+  <testcase name="uploadsAreOnlyEverYourFiles" classname="app.cookies.browser.security.BordersTest" time="0.153"/>
+  <testcase name="nothingInsideThePhoneOrCookiesItself" classname="app.cookies.browser.security.BordersTest" time="0.047"/>
+  <testcase name="pagesOnlyReachScreensMadeForTheWeb" classname="app.cookies.browser.security.BordersTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.BottomEdgeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:37.131Z" hostname="runnervmdxvd2" time="0.93">
+  <properties/>
+  <testcase name="gestureLinePageReachesTheEdge" classname="app.cookies.browser.ui.BottomEdgeTest" time="0.491"/>
+  <testcase name="threeButtonsPageStopsAboveThem" classname="app.cookies.browser.ui.BottomEdgeTest" time="0.407"/>
+  <testcase name="theRuleItself" classname="app.cookies.browser.ui.BottomEdgeTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

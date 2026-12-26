@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.browser.AutoReloadTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:27.571Z" hostname="runnervmdxvd2" time="0.012">
+  <properties/>
+  <testcase name="aTabInTheBackgroundWaitsUntilItIsShown" classname="app.cookies.browser.browser.AutoReloadTest" time="0.006"/>
+  <testcase name="realErrorsAndNonPagesAreLeftAlone" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <testcase name="backOnlineGivesOneMoreTryAfterGivingUp" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <testcase name="aChangeOfNetworkIsTriedAgainAtOnce" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <testcase name="errorKinds" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <testcase name="offlineWaitsForTheConnection" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <testcase name="movingOnCancels" classname="app.cookies.browser.browser.AutoReloadTest" time="0.001"/>
+  <testcase name="itBacksOffThenStops" classname="app.cookies.browser.browser.AutoReloadTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

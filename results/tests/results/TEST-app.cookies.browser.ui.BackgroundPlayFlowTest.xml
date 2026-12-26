@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.BackgroundPlayFlowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:18.084Z" hostname="runnervmdxvd2" time="1.81">
+  <properties/>
+  <testcase name="aPlayingPageKeepsItsWindowWhenYouLeave" classname="app.cookies.browser.ui.BackgroundPlayFlowTest" time="0.544"/>
+  <testcase name="onlyAudibleMediaIsKeptUntilThePageCloses" classname="app.cookies.browser.ui.BackgroundPlayFlowTest" time="0.608"/>
+  <testcase name="theFloatingWindowKeepsThePageSizeAndZoomsOntoTheVideo" classname="app.cookies.browser.ui.BackgroundPlayFlowTest" time="0.614"/>
+  <testcase name="zoomFitsTheVideoInTheWindow" classname="app.cookies.browser.ui.BackgroundPlayFlowTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

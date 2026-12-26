@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.LinkFormTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:06.819Z" hostname="runnervmdxvd2" time="0.033">
+  <properties/>
+  <testcase name="oneVideoOrTheWholePlaylist" classname="app.cookies.browser.ui.LinkFormTest" time="0.02"/>
+  <testcase name="theReadoutSaysWhatWillBeSaved" classname="app.cookies.browser.ui.LinkFormTest" time="0.012"/>
+  <testcase name="mistakesAreSaidBeforeAnythingIsQueued" classname="app.cookies.browser.ui.LinkFormTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

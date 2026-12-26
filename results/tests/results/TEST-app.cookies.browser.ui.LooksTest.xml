@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.LooksTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:10.463Z" hostname="runnervmdxvd2" time="0.786">
+  <properties/>
+  <testcase name="theLaunchScreenHasTheColourOfTheFirstPage" classname="app.cookies.browser.ui.LooksTest" time="0.293"/>
+  <testcase name="theOldNightNameIsGone" classname="app.cookies.browser.ui.LooksTest" time="0.023"/>
+  <testcase name="everySceneCanBeDrawnOnAnyScreen" classname="app.cookies.browser.ui.LooksTest" time="0.291"/>
+  <testcase name="everyIconHasALookOfItsOwn" classname="app.cookies.browser.ui.LooksTest" time="0.022"/>
+  <testcase name="onlyNightStartsBlack" classname="app.cookies.browser.ui.LooksTest" time="0.068"/>
+  <testcase name="ownColoursGoBeforeALook" classname="app.cookies.browser.ui.LooksTest" time="0.022"/>
+  <testcase name="everyLookIsEasyToReadInEveryTheme" classname="app.cookies.browser.ui.LooksTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

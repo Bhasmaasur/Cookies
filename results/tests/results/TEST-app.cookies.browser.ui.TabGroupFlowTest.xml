@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.TabGroupFlowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:24:16.511Z" hostname="runnervmdxvd2" time="4.611">
+  <properties/>
+  <testcase name="aLinkFromAGroupedTabOpensInTheGroup" classname="app.cookies.browser.ui.TabGroupFlowTest" time="2.866"/>
+  <testcase name="closingPickedTabsCanBeUndone" classname="app.cookies.browser.ui.TabGroupFlowTest" time="0.772"/>
+  <testcase name="droppingATabOnAnotherGroupsThem" classname="app.cookies.browser.ui.TabGroupFlowTest" time="0.504"/>
+  <testcase name="pickedTabsMakeOneGroupWhereTheFirstWas" classname="app.cookies.browser.ui.TabGroupFlowTest" time="0.468"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

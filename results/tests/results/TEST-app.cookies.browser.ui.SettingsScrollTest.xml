@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.SettingsScrollTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:50.592Z" hostname="runnervmdxvd2" time="17.24">
+  <properties/>
+  <testcase name="theEndGivesALittleWithoutAPause" classname="app.cookies.browser.ui.SettingsScrollTest" time="7.288"/>
+  <testcase name="mixerEditsAreIndependentAndCancelDiscardsTheDraft" classname="app.cookies.browser.ui.SettingsScrollTest" time="2.108"/>
+  <testcase name="mixedFillsStayExactEvenWhenAccentAndBackgroundAreIdentical" classname="app.cookies.browser.ui.SettingsScrollTest" time="0.085"/>
+  <testcase name="dragShadeAndPickHueEvenStartingFromBlack" classname="app.cookies.browser.ui.SettingsScrollTest" time="1.195"/>
+  <testcase name="olderBackgroundsStayAdaptiveAndThePhotoKeepsItsAccent" classname="app.cookies.browser.ui.SettingsScrollTest" time="0.071"/>
+  <testcase name="theIconsAreInAFolderOfTheirOwn" classname="app.cookies.browser.ui.SettingsScrollTest" time="2.032"/>
+  <testcase name="everyFlickMovesItAndNothingJumps" classname="app.cookies.browser.ui.SettingsScrollTest" time="2.033"/>
+  <testcase name="anIconDressesTheWholeAppAndOwnColoursCanBeHadBack" classname="app.cookies.browser.ui.SettingsScrollTest" time="1.657"/>
+  <testcase name="foldersOpenOnlyTheirOwnSettingsAndReturnToTheList" classname="app.cookies.browser.ui.SettingsScrollTest" time="0.77"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

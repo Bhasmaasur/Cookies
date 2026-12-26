@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.LoadingRecoveryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:06.869Z" hostname="runnervmdxvd2" time="3.587">
+  <properties/>
+  <testcase name="httpsThatAnswersStays" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.499"/>
+  <testcase name="httpsThatNeverAnswersAlsoAfterAnotherPage" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.54"/>
+  <testcase name="aLoadReplacedByAnotherIsNotAnError" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.201"/>
+  <testcase name="aDroppedConnectionIsTriedAgainByItself" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.467"/>
+  <testcase name="aRealErrorWaitsForYou" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.257"/>
+  <testcase name="httpsThatNeverAnswersAsksBeforeGoingWithout" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.512"/>
+  <testcase name="aTappedPictureLinkCountsAsItsLink" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.368"/>
+  <testcase name="offlineWaitsForTheConnectionThenLoads" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.414"/>
+  <testcase name="anotherAddressCancelsTheRetry" classname="app.cookies.browser.ui.LoadingRecoveryTest" time="0.329"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

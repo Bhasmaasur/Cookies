@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.DownloadEngineTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:07.308Z" hostname="runnervmdxvd2" time="7.722">
+  <properties/>
+  <testcase name="savesHlsStreamFromMasterPlaylist" classname="app.cookies.browser.DownloadEngineTest" time="0.417"/>
+  <testcase name="refusesEncryptedStreams" classname="app.cookies.browser.DownloadEngineTest" time="0.025"/>
+  <testcase name="hlsAttributesAndResolve" classname="app.cookies.browser.DownloadEngineTest" time="0.005"/>
+  <testcase name="backsOffWhenServerLimitsConnections" classname="app.cookies.browser.DownloadEngineTest" time="0.459"/>
+  <testcase name="aPlaylistThatNeverEndsIsRefused" classname="app.cookies.browser.DownloadEngineTest" time="0.107"/>
+  <testcase name="aSmallFileTakesAFewConnectionsWhateverTheSetting" classname="app.cookies.browser.DownloadEngineTest" time="0.003"/>
+  <testcase name="neverSavesAPictureWithoutItsSound" classname="app.cookies.browser.DownloadEngineTest" time="0.007"/>
+  <testcase name="aServerThatForbidsTooManyStillGivesTheWholeFile" classname="app.cookies.browser.DownloadEngineTest" time="2.231"/>
+  <testcase name="manyRefusalsShrinkConnectionsInsteadOfFailing" classname="app.cookies.browser.DownloadEngineTest" time="1.637"/>
+  <testcase name="pauseThenResumeContinuesWhereItStopped" classname="app.cookies.browser.DownloadEngineTest" time="0.531"/>
+  <testcase name="plannerCoversEveryByte" classname="app.cookies.browser.DownloadEngineTest" time="0.004"/>
+  <testcase name="serverWithoutRangesFallsBackToOneStream" classname="app.cookies.browser.DownloadEngineTest" time="0.026"/>
+  <testcase name="aServerThatHangsUpOnTooManyStillGivesTheWholeFile" classname="app.cookies.browser.DownloadEngineTest" time="2.24"/>
+  <testcase name="multiConnectionDownloadIsByteExact" classname="app.cookies.browser.DownloadEngineTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:12 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:13 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:14 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:14 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:14 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+Dec 26, 2026 5:21:14 PM okhttp3.mockwebserver.MockWebServer$SocketHandler handle
+WARNING: MockWebServer[51023] connection from /127.0.0.1 didn't make a request
+]]></system-err>
+</testsuite>

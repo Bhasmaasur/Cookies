@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.GroupBarFlowTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:22:42.702Z" hostname="runnervmdxvd2" time="16.042">
+  <properties/>
+  <testcase name="privateTabsLeaveNoTraceAndClearingForgets" classname="app.cookies.browser.ui.GroupBarFlowTest" time="6.596"/>
+  <testcase name="aWallIsRememberedAndOpensTheSiteAgainOnce" classname="app.cookies.browser.ui.GroupBarFlowTest" time="1.435"/>
+  <testcase name="theSwitchInShields" classname="app.cookies.browser.ui.GroupBarFlowTest" time="0.783"/>
+  <testcase name="grabberSelectBestOnlyMarksMatchingItemsAndReviewShowsAllPicks" classname="app.cookies.browser.ui.GroupBarFlowTest" time="1.239"/>
+  <testcase name="theArrowOpensTheGroupInTheSwitcher" classname="app.cookies.browser.ui.GroupBarFlowTest" time="0.891"/>
+  <testcase name="backFromAPreviewReturnsToTheGrabber" classname="app.cookies.browser.ui.GroupBarFlowTest" time="1.571"/>
+  <testcase name="theMenuHasNoAccounts" classname="app.cookies.browser.ui.GroupBarFlowTest" time="0.67"/>
+  <testcase name="theBarIsThereWithEveryToolbar" classname="app.cookies.browser.ui.GroupBarFlowTest" time="0.957"/>
+  <testcase name="switchCloseAndAddFromTheBar" classname="app.cookies.browser.ui.GroupBarFlowTest" time="1.898"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

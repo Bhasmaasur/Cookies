@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.RelaunchFlowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:36.305Z" hostname="runnervmdxvd2" time="13.042">
+  <properties/>
+  <testcase name="swipedAwayThenReopened" classname="app.cookies.browser.ui.RelaunchFlowTest" time="4.681"/>
+  <testcase name="layoutChangesAfterReopeningOnAPage" classname="app.cookies.browser.ui.RelaunchFlowTest" time="5.466"/>
+  <testcase name="backgroundedThenReopened" classname="app.cookies.browser.ui.RelaunchFlowTest" time="2.566"/>
+  <testcase name="pagePressOpensThePictureMenuOnlyDuringAHold" classname="app.cookies.browser.ui.RelaunchFlowTest" time="0.328"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.PullRefreshTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:23:28.456Z" hostname="runnervmdxvd2" time="3.12">
+  <properties/>
+  <testcase name="theSpinnerNeverStaysForGood" classname="app.cookies.browser.ui.PullRefreshTest" time="1.108"/>
+  <testcase name="withAWebViewThatDoesntSayWhereThePageIsDecides" classname="app.cookies.browser.ui.PullRefreshTest" time="0.09"/>
+  <testcase name="twoFingersAreZoomingNotPulling" classname="app.cookies.browser.ui.PullRefreshTest" time="0.081"/>
+  <testcase name="aPageThatKeepsTheGestureKeepsIt" classname="app.cookies.browser.ui.PullRefreshTest" time="0.077"/>
+  <testcase name="aPullAtTheTopReloads" classname="app.cookies.browser.ui.PullRefreshTest" time="0.376"/>
+  <testcase name="offWhenTurnedOff" classname="app.cookies.browser.ui.PullRefreshTest" time="0.222"/>
+  <testcase name="aSensiblePullIsEnough" classname="app.cookies.browser.ui.PullRefreshTest" time="0.247"/>
+  <testcase name="pagesThatKeepPullsForThemselves" classname="app.cookies.browser.ui.PullRefreshTest" time="0.207"/>
+  <testcase name="sidewaysIsNeverAPull" classname="app.cookies.browser.ui.PullRefreshTest" time="0.104"/>
+  <testcase name="notAtTheTopNoPull" classname="app.cookies.browser.ui.PullRefreshTest" time="0.204"/>
+  <testcase name="goingBackUnderTheLineCancels" classname="app.cookies.browser.ui.PullRefreshTest" time="0.19"/>
+  <testcase name="aShortPullDoesNothing" classname="app.cookies.browser.ui.PullRefreshTest" time="0.212"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

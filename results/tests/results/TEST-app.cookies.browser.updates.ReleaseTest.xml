@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.updates.ReleaseTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:24:22.143Z" hostname="runnervmdxvd2" time="0.01">
+  <properties/>
+  <testcase name="failuresAndLimitsApplyEvenOnResume" classname="app.cookies.browser.updates.ReleaseTest" time="0.0"/>
+  <testcase name="stableReleasesOnly" classname="app.cookies.browser.updates.ReleaseTest" time="0.005"/>
+  <testcase name="laterOnlyDelaysTheSameVersionForOneDay" classname="app.cookies.browser.updates.ReleaseTest" time="0.0"/>
+  <testcase name="onlyRecogniseTheOfficialStableTagForFastChecks" classname="app.cookies.browser.updates.ReleaseTest" time="0.0"/>
+  <testcase name="restoredOffersMustStillBeNewerAndMatchThePublishedAsset" classname="app.cookies.browser.updates.ReleaseTest" time="0.001"/>
+  <testcase name="onReturnAndDuringBrowsingCheckPromptly" classname="app.cookies.browser.updates.ReleaseTest" time="0.0"/>
+  <testcase name="missingOrDuplicateAssetsFail" classname="app.cookies.browser.updates.ReleaseTest" time="0.001"/>
+  <testcase name="policyChecks" classname="app.cookies.browser.updates.ReleaseTest" time="0.003"/>
+  <system-out><![CDATA[PASS 46 updater checks
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

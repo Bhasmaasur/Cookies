@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.UrlAndMediaTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:18.462Z" hostname="runnervmdxvd2" time="0.017">
+  <properties/>
+  <testcase name="addressBarInput" classname="app.cookies.browser.UrlAndMediaTest" time="0.001"/>
+  <testcase name="onionAddresses" classname="app.cookies.browser.UrlAndMediaTest" time="0.003"/>
+  <testcase name="everySearchEngineMakesASafeSearchAddress" classname="app.cookies.browser.UrlAndMediaTest" time="0.001"/>
+  <testcase name="mediaDetection" classname="app.cookies.browser.UrlAndMediaTest" time="0.003"/>
+  <testcase name="findsUrlInSharedText" classname="app.cookies.browser.UrlAndMediaTest" time="0.0"/>
+  <testcase name="contentDisposition" classname="app.cookies.browser.UrlAndMediaTest" time="0.001"/>
+  <testcase name="userAgents" classname="app.cookies.browser.UrlAndMediaTest" time="0.001"/>
+  <testcase name="desktopAddresses" classname="app.cookies.browser.UrlAndMediaTest" time="0.003"/>
+  <testcase name="httpsUpgradeRules" classname="app.cookies.browser.UrlAndMediaTest" time="0.0"/>
+  <testcase name="redditSearches" classname="app.cookies.browser.UrlAndMediaTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

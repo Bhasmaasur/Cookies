@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.downloads.LinkFilesTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:33.189Z" hostname="runnervmdxvd2" time="0.676">
+  <properties/>
+  <testcase name="directFilesAndPageAddresses" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.008"/>
+  <testcase name="preserveDifferentQueriesAndLimitLargePages" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.018"/>
+  <testcase name="directFileFallbackWhenRangesAreRejected" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.048"/>
+  <testcase name="originalBytesSurviveFileDownload" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.398"/>
+  <testcase name="neverDisguiseRealVideosAsGifs" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.004"/>
+  <testcase name="opaqueAnimationLinksKeepTheirGifType" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.003"/>
+  <testcase name="redirectedAttachmentAndUnknownFiles" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.087"/>
+  <testcase name="realGifWinsOverMisleadingVideoHeadersAndName" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.048"/>
+  <testcase name="scanFindsMixedFilesWithoutListingWebNavigation" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.005"/>
+  <testcase name="genericTypeAndLoginPageWithoutHeaders" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.048"/>
+  <testcase name="appsStillWarnAndPhotosUseOneRequest" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.002"/>
+  <testcase name="videoPreviewWithGifInStructuredDataAndLiveImages" classname="app.cookies.browser.downloads.LinkFilesTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

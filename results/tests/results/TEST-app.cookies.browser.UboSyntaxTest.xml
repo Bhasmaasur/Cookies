@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.UboSyntaxTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:18.448Z" hostname="runnervmdxvd2" time="0.012">
+  <properties/>
+  <testcase name="preprocessorKeepsMobileChromiumBlocks" classname="app.cookies.browser.UboSyntaxTest" time="0.002"/>
+  <testcase name="documentRulesBlockWholePages" classname="app.cookies.browser.UboSyntaxTest" time="0.0"/>
+  <testcase name="scriptletArgumentsAndScript" classname="app.cookies.browser.UboSyntaxTest" time="0.005"/>
+  <testcase name="proceduralStyleAndScriptlets" classname="app.cookies.browser.UboSyntaxTest" time="0.001"/>
+  <testcase name="regexRulesToAndDenyallow" classname="app.cookies.browser.UboSyntaxTest" time="0.002"/>
+  <testcase name="regexLiterals" classname="app.cookies.browser.UboSyntaxTest" time="0.0"/>
+  <testcase name="badfilterCancelsARuleFromAnotherList" classname="app.cookies.browser.UboSyntaxTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

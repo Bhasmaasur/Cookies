@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.grabber.GrabChoicesTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:21:34.318Z" hostname="runnervmdxvd2" time="0.167">
+  <properties/>
+  <testcase name="aBookInThreeFormatsIsOneBook" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.057"/>
+  <testcase name="theSameFileOnTwoServersShowsOnce" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.004"/>
+  <testcase name="instagramSaysWhichFilesAreOneVideo" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.02"/>
+  <testcase name="machineNamesGiveWayToTheTitle" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.005"/>
+  <testcase name="disguisedNamesAreShownAsTheyAre" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.001"/>
+  <testcase name="formatsOfOneVideoWithoutAQualityAreBothOffered" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.005"/>
+  <testcase name="uprightVideosAreNamedByTheirShortSide" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.004"/>
+  <testcase name="redditsSilentFilesAreNotOfferedBesideItsStream" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.01"/>
+  <testcase name="songsGoByBitrateAndLosslessFirst" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.002"/>
+  <testcase name="anyStreamsMainPlaylistGathersItsQualitiesWhateverTheirNames" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.032"/>
+  <testcase name="aGroupKeepsItsNameWhilePlaylistsArrive" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.006"/>
+  <testcase name="differentPostsStayApart" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.003"/>
+  <testcase name="oneXVideoOffersEachQualityOnceBestFirst" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.004"/>
+  <testcase name="theSitesOwnIconIsNotAPictureToGrab" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.0"/>
+  <testcase name="picturesListEachSizeOnce" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.009"/>
+  <testcase name="oneXVideoIsOneRowBeforeAnyPlaylistIsRead" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.002"/>
+  <testcase name="headersAndPiecesNeverShow" classname="app.cookies.browser.grabber.GrabChoicesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
