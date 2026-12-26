@@ -12,8 +12,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,27 +45,47 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import app.cookies.browser.BrowserController
 import app.cookies.browser.Sheet
 import app.cookies.browser.accounts.AccountProvider
 import app.cookies.browser.data.Account
 import app.cookies.browser.data.AccountStore
 import app.cookies.browser.ui.theme.Cookies
-import androidx.compose.ui.semantics.selected
 
 // ------------------------------------------------------------------ avatars
 
-/** A service's badge: its name's letter on its colour (no logos are drawn). */
+/** A service's badge: its name's letter in a bead of glass of its colour (no logos are drawn). */
 @Composable
 fun ProviderBadge(provider: AccountProvider, size: Dp, ring: Color? = null) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(Color(provider.color))
-            .then(if (ring != null) Modifier.border(size / 12, ring, CircleShape) else Modifier),
+        Modifier.size(size).filled(CircleShape, Color(provider.color))
+            // The light falls in from the top left.
+            .drawBehind {
+                drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f), Color.Transparent), Offset(this.size.width * 0.3f, this.size.height * 0.08f), this.size.width * 0.62f))
+            }
+            .then(if (ring != null) Modifier.border(size / 12, ring, CircleShape) else Modifier)
+            .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            provider.letter, color = Color.White, fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.5f).sp, lineHeight = (size.value * 0.5f).sp,
+            provider.letter, color = Color.White, fontWeight = FontWeight.SemiBold,
+            fontSize = (size.value * 0.46f).sp, lineHeight = (size.value * 0.46f).sp,
         )
     }
 }
@@ -126,6 +144,99 @@ fun AccountButton(controller: BrowserController) {
     }
 }
 
+// ------------------------------------------------------------------ what the account sheets are made of
+
+/** What lies on a sheet's glass is thinner glass itself, so the light of the page comes through. Solid with glass off. */
+@Composable
+private fun paneColour(): Color {
+    val c = Cookies.colors
+    return when {
+        !LocalGlassOn.current || !blurBehindAvailable() -> c.surface
+        c.isDark -> Color.White.copy(alpha = 0.085f)
+        else -> Color.White.copy(alpha = 0.58f)
+    }
+}
+
+@Composable
+private fun Modifier.pane(shape: Shape = CardShape): Modifier = this.clip(shape).background(paneColour()).glassEdge(shape)
+
+/** Rows on one pane. */
+@Composable
+private fun Pane(modifier: Modifier = Modifier, inset: Dp = 16.dp, content: @Composable () -> Unit) =
+    GroupCard(modifier.padding(start = PageMargin, end = PageMargin, bottom = 16.dp).glassEdge(CardShape), inset = inset, color = paneColour(), content = content)
+
+/** A round button at the top of a sheet. */
+@Composable
+private fun PaneCircle(icon: ImageVector, says: String, onClick: () -> Unit) {
+    Box(Modifier.size(44.dp).pane(CircleShape).tap(onClickLabel = says, scaleTo = 0.92f, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, says, tint = Cookies.colors.text, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** The way back, and what the sheet is about. */
+@Composable
+private fun SheetBar(title: String, onBack: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = PageMargin).padding(bottom = 10.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.CenterStart)) { PaneCircle(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack) }
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Cookies.colors.text, modifier = Modifier.semantics { heading() })
+    }
+}
+
+/** A title and one sentence, in the middle. */
+@Composable
+private fun Headline(title: String, line: String, modifier: Modifier = Modifier) {
+    val c = Cookies.colors
+    Column(modifier.fillMaxWidth().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, color = c.text, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(6.dp))
+        Text(line, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary, textAlign = TextAlign.Center)
+    }
+}
+
+/** The services, as rows of glass beads with their names below. "Other" is for any other address. */
+@Composable
+private fun Services(onPick: (AccountProvider) -> Unit) {
+    val c = Cookies.colors
+    // With very large text, the names get more room.
+    val across = if (LocalDensity.current.fontScale > 1.3f) 2 else 4
+    Column(Modifier.fillMaxWidth().padding(horizontal = PageMargin).pane().padding(horizontal = 6.dp, vertical = 10.dp)) {
+        AccountProvider.entries.chunked(across).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { p ->
+                    Column(
+                        Modifier.weight(1f).appearIn().tap(buzz = Buzz.TICK, scaleTo = 0.9f, ripple = false) { onPick(p) }.padding(vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ProviderBadge(p, 56.dp)
+                        Spacer(Modifier.height(8.dp))
+                        Text(if (p == AccountProvider.OTHER) "Other" else p.label, style = MaterialTheme.typography.labelMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One line of a form: what it's for, and what you type. */
+@Composable
+private fun FormRow(label: String, value: String, onChange: (String) -> Unit, placeholder: String, keyboardType: KeyboardType = KeyboardType.Email) {
+    val c = Cookies.colors
+    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = c.text, modifier = Modifier.widthIn(min = 84.dp).padding(end = 12.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = c.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicTextField(
+                value, onChange, singleLine = true, textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text), cursorBrush = SolidColor(c.accentStrong),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = if (keyboardType == KeyboardType.Text) KeyboardCapitalization.Words else KeyboardCapitalization.None,
+                    autoCorrectEnabled = false, keyboardType = keyboardType,
+                ),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics { contentDescription = label },
+            )
+        }
+    }
+}
+
 // ------------------------------------------------------------------ the accounts sheet
 
 @Composable
@@ -136,78 +247,86 @@ fun AccountsSheet(controller: BrowserController) {
     val others = store.items.filter { it.id != main?.id }
     val s = controller.settings
     Column(Modifier.elastic(atStart = false).verticalScroll(rememberScrollState()).animateContentSize()) {
-        SheetTitle("Accounts", "Sign in once, and sites that ask you to sign in are a tap away")
         if (main == null) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).appearIn()) {
-                Text(
-                    "Add the accounts you sign in with. Once you're signed in to one here, a site's \u201cSign in with Google, " +
-                        "Microsoft or Apple\u201d only asks which account to use, and your email is offered when a site asks for it.",
-                    style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
-                )
-                Spacer(Modifier.height(14.dp))
-                ProviderGrid(selected = null) { controller.sheet = Sheet.AddAccount(it) }
-            }
-        } else {
-            MainAccountCard(controller, main)
-            Group(inset = 72.dp) {
-                others.forEach { a -> AccountRow(controller, a) }
-                Row(
-                    Modifier.fillMaxWidth().appearIn().tap(scaleTo = 1f) { controller.sheet = Sheet.AddAccount() }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.fill), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Add, null, tint = c.accentStrong, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Text("Add another account", style = MaterialTheme.typography.bodyLarge, color = c.accentStrong)
-                }
-            }
+            // Nothing here yet: one thing to say, and one to do.
+            Headline("Add your accounts", "Sign in once here. After that, signing in to websites takes just a tap.", Modifier.padding(top = 14.dp, bottom = 22.dp))
+            Services { controller.sheet = Sheet.AddAccount(it) }
+            StaysHere(Modifier.padding(top = 18.dp, bottom = 22.dp))
+            return@Column
         }
-        Spacer(Modifier.height(if (main == null) 20.dp else 4.dp))
-        Group(
-            inset = 16.dp, note = "Accounts stay on this phone. You sign in on each service's own page; Cookies keeps only the address and name " +
-                "(and the password too, if you save it in Passwords).",
-        ) {
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = PageMargin, top = 2.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Accounts", style = MaterialTheme.typography.headlineMedium, color = c.text, modifier = Modifier.weight(1f).semantics { heading() })
+            PaneCircle(Icons.Rounded.Add, "Add an account") { controller.sheet = Sheet.AddAccount() }
+        }
+        MainAccountCard(controller, main)
+        if (others.isNotEmpty()) Pane(inset = 72.dp) { others.forEach { a -> AccountRow(controller, a) } }
+        Pane {
             SwitchRow(
-                "Offer my emails in sign-in forms",
-                "Above the keyboard when a site asks for your email (not in private tabs or with Tor)",
+                "Suggest my email", "Above the keyboard when a site asks for it. Never in private tabs or with Tor.",
                 s.offerAccountEmails, { s.offerAccountEmails = it },
             )
         }
+        StaysHere(Modifier.padding(top = 2.dp, bottom = 22.dp))
     }
 }
 
+/** Where the accounts are kept. */
+@Composable
+private fun StaysHere(modifier: Modifier = Modifier) {
+    val c = Cookies.colors
+    Column(modifier.fillMaxWidth().padding(horizontal = 36.dp).appearIn(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(Icons.Rounded.Lock, null, tint = c.textSecondary, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.height(5.dp))
+        Text(
+            "You sign in on each service\u2019s own page. Your name and address stay on this phone.",
+            style = MaterialTheme.typography.bodySmall, color = c.textSecondary, textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** The account the home page shows, with what you do most. */
 @Composable
 private fun MainAccountCard(controller: BrowserController, a: Account) {
     val c = Cookies.colors
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).appearIn()
-            .clip(CardShape).background(c.surface)
-            .tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.Account(a.id) }
-            .padding(16.dp),
+        Modifier.fillMaxWidth().padding(start = PageMargin, end = PageMargin, bottom = 16.dp).appearIn()
+            .pane().tap(scaleTo = ROW_PRESS) { controller.sheet = Sheet.Account(a.id) }.padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AccountAvatar(controller, a, 56.dp)
+            AccountAvatar(controller, a, 60.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(a.title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(a.title, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (a.name.isNotBlank() && a.email.isNotBlank()) {
                     Text(a.email, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 SignInStatus(a)
             }
         }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (!a.signedIn && a.provider != AccountProvider.OTHER) {
-                AccentPill("Sign in", { controller.accounts.signIn(a) }, icon = Icons.AutoMirrored.Rounded.Login)
-            }
-            if (a.inbox != null) QuietPill("Inbox", { controller.accounts.openInbox(a) }, icon = Icons.Rounded.Inbox)
-            if (a.provider.manageUrl != null) QuietPill("Account", { controller.accounts.manage(a) }, icon = Icons.Rounded.ManageAccounts)
+        val signIn = !a.signedIn && a.provider != AccountProvider.OTHER
+        if (signIn || a.inbox != null || a.provider.manageUrl != null) Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (signIn) CardAction(Icons.AutoMirrored.Rounded.Login, "Sign in", first = true) { controller.accounts.signIn(a) }
+            if (a.inbox != null) CardAction(Icons.Rounded.Inbox, "Inbox") { controller.accounts.openInbox(a) }
+            if (a.provider.manageUrl != null) CardAction(Icons.Rounded.ManageAccounts, "Manage") { controller.accounts.manage(a) }
         }
     }
-    Spacer(Modifier.height(16.dp))
+}
+
+/** An icon with its word below, as wide as its neighbours. [first] is the one you most likely came for. */
+@Composable
+private fun RowScope.CardAction(icon: ImageVector, text: String, first: Boolean = false, onClick: () -> Unit) {
+    val c = Cookies.colors
+    val shape = RoundedCornerShape(18.dp)
+    val ink = if (first) c.onMark else c.accentStrong
+    Column(
+        Modifier.weight(1f).then(if (first) Modifier.filled(shape, c.mark) else Modifier.clip(shape).background(c.fill))
+            .tap(scaleTo = 0.95f, onClick = onClick).padding(horizontal = 6.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = ink, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable
@@ -246,118 +365,67 @@ private fun AccountRow(controller: BrowserController, a: Account) {
 
 // ------------------------------------------------------------------ adding an account
 
-/** The services to choose from, and "Other email" for any other address. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProviderGrid(selected: AccountProvider?, onPick: (AccountProvider) -> Unit) {
-    val c = Cookies.colors
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        AccountProvider.entries.forEach { p ->
-            val on = p == selected
-            Row(
-                Modifier.height(44.dp).clip(RoundedCornerShape(22.dp))
-                    .background(if (on) c.accentSoft else c.surface)
-                    .then(if (on) Modifier.border(1.8.dp, c.mark, RoundedCornerShape(22.dp)) else Modifier)
-                    .tap(buzz = Buzz.TICK) { onPick(p) }
-                    .padding(start = 6.dp, end = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ProviderBadge(p, 30.dp)
-                Spacer(Modifier.width(8.dp))
-                Text(if (p == AccountProvider.OTHER) "Other email" else p.label, style = MaterialTheme.typography.labelLarge, color = c.text)
-            }
-        }
-    }
-}
-
 /**
- * Adding an account: pick the service (or type the address and it's picked for you), then its own
- * sign-in page opens in a new tab. The address is optional for a service: it's noticed as you sign
+ * Adding an account: pick the service, then its own sign-in page opens. An address of another service
+ * moves the choice there. The address is optional for a service: it's noticed as you sign
  * in, and offered above the keyboard on the service's page.
  */
 @Composable
 fun AddAccountSheet(controller: BrowserController, preset: AccountProvider?) {
     val c = Cookies.colors
     var provider by remember { mutableStateOf(preset) }
-    var picked by remember { mutableStateOf(preset != null) }
     var email by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     /** What was typed as the webmail; until then, the one Cookies knows for the address's domain. */
     var webmailTyped by remember { mutableStateOf<String?>(null) }
+    val p = provider
+    val other = p == AccountProvider.OTHER
     val trimmed = email.trim()
     val emailOk = trimmed.isEmpty() || AccountProvider.looksLikeEmail(trimmed)
-    // The address decides the service unless one was picked by hand.
-    val byEmail = if (AccountProvider.looksLikeEmail(trimmed)) AccountProvider.forEmail(trimmed) else null
-    val p = provider ?: byEmail
     val webmail = webmailTyped ?: AccountProvider.webmailFor(trimmed).orEmpty()
-    val needsEmail = p == null || p == AccountProvider.OTHER
-    val ready = p != null && emailOk && (!needsEmail || trimmed.isNotEmpty())
+    val home: () -> Unit = { controller.sheet = Sheet.Accounts }
     Column(Modifier.elastic(atStart = false).verticalScroll(rememberScrollState()).animateContentSize()) {
-        SheetTitle("Add an account", "Sign in on the service's own page, in a new tab")
-        Column(Modifier.padding(horizontal = 20.dp)) {
-            ProviderGrid(selected = p) { provider = it; picked = true }
-            Spacer(Modifier.height(10.dp))
-            LabeledField(
-                if (needsEmail) "Email address" else "Email address (optional)", email,
-                { v ->
-                    email = v
-                    // An address from another service moves the choice there (a Gmail address to Google).
-                    val e = v.trim()
-                    if (AccountProvider.looksLikeEmail(e)) {
-                        val owner = AccountProvider.forEmail(e)
-                        if (!picked || (owner != AccountProvider.OTHER && provider != owner)) provider = owner
-                    }
-                },
-                placeholder = when (p) {
-                    AccountProvider.GOOGLE -> "you@gmail.com"
-                    AccountProvider.MICROSOFT -> "you@outlook.com"
-                    AccountProvider.APPLE -> "you@icloud.com"
-                    AccountProvider.PROTON -> "you@proton.me"
-                    AccountProvider.TUTA -> "you@tuta.com"
-                    AccountProvider.ZOHO -> "you@zohomail.com"
-                    AccountProvider.YAHOO -> "you@yahoo.com"
-                    else -> "you@example.com"
-                },
-            )
-            if (!emailOk) {
-                Text("That doesn't look like an email address", style = MaterialTheme.typography.bodySmall, color = c.danger, modifier = Modifier.padding(start = 4.dp))
-            }
-            LabeledField("Name (optional)", name, { name = it }, placeholder = "Shown on your account", keyboardType = KeyboardType.Text)
-            AnimatedVisibility(p == AccountProvider.OTHER, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-                LabeledField(
-                    "Webmail address (optional)", webmail, { webmailTyped = it },
-                    placeholder = "https://mail.example.com", keyboardType = KeyboardType.Uri,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                when (p) {
-                    null -> "Pick a service, or type your address."
-                    AccountProvider.OTHER -> "Your address is offered when a site asks for your email" +
-                        if (webmail.isNotBlank()) ", and its webmail opens from your account." else "."
-                    else -> "${p.label}'s sign-in page opens in a new tab. Sign in there; Cookies notices when you're done."
-                },
-                style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
-            )
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                QuietPill("Cancel", { controller.sheet = Sheet.Accounts })
-                AccentPill(
-                    when (p) {
-                        null, AccountProvider.OTHER -> "Add"
-                        else -> "Sign in to ${p.label}"
-                    },
-                    {
-                        val chosen = p ?: return@AccentPill
-                        controller.accounts.add(chosen, trimmed, name, webmail.trim().takeIf { it.isNotEmpty() }?.let { w ->
-                            if (w.startsWith("https://")) w else if (w.startsWith("http://")) null else "https://$w"
-                        })
-                    },
-                    enabled = ready,
-                )
-            }
-            Spacer(Modifier.height(18.dp))
+        if (p == null) {
+            SheetBar("Add an account", home)
+            Services { provider = it }
+            Spacer(Modifier.height(20.dp))
+            return@Column
         }
+        // Back to the services when they were asked for here; otherwise to the sheet they're on.
+        SheetBar("", if (preset == null) ({ provider = null; email = ""; webmailTyped = null }) else home)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 36.dp).padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ProviderBadge(p, 72.dp)
+            Spacer(Modifier.height(12.dp))
+            Text(if (other) "Other email" else p.label, style = MaterialTheme.typography.headlineMedium, color = c.text, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (other) "Offered when a site asks for your email." else "You sign in on ${p.label}\u2019s own page.",
+                style = MaterialTheme.typography.bodyLarge, color = c.textSecondary, textAlign = TextAlign.Center,
+            )
+        }
+        Pane {
+            FormRow("Email", email, { v ->
+                email = v
+                // An address from another service moves the choice there (a Gmail address to Google).
+                val e = v.trim()
+                if (AccountProvider.looksLikeEmail(e)) AccountProvider.forEmail(e).let { if (it != AccountProvider.OTHER) provider = it }
+            }, if (other) "you@example.com" else "Optional")
+            FormRow("Name", name, { name = it }, "Optional", KeyboardType.Text)
+            if (other) FormRow("Webmail", webmail, { webmailTyped = it }, "Optional", KeyboardType.Uri)
+        }
+        if (!emailOk) Text(
+            "That doesn\u2019t look like an email address", style = MaterialTheme.typography.bodySmall, color = c.danger,
+            modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 14.dp),
+        )
+        MainButton(
+            if (other) "Add" else "Sign in to ${p.label}",
+            {
+                controller.accounts.add(p, trimmed, name, webmail.trim().takeIf { it.isNotEmpty() }?.let { w ->
+                    if (w.startsWith("https://")) w else if (w.startsWith("http://")) null else "https://$w"
+                })
+            },
+            Modifier.padding(start = PageMargin, end = PageMargin, bottom = 18.dp), enabled = emailOk && (!other || trimmed.isNotEmpty()),
+        )
     }
 }
 
@@ -378,16 +446,18 @@ fun AccountSheet(controller: BrowserController, id: String) {
         Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 10.dp).appearIn(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.tap(onClickLabel = "Change picture") { controller.pickAccountPhoto(a.id) }) { AccountAvatar(controller, a, 84.dp) }
             Spacer(Modifier.height(10.dp))
-            Text(a.title, style = MaterialTheme.typography.titleLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(a.title, style = MaterialTheme.typography.headlineSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() })
             if (a.name.isNotBlank() && a.email.isNotBlank()) Text(a.email, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
             SignInStatus(a)
         }
         AnimatedVisibility(editing, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                LabeledField("Name", name, { name = it }, keyboardType = KeyboardType.Text)
-                LabeledField("Email address", email, { email = it })
+            Column {
+                Pane(Modifier.padding(top = 4.dp)) {
+                    FormRow("Name", name, { name = it }, "Shown on your account", KeyboardType.Text)
+                    FormRow("Email", email, { email = it }, "you@example.com")
+                }
                 val ok = email.isBlank() || AccountProvider.looksLikeEmail(email.trim())
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                Row(Modifier.fillMaxWidth().padding(start = PageMargin, end = PageMargin, bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     QuietPill("Cancel", { name = a.name; email = a.email; editing = false })
                     AccentPill("Save", {
                         controller.accounts.editDetails(a, name.trim(), email.trim().lowercase())
@@ -396,7 +466,7 @@ fun AccountSheet(controller: BrowserController, id: String) {
                 }
             }
         }
-        Group {
+        Pane(inset = 62.dp) {
         if (a.provider != AccountProvider.OTHER) {
             if (a.signedIn) AccountAction(Icons.AutoMirrored.Rounded.Logout, "Sign out of ${a.provider.label}",
                 if (a.provider.signOutUrl != null) "Signs out every ${a.provider.label} account in Cookies" else "On ${a.provider.label}'s page") {
@@ -416,7 +486,7 @@ fun AccountSheet(controller: BrowserController, id: String) {
         }
         if (a.photo != null || (a.syncPhoto && a.provider != AccountProvider.OTHER)) AccountAction(Icons.Rounded.AccountCircle, "Use initials instead", "Stop syncing this picture") { controller.accounts.removePhoto(a.id) }
         }
-        Group {
+        Pane(inset = 62.dp) {
         AccountAction(Icons.Rounded.DeleteOutline, "Remove from Cookies", "Doesn't sign you out", tint = c.danger) { confirmRemove = true }
         }
     }
@@ -433,7 +503,7 @@ fun AccountSheet(controller: BrowserController, id: String) {
 
 @Composable
 private fun AccountAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, detail: String?,
+    icon: ImageVector, text: String, detail: String?,
     tint: Color = Cookies.colors.textSecondary, enabled: Boolean = true, onClick: () -> Unit,
 ) {
     val c = Cookies.colors

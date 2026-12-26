@@ -1,4 +1,4 @@
-# Third-party components in Cookies 2.1.0
+# Third-party components in Cookies 2.1.1
 
 The [signed APK and matching project](../docs/RELEASE.md#verification) use the versions below. The application ZIP contains the Cookies project. Its [Gradle configuration](../app/build.gradle.kts) also pulls in dependencies from upstream projects.
 

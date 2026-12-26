@@ -3,9 +3,11 @@ package app.cookies.browser.ui
 import android.app.Application
 import android.util.TypedValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.data.ColourCode
+import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.CookiesColors
 import app.cookies.browser.ui.theme.Scene
 import app.cookies.browser.ui.theme.accentOf
@@ -97,5 +99,32 @@ class LooksTest {
             val page = colours(icon, dark, false).background.toArgb()
             for (shift in listOf(0, 8, 16)) assertTrue("${icon.name} $theme: run tools/icons/splash.py", abs((value.data shr shift and 0xFF) - (page shr shift and 0xFF)) <= 1)
         }
+    }
+
+    /** What Android is told to show while Cookies starts: black only in the Night theme, and never a style that isn't there. */
+    @Test fun onlyNightStartsBlack() {
+        val context = RuntimeEnvironment.getApplication()
+        for (icon in CookieIcon.entries) for (mode in ThemeMode.entries) {
+            val style = launchTheme(context, mode, icon)
+            val at = "${icon.name} $mode"
+            if (style == 0) { assertTrue("$at follows the phone", mode == ThemeMode.SYSTEM && icon.look == null); continue }
+            val theme = context.resources.newTheme().apply { applyStyle(style, true) }
+            val value = TypedValue()
+            assertTrue(theme.resolveAttribute(android.R.attr.windowSplashScreenBackground, value, true))
+            assertEquals(at, mode == ThemeMode.NIGHT, value.data == android.graphics.Color.BLACK)
+            val window = TypedValue()
+            assertTrue(theme.resolveAttribute(android.R.attr.windowBackground, window, true))
+            assertEquals("$at: the window behind it has the same colour", value.data, window.data)
+            assertEquals("$at: a light page starts light", mode == ThemeMode.LIGHT || mode == ThemeMode.SYSTEM, Color(value.data).luminance() > 0.5f)
+            val clock = TypedValue()
+            theme.resolveAttribute(android.R.attr.windowLightStatusBar, clock, true)
+            assertEquals("$at: the clock can be read", mode == ThemeMode.LIGHT || mode == ThemeMode.SYSTEM, clock.data != 0)
+        }
+    }
+
+    /** Android may still have this name from 2.1.0 and before, left behind by a change to Light. It must lead nowhere. */
+    @Test fun theOldNightNameIsGone() {
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals(0, context.resources.getIdentifier("Cookies.Splash.Night", "style", context.packageName))
     }
 }

@@ -48,6 +48,7 @@ import app.cookies.browser.ui.CookieIcon
 import app.cookies.browser.ui.Buzz
 import app.cookies.browser.ui.Buzzer
 import app.cookies.browser.ui.MenuDrag
+import app.cookies.browser.ui.launchTheme
 import app.cookies.browser.downloads.DownloadItem
 import app.cookies.browser.downloads.PageDownloads
 import app.cookies.browser.downloads.PageFetchException
@@ -2769,20 +2770,15 @@ class BrowserController(internal val activity: ComponentActivity) {
         applyLaunchScreen()
     }
 
-    /** The launch screen is drawn by the system before Cookies starts; tell it the theme, and the icon's look, for next time. */
+    /**
+     * The launch screen is drawn by the system before Cookies starts; tell it the theme, and the icon's look, for next time.
+     * Android only listens once the activity is up. A call from onCreate is dropped without a word, so MainActivity makes
+     * this one again when the first page is there: whatever was stored before, the next start has the right colour.
+     */
     fun applyLaunchScreen() {
-        if (Build.VERSION.SDK_INT >= 33) runCatching {
+        if (Build.VERSION.SDK_INT >= 31) runCatching {
             val icon = CookieIcon.active(activity)
-            fun of(theme: String, plain: Int) =
-                if (icon.look == null) plain else activity.resources.getIdentifier("Cookies.Splash.$theme.${icon.name}", "style", activity.packageName).let { if (it != 0) it else plain }
-            activity.splashScreen.setSplashScreenTheme(
-                when (settings.themeMode) {
-                    ThemeMode.NIGHT -> R.style.Cookies_Splash_Night
-                    ThemeMode.DARK -> of("Dark", R.style.Cookies_Splash_Dark)
-                    ThemeMode.LIGHT -> of("Light", R.style.Cookies_Splash_Light)
-                    ThemeMode.SYSTEM -> of("System", 0)
-                },
-            )
+            activity.splashScreen.setSplashScreenTheme(launchTheme(activity, settings.themeMode, icon))
         }
     }
 

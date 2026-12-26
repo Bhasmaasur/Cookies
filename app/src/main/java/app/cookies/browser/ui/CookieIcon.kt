@@ -34,6 +34,7 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.R
 import app.cookies.browser.data.Settings
+import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.Cookies
 import app.cookies.browser.ui.theme.Look
 import app.cookies.browser.ui.theme.Scene
@@ -282,5 +283,20 @@ private fun IconChoice(controller: BrowserController, style: CookieIcon, chosen:
         ) { CookieTile(style, 60.dp) }
         Spacer(Modifier.height(5.dp))
         Text(style.label, style = if (chosen) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (chosen) c.text else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The style of the launch screen in [mode] with [icon] (see values-v31/splash_looks.xml). 0 is the app's own, which follows the phone. */
+internal fun launchTheme(context: Context, mode: ThemeMode, icon: CookieIcon): Int {
+    fun of(theme: String, plain: Int): Int {
+        if (icon.look == null) return plain
+        val own = context.resources.getIdentifier("Cookies.Splash.$theme.${icon.name}", "style", context.packageName)
+        return if (own != 0) own else plain
+    }
+    return when (mode) {
+        ThemeMode.NIGHT -> R.style.Cookies_Splash_Black
+        ThemeMode.DARK -> of("Dark", R.style.Cookies_Splash_Dark)
+        ThemeMode.LIGHT -> of("Light", R.style.Cookies_Splash_Light)
+        ThemeMode.SYSTEM -> of("System", 0)
     }
 }

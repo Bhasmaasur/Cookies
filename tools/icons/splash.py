@@ -15,7 +15,7 @@ def ground(h, dark):
 def styles(kinds):
     out = ''
     for name, accent, tint in looks:
-        for kind, parent, dark in kinds: out += f'    <style name="Cookies.Splash.{kind}.{name}" parent="{parent}">\n        <item name="android:windowSplashScreenBackground">{ground(tint or accent, dark)}</item>\n    </style>\n'
+        for kind, parent, dark in kinds: out += f'    <style name="Cookies.Splash.{kind}.{name}" parent="{parent}">\n        <item name="android:windowSplashScreenBackground">{ground(tint or accent, dark)}</item>\n        <item name="android:windowBackground">{ground(tint or accent, dark)}</item>\n    </style>\n'
     return out
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Written by tools/icons/splash.py. -->\n<resources>\n'
 open(RES + 'values-v31/splash_looks.xml', 'w').write(HEAD + styles([('Light', 'Cookies.Splash.Light', False), ('Dark', 'Cookies.Splash.Dark', True), ('System', 'Cookies.Splash.Light', False)]) + '</resources>\n')

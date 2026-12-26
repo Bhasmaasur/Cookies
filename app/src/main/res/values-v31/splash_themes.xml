@@ -1,20 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launch screens with no logo, in the colour of the chosen theme, so opening Cookies goes
-         straight to the page instead of showing a big cookie on a light card first. On Android 13
-         and later the app picks the one that matches its theme (setSplashScreenTheme). -->
+         straight to the page instead of showing a big cookie on a light card first. On Android 12
+         and later the app picks the one that matches its theme (setSplashScreenTheme).
+         The window's own background is given as well: some phones paint the opening window with that
+         one, and the system's own for a dark theme can be plain black. -->
     <style name="Cookies.Splash.Light" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowSplashScreenBackground">#F2F2F7</item>
+        <item name="android:windowBackground">#F2F2F7</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
     <style name="Cookies.Splash.Dark" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowSplashScreenBackground">#1C1C1E</item>
+        <item name="android:windowBackground">#1C1C1E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
-    <style name="Cookies.Splash.Night" parent="android:Theme.Material.NoActionBar">
+    <!-- Not to be called Cookies.Splash.Night again. Android keeps the name it was last given, and up to 2.1.0 it could
+         be left with that one after a change to Light. Now that the name is gone, it falls back to the app's own theme. -->
+    <style name="Cookies.Splash.Black" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>

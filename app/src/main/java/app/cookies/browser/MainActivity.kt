@@ -18,8 +18,16 @@ import app.cookies.browser.ui.theme.browserColors
 import app.cookies.browser.ui.theme.onAccentFor
 import androidx.compose.ui.graphics.Color
 import app.cookies.browser.data.ThemeMode
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import app.cookies.browser.ui.theme.Cookies
 
@@ -134,13 +142,19 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(background) {
                     window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb()))
                 }
+                // The very first picture is the bare page, in the launch screen's colour. It's ready at once, and stays up while
+                // the phone prepares the glass for the first time, which would otherwise leave the window black that long.
+                var ready by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { withFrameNanos { }; ready = true }
                 CompositionLocalProvider(LocalCookieIcon provides appIcon.value) {
-                    CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                    if (ready) CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                    else Box(Modifier.fillMaxSize().background(background))
                 }
             }
         }
         // Once the first screen is up and the app is idle, warm the web engine for the first page.
         window.decorView.post {
+            controller.applyLaunchScreen()
             android.os.Looper.myQueue().addIdleHandler { if (::controller.isInitialized) controller.warmUp(); false }
         }
     }

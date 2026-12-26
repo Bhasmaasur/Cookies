@@ -1,0 +1,1 @@
+Cookies no longer opens with a black screen in the Light theme. The opening screen has the light colour of your look from the first moment, and the page follows without a dark gap.

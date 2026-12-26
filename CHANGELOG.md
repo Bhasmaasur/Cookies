@@ -2,6 +2,11 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.1.1
+
+- **Cookies no longer opens with a black screen in the Light theme.** The opening screen has the light colour of your look from the first moment, and the page follows without a dark gap in between.
+- It puts itself right as well: if your phone still had the black screen of the Night theme stored, that ends with this update.
+
 ## 2.1.0
 
 - **Your app icon now changes the look of the whole app.** Pick one, and the buttons, pages, cards, glass bars, menus and Settings take on its colours. The home page gets a drawing of its own: waves for Ocean, sprinkles for Donut, bats for Halloween, lanterns for Eid, a sky of stars for Moon. All of it works with Light, Dark and Night. **Golden** keeps the plain colours you know.

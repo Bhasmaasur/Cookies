@@ -2,6 +2,8 @@ package app.cookies.browser.ui
 
 import android.os.Looper
 import android.webkit.WebView
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -89,8 +91,42 @@ class AccountFlowTest {
         compose.onNodeWithContentDescription("Accounts").assertExists().performClick()
         idle(1000)
         assertEquals(Sheet.Accounts, ctl.sheet)
-        compose.onNodeWithText("Offer my emails in sign-in forms").assertExists()
-        compose.onNodeWithText("Google").assertExists()
+        compose.onNodeWithText("Add your accounts").assertExists()
+        for (p in AccountProvider.entries) compose.onNodeWithText(if (p == AccountProvider.OTHER) "Other" else p.label).assertExists()
+        // Nothing to suggest yet, so nothing to switch off.
+        compose.onNodeWithText("Suggest my email").assertDoesNotExist()
+        s.close()
+    }
+
+    @Test fun theSheetWithAccounts() {
+        start()
+        s.onActivity {
+            ctl.accounts.store.add(AccountProvider.GOOGLE, "sam@gmail.com", "Sam Lee")
+            ctl.sheet = Sheet.Accounts
+        }
+        idle(1000)
+        for (t in listOf("Sam Lee", "sam@gmail.com", "Sign in", "Inbox", "Manage", "Suggest my email")) compose.onNodeWithText(t).assertExists()
+        val was = ctl.settings.offerAccountEmails
+        compose.onNodeWithText("Suggest my email").performClick()
+        idle()
+        assertEquals(!was, ctl.settings.offerAccountEmails)
+        ctl.settings.offerAccountEmails = was
+        // The plus: the services, any other address with its form, and the way back.
+        compose.onNodeWithContentDescription("Add an account").performClick()
+        idle(1000)
+        assertEquals(Sheet.AddAccount(), ctl.sheet)
+        compose.onNodeWithText("Other").performClick()
+        idle(1000)
+        compose.onNodeWithText("Add").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Email").performTextInput("sam@work.example")
+        idle()
+        compose.onNodeWithText("Add").assertIsEnabled()
+        compose.onNodeWithContentDescription("Back").performClick()
+        idle(1000)
+        compose.onNodeWithText("Proton").assertExists()
+        compose.onNodeWithContentDescription("Back").performClick()
+        idle(1000)
+        assertEquals(Sheet.Accounts, ctl.sheet)
         s.close()
     }
 
