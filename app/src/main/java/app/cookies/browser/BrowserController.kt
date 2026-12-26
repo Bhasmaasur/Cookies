@@ -44,6 +44,7 @@ import app.cookies.browser.browser.BrowserTab
 import app.cookies.browser.browser.Preconnector
 import app.cookies.browser.browser.AutoReload
 import app.cookies.browser.accounts.AccountAssistant
+import app.cookies.browser.ui.CookieIcon
 import app.cookies.browser.ui.Buzz
 import app.cookies.browser.ui.Buzzer
 import app.cookies.browser.ui.MenuDrag
@@ -2765,14 +2766,21 @@ class BrowserController(internal val activity: ComponentActivity) {
             ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
         }
         runCatching { activity.getSystemService(UiModeManager::class.java).setApplicationNightMode(mode) }
-        // The launch screen is drawn by the system before Cookies starts; tell it the theme for next time.
+        applyLaunchScreen()
+    }
+
+    /** The launch screen is drawn by the system before Cookies starts; tell it the theme, and the icon's look, for next time. */
+    fun applyLaunchScreen() {
         if (Build.VERSION.SDK_INT >= 33) runCatching {
+            val icon = CookieIcon.active(activity)
+            fun of(theme: String, plain: Int) =
+                if (icon.look == null) plain else activity.resources.getIdentifier("Cookies.Splash.$theme.${icon.name}", "style", activity.packageName).let { if (it != 0) it else plain }
             activity.splashScreen.setSplashScreenTheme(
                 when (settings.themeMode) {
                     ThemeMode.NIGHT -> R.style.Cookies_Splash_Night
-                    ThemeMode.DARK -> R.style.Cookies_Splash_Dark
-                    ThemeMode.LIGHT -> R.style.Cookies_Splash_Light
-                    ThemeMode.SYSTEM -> 0
+                    ThemeMode.DARK -> of("Dark", R.style.Cookies_Splash_Dark)
+                    ThemeMode.LIGHT -> of("Light", R.style.Cookies_Splash_Light)
+                    ThemeMode.SYSTEM -> of("System", 0)
                 },
             )
         }

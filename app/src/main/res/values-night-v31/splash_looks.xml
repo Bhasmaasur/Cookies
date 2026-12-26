@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by tools/icons/splash.py. -->
+<resources>
+    <style name="Cookies.Splash.System.Midnight" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1F1F22</item>
+    </style>
+    <style name="Cookies.Splash.System.Clear" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#191D22</item>
+    </style>
+    <style name="Cookies.Splash.System.DoubleChoc" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221A15</item>
+    </style>
+    <style name="Cookies.Splash.System.Strawberry" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221619</item>
+    </style>
+    <style name="Cookies.Splash.System.Pistachio" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1E2215</item>
+    </style>
+    <style name="Cookies.Splash.System.MintChip" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#14221F</item>
+    </style>
+    <style name="Cookies.Splash.System.Blueberry" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#171822</item>
+    </style>
+    <style name="Cookies.Splash.System.RedVelvet" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221413</item>
+    </style>
+    <style name="Cookies.Splash.System.Lemon" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221E09</item>
+    </style>
+    <style name="Cookies.Splash.System.Lavender" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1C1822</item>
+    </style>
+    <style name="Cookies.Splash.System.Confetti" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#161D22</item>
+    </style>
+    <style name="Cookies.Splash.System.Mango" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221B10</item>
+    </style>
+    <style name="Cookies.Splash.System.Peach" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221A17</item>
+    </style>
+    <style name="Cookies.Splash.System.Cherry" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221316</item>
+    </style>
+    <style name="Cookies.Splash.System.Chai" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C16</item>
+    </style>
+    <style name="Cookies.Splash.System.Sunset" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221616</item>
+    </style>
+    <style name="Cookies.Splash.System.Ocean" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#111D22</item>
+    </style>
+    <style name="Cookies.Splash.System.Forest" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#14221C</item>
+    </style>
+    <style name="Cookies.Splash.System.Berry" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#22141C</item>
+    </style>
+    <style name="Cookies.Splash.System.Aurora" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#151822</item>
+    </style>
+    <style name="Cookies.Splash.System.Flame" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221712</item>
+    </style>
+    <style name="Cookies.Splash.System.Sunrise" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221A15</item>
+    </style>
+    <style name="Cookies.Splash.System.Twilight" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#191722</item>
+    </style>
+    <style name="Cookies.Splash.System.Galaxy" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#191422</item>
+    </style>
+    <style name="Cookies.Splash.System.Peacock" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#112222</item>
+    </style>
+    <style name="Cookies.Splash.System.Storm" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1B1E22</item>
+    </style>
+    <style name="Cookies.Splash.System.Desert" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221B16</item>
+    </style>
+    <style name="Cookies.Splash.System.Donut" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#22191D</item>
+    </style>
+    <style name="Cookies.Splash.System.Cream" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1C1F22</item>
+    </style>
+    <style name="Cookies.Splash.System.Macaron" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#18221F</item>
+    </style>
+    <style name="Cookies.Splash.System.Dipped" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C15</item>
+    </style>
+    <style name="Cookies.Splash.System.JamHeart" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221A18</item>
+    </style>
+    <style name="Cookies.Splash.System.Cinnamon" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C15</item>
+    </style>
+    <style name="Cookies.Splash.System.Waffle" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C0D</item>
+    </style>
+    <style name="Cookies.Splash.System.Rainbow" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1A1C22</item>
+    </style>
+    <style name="Cookies.Splash.System.Gold" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221D11</item>
+    </style>
+    <style name="Cookies.Splash.System.RoseGold" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221B1A</item>
+    </style>
+    <style name="Cookies.Splash.System.Silver" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1F2022</item>
+    </style>
+    <style name="Cookies.Splash.System.Copper" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221B16</item>
+    </style>
+    <style name="Cookies.Splash.System.Titanium" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#222220</item>
+    </style>
+    <style name="Cookies.Splash.System.Paper" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#222222</item>
+    </style>
+    <style name="Cookies.Splash.System.Ink" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#222222</item>
+    </style>
+    <style name="Cookies.Splash.System.Emerald" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#12221C</item>
+    </style>
+    <style name="Cookies.Splash.System.Ruby" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221316</item>
+    </style>
+    <style name="Cookies.Splash.System.Sapphire" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#121722</item>
+    </style>
+    <style name="Cookies.Splash.System.Amethyst" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1C1622</item>
+    </style>
+    <style name="Cookies.Splash.System.Opal" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1E1C22</item>
+    </style>
+    <style name="Cookies.Splash.System.Heart" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#22171A</item>
+    </style>
+    <style name="Cookies.Splash.System.Star" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#181A22</item>
+    </style>
+    <style name="Cookies.Splash.System.Flower" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C15</item>
+    </style>
+    <style name="Cookies.Splash.System.Moon" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#171922</item>
+    </style>
+    <style name="Cookies.Splash.System.Cloud" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#151C22</item>
+    </style>
+    <style name="Cookies.Splash.System.Clover" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#192216</item>
+    </style>
+    <style name="Cookies.Splash.System.Kitty" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221C15</item>
+    </style>
+    <style name="Cookies.Splash.System.Paw" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#181C22</item>
+    </style>
+    <style name="Cookies.Splash.System.Gingerbread" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#17221D</item>
+    </style>
+    <style name="Cookies.Splash.System.Holi" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#22141B</item>
+    </style>
+    <style name="Cookies.Splash.System.Diwali" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221513</item>
+    </style>
+    <style name="Cookies.Splash.System.Christmas" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#16221A</item>
+    </style>
+    <style name="Cookies.Splash.System.NewYear" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#141622</item>
+    </style>
+    <style name="Cookies.Splash.System.Halloween" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1B1622</item>
+    </style>
+    <style name="Cookies.Splash.System.Eid" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#11221E</item>
+    </style>
+    <style name="Cookies.Splash.System.Easter" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221B1E</item>
+    </style>
+    <style name="Cookies.Splash.System.Sakura" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#22191C</item>
+    </style>
+    <style name="Cookies.Splash.System.Honey" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221A0A</item>
+    </style>
+    <style name="Cookies.Splash.System.Glacier" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#151D22</item>
+    </style>
+    <style name="Cookies.Splash.System.Lava" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221412</item>
+    </style>
+    <style name="Cookies.Splash.System.Matcha" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#19221B</item>
+    </style>
+    <style name="Cookies.Splash.System.Lotus" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#172221</item>
+    </style>
+    <style name="Cookies.Splash.System.Sunflower" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#181E22</item>
+    </style>
+    <style name="Cookies.Splash.System.Pirate" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#121A22</item>
+    </style>
+    <style name="Cookies.Splash.System.Ghost" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1B1722</item>
+    </style>
+    <style name="Cookies.Splash.System.Orbit" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1A1422</item>
+    </style>
+    <style name="Cookies.Splash.System.Neon" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#171422</item>
+    </style>
+    <style name="Cookies.Splash.System.Bhasmaasur" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#1F1222</item>
+    </style>
+    <style name="Cookies.Splash.System.Crescent" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#101A22</item>
+    </style>
+    <style name="Cookies.Splash.System.Inferno" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#221610</item>
+    </style>
+    <style name="Cookies.Splash.System.Grove" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#142218</item>
+    </style>
+    <style name="Cookies.Splash.System.Original" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#222222</item>
+    </style>
+</resources>

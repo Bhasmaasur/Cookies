@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.click
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
@@ -20,6 +22,7 @@ import app.cookies.browser.MainActivity
 import app.cookies.browser.Screen
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.data.BackgroundTone
+import app.cookies.browser.ui.theme.accentOf
 import app.cookies.browser.ui.theme.browserColors
 import app.cookies.browser.data.ColourCode
 import app.cookies.browser.ui.theme.onAccentFor
@@ -108,12 +111,65 @@ class SettingsScrollTest {
         enter("App icon")
         assertEquals(Screen.APP_ICONS, ctl.topScreen)
         assertEquals("every icon is on a shelf, once", CookieIcon.entries.toSet(), iconShelves.flatMap { it.second }.also { assertEquals(it.size, it.toSet().size) }.toSet())
-        for (shelf in listOf("Flavours", "Festivals", "Characters")) compose.onNodeWithText(shelf).assertExists()
-        for (icon in CookieIcon.entries) compose.onNodeWithContentDescription(icon.label).assertExists()
         scenario.saveScreen("app-icons")
+        // Shelf after shelf comes up as the page is scrolled.
+        val unseen = (CookieIcon.entries.map { it.label } + iconShelves.map { it.first }).toMutableSet()
+        for (turn in 1..24) {
+            unseen.removeAll { name -> compose.onAllNodesWithContentDescription(name).fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty() }
+            if (unseen.isEmpty()) break
+            flick(-420f)
+            repeat(70) { frame() }
+        }
+        assertEquals("every icon can be reached", emptySet<String>(), unseen)
+        scenario.saveScreen("app-icons-end")
         scenario.onActivity { assertTrue(ctl.handleBack()) }
         repeat(60) { frame() }
         assertEquals(Screen.CUSTOMIZE, ctl.topScreen)
+    }
+
+    private fun ground(): Int {
+        var colour = 0
+        scenario.onActivity { colour = (it.window.decorView.background as android.graphics.drawable.ColorDrawable).color }
+        return colour
+    }
+
+    private fun grounds(icon: CookieIcon) = browserColors(false, false, accentOf("caramel", icon.look, false), BackgroundTone.DEFAULT, look = icon.look).background.toArgb()
+
+    @Test fun anIconDressesTheWholeAppAndOwnColoursCanBeHadBack() {
+        open()
+        scenario.onActivity { ctl.settings.themeMode = ThemeMode.LIGHT }
+        repeat(10) { frame() }
+        assertEquals("the first icon keeps the app's own colours", BackgroundTone.DEFAULT.light.toInt(), ground())
+        enter("Customize")
+        enter("App icon")
+        fun choose(icon: CookieIcon) { compose.onNodeWithContentDescription(icon.label).performClick(); repeat(60) { frame() } }
+        choose(CookieIcon.Donut)
+        assertEquals(grounds(CookieIcon.Donut), ground())
+        assertTrue(compose.onAllNodesWithText("Keep my colours").fetchSemanticsNodes().isEmpty())
+        scenario.saveScreen("look-donut-icons")
+        // Colours someone mixed make way for the next look, and come back on request.
+        scenario.onActivity { ctl.settings.accent = "#118822"; ctl.settings.backgroundName = "#E0F0FF" }
+        repeat(20) { frame() }
+        assertEquals(0xFFE0F0FF.toInt(), ground())
+        choose(CookieIcon.Macaron)
+        assertEquals(grounds(CookieIcon.Macaron), ground())
+        assertEquals("caramel", ctl.settings.accent)
+        assertEquals("DEFAULT", ctl.settings.backgroundName)
+        enter("Keep my colours")
+        assertEquals(0xFFE0F0FF.toInt(), ground())
+        assertEquals("#118822", ctl.settings.accent)
+        scenario.onActivity { assertEquals(CookieIcon.Macaron, CookieIcon.active(it)) }
+        // The same icon once more puts its look back on.
+        choose(CookieIcon.Macaron)
+        assertEquals(grounds(CookieIcon.Macaron), ground())
+        scenario.onActivity { assertTrue(ctl.handleBack()) }
+        repeat(60) { frame() }
+        scenario.saveScreen("look-macaron-customize")
+        for (icon in listOf(CookieIcon.Ocean, CookieIcon.Halloween, CookieIcon.Classic)) {
+            scenario.onActivity { it.chooseIcon(icon) }
+            repeat(30) { frame() }
+            assertEquals(icon.label, grounds(icon), ground())
+        }
     }
 
     private fun typeColour(code: String) {

@@ -44,6 +44,7 @@ import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.data.ColourCode
 import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.Cookies
+import app.cookies.browser.ui.theme.accentOf
 import app.cookies.browser.ui.theme.browserColors
 import app.cookies.browser.ui.theme.onAccentFor
 import kotlin.math.roundToInt
@@ -78,12 +79,13 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
     val night = s.themeMode == ThemeMode.NIGHT
     val dark = night || s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && isSystemInDarkTheme())
     val photo = controller.homePhoto != null && s.matchPhotoColors
-    val resetColor = if (background) remember(dark, night, photo, s.photoAccent, s.photoTint) {
+    val look = LocalCookieIcon.current.look
+    val resetColor = if (background) remember(dark, night, photo, s.photoAccent, s.photoTint, look) {
         browserColors(
             dark, night, c.accent, BackgroundTone.DEFAULT,
-            if (photo) Color(s.photoAccent) else null, if (photo) Color(s.photoTint) else null,
+            if (photo) Color(s.photoAccent) else null, if (photo) Color(s.photoTint) else null, look = look,
         ).background
-    } else Color(ColourCode.accent(ColourCode.DEFAULT_ACCENT))
+    } else accentOf(ColourCode.DEFAULT_ACCENT, look, c.isDark)
 
     val initial = remember { components(original.toArgb()) }
     var hue by rememberSaveable { mutableFloatStateOf(initial[0]) }

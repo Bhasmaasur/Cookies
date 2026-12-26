@@ -695,7 +695,7 @@ private fun GroupDetail(
     var confirmClose by remember(group.id) { mutableStateOf(false) }
     var adding by remember(group.id) { mutableStateOf(false) }
     val members = controller.tabsIn(group)
-    Box(Modifier.fillMaxSize().background(c.background)) {
+    Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, "All tabs", onBack)

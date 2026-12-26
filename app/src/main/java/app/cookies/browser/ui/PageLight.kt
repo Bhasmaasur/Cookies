@@ -231,7 +231,7 @@ fun Modifier.pageLight(light: PageLight, atTop: Boolean): Modifier {
 @Composable
 internal fun OnPage(isLight: Boolean?, content: @Composable () -> Unit) {
     val own = Cookies.colors
-    val other = remember(own) { browserColors(dark = !own.isDark, night = false, accent = own.accent, backgroundTone = BackgroundTone.DEFAULT) }
+    val other = remember(own) { browserColors(dark = !own.isDark, night = false, accent = own.look?.takeIf { own.second != null }?.accent(!own.isDark) ?: own.accent, backgroundTone = BackgroundTone.DEFAULT, look = own.look) }
     val turned by animateFloatAsState(if (isLight == null || isLight != own.isDark) 0f else 1f, tween(if (Cookies.reduceMotion) 0 else 240), label = "onPage")
     CompositionLocalProvider(LocalCookies provides (if (turned == 0f) own else if (turned == 1f) other else own.towards(other, turned)), content = content)
 }

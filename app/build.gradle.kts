@@ -42,8 +42,8 @@ android {
         applicationId = "io.github.bhasmaasur.cookies.browser"
         minSdk = 29
         targetSdk = 35
-        versionCode = 99
-        versionName = "2.0.1"
+        versionCode = 100
+        versionName = "2.1.0"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
         buildConfigField("String", "COOKIES_CERTIFICATE", "\"$certificateId\"")
@@ -112,7 +112,7 @@ android {
             it.maxHeapSize = "3g"
             // Every test starts a new copy of the app (with its filter lists), and its threads outlive
             // the test: start over before they fill the memory.
-            it.setForkEvery(12)
+            it.setForkEvery(8)
         }
     }
 }

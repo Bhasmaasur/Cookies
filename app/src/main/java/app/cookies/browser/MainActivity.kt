@@ -11,8 +11,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.cookies.browser.ui.CookiesRoot
+import app.cookies.browser.ui.theme.CookiesColors
 import app.cookies.browser.ui.theme.CookiesTheme
-import app.cookies.browser.data.ColourCode
+import app.cookies.browser.ui.theme.accentOf
+import app.cookies.browser.ui.theme.browserColors
+import app.cookies.browser.ui.theme.onAccentFor
 import androidx.compose.ui.graphics.Color
 import app.cookies.browser.data.ThemeMode
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -23,15 +26,25 @@ import app.cookies.browser.ui.theme.Cookies
 class MainActivity : ComponentActivity() {
     private val appIcon by lazy { mutableStateOf(CookieIcon.active(this)) }
 
+    /** Changes the app's icon, and with it the look of the whole app. */
     internal fun chooseIcon(style: CookieIcon) {
-        if (style == appIcon.value) return
-        if (runCatching { style.activate(this) }.isFailure) {
-            controller.showMessage("Couldn’t change the icon on this phone")
-            return
+        val settings = CookiesApp.instance.settings
+        val own = settings.ownColours
+        val same = style == appIcon.value
+        if (same && own == null) return
+        if (!same) {
+            if (runCatching { style.activate(this) }.isFailure) {
+                controller.showMessage("Couldn’t change the icon on this phone")
+                return
+            }
+            appIcon.value = style
+            showIconInRecents()
         }
-        appIcon.value = style
-        showIconInRecents()
-        controller.showMessage("Icon changed. Your launcher may take a moment to refresh.")
+        // Colours mixed for the last look would hide this one. They can be had back.
+        settings.wear(null)
+        controller.applyLaunchScreen()
+        val says = if (same) "All of Cookies has the ${style.label} look again" else "All of Cookies now has the ${style.label} look. Your home screen may take a moment to follow."
+        if (own == null) controller.showMessage(says) else controller.showMessage(says, "Keep my colours") { settings.wear(own) }
     }
 
     private lateinit var controller: BrowserController
@@ -76,8 +89,21 @@ class MainActivity : ComponentActivity() {
             }
             // The newer builder only takes a resource, which is what those Recents screens fail to load.
             @Suppress("DEPRECATION")
-            setTaskDescription(android.app.ActivityManager.TaskDescription(getString(R.string.app_name), icon, black))
+            // Phones that set the picture on a disc get a disc of its own colour.
+            setTaskDescription(android.app.ActivityManager.TaskDescription(getString(R.string.app_name), icon, icon.getPixel(px / 2, px / 24) or black))
         }.onFailure { android.util.Log.w("Cookies", "No icon for Recents", it) }
+    }
+
+    /** Every colour, from the settings, the home photo and the look of the app icon. */
+    private fun coloursNow(s: app.cookies.browser.data.Settings, dark: Boolean): CookiesColors {
+        val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
+        val look = appIcon.value.look
+        val own = s.customBackground?.let { Color(it) }
+        return browserColors(
+            dark, night = s.themeMode == ThemeMode.NIGHT, accent = accentOf(s.accent, look, if (own != null) onAccentFor(own) == Color.White else dark),
+            backgroundTone = s.backgroundTone, customBackground = own,
+            photoAccent = if (photo) Color(s.photoAccent) else null, photoTint = if (photo) Color(s.photoTint) else null, look = look,
+        )
     }
 
     private fun start(savedInstanceState: Bundle?) {
@@ -92,8 +118,7 @@ class MainActivity : ComponentActivity() {
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
             val dark = s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && night)
-            val bg = s.customBackground ?: s.backgroundTone.argb(dark, s.themeMode == ThemeMode.NIGHT).toInt()
-            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(bg))
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(coloursNow(s, dark).background.toArgb()))
         }
         setContent {
             val s = CookiesApp.instance.settings
@@ -102,12 +127,8 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK, ThemeMode.NIGHT -> true
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
-            val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
             CookiesTheme(
-                dark = dark, night = s.themeMode == ThemeMode.NIGHT, accent = Color(ColourCode.accent(s.accent)), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
-                backgroundTone = s.backgroundTone, customBackground = s.customBackground?.let { Color(it) },
-                photoAccent = if (photo) androidx.compose.ui.graphics.Color(s.photoAccent) else null,
-                photoTint = if (photo) androidx.compose.ui.graphics.Color(s.photoTint) else null,
+                coloursNow(s, dark), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
             ) {
                 val background = Cookies.colors.background
                 LaunchedEffect(background) {

@@ -34,6 +34,8 @@ def inner(c,path,blur,dx,dy,color,mode=skia.BlendMode.kSrcOver):
     """Light or shade along the inside of an edge."""
     c.save(); c.clipPath(path,True); b=path.getBounds(); o=skia.Path(); o.addRect(b.makeOutset(400,400)); hole=skia.Path(path); hole.offset(dx,dy)
     ring=skia.Op(o,hole,skia.kDifference_PathOp); c.drawPath(ring,P(Color4f=color,MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,blur),BlendMode=mode)); c.restore()
+# What an icon has under its cookie, and on it (see icons.py).
+UNDER=None; DECO=None
 THEMES={
  'light': dict(bg=[(0,'FFFDF8'),(0.55,'FFF0D9'),(1,'FFDDB0')],body=[(0,'FFD27A'),(0.45,'F5A344'),(1,'D86F22')],alpha=1,edge='B4500F',chip=[(0,'8A4B26'),(0.5,'5A2B14'),(1,'351508')],shadow=('B4611C',0.42),glow='FFE9B8'),
  'dark':  dict(bg=[(0,'3A3A3E'),(0.5,'1C1C1F'),(1,'0A0A0B')],body=[(0,'FFCE70'),(0.45,'F0963A'),(1,'BE5716')],alpha=0.97,edge='8E3A08',chip=[(0,'7A3F1F'),(0.5,'47200E'),(1,'230D05')],shadow=('000000',0.65),glow='FFDFA0'),
@@ -47,6 +49,7 @@ def bg(c,t,path=None):
     c.restore()
 def draw(c,t,cx,cy,R,clear=False):
     ck=cookie(cx,cy,R); sc=R/330.0
+    if UNDER: UNDER(c,t,cx,cy,R,sc)
     # Its shadow: a wide soft one and a tight one, in the colour of the light that comes through.
     for dy,bl,k in ((54*sc,42*sc,0.75),(16*sc,12*sc,0.55)):
         s=skia.Path(ck); s.offset(0,dy); c.save()
@@ -63,6 +66,8 @@ def draw(c,t,cx,cy,R,clear=False):
     inner(c,ck,20*sc,8*sc,16*sc,col('FFFFFF',0.62 if not clear else 0.7)); inner(c,ck,4*sc,2*sc,4*sc,col('FFFFFF',0.75))
     for x,y,r,rot in CHIPS:
         chip(c,t,cx+x*R,cy+y*R,r*R,rot,sc,clear)
+    if DECO:
+        c.save(); c.clipPath(ck,True); DECO(c,t,cx,cy,R,sc); c.restore()
     # The bright rim that says glass: strongest where the light comes from and where it goes out.
     rim=P(Style=skia.Paint.kStroke_Style,StrokeWidth=5.2*sc,Shader=sweep((cx,cy),[(0,'FFFFFF',0.20),(0.10,'FFFFFF',0.75),(0.22,'FFFFFF',0.28),(0.40,'FFFFFF',0.22),(0.60,'FFFFFF',1.0),(0.74,'FFFFFF',0.95),(0.88,'FFFFFF',0.35),(1,'FFFFFF',0.20)]))
     c.save(); c.clipPath(ck,True); rim.setStrokeWidth(10.4*sc); c.drawPath(ck,rim); c.restore()

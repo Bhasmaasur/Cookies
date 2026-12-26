@@ -93,7 +93,13 @@ Start a video or song with sound, then switch apps or turn off the screen. Use t
 
 ![The Cookies app icons](orbit/icons-compact.webp)
 
-Open **Settings → Customize** and tap the **App icon** folder. The 44 icons are sorted into groups such as Flavours, Moods, Metals, Festivals and Characters. The browser changes immediately. Some launchers take a moment to refresh.
+Open **Settings → Customize** and tap the **App icon** folder. The 80 icons are sorted into groups such as Treats, Flavours, Moods, Gems, Festivals and Characters.
+
+The icon you choose gives the whole app its look: the buttons and switches, the pages and cards, the glass bars, the tiles in Settings and a home page of its own. Halloween brings bats and an orange moon, Ocean brings waves, Donut brings sprinkles. Every look works with Light, Dark and Night. **Golden**, the first one, keeps the app's plain colours.
+
+The browser changes immediately. Some launchers take a moment to refresh.
+
+If you had mixed your own colours, they make way for the new look. Tap **Keep my colours** in the message to have them back. You can also mix new ones on top of a look under **Customize → Colours**, and **Default** in the mixer brings back the look's own colour. A home page photo stays where it is and covers the look's home page.
 
 ### Read something new
 

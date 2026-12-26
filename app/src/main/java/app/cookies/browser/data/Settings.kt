@@ -214,6 +214,22 @@ class Settings(context: Context) {
         set(v) { backgroundName = v.name }
     val customBackground: Int? get() = ColourCode.parse(backgroundName)
     var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
+
+    /** Colours the person mixed, or took from their photo. */
+    class OwnColours internal constructor(internal val accent: String, internal val background: String, internal val night: String, internal val photo: Boolean)
+
+    /** What there is of those; null while the app wears nothing but its icon's look. */
+    val ownColours: OwnColours? get() = OwnColours(accent, regularBackground, nightBackground, matchPhotoColors)
+        .takeUnless { it.accent == ColourCode.DEFAULT_ACCENT && it.background == BackgroundTone.DEFAULT.name && it.night == BackgroundTone.DEFAULT.name && !it.photo }
+
+    /** Puts [own] colours on, or with none, leaves every colour to the look of the app icon. */
+    fun wear(own: OwnColours?) {
+        accent = own?.accent ?: ColourCode.DEFAULT_ACCENT
+        regularBackground = own?.background ?: BackgroundTone.DEFAULT.name
+        nightBackground = own?.night ?: BackgroundTone.DEFAULT.name
+        matchPhotoColors = own?.photo ?: false
+    }
+
     var toolbarOnTop by bool("toolbar_top", false)
     /** The address at the top and five buttons at the bottom; off, [toolbarOnTop] decides. */
     var splitToolbar by bool("toolbar_split", true)

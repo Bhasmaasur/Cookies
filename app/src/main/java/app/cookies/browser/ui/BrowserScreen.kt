@@ -824,7 +824,7 @@ internal fun ErrorPage(
     if (error.warning != null) { WarningPage(error, error.warning, onWarning); return }
     val c = Cookies.colors
     Column(
-        Modifier.fillMaxSize().background(c.background).padding(32.dp),
+        Modifier.fillMaxSize().ground().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -903,7 +903,7 @@ private fun WarningPage(error: PageError, w: app.cookies.browser.browser.SiteWar
         modifier = Modifier.clip(RoundedCornerShape(50)).tap(onClick = { answer(a) }).padding(horizontal = 18.dp, vertical = 12.dp),
     )
     Column(
-        Modifier.fillMaxSize().background(c.background).verticalScroll(rememberScrollState()).padding(horizontal = 30.dp, vertical = 40.dp),
+        Modifier.fillMaxSize().ground().verticalScroll(rememberScrollState()).padding(horizontal = 30.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Box(Modifier.size(68.dp).clip(CircleShape).background(c.danger.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {

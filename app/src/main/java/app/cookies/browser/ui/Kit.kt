@@ -80,6 +80,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.cookies.browser.ui.icons.Icons
 import app.cookies.browser.ui.theme.Cookies
+import app.cookies.browser.ui.theme.lookTile
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import kotlin.math.roundToInt
@@ -127,7 +128,7 @@ fun PageFrame(
     val status = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(modifier.fillMaxSize().background(c.background)) {
-        Box(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(behind) else Modifier).background(c.background)) {
+        Box(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(behind) else Modifier).ground()) {
             content(PaddingValues(top = status + HeadHeight, bottom = nav + 28.dp))
         }
         // What scrolls up under the clock and the buttons fades away instead of colliding with them.
@@ -280,10 +281,29 @@ internal fun colourOf(icon: ImageVector): Color = when (icon.name.substringAfter
     else -> if ("nion" in icon.name) TorPurple else Color(0xFF83838A)
 }
 
+/** The same, in the colours of the app icon's look. What deletes or blocks stays red, and Tor keeps its purple. */
+@Composable
+internal fun tileOf(plain: Color): Color {
+    val c = Cookies.colors
+    val second = c.second ?: return plain
+    val kind = when (plain) {
+        Color(0xFF1A7CF5) -> 0
+        Color(0xFFF08A1A), Color(0xFFB07A45) -> 1
+        Color(0xFF2DB457) -> 2
+        Color(0xFF6A5CE8) -> 3
+        Color(0xFF17A9C4) -> 4
+        Color(0xFFE8427C) -> 5
+        Color(0xFF83838A) -> return remember(c.accent) { lerp(Color(0xFF83838A), lookTile(c.accent, second, 0), 0.45f) }
+        else -> return plain
+    }
+    return remember(c.accent, second, kind) { lookTile(c.accent, second, kind) }
+}
+
 /** A row's icon on its own small tile. */
 @Composable
 fun IconTile(icon: ImageVector, modifier: Modifier = Modifier, color: Color = colourOf(icon), size: Dp = 30.dp, enabled: Boolean = true) {
-    val base = if (enabled) color else lerp(color, Cookies.colors.surface, 0.55f)
+    val own = tileOf(color)
+    val base = if (enabled) own else lerp(own, Cookies.colors.surface, 0.55f)
     Box(
         modifier.size(size).clip(RoundedCornerShape(size * 0.29f)).background(Brush.verticalGradient(listOf(lerp(base, Color.White, 0.16f), base))),
         contentAlignment = Alignment.Center,
@@ -355,7 +375,7 @@ fun Segmented(options: List<String>, selected: Int, inset: Dp = PageMargin, onPi
         if (selected in options.indices) Box(
             Modifier.offset(x = x).width(w).fillMaxHeight()
                 .shadow(2.dp, CircleShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.3f), spotColor = Color.Black.copy(alpha = 0.3f))
-                .clip(CircleShape).background(if (c.isDark) Color(0xFF6A6A70) else Color.White),
+                .clip(CircleShape).background(if (!c.isDark) Color.White else if (c.look == null) Color(0xFF6A6A70) else lerp(c.wash, c.raised, 0.35f)),
         )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, label ->

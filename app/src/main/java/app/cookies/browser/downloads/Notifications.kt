@@ -13,14 +13,18 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.graphics.toArgb
 import app.cookies.browser.MainActivity
+import app.cookies.browser.ui.CookieIcon
 import app.cookies.browser.ui.formatBytes
 
 object Notifications {
     const val CHANNEL_ACTIVE = "downloads_active"
     const val CHANNEL_DONE = "downloads_done"
     const val PROGRESS_ID = 1001
-    private const val ACCENT = 0xFF000000.toInt() // black, as in the app icon
+
+    /** The app icon's own colour; black for the first ones. */
+    private fun colour(context: Context) = CookieIcon.last(context)?.look?.accent?.toArgb() ?: 0xFF000000.toInt()
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -71,7 +75,7 @@ object Notifications {
         )
         return NotificationCompat.Builder(context, CHANNEL_ACTIVE)
             .setSmallIcon(R.drawable.cookies_notification)
-            .setColor(ACCENT)
+            .setColor(colour(context))
             .setContentTitle(title)
             .setContentText(text)
             .setOnlyAlertOnce(true)
@@ -92,7 +96,7 @@ object Notifications {
         val pi = PendingIntent.getActivity(context, item.id.toInt(), view, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = NotificationCompat.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.cookies_notification)
-            .setColor(ACCENT)
+            .setColor(colour(context))
             .setContentTitle(item.fileName)
             .setContentText(item.note?.let { "$it · saved to Downloads/${MediaStoreSaver.FOLDER}" } ?: "Saved to Downloads/${MediaStoreSaver.FOLDER} · ${formatBytes(item.totalBytes)}")
             .setContentIntent(pi)
@@ -105,7 +109,7 @@ object Notifications {
         if (!canNotify(context)) return
         val n = NotificationCompat.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.cookies_notification)
-            .setColor(ACCENT)
+            .setColor(colour(context))
             .setContentTitle(item.fileName)
             .setContentText(item.error ?: "Download failed")
             .setContentIntent(openDownloads(context))

@@ -111,9 +111,32 @@ class PersonalizationTest {
         }
     }
 
+    @Test fun ownColoursMakeWayForALookAndComeBack() {
+        val s = Settings(context)
+        s.wear(null)
+        assertNull(s.ownColours)
+        s.themeMode = ThemeMode.NIGHT
+        s.backgroundName = "#101025"
+        s.themeMode = ThemeMode.LIGHT
+        s.accent = "#12A34F"
+        s.backgroundName = "#FFFFE0"
+        s.matchPhotoColors = true
+        val own = s.ownColours
+        assertNotNull(own)
+        s.wear(null)
+        assertNull(s.ownColours)
+        assertEquals("caramel", s.accent)
+        s.wear(own)
+        assertEquals("#12A34F", s.accent)
+        assertEquals("#FFFFE0", s.backgroundName)
+        assertTrue(s.matchPhotoColors)
+        s.themeMode = ThemeMode.NIGHT
+        assertEquals("#101025", s.backgroundName)
+    }
+
     @Test fun launcherArtworkAndEntryPointsAgree() {
         val pm = context.packageManager
-        assertEquals(44, CookieIcon.entries.size)
+        assertEquals(80, CookieIcon.entries.size)
         for (style in CookieIcon.entries) {
             assertNotNull(context.getDrawable(style.art))
             @Suppress("DEPRECATION")
@@ -125,6 +148,7 @@ class PersonalizationTest {
     }
 
     @Test @Config(sdk = [34]) fun launcherSwitchKeepsOnlyOneEntryEnabled() {
+        assertEquals("the first icon, before any is chosen", CookieIcon.Classic, CookieIcon.active(context))
         for (choice in CookieIcon.entries.reversed()) {
             choice.activate(context)
             assertEquals(choice, CookieIcon.active(context))

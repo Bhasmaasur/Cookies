@@ -74,7 +74,7 @@ fun LockScreen(controller: BrowserController) {
     val c = Cookies.colors
     LaunchedEffect(controller.safety.asks) { kotlinx.coroutines.delay(250); controller.safety.unlock() }
     Column(
-        Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding().padding(32.dp),
+        Modifier.fillMaxSize().ground().statusBarsPadding().navigationBarsPadding().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         CookieMark(112.dp, breathing = true)

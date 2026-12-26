@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cookies.browser.R
 import app.cookies.browser.data.BackgroundTone
+import app.cookies.browser.data.ColourCode
 
 val SerifFamily = FontFamily(
     Font(R.font.cookies_serif_regular, FontWeight.Normal),
@@ -60,14 +61,20 @@ data class CookiesColors(
     val danger: Color,
     val sheet: Color,
     val isDark: Boolean,
+    /** What the quiet washes are mixed from. */
+    val wash: Color = Color(0xFF787880),
+    /** The look of the app icon in use; none for the app's own colours. */
+    val look: Look? = null,
+    /** The look's second colour, for as long as the first is the look's own too. */
+    val second: Color? = null,
 ) {
     /** The accent where it has to stand out, such as a tick: a white accent on a white page gives way to one that shows. */
     val mark: Color get() = if (contrast(accent, background) >= 1.6f && contrast(accent, raised) >= 1.6f) accent else accentStrong
-    val onMark: Color get() = onAccentFor(mark)
+    val onMark: Color get() = if (second != null) lookInk(mark) else onAccentFor(mark)
 
     /** A quiet wash for a field, a chip or a control: see-through, so it sits right on any card, sheet or glass. */
-    val fill: Color get() = if (isDark) Color(0x3D787880) else Color(0x1F767680)
-    val fillStrong: Color get() = if (isDark) Color(0x5C787880) else Color(0x33767680)
+    val fill: Color get() = wash.copy(alpha = if (isDark) 0.24f else 0.12f)
+    val fillStrong: Color get() = wash.copy(alpha = if (isDark) 0.36f else 0.20f)
 }
 
 /** These colours on their way to [other]. */
@@ -78,6 +85,7 @@ internal fun CookiesColors.towards(other: CookiesColors, t: Float): CookiesColor
         text = mix { it.text }, textSecondary = mix { it.textSecondary }, textTertiary = mix { it.textTertiary },
         accent = mix { it.accent }, accentStrong = mix { it.accentStrong }, accentSoft = mix { it.accentSoft }, onAccent = mix { it.onAccent },
         danger = mix { it.danger }, sheet = mix { it.sheet }, isDark = if (t < 0.5f) isDark else other.isDark,
+        wash = mix { it.wash }, look = other.look, second = other.second,
     )
 }
 
@@ -202,7 +210,7 @@ private fun photoColors(dark: Boolean, accent: Color, tint: Color): CookiesColor
     )
 }
 
-private fun contrast(a: Color, b: Color): Float {
+internal fun contrast(a: Color, b: Color): Float {
     val x = a.luminance() + 0.05f
     val y = b.luminance() + 0.05f
     return maxOf(x, y) / minOf(x, y)
@@ -250,20 +258,29 @@ private fun mixedBackground(bg: Color, accent: Color): CookiesColors {
     )
 }
 
+/** The main colour: one the person mixed, or else the app icon's, or the app's own caramel. */
+internal fun accentOf(setting: String, look: Look?, dark: Boolean): Color =
+    if (setting == ColourCode.DEFAULT_ACCENT && look != null) look.accent(dark) else Color(ColourCode.accent(setting))
+
 internal fun browserColors(
     dark: Boolean, night: Boolean, accent: Color, backgroundTone: BackgroundTone,
     photoAccent: Color? = null, photoTint: Color? = null, customBackground: Color? = null,
+    /** From the app icon. Colours the person mixed, or took from a photo, go before it. */
+    look: Look? = null,
 ): CookiesColors {
     val picked = photoAccent ?: accent
-    if (customBackground != null) return mixedBackground(customBackground, picked).withContrast()
+    val second = look?.second?.takeIf { picked == look.accent || picked == look.accentDark }
+    fun CookiesColors.dressed() = withContrast().copy(look = look, second = second, onAccent = if (second != null) lookInk(picked) else onAccentFor(picked))
+    if (customBackground != null) return mixedBackground(customBackground, picked).dressed()
     val base = when {
+        look != null && backgroundTone == BackgroundTone.DEFAULT && photoTint == null -> lookColors(look, dark, night, picked)
         night -> nightColors(picked)
         backgroundTone == BackgroundTone.DEFAULT && photoAccent != null && photoTint != null ->
             photoColors(dark, photoAccent, photoTint)
         dark -> darkColors(picked)
         else -> lightColors(picked)
     }
-    if (backgroundTone == BackgroundTone.DEFAULT) return base.withContrast()
+    if (backgroundTone == BackgroundTone.DEFAULT) return base.dressed()
     val bg = Color(backgroundTone.argb(dark, night))
     fun shade(amount: Float) = lerp(bg, if (base.isDark) Color.White else Color.Black, amount)
     return base.copy(
@@ -274,7 +291,7 @@ internal fun browserColors(
         sheet = if (base.isDark) shade(0.035f) else bg,
         textSecondary = if (base.isDark) Color(0xFFCED0D7) else Color(0xFF47454D),
         textTertiary = if (base.isDark) Color(0xFFB6BAC5) else Color(0xFF58565F),
-    ).withContrast()
+    ).dressed()
 }
 
 @Composable
@@ -290,11 +307,19 @@ fun CookiesTheme(
     /** From the home photo, when the person wants the app to match it. */
     photoAccent: Color? = null,
     photoTint: Color? = null,
+    /** What the app icon in use does to the whole app. */
+    look: Look? = null,
     content: @Composable () -> Unit,
 ) {
-    val c = remember(dark, night, accent, backgroundTone, photoAccent, photoTint, customBackground) {
-        browserColors(dark, night, accent, backgroundTone, photoAccent, photoTint, customBackground)
+    val c = remember(dark, night, accent, backgroundTone, photoAccent, photoTint, customBackground, look) {
+        browserColors(dark, night, accent, backgroundTone, photoAccent, photoTint, customBackground, look)
     }
+    CookiesTheme(c, serifHeadings, reduceMotion, content)
+}
+
+/** The app in the colours [c]. */
+@Composable
+fun CookiesTheme(c: CookiesColors, serifHeadings: Boolean, reduceMotion: Boolean, content: @Composable () -> Unit) {
     val type = remember(serifHeadings) { typography(serifHeadings) }
     val scheme = if (c.isDark) darkColorScheme(
         primary = c.accent, onPrimary = c.onAccent, primaryContainer = c.accentSoft, onPrimaryContainer = c.text,

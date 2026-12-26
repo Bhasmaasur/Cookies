@@ -1,5 +1,12 @@
 # Cookies changelog
 
+## 2.1.0
+
+- **Your app icon now changes the look of the whole app.** Pick one, and the buttons, pages, cards, glass bars, menus and Settings take on its colours. The home page gets a drawing of its own: waves for Ocean, sprinkles for Donut, bats for Halloween, lanterns for Eid, a sky of stars for Moon. All of it works with Light, Dark and Night. **Golden** keeps the plain colours you know.
+- **36 new icons, 80 in all.** New are the Treats (Donut, Macaron, Waffle, Rainbow and more), Gems (Emerald, Ruby, Sapphire, Amethyst, Opal), and icons such as Galaxy, Moon, Kitty, Gingerbread, Halloween, Eid, Easter, Lotus and Sunflower. You'll find them under **Customize → App icon**.
+- **If you use another icon than Golden,** the app takes on its look with this update. Colours you mixed yourself stay until you choose another icon, and the message that follows lets you keep them even then.
+- The screen you see while Cookies starts has the colour of your look too (Android 13 and later).
+
 ## 2.0.1
 
 **A new look for the whole app.** Every screen is redrawn, with one set of buttons, lists and colours.

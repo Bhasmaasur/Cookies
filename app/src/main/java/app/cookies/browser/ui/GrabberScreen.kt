@@ -163,7 +163,7 @@ fun GrabberContent(session: GrabSession, net: GrabNet, ua: String, actions: Grab
     val found = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
     val glass = LocalGlassOn.current && glassSupported()
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(found) else Modifier).background(c.background).statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().then(if (glass) Modifier.layerBackdrop(found) else Modifier).ground().statusBarsPadding()) {
             GrabBar(actions.back) {
                 RoundIconButton(if (session.searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
                     if (session.searchOpen) "Close search" else "Search results", {

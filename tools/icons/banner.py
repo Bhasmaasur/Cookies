@@ -45,5 +45,5 @@ def banner(out, width, columns, size, gap, title):
     print(out, im.size, len(names))
 
 
-banner(root / "docs/orbit/icons.webp", 2025, 11, 140, 34, "Choose your cookie")
-banner(root / "docs/orbit/icons-compact.webp", 1200, 6, 150, 34, "Choose your cookie")
+banner(root / "docs/orbit/icons.webp", 2025, 10, 154, 34, "Choose your cookie")
+banner(root / "docs/orbit/icons-compact.webp", 1200, 8, 114, 24, "Choose your cookie")

@@ -6,6 +6,13 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.layer.CompositingStrategy
+import androidx.compose.ui.graphics.layer.drawLayer
+import app.cookies.browser.ui.theme.turned
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -50,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
 import app.cookies.browser.ui.theme.Cookies
-import androidx.compose.ui.graphics.toArgb
 import java.time.LocalTime
 import androidx.compose.runtime.getValue
 
@@ -217,24 +223,50 @@ fun HomeContent(
 }
 
 /**
- * Soft light behind the home page, in the accent's own warmth: a glow from above and one from below. It's
- * what the glass bars have to bend when there's no photo.
+ * What's behind the home page when there's no photo: soft light in the look's own colours, and its scene. It's
+ * what the glass bars have to bend. All of it is worked out once for a size and then only painted.
  */
 @Composable
 internal fun Modifier.homeLight(on: Boolean): Modifier {
     if (!on) return this
     val c = Cookies.colors
     val near = c.mark
-    val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(near.toArgb(), it) }
-    fun turned(by: Float) = Color.hsv((hsv[0] + by + 360f) % 360f, (hsv[1] * 0.9f).coerceIn(0f, 1f), hsv[2].coerceAtLeast(0.85f))
-    val gold = remember(near) { turned(16f) }
-    val rose = remember(near) { turned(-34f) }
+    val look = c.look
+    val gold = remember(near, c.second) { c.second ?: turned(near, 16f, 0.85f) }
+    val rose = remember(near, look) { if (look != null && c.second != null) look.ground else turned(near, -34f, 0.85f) }
     val k = if (c.isDark) 0.30f else 0.26f
-    return this.drawBehind {
+    return this.drawWithCache {
         val r = size.maxDimension
-        drawRect(Brush.radialGradient(listOf(gold.copy(alpha = k), gold.copy(alpha = 0f)), Offset(size.width * 0.10f, -size.height * 0.02f), r * 0.62f))
-        drawRect(Brush.radialGradient(listOf(rose.copy(alpha = k * 0.85f), rose.copy(alpha = 0f)), Offset(size.width * 1.02f, size.height * 0.30f), r * 0.52f))
-        drawRect(Brush.radialGradient(listOf(near.copy(alpha = k * 0.95f), near.copy(alpha = 0f)), Offset(size.width * 0.35f, size.height * 1.06f), r * 0.56f))
+        fun glow(colour: Color, strength: Float, x: Float, y: Float, reach: Float) =
+            Brush.radialGradient(listOf(colour.copy(alpha = strength), colour.copy(alpha = 0f)), Offset(size.width * x, size.height * y), (r * reach).coerceAtLeast(1f))
+        val light = listOf(glow(gold, k, 0.10f, -0.02f, 0.62f), glow(rose, k * 0.85f, 1.02f, 0.30f, 0.52f), glow(near, k * 0.95f, 0.35f, 1.06f, 0.56f))
+        val scene = if (look == null || size.minDimension <= 0f) emptyList() else ScenePainter(size.width, size.height, density, near, gold, c.isDark).paint(look.scene)
+        val lines = scene.map { if (it.line > 0f) Stroke(it.line, cap = StrokeCap.Round, join = StrokeJoin.Round) else null }
+        // Kept as a finished picture on the graphics chip: the cookie's breathing glow above it repaints the page
+        // many times a second, and this needn't be drawn again for it.
+        val picture = obtainGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen }
+        picture.record {
+            light.forEach { drawRect(it) }
+            scene.forEachIndexed { i, layer -> lines[i]?.let { drawPath(layer.path, layer.color, style = it) } ?: drawPath(layer.path, layer.color) }
+        }
+        onDrawBehind { drawLayer(picture) }
+    }
+}
+
+/** What every page lies on: its background, and in an icon's look a soft light from above in that look's colours. */
+@Composable
+internal fun Modifier.ground(): Modifier {
+    val c = Cookies.colors
+    val look = c.look ?: return background(c.background)
+    val left = c.mark
+    val right = if (c.second != null) look.ground else left
+    val k = if (c.isDark) 0.24f else 0.17f
+    return this.drawWithCache {
+        fun glow(colour: Color, strength: Float, x: Float, y: Float, reach: Float) =
+            Brush.radialGradient(listOf(colour.copy(alpha = strength), colour.copy(alpha = strength * 0.36f), colour.copy(alpha = 0f)), Offset(size.width * x, size.width * y), (size.width * reach).coerceAtLeast(1f))
+        val one = glow(left, k, 0.05f, -0.10f, 0.95f)
+        val two = glow(right, k * 0.9f, 1.0f, -0.05f, 0.85f)
+        onDrawBehind { drawRect(c.background); drawRect(one); drawRect(two) }
     }
 }
 
