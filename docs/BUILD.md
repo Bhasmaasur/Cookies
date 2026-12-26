@@ -2,7 +2,7 @@
 
 ## Build from the right revision
 
-For Cookies 1.30.0, use [tag v1.30.0](https://github.com/Bhasmaasur/Cookies/tree/v1.30.0) or the [matching source ZIP](https://github.com/Bhasmaasur/Cookies/releases/download/v1.30.0/Cookies-1.30.0-source.zip). The [release record](RELEASE.md#verification) lists the original build and file checksums. For a development build, use the branch you are working on.
+For Cookies 2.1.0, use [tag v2.1.0](https://github.com/Bhasmaasur/Cookies/tree/v2.1.0) or the [matching source ZIP](https://github.com/Bhasmaasur/Cookies/releases/download/v2.1.0/Cookies-2.1.0-source.zip). The [release record](RELEASE.md#verification) lists the original build and file checksums. For a development build, use the branch you are working on.
 
 To test local changes on a phone, build `:app:assembleDebug`. Its ID ends in `.debug` and it can be installed alongside the signed app. The in-app updater is disabled in debug builds. The official signing key is never needed to build or test a change.
 
