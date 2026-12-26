@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img">
-  <title>Grabber</title>
-  <rect x=".6" y=".6" width="30.8" height="30.8" rx="10" fill="#200a3c" stroke="#9666c9" stroke-width="1.2"/>
-  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" color="#f693ed" fill="#f693ed"><path fill="none" stroke="currentColor" d="M11 7H9a2 2 0 0 0-2 2v2m14-4h2a2 2 0 0 1 2 2v2M7 21v2a2 2 0 0 0 2 2h2m14-4v2a2 2 0 0 1-2 2h-2"/><path d="m16 9 1.9 5.1L23 16l-5.1 1.9L16 23l-1.9-5.1L9 16l5.1-1.9Z"/></g>
-</svg>

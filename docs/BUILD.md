@@ -6,6 +6,17 @@ For Cookies 2.1.0, use [tag v2.1.0](https://github.com/Bhasmaasur/Cookies/tree/v
 
 To test local changes on a phone, build `:app:assembleDebug`. Its ID ends in `.debug` and it can be installed alongside the signed app. The in-app updater is disabled in debug builds. The official signing key is never needed to build or test a change.
 
+## What is where
+
+| Folder | Contents |
+| --- | --- |
+| [app](../app) | The Android app and its tests |
+| [docs](.) | Guides, with their pictures in [images](images) |
+| [fastlane](../fastlane/metadata/android/en-US) | Store description, screenshots and short release notes |
+| [licenses](../licenses) | Notices and licence texts of the components Cookies uses |
+| [signing](../signing) | The public certificate and the offline signing tool. No private key. |
+| [tools](../tools) | Project checks, page tests and the scripts that draw the icons |
+
 ## Local build
 
 Use JDK 17, Android SDK platform 37.0 and Android SDK Build Tools 35.0.0. Set ANDROID_HOME or use a private local.properties file. The SDK Manager package name is `platforms;android-37.0`. If the older build tools expect `android-37`, follow the directory link step in the [build workflow](../.github/workflows/android.yml). The wrapper pins Gradle 8.14.3. The original project uses Android Gradle Plugin 8.11.1 with the compile SDK support warning suppressed.
@@ -37,7 +48,7 @@ These steps are for the release maintainer. Keep the tag and files of a publishe
 3. Check the revision in the kit against the commit you reviewed. Extract the kit on a trusted computer with Java 17 or newer. Disconnect from the internet before signing. Open **Sign Cookies.jar** or run `java -jar "Sign Cookies.jar"` in the kit folder.
 4. Select the separate private backup ZIP and enter the password from the recovery record. The tool checks the signing certificate. Keep the backup, recovery record and passwords out of the repository, Actions, releases and issue reports.
 5. Test the signed APK in the versioned **Ready** folder. Complete the [release checklist](TESTING.md) and check the corresponding sources and notices before distributing it. Never attach a debug or unsigned APK, signing backup or owner kit to a release.
-6. Under **Releases → Draft a new release**, tag the exact revision from `revision.txt`. For a version `X.Y.Z`, use tag `vX.Y.Z` and attach `Cookies-X.Y.Z.apk`, `Cookies-X.Y.Z-source.zip` and `SHA256SUMS.txt` from the Ready folder. Update the README, version badges and verification record to match.
+6. Under **Releases → Draft a new release**, tag the exact revision from `revision.txt`. For a version `X.Y.Z`, use tag `vX.Y.Z` and attach `Cookies-X.Y.Z.apk`, `Cookies-X.Y.Z-source.zip` and `SHA256SUMS.txt` from the Ready folder. Update the README, the download button and the verification record to match.
 7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous stable version.
 
 ## Verifying public downloads

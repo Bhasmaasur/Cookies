@@ -1,6 +1,0 @@
-A new look for the whole app.
-Liquid glass bars, menus and sheets that take on the colours of the page.
-A new golden cookie logo and 44 app icons to choose from.
-The address bar is at the top, with five buttons at the bottom. Change it in Customize.
-Brave Search and faster downloads from the start.
-Larger tab cards, grouped settings, new icons and typeface.

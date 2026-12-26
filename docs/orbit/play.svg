@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img">
-  <title>Play</title>
-  <rect x=".6" y=".6" width="30.8" height="30.8" rx="10" fill="#200a3c" stroke="#9666c9" stroke-width="1.2"/>
-  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" color="#ffd49e" fill="#ffd49e"><path d="m13 9 10 7-10 7Z" stroke="currentColor" stroke-width="2.4"/><path stroke="currentColor" fill="none" d="M8 11v10"/></g>
-</svg>

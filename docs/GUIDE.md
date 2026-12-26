@@ -44,7 +44,7 @@ Grabber reads each stream's playlist to find its qualities, and joins picture an
 <summary>See Grabber with two videos selected</summary>
 
 <p align="center">
-  <img src="grabber.png" width="290" alt="Grabber showing two selected videos and their quality options in a simulated Android test">
+  <img src="images/screens/grabber.png" width="290" alt="Grabber showing two selected videos and their quality options in a simulated Android test">
 </p>
 
 </details>
@@ -91,7 +91,7 @@ Start a video or song with sound, then switch apps or turn off the screen. Use t
 
 ### Choose your Cookies icon
 
-![The Cookies app icons](orbit/icons-compact.webp)
+![The Cookies app icons](images/icons-compact.webp)
 
 Open **Settings → Customize** and tap the **App icon** folder. The 80 icons are sorted into groups such as Treats, Flavours, Moods, Gems, Festivals and Characters.
 
@@ -134,11 +134,11 @@ System, Light and Dark share your mixed background. Night starts black and keeps
 <summary>See Customize and the gradient mixer</summary>
 
 <p align="center">
-  <img src="background-colours.png" width="290" alt="Customize with the colour mixer and app icons">
-  <img src="colour-mixer.png" width="290" alt="Live preview, colour gradient, rainbow hue control and hex input">
+  <img src="images/screens/customize.png" width="290" alt="Customize with the colour mixer and app icons">
+  <img src="images/screens/colour-mixer.png" width="290" alt="Live preview, colour gradient, rainbow hue control and hex input">
 </p>
 
-Screens from simulated Android tests. [View the Settings folders](settings-folders.png).
+Screens from simulated Android tests. [View the Settings folders](images/screens/settings.png).
 
 </details>
 
@@ -167,7 +167,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [2.1.0 build](https://github.com/Bhasmaasur/Cookies/actions/runs/51957217025) passed 431 automated Android tests. The F-Droid test ran separately.
 
-[Original pencil sketch of Bhasmaasur and Cookies](cookies-android.png)
+[Original pencil sketch of Bhasmaasur and Cookies](images/sketch.webp)
 
 ## License
 

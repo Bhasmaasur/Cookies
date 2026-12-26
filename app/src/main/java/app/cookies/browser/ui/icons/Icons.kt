@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
 // Drawn from Lucide (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
-// Made by tools/make-icons.py: one family of thin, round lines for every icon in the app.
+// Made by tools/icons/interface.py: one family of thin, round lines for every icon in the app.
 
 private fun glyph(name: String, solid: Boolean, vararg lines: String): ImageVector =
     ImageVector.Builder("Cookies.$name", 24.dp, 24.dp, 24f, 24f).apply {

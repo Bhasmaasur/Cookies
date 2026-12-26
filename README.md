@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/cookies-orbit.webp" width="100%" alt="Cookies Browser for Android — Bhasmaasur holding the Orbit cookie planet">
+  <img src="docs/images/cookies-orbit.webp" width="100%" alt="Cookies Browser for Android — Bhasmaasur holding the Orbit cookie planet">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.1.0/Cookies-2.1.0.apk"><img src="docs/badges/download-apk.svg" width="310" alt="Download Cookies 2.1.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.1.0/Cookies-2.1.0.apk"><img src="docs/images/download-apk.svg" width="310" alt="Download Cookies 2.1.0 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 122 MB
 </p>
@@ -15,24 +15,24 @@
 </p>
 
 <p align="center">
-  <a href="docs/GUIDE.md#your-privacy"><img src="docs/orbit/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
-  <a href="docs/GUIDE.md#grabber"><img src="docs/orbit/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
-  <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/orbit/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
-  <a href="docs/GUIDE.md#background-play"><img src="docs/orbit/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
-  <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/orbit/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 80 icons."></a>
-  <a href="docs/GUIDE.md#read-something-new"><img src="docs/orbit/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>
+  <a href="docs/GUIDE.md#your-privacy"><img src="docs/images/cards/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
+  <a href="docs/GUIDE.md#grabber"><img src="docs/images/cards/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
+  <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/images/cards/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
+  <a href="docs/GUIDE.md#background-play"><img src="docs/images/cards/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
+  <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/images/cards/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 80 icons."></a>
+  <a href="docs/GUIDE.md#read-something-new"><img src="docs/images/cards/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>
 </p>
 
 <p align="center">
   <a href="docs/GUIDE.md#choose-your-cookies-icon"><picture>
-    <source media="(max-width: 600px)" srcset="docs/orbit/icons-compact.webp">
-    <img src="docs/orbit/icons.webp" width="100%" alt="The Cookies app icons, from Golden and Strawberry to Aurora, Holi and Bhasmaasur">
+    <source media="(max-width: 600px)" srcset="docs/images/icons-compact.webp">
+    <img src="docs/images/icons.webp" width="100%" alt="The Cookies app icons, from Golden and Strawberry to Aurora, Holi and Bhasmaasur">
   </picture></a>
 </p>
 
 <p align="center">
   <strong>No account required.</strong> Cookies sends no browsing history or usage reports to its developer.<br>
-  <a href="PRIVACY.md">Privacy</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="docs/BUILD.md">Build</a> · <a href="https://github.com/Bhasmaasur/Cookies/issues/new?template=bug.yml">Report a bug</a>
+  <a href="PRIVACY.md">Privacy</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="docs/BUILD.md">Build</a> · <a href="https://github.com/Bhasmaasur/Cookies/issues/new?template=bug.yml">Report a bug</a>
 </p>
 
 <p align="center">

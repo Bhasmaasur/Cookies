@@ -1,3 +1,0 @@
-- A small Update available pop-up for new stable versions. Tap Update to download, then Install after the file is verified.
-- Later pauses reminders about that version for 24 hours.
-- Daily checks skip private tabs and Tor. Turn them off in Settings → About Cookies.

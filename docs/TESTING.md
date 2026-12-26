@@ -50,11 +50,9 @@ See the [2.1.0 verification record](RELEASE.md#verification) for completed autom
 ## Updating
 
 - [ ] Check for a release on return and during a minute of normal browsing. Verify quick app switching, network recovery, a server-requested delay and an unobstructed screen.
-
 - [ ] Upgrade from the previous release and confirm the browser keeps its data. Check a fresh install and a phone that previously had automatic checks explicitly disabled.
 - [ ] With a newer stable version on a controlled test channel, verify the prompt on the home page and a restored tab. Try opening the menu, typing and playing video. Verify that the prompt waits. Check private tabs, Tor, the app lock and picture-in-picture mode.
 - [ ] Choose Later. Reopen the app and check that reminders wait 24 hours for that version. Check manually during the pause. Test a newer version, a network failure and the retry interval.
-
 - [ ] Verify behavior before the first public release, when offline, and when the installed version is current.
 - [ ] On a controlled test channel, install two consecutive builds with the same ID and certificate. Confirm the initial prompt, download progress, cancel, retry, insufficient storage, source permission, Android confirmation and preservation of settings.
 - [ ] Check that an older build or an APK with a different signer is never offered for installation. Confirm automatic checks do not download files or interrupt private tabs.

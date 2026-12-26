@@ -421,7 +421,7 @@ if __name__=='__main__' and len(sys.argv)>1:
         fg.save(f'{nd}/{f}_fg.webp',quality=88,alpha_quality=92,method=6); bg.save(f'{nd}/{f}_bg.webp',quality=92,method=6); tile.save(f'{nd}/{f}.webp',quality=90,method=6)
         total+=sum(os.path.getsize(f'{nd}/{f}{x}.webp') for x in('_fg','_bg',''))
         m='cookies_icon_mono' if flat(name,t)=='round' else 'glaze_'+flat(name,t)+'_mono'
-        open(f'{an}/{f}_icon.xml','w').write(V+f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/{f}_bg" />\n    <foreground android:drawable="@drawable/{f}_fg" />\n    <monochrome android:drawable="@drawable/{m}" />\n</adaptive-icon>\n')
+        if f!='glaze_golden': open(f'{an}/{f}_icon.xml','w').write(V+f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/{f}_bg" />\n    <foreground android:drawable="@drawable/{f}_fg" />\n    <monochrome android:drawable="@drawable/{m}" />\n</adaptive-icon>\n')
         if name=='Golden':
             for q,px in(('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)):
                 e=surface(S,S); c=e.getCanvas(); c.clear(0); c.save(); c.clipPath(squircle(24,24,S-48),True); c.translate(24,24); c.scale((S-48)/S,(S-48)/S); back(c,t); icon(c,t); c.restore(); pil(e).resize((px,px),Image.LANCZOS).save(f'{D}/drawable-{q}/cookies_app_icon.png',optimize=False)

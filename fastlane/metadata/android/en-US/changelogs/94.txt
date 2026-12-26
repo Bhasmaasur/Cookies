@@ -1,1 +1,0 @@
-Download from a link now shows photos, GIFs, PDFs and other files separately from video and audio options. Filter a mixed page by file type or save a group of images. Cookies also recognises more download buttons, embedded documents and links without file extensions.

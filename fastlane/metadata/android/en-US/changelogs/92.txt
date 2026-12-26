@@ -1,8 +1,0 @@
-- Choose from five launcher icons in Customize.
-- Home rotates Sanskrit verses with English meanings, lessons and quotes.
-- Night has its own background.
-- Sync matching profile photos on supported account pages.
-- Shields hides a sign-up banner on public Instagram pages.
-- Cookies is now free software under the GNU GPL, version 3.
-- License texts for the bundled components are included.
-- The F-Droid version asks before checking GitHub for updates, and daily checks start off there.

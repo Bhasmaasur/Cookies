@@ -23,5 +23,5 @@ tasks.register<Sync>("kit") {
     from(tasks.jar)
     from(configurations.runtimeClasspath) { into("lib") }
     from("Cookies.crt", "certificate.sha256", "START-HERE.txt")
-    from(rootProject.file("licenses/apksig-APACHE-2.0.txt"))
+    from(rootProject.file("licenses/APACHE-2.0.txt")) { rename { "apksig-APACHE-2.0.txt" } }
 }
