@@ -95,9 +95,9 @@ internal fun CookieTile(style: CookieIcon, size: Dp, modifier: Modifier = Modifi
 
 /** Icons that belong together, as they lie in the folder. */
 internal val iconShelves: List<Pair<String, List<CookieIcon>>> = listOf(
-    "Cookies" to listOf(CookieIcon.Classic, CookieIcon.Orbit, CookieIcon.Matcha, CookieIcon.Honey, CookieIcon.Neon),
+    "Cookies" to listOf(CookieIcon.Classic, CookieIcon.Matcha, CookieIcon.Orbit, CookieIcon.Neon),
     "Festivals" to listOf(CookieIcon.Holi, CookieIcon.Diwali, CookieIcon.Christmas, CookieIcon.NewYear),
-    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Glacier, CookieIcon.Lava),
+    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Honey, CookieIcon.Glacier, CookieIcon.Lava),
     "Characters" to listOf(CookieIcon.Pirate, CookieIcon.Ghost),
     "Bhasmaasur" to listOf(CookieIcon.Bhasmaasur, CookieIcon.Crescent, CookieIcon.Inferno, CookieIcon.Grove),
 )

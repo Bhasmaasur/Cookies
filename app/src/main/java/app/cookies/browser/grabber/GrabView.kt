@@ -63,6 +63,6 @@ data class GrabView(
     }
 
     companion object {
-        val LINES = listOf(0 to "Any", 480 to "480+", 720 to "HD 720+", 1080 to "Full HD", 2160 to "4K")
+        val LINES = listOf(0 to "Any", 480 to "480+", 720 to "HD", 1080 to "Full HD", 2160 to "4K")
     }
 }

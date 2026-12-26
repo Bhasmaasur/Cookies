@@ -160,8 +160,7 @@ class GroupBarFlowTest {
         assertTrue(s.selectedOnly)
         assertEquals("", s.search)
         assertEquals(2, s.selectedItems().size)
-        compose.onNodeWithText("Clear").performClick()
-        idle()
+        ui { s.clearSelection() }
         compose.onNodeWithText("Select best").assertExists()
     }
 

@@ -51,6 +51,7 @@ class AddressSearchTest {
         idle()
         scenario.onActivity { a -> ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController }
         ui {
+            ctl.settings.searchHistory = true // Off unless asked for (see PrivacyDefaultsTest).
             ctl.settings.searchSuggestions = true // Tests below provide their own suggestion results.
             ctl.settings.toolbarOnTop = top
             // Searched for, oldest first, with different engines; and pages that aren't searches.
