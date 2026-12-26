@@ -234,7 +234,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
 
     /** Pixels of [item], or of the copy it's shown by while it hasn't been measured. */
     fun sizeOf(item: GrabItem): Pair<Int, Int>? =
-        (if (item.width > 0 && item.height > 0) item.width to item.height else dims[item.url])
+        (if (item.original) dims[item.url] else null) ?: (if (item.width > 0 && item.height > 0) item.width to item.height else dims[item.url])
             ?: if (item.original) dims[item.poster] ?: items.firstOrNull { it.url == item.poster && it.width > 0 && it.height > 0 }?.let { it.width to it.height } else null
 
     private fun isSmall(g: GrabGroup): Boolean {
@@ -258,7 +258,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
             g.kind, g.variants.mapNotNullTo(LinkedHashSet()) { v -> GrabChoices.formatOf(v).takeIf { it.isNotEmpty() && it != "Stream" && it != "DASH" } },
             width = d?.first ?: if (film) lines * 16 / 9 else 0, height = d?.second ?: if (film) lines else 0,
             hue = lookOf(g)?.hue, site = siteOf(g), versions = g.choices.size, small = isSmall(g), selected = isSelected(g),
-            unmeasured = !measured(c.item),
+            unmeasured = !measured(c.item) && c.item.width == 0,
         )
     }
 

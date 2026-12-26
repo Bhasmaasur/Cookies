@@ -22,7 +22,9 @@ class GrabOriginalsTest {
         assertEquals("https://blog.example/wp-content/a.jpg", GrabOriginals.of("https://i0.wp.com/blog.example/wp-content/a.jpg?resize=300%2C200"))
         assertEquals("https://site.example/img/a.jpg", GrabOriginals.of("https://site.example/cdn-cgi/image/width=300,quality=75/img/a.jpg"))
         assertEquals("https://bucket.example/a/b.jpeg", GrabOriginals.of("https://substackcdn.com/image/fetch/w_600,c_limit,f_auto/https%3A%2F%2Fbucket.example%2Fa%2Fb.jpeg"))
-        assertEquals("https://tse1.mm.bing.net/th?id=OIP.x", GrabOriginals.of("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse1.mm.bing.net%2Fth%3Fid%3DOIP.x&f=1"))
+        assertEquals("https://a.example/c.jpg", GrabOriginals.of("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fa.example%2Fc.jpg&f=1"))
+        assertNull("Bing's own small copy", GrabOriginals.of("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse1.mm.bing.net%2Fth%3Fid%3DOIP.x&f=1"))
+        assertNull(GrabOriginals.of("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.explicit.bing.net%2Fth%2Fid%2FOIP.HRcHs%3Fr%3D0%26pid%3DApi&f=1&ipo=images"))
         assertEquals("https://a.example/b.jpg", GrabOriginals.of("https://wsrv.nl/?url=a.example/b.jpg&w=300"))
     }
 
@@ -48,6 +50,25 @@ class GrabOriginalsTest {
         assertEquals("Original \u00b7 JPG", known.detail)
         // It can also turn out to be the smaller one.
         assertEquals(small.url, GrabGroups.group(items, dims = mapOf(full to (200 to 300))).single().best.url)
+    }
+
+    @Test fun aPageThatKnowsTheOriginalsSizeIsBelievedUntilItsMeasured() {
+        val small = GrabItem("https://external-content.duckduckgo.com/iu/?u=x", GrabKind.IMAGE, 474, 711)
+        val full = GrabItem("https://cdn.example/woman.jpg", GrabKind.IMAGE, 853, 1280, poster = small.url, original = true)
+        val g = GrabGroups.group(Grabber.merge(listOf(small, full), emptyList(), emptyList())).single()
+        assertEquals(full.url, g.best.url)
+        assertEquals(listOf("853 \u00d7 1280", "474 \u00d7 711"), g.choices.map { it.label })
+        assertEquals("Original \u00b7 JPG", g.choices[0].detail)
+        assertEquals("600 \u00d7 900", GrabGroups.group(listOf(small, full), dims = mapOf(full.url to (600 to 900))).single().choices[0].label)
+    }
+
+    @Test fun aCopyAsBigAsItsOriginalIsntListedAgain() {
+        val small = GrabItem("https://proxy.example/1", GrabKind.IMAGE, 474, 1062)
+        val full = GrabItem("https://cdn.example/1.jpg", GrabKind.IMAGE, poster = small.url, original = true)
+        val g = GrabGroups.group(listOf(small, full), sizes = mapOf(small.url to 123_000L, full.url to 123_000L), dims = mapOf(full.url to (474 to 1062))).single()
+        assertEquals(listOf(full.url), g.choices.map { it.url })
+        // Unless the original is the poorer file.
+        assertEquals(2, GrabGroups.group(listOf(small, full), sizes = mapOf(small.url to 123_000L, full.url to 60_000L), dims = mapOf(full.url to (474 to 1062))).single().choices.size)
     }
 
     @Test fun lookAlikesBecomeOneWithEveryVersionToChooseFrom() {

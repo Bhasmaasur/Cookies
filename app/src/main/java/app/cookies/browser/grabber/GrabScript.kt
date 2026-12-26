@@ -29,15 +29,24 @@ object GrabScript {
   }
   function abs(u) { try { return new URL(u, document.baseURI).href; } catch (e) { return null; } }
   var g = '';
-  // Picture search: the link around a preview (or a note on it) names the full-size picture.
+  // Picture search: the link around a preview, a note on it or what the page knows of it names the full-size picture.
   function fullSize(im) {
     try {
+      if (/(^|\.)duckduckgo\.com$/.test(location.hostname) && (im.currentSrc || im.src || '').indexOf('/iu/') > 0) {
+        for (var own in im) if (own.indexOf('__reactFiber$') === 0) {
+          for (var f = im[own], d = 0; f && d < 10; d++, f = f.return) {
+            var r = f.memoizedProps && f.memoizedProps.image;
+            if (r && /^https?:/i.test(r.image || '')) return {u: r.image, w: r.width > 0 ? +r.width : 0, h: r.height > 0 ? +r.height : 0};
+          }
+          break;
+        }
+      }
       var a = im.closest && im.closest('a[href], [m]');
       if (!a) return null;
       var q = a.href ? new URL(a.href, document.baseURI).searchParams : null, keys = ['imgurl', 'mediaurl', 'img_url'];
-      for (var n = 0; q && n < keys.length; n++) if (/^https?:/i.test(q.get(keys[n]) || '')) return q.get(keys[n]);
+      for (var n = 0; q && n < keys.length; n++) if (/^https?:/i.test(q.get(keys[n]) || '')) return {u: q.get(keys[n])};
       var note = (im.closest('[m]') || a).getAttribute('m');
-      if (note && note.length < 6000) { var u = JSON.parse(note).murl; if (/^https?:/i.test(u || '')) return u; }
+      if (note && note.length < 6000) { var u = JSON.parse(note).murl; if (/^https?:/i.test(u || '')) return {u: u}; }
     } catch (e) {}
     return null;
   }
@@ -102,7 +111,7 @@ object GrabScript {
       var pic = im.parentElement && im.parentElement.tagName === 'PICTURE' ? im.parentElement : null;
       if (pic) pic.querySelectorAll('source').forEach(function (s) { imageSet(s.getAttribute('srcset') || s.getAttribute('data-srcset'), im.alt || ''); });
       var full = fullSize(im), shownAs = im.currentSrc || im.src;
-      if (full && /^https?:/i.test(shownAs || '')) add(full, 'image', 0, 0, im.alt || im.title, shownAs, null, true);
+      if (full && /^https?:/i.test(shownAs || '')) add(full.u, 'image', full.w || 0, full.h || 0, im.alt || im.title, shownAs, null, true);
       g = '';
       var link = im.closest && im.closest('a[href]');
       if (link && fileRe.test(new URL(link.href, document.baseURI).pathname)) add(link.href, 'image', 0, 0, im.alt);

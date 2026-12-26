@@ -410,7 +410,7 @@ private fun GrabTile(actions: GrabActions, session: GrabSession, group: GrabGrou
         net.cachedDigest(shown)?.let { if (session.imageDigests[shown] != it) session.imageDigests[shown] = it }
         net.cachedDims(shown)?.let { if (session.dims[shown] != it) session.dims[shown] = it }
     }
-    val dims = if (item.width > 0 && item.height > 0) item.width to item.height else session.dims[item.url]
+    val dims = (if (item.original) session.dims[item.url] else null) ?: if (item.width > 0 && item.height > 0) item.width to item.height else session.dims[item.url]
     val label = dims?.let { "${it.first}×${it.second}" } ?: if (item.original) "Full size" else session.sizes[item.url]?.takeIf { it > 0 }?.let { formatBytes(it) }
     // How many the page has of it. That each also has its original isn't news.
     val copies = group.choices.count { !it.item.original }

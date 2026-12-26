@@ -41,7 +41,15 @@ object GrabOriginals {
             else -> null
         } ?: return null
         val clean = found.trim()
+        if (isPreview(clean)) return null
         return clean.takeIf { it != url && it.length <= 4_000 && WEB.matches(it) && runCatching { URI(it).host != null }.getOrDefault(false) }
+    }
+
+    /** DuckDuckGo passes on Bing's own small copy: that's no original either. */
+    private fun isPreview(url: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        return (host.endsWith(".bing.net") || host.endsWith("bing.com")) && uri.rawPath.orEmpty().startsWith("/th") || host.startsWith("encrypted-tbn") && host.endsWith(".gstatic.com")
     }
 
     private val WEB = Regex("https?://[^\\s/\"<>\\\\]+/[^\\s\"<>\\\\]*", RegexOption.IGNORE_CASE)

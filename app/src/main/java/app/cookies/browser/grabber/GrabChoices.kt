@@ -67,7 +67,9 @@ object GrabChoices {
             var detail = format
             when (kind) {
                 GrabKind.IMAGE -> {
-                    val d = if (v.width > 0 && v.height > 0) v.width to v.height else dims[v.url]
+                    // A page can be wrong about the size of an original it doesn't have.
+                    val said = if (v.width > 0 && v.height > 0) v.width to v.height else null
+                    val d = if (v.original) dims[v.url] ?: said else said ?: dims[v.url]
                     val wide = v.width.takeIf { it > 0 } ?: GrabGroups.widthHint(v.url)
                     rank = d?.let { it.first.toLong() * it.second } ?: (wide.toLong() * wide)
                     label = when {
@@ -91,7 +93,8 @@ object GrabChoices {
             val key = if (label == "Another copy" || v.original) v.url else "$label|$detail|" + (if (bytes > 0) bytes else "?")
             if (key !in out) out[key] = GrabChoice(v.url, label, detail, v.url, v, bytes = bytes, estimated = estimated[v.url] == true, rank = rank)
         }
-        val list = out.values.toList()
+        // A copy as big as its original adds nothing to choose from.
+        val list = out.values.toList().let { all -> all.filterNot { c -> !c.item.original && c.rank > 0 && all.any { it.item.original && it.item.poster == c.url && it.rank == c.rank && (it.bytes <= 0 || it.bytes >= c.bytes) } } }
         // The same size and format twice, one of them not weighed yet: wait for its size before listing it.
         return list.filterNot { c -> c.bytes <= 0 && c.rank > 0 && list.any { it !== c && it.label == c.label && it.detail == c.detail && it.bytes > 0 } }
     }
