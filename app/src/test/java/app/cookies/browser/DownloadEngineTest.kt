@@ -41,6 +41,21 @@ class DownloadEngineTest {
     /** Range requests (after the probe) that get "503 too busy", to mimic a server limiting connections. */
     private val refuseNext = java.util.concurrent.atomic.AtomicInteger(0)
     private val files = HashMap<String, ByteArray>()
+    /** A file big enough for many connections, from a server that turns away more than four at a time. */
+    private val big by lazy { Random(11).nextBytes(24 * 1024 * 1024 + 321) }
+    private val atOnce = java.util.concurrent.atomic.AtomicInteger(0)
+    private val turnedAway = java.util.concurrent.atomic.AtomicInteger(0)
+
+    private fun strict(range: String?, away: MockResponse): MockResponse {
+        if (range == null || range == "bytes=0-0") return MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-0/${big.size}").setBody(Buffer().write(big, 0, 1))
+        if (atOnce.incrementAndGet() > 4) { atOnce.decrementAndGet(); turnedAway.incrementAndGet(); return away }
+        try {
+            Thread.sleep(40)
+            val (s, e) = range.removePrefix("bytes=").split('-').map { it.toLong() }
+            val end = minOf(e, big.size - 1L)
+            return MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes $s-$end/${big.size}").setBody(Buffer().write(big, s.toInt(), (end - s + 1).toInt()))
+        } finally { atOnce.decrementAndGet() }
+    }
 
     @Before fun setUp() {
         dir = Files.createTempDirectory("cookies").toFile()
@@ -48,6 +63,8 @@ class DownloadEngineTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path ?: "/"
+                if (path == "/hangs-up") return strict(request.getHeader("Range"), MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST))
+                if (path == "/forbids") return strict(request.getHeader("Range"), MockResponse().setResponseCode(403))
                 files[path]?.let { return MockResponse().setBody(Buffer().write(it)) }
                 if (path.startsWith("/file")) {
                     val range = request.getHeader("Range")
@@ -102,6 +119,29 @@ class DownloadEngineTest {
         val j = job("/file", connections = 16)
         kotlinx.coroutines.withTimeout(20_000) { engine.run(j) }
         assertArrayEquals(data, j.partFile.readBytes())
+    }
+
+    @Test fun aServerThatHangsUpOnTooManyStillGivesTheWholeFile() = runBlocking {
+        val j = job("/hangs-up", connections = 32)
+        kotlinx.coroutines.withTimeout(60_000) { engine.run(j) }
+        assertTrue("it did turn some away", turnedAway.get() > 0)
+        assertArrayEquals(big, j.partFile.readBytes())
+    }
+
+    @Test fun aServerThatForbidsTooManyStillGivesTheWholeFile() = runBlocking {
+        val j = job("/forbids", connections = 32)
+        kotlinx.coroutines.withTimeout(60_000) { engine.run(j) }
+        assertTrue("it did turn some away", turnedAway.get() > 0)
+        assertArrayEquals(big, j.partFile.readBytes())
+    }
+
+    @Test fun aSmallFileTakesAFewConnectionsWhateverTheSetting() {
+        val mb = 1024L * 1024
+        assertEquals(8, DownloadEngine.connectionsFor(3 * mb, 32))
+        assertEquals(20, DownloadEngine.connectionsFor(20 * mb, 32))
+        assertEquals(32, DownloadEngine.connectionsFor(700 * mb, 32))
+        assertEquals("never more than asked for", 4, DownloadEngine.connectionsFor(700 * mb, 4))
+        assertEquals(1, DownloadEngine.connectionsFor(-1, 1))
     }
 
     @Test fun pauseThenResumeContinuesWhereItStopped() = runBlocking {

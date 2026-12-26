@@ -116,7 +116,7 @@ class GroupBarFlowTest {
         val ctl = start()
         grouped(ctl)
         for (top in listOf(true, false)) for (glass in listOf(true, false)) {
-            ui { ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass }
+            ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass }
             compose.onNodeWithContentDescription("New tab in this group").assertExists()
             picture("group-bar-${if (top) "top" else "bottom"}-${if (glass) "glass" else "solid"}")
             val bar = compose.onNodeWithContentDescription("New tab in this group").fetchSemanticsNode().boundsInRoot

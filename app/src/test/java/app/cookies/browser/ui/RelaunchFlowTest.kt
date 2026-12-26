@@ -98,7 +98,7 @@ class RelaunchFlowTest {
         idle(2)
         val c = controllerOf(s)
         for (glass in listOf(true, false, true)) for (top in listOf(true, false, true)) {
-            s.onActivity { c.settings.liquidGlass = glass; c.settings.toolbarOnTop = top }
+            s.onActivity { c.settings.liquidGlass = glass; c.settings.splitToolbar = false; c.settings.toolbarOnTop = top }
             idle()
             s.onActivity { c.showHome() }; idle()
             s.onActivity { c.submit("example.org") }; idle()

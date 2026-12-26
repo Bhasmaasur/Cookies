@@ -53,7 +53,7 @@ class AddressSearchTest {
         ui {
             ctl.settings.searchHistory = true // Off unless asked for (see PrivacyDefaultsTest).
             ctl.settings.searchSuggestions = true // Tests below provide their own suggestion results.
-            ctl.settings.toolbarOnTop = top
+            ctl.settings.searchEngine = SearchEngine.DUCKDUCKGO; ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top
             // Searched for, oldest first, with different engines; and pages that aren't searches.
             for (q in listOf("chess live", "weather mumbai", "Chess Live", "music")) { ctl.history.record(SearchEngine.DUCKDUCKGO.searchUrl(q), "$q at DuckDuckGo"); Thread.sleep(2) }
             ctl.history.record("https://www.google.co.in/search?q=explain+gravity&hl=en", "explain gravity - Google Search"); Thread.sleep(2)

@@ -50,7 +50,7 @@ class MenuDragFlowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         idle()
         scenario.onActivity { a -> ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController }
-        ui { ctl.settings.toolbarOnTop = top; if (page) ctl.load(ctl.current!!, "https://a.example/") }
+        ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; if (page) ctl.load(ctl.current!!, "https://a.example/") }
         Buzzer.heard = { felt += it }
     }
 

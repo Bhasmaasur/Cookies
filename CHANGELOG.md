@@ -1,19 +1,21 @@
 # Cookies changelog
 
-## 2.0.0
+## 2.0.1
 
 **A new look for the whole app.** Every screen is redrawn, with one set of buttons, lists and colours.
 
 - **Liquid glass.** The address bar, menu, tab buttons and sheets are clear glass that bends the light behind them. Over a website they take on the colours of the page. Below Android 13 the glass is simpler, and you can turn it off under **Customize → Look and feel**.
 - **A new logo:** a golden cookie with a bite out of it.
 - **44 app icons.** 26 are new, such as Midnight, Strawberry, Mint, Aurora, Gold and Heart. They sit in the **App icon** folder on Customize, and the 18 you had are all there. The first black and white icon is now called **Original**.
-- **The address bar is at the bottom**, where your thumb is. If you chose a position before, it stays there. Move it under **Customize → Address bar**.
+- **The address bar is at the top, with five buttons at the bottom:** Home, Bookmarks, Search, Tabs and Menu. This is the **Split** layout. If you chose it or another one before, that stays. Change it under **Customize → Address bar**.
 - **The home page** has your cookie, with a soft glow, over one search field.
 - **Tabs** are larger cards with the page's name below. Search your tabs at the top of the list.
 - **Settings** are grouped in cards with an icon for every row. Titles shrink into the bar as you scroll.
 - **The address bar stays apart from the page.** Websites are never covered by it, so nothing at the end of a page is out of reach.
 - New icons and a new typeface throughout. The book-style headings are still there under **Customize → Serif headings**.
 - The first accent colour is now caramel. A colour you picked yourself stays.
+- **Brave Search** is the search engine Cookies starts with. If you picked another one, it stays. Change it under **Settings → Search**.
+- **Faster downloads from the start:** five files at a time, with up to 32 connections for a big one. If you set your own numbers, they stay. Cookies now uses fewer by itself for small files, and when a server hangs up on some of them or refuses them. Before, that could end the download.
 
 ## 1.31.0
 

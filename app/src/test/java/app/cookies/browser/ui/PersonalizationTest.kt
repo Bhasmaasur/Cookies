@@ -21,6 +21,7 @@ class PersonalizationTest {
 
     @Test fun splitRestoresWithoutLosingOriginalToolbarPosition() {
         val s = Settings(context)
+        s.splitToolbar = false
         s.toolbarOnTop = false
         assertFalse(s.addressAtTop)
         s.splitToolbar = true

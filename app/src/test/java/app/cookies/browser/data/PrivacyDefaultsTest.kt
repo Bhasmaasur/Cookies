@@ -36,6 +36,19 @@ class PrivacyDefaultsTest {
         assertFalse(reopened.checkAppUpdates || reopened.showQuotes || reopened.searchSuggestions || reopened.predictConnections)
     }
 
+    /** What a new phone starts with; the rest is in the tests of each part. */
+    @Test fun freshSettingsAreTheOwnersOwn() {
+        val s = Settings(RuntimeEnvironment.getApplication())
+        assertEquals(SearchEngine.BRAVE, s.searchEngine)
+        assertEquals(32, s.connectionsPerDownload)
+        assertEquals(5, s.parallelDownloads)
+        assertTrue("the address at the top, five buttons at the bottom", s.splitToolbar && s.addressAtTop)
+        assertFalse(s.actionsAtTop || s.toolbarOnTop || s.showNavButtons || s.serifHeadings || s.darkenWebsites || s.reduceMotion || s.clearOnExit)
+        assertEquals(ThemeMode.NIGHT, s.themeMode)
+        assertEquals("caramel", s.accent)
+        assertTrue(s.liquidGlass && s.haptics && s.pullToRefresh && s.hideBarOnScroll && s.restoreTabs && s.blockAds && s.blockAnnoyances && s.passAdWalls)
+    }
+
     @Test fun backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups() {
         val context: Application = RuntimeEnvironment.getApplication()
         val settings = Settings(context)

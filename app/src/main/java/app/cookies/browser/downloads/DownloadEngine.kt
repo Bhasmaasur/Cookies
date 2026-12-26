@@ -310,14 +310,14 @@ class DownloadEngine(
         val finished = Channel<Segment>(Channel.UNLIMITED)
         val pending = ArrayDeque(job.segments.filter { it.remaining() > 0 })
         var running = 0
-        // How many connections this server will take. Starts at the setting and backs off by one
-        // each time the server says "too many" (429/503), instead of failing the download.
-        var limit = job.connections.coerceAtLeast(1)
+        // How many connections this server will take. Starts at the setting and backs off by as many as
+        // the server turned away, instead of failing the download.
+        var limit = connectionsFor(job.totalBytes, job.connections)
         val throttled = java.util.concurrent.atomic.AtomicInteger(0)
 
         fun start(seg: Segment) {
             running++
-            launch(Dispatchers.IO) {
+            launch(lanes) {
                 job.activeConnections.incrementAndGet()
                 try {
                     fetchRange(job, seg, channel)
@@ -349,8 +349,10 @@ class DownloadEngine(
         while (running > 0) {
             val seg = finished.receive()
             running--
-            // Keep only as many connections as the server accepted.
-            if (throttled.getAndSet(0) > 0) limit = maxOf(1, minOf(limit - 1, running))
+            // Keep only as many connections as the server accepted. All of them turned away says nothing
+            // about how many it does take: try half.
+            val refused = throttled.getAndSet(0)
+            if (refused > 0) limit = maxOf(1, if (refused >= limit) limit / 2 else limit - refused)
             if (seg.remaining() > 0) pending.addLast(seg) // handed back by a throttled connection
             fill()
         }
@@ -358,7 +360,9 @@ class DownloadEngine(
 
     private suspend fun fetchRange(job: DownloadJob, seg: Segment, channel: FileChannel) {
         var failures = 0
-        val buf = ByteArray(BUFFER)
+        /** What the whole file had when this connection last failed for the first time. */
+        var before = 0L
+        val buf = ByteArray(RANGE_BUFFER)
         while (seg.remaining() > 0) {
             currentCoroutineContext().ensureActive()
             val req = request(job.url, job.headers).header("Range", "bytes=${seg.position}-${seg.end}").build()
@@ -385,7 +389,14 @@ class DownloadEngine(
                 throw e
             } catch (e: IOException) {
                 currentCoroutineContext().ensureActive()
-                if (!retryable(e) || ++failures > MAX_RETRIES) throw e
+                if (++failures == 1) before = job.downloadedBytes()
+                // Turned away twice in a row (hung up on, or refused outright) while the others keep getting data:
+                // the server takes fewer connections than this. The range goes back to the others.
+                val turnedAway = failures >= 2 && job.activeConnections.get() > 1 && job.downloadedBytes() > before
+                if (turnedAway) throw ThrottledException()
+                // One of many refused is no reason to give up on the file; ask once more before believing it.
+                val refusedOnce = e is HttpStatusException && e.code == 403 && failures == 1 && job.activeConnections.get() > 1
+                if ((!retryable(e) && !refusedOnce) || failures > MAX_RETRIES) throw e
                 delay(maxOf(backoff(failures), (e as? HttpStatusException)?.retryAfterMs ?: 0))
             } finally {
                 job.calls.remove(call)
@@ -456,7 +467,7 @@ class DownloadEngine(
             parts.forEachIndexed { i, url ->
                 val out = File(job.workDir, pieceName(i))
                 if (out.exists()) return@forEachIndexed
-                launch {
+                launch(lanes) {
                     gate.withPermit {
                         job.activeConnections.incrementAndGet()
                         try { fetchPiece(job, url, out) } finally { job.activeConnections.decrementAndGet() }
@@ -567,7 +578,20 @@ class DownloadEngine(
         const val POST_BODY = "\u0000post"
         /** Big reads mean fewer system calls and disk writes per megabyte. */
         const val BUFFER = 256 * 1024
+        /** For one of many connections: they add up. */
+        private const val RANGE_BUFFER = 64 * 1024
         const val MAX_RETRIES = 6
+        /**
+         * How many of the [wanted] connections a file of [total] bytes gets: up to eight for any, and one more for
+         * every megabyte. Setting up dozens takes longer than fetching a photo, and looks like an attack to its server.
+         */
+        internal fun connectionsFor(total: Long, wanted: Int): Int =
+            minOf(wanted.toLong(), maxOf(8L, total / (1024 * 1024))).toInt().coerceAtLeast(1)
+        /**
+         * Downloads wait for the network on threads of their own: five files with 32 connections each would
+         * take every thread there is for reading and writing, and the rest of the app would wait for them.
+         */
+        private val lanes = Dispatchers.IO.limitedParallelism(5 * 32)
         /** A ten-hour stream's playlist is about one megabyte. */
         const val MAX_PLAYLIST = 16L * 1024 * 1024
     }

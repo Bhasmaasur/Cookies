@@ -78,20 +78,20 @@ class RedditFlowTest {
         compose.onNodeWithText("Reddit blocked this search").assertExists()
         compose.onNodeWithText("Try again").assertExists()
         picture("reddit-refused")
-        compose.onNodeWithText("Search with DuckDuckGo").performClick()
+        compose.onNodeWithText("Search with Brave Search").performClick()
         idle()
-        assertEquals(SearchEngine.DUCKDUCKGO.searchUrl("best phone site:reddit.com"), shadowOf(wv).lastLoadedUrl)
+        assertEquals(SearchEngine.BRAVE.searchUrl("best phone site:reddit.com"), shadowOf(wv).lastLoadedUrl)
         assertNull(tab.error)
     }
 
-    /** Reddit was a search engine until 1.16.4: whoever had picked it searches with DuckDuckGo, and the picker works. */
-    @Test fun whoeverSearchedWithRedditGetsDuckDuckGo() {
+    /** Reddit was a search engine until 1.16.4: whoever had picked it searches with the engine Cookies starts with, and the picker works. */
+    @Test fun whoeverSearchedWithRedditGetsTheUsualEngine() {
         val prefs = app.cookies.browser.CookiesApp.instance.settings.let { s ->
             s.javaClass.getDeclaredField("prefs").apply { isAccessible = true }.get(s) as android.content.SharedPreferences
         }
         prefs.edit().putString("search_engine", "REDDIT").commit()
         val again = app.cookies.browser.data.Settings(app.cookies.browser.CookiesApp.instance)
-        assertEquals(SearchEngine.DUCKDUCKGO, again.searchEngine)
+        assertEquals(SearchEngine.BRAVE, again.searchEngine)
         assertTrue(SearchEngine.entries.none { it.label == "Reddit" })
     }
 

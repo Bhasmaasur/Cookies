@@ -109,9 +109,9 @@ class Settings(context: Context) {
     var predictConnections by bool("predict_connections", true, export = false)
 
     // Search
-    private var searchEngineName by string("search_engine", SearchEngine.DUCKDUCKGO.name, allowed = SearchEngine.entries.map { it.name }.toSet())
+    private var searchEngineName by string("search_engine", SearchEngine.BRAVE.name, allowed = SearchEngine.entries.map { it.name }.toSet())
     var searchEngine: SearchEngine
-        get() = SearchEngine.entries.firstOrNull { it.name == searchEngineName } ?: SearchEngine.DUCKDUCKGO
+        get() = SearchEngine.entries.firstOrNull { it.name == searchEngineName } ?: SearchEngine.BRAVE
         set(v) { searchEngineName = v.name }
     /** Suggestions from the chosen search engine while typing in the address bar. */
     var searchSuggestions by bool("search_suggestions", true, export = false)
@@ -186,9 +186,10 @@ class Settings(context: Context) {
     var offerAccountEmails by bool("offer_account_emails", true)
 
     // Downloads
-    // Conservative defaults for a phone. The sliders still allow 32 connections and five files.
-    var connectionsPerDownload by int("connections_v2", 8, 1..32)
-    var parallelDownloads by int("parallel_downloads", 2, 1..5)
+    // As fast as it goes from the start. The engine takes fewer connections for a small file, and for a server
+    // that doesn't want so many (see DownloadEngine).
+    var connectionsPerDownload by int("connections_v2", 32, 1..32)
+    var parallelDownloads by int("parallel_downloads", 5, 1..5)
     var askBeforeDownload by bool("ask_before_download", true, export = false)
     /** What was last picked in "Download from a link", to start from there next time. 0 lines is the best quality. */
     var linkAudio by bool("link_audio", false, export = false)
@@ -214,7 +215,8 @@ class Settings(context: Context) {
     val customBackground: Int? get() = ColourCode.parse(backgroundName)
     var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
     var toolbarOnTop by bool("toolbar_top", false)
-    var splitToolbar by bool("toolbar_split", false)
+    /** The address at the top and five buttons at the bottom; off, [toolbarOnTop] decides. */
+    var splitToolbar by bool("toolbar_split", true)
     val addressAtTop get() = splitToolbar || toolbarOnTop
     val actionsAtTop get() = !splitToolbar && toolbarOnTop
     var showNavButtons by bool("nav_buttons", false)

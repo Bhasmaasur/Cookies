@@ -286,7 +286,7 @@ class SignInWindowFlowTest {
     @Test fun thePageIsLaidOutOnceWhenTheAddressBarMoves() {
         val tab = start()
         for (grouped in listOf(false, true)) for (top in listOf(true, false)) for (glass in listOf(true, false)) {
-            ui { ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass }
+            ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass }
             if (grouped && tab.groupId == null) ui { ctl.groupTabs(listOf(tab, ctl.newTab("https://b.example/", select = false))) }
             if (grouped) assertTrue(ctl.groupBarShowing)
             idle(2000)
@@ -329,7 +329,7 @@ class SignInWindowFlowTest {
         var root: View? = null
         scenario.onActivity { root = it.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) }
         for (top in listOf(true, false)) {
-            ui { ctl.settings.toolbarOnTop = top; root!!.dispatchApplyWindowInsets(insets(0)) }
+            ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; root!!.dispatchApplyWindowInsets(insets(0)) }
             idle(1500)
             val wv = tab.webView!!
             val up = keyboard(root!!, wv, 0, 600)
