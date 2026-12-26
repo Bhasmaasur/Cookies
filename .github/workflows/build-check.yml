@@ -1,0 +1,112 @@
+# Builds and tests work in progress and leaves the results in this branch. Never part of main.
+name: Build check
+on:
+  push:
+    branches: [work]
+permissions:
+  contents: write
+concurrency:
+  group: build-check
+  cancel-in-progress: true
+jobs:
+  android:
+    name: ${{ matrix.task }}
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [tests, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Tests
+        if: matrix.task == 'tests'
+        env: { MESSAGE: '${{ github.event.head_commit.message }}' }
+        run: |
+          set -o pipefail
+          if [[ "$MESSAGE" == *'compile only'* ]]; then bash gradlew --no-daemon --max-workers=2 :app:compileDebugUnitTestKotlin --continue 2>&1 | tee log.txt; exit; fi
+          bash gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest --continue 2>&1 | tee log.txt
+          cd tools/page-script-tests && npm install --ignore-scripts --no-audit --no-fund --no-package-lock > /dev/null && npm test 2>&1 | tee -a ../../log.txt
+      - name: Release build
+        if: matrix.task == 'release' && !contains(github.event.head_commit.message, 'compile only')
+        run: |
+          set -o pipefail
+          bash gradlew --no-daemon --max-workers=2 :app:assembleRelease :app:lintRelease :signing:kit 2>&1 | tee log.txt
+          cp app/build/outputs/apk/release/app-release-unsigned.apk signing/build/kit/unsigned.apk
+          sha256sum signing/build/kit/unsigned.apk
+      - name: For the emulator
+        if: matrix.task == 'release' && !contains(github.event.head_commit.message, 'compile only')
+        uses: actions/upload-artifact@v4
+        with: { name: unsigned, path: signing/build/kit/unsigned.apk, retention-days: 1 }
+      - name: Hand over
+        if: always()
+        run: |
+          mkdir -p out; cp log.txt out/ || true
+          cp -r app/build/pictures out/ 2>/dev/null || true
+          cp -r app/build/test-results/testDebugUnitTest out/results 2>/dev/null || true
+          cp app/build/reports/lint-results-release.txt app/build/reports/lint-results-release.xml out/ 2>/dev/null || true
+          if [[ -f signing/build/kit/unsigned.apk ]]; then
+            # The media tools inside are the same as in the published 1.30.0: only what differs is kept.
+            curl -fsSL -o old.apk https://github.com/Bhasmaasur/Cookies/releases/download/v1.30.0/Cookies-1.30.0.apk
+            zstd -19 --long=27 --patch-from=old.apk signing/build/kit/unsigned.apk -o out/unsigned.apk.patch
+            sha256sum signing/build/kit/unsigned.apk | cut -d' ' -f1 > out/unsigned.sha256
+            rm signing/build/kit/unsigned.apk && cp -r signing/build/kit out/kit
+          fi
+          git rev-parse HEAD > out/revision.txt
+          bash .github/build-check/keep.sh ${{ matrix.task }}
+  phone:
+    name: ${{ matrix.walk }}
+    needs: android
+    if: always() && !contains(github.event.head_commit.message, 'compile only') && !contains(github.event.head_commit.message, 'only the tests')
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: ${{ fromJSON(contains(github.event.head_commit.message, 'only the update') && '["upgrade"]' || (contains(github.event.head_commit.message, 'only the start') && '["start"]' || contains(github.event.head_commit.message, 'only the looks') && '["looks"]' || contains(github.event.head_commit.message, 'start and accounts') && '["start","accounts"]' || contains(github.event.head_commit.message, 'only the accounts') && '["accounts"]' || '["tour","device","upgrade","looks"]')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with: { name: unsigned }
+      - name: Emulator
+        env:
+          ANDROID_AVD_HOME: ${{ github.workspace }}/avd
+        run: |
+          mkdir -p out "$ANDROID_AVD_HOME"; exec > >(tee out/setup.txt) 2>&1; set -x
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q > /dev/null; sudo apt-get install -yq ffmpeg > /dev/null
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-34;google_apis;x86_64"
+          (yes || true) | "$T/sdkmanager" emulator platform-tools "build-tools;35.0.0" "$I" > /dev/null
+          echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 > /dev/null
+          echo "disk.dataPartition.size=6G" >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect > emulator.log 2>&1 &
+          keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -keysize 2048 -dname CN=test -validity 30 2> /dev/null
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks t.p12 --ks-pass pass:throwaway --out signed.apk unsigned.apk
+          bash .github/build-check/site.sh
+          (cd site && nohup python3 -m http.server 8000 > ../server.log 2>&1 &)
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Use the app
+        env: { MESSAGE: '${{ github.event.head_commit.message }}' }
+        run: python3 .github/build-check/${{ matrix.walk }}.py
+      - name: Hand over
+        if: always()
+        run: |
+          mkdir -p out; cp server.log emulator.log out/ 2>/dev/null || true
+          git rev-parse HEAD > out/revision.txt
+          bash .github/build-check/keep.sh ${{ matrix.walk }}
