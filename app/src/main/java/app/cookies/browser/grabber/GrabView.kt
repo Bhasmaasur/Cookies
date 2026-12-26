@@ -22,7 +22,6 @@ class GrabFacts(
     val width: Int = 0,
     val height: Int = 0,
     val hue: PictureHue? = null,
-    val site: String = "",
     val versions: Int = 1,
     val small: Boolean = false,
     val selected: Boolean = false,
@@ -40,13 +39,12 @@ data class GrabView(
     /** At least this many lines (the short side in pixels); 0 for any. */
     val lines: Int = 0,
     val hues: Set<PictureHue> = emptySet(),
-    val sites: Set<String> = emptySet(),
     val severalOnly: Boolean = false,
     val selectedOnly: Boolean = false,
     val hideSmall: Boolean = true,
 ) {
     /** How many are on, for the number on the button. What's hidden from the start doesn't count. */
-    val active: Int get() = listOf(formats.isNotEmpty(), shape != GrabShape.ANY, lines > 0, hues.isNotEmpty(), sites.isNotEmpty(), severalOnly, selectedOnly, !hideSmall).count { it }
+    val active: Int get() = listOf(formats.isNotEmpty(), shape != GrabShape.ANY, lines > 0, hues.isNotEmpty(), severalOnly, selectedOnly, !hideSmall).count { it }
 
     fun accepts(f: GrabFacts): Boolean {
         if (selectedOnly && !f.selected) return false
@@ -54,7 +52,6 @@ data class GrabView(
         // What you've selected doesn't vanish because it's small.
         if (hideSmall && f.small && !f.selected) return false
         if (formats.isNotEmpty() && f.formats.none { it in formats }) return false
-        if (sites.isNotEmpty() && f.site !in sites) return false
         if (shape != GrabShape.ANY && !(f.kind != GrabKind.AUDIO && f.kind != GrabKind.FILE && shape.accepts(f.width, f.height))) return false
         // An original that hasn't been measured may well be big enough: it stays.
         if (lines > 0 && !f.unmeasured && (f.kind == GrabKind.AUDIO || f.kind == GrabKind.FILE || f.lines < lines)) return false

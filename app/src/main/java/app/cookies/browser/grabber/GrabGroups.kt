@@ -99,7 +99,7 @@ object GrabGroups {
             }
             // A small copy names the picture it was made from; two copies of one picture name the same.
             if (item.kind == GrabKind.IMAGE) {
-                val full = Grabber.key(GrabOriginals.of(item.url) ?: item.url)
+                val full = Grabber.key(GrabOriginals.fullest(item.url))
                 byOriginal[full]?.let { join(it, i) } ?: run { byOriginal[full] = i }
                 if (item.original) { val copy = Grabber.key(item.poster); byOriginal[copy]?.let { join(it, i) } ?: run { byOriginal[copy] = i } }
             }
@@ -118,7 +118,14 @@ object GrabGroups {
         }
         val members = LinkedHashMap<Int, MutableList<GrabItem>>()
         items.forEachIndexed { i, item -> members.getOrPut(find(i)) { ArrayList() }.add(item) }
-        val order = bestFirst(sizes, dims, streams)
+        val seen = if (items.none { it.original }) emptyMap() else HashMap<String, Pair<Int, Int>>().also { m -> items.forEach {
+            if (it.original || it.width <= 0 || it.height <= 0) return@forEach
+            m[it.url] = it.width to it.height
+            // The whole picture is at least as big as the biggest copy of it.
+            val whole = GrabOriginals.fullest(it.url)
+            if ((m[whole]?.let { p -> p.first.toLong() * p.second } ?: 0L) < it.width.toLong() * it.height) m[whole] = it.width to it.height
+        } }
+        val order = bestFirst(sizes, dims, streams, seen)
         return members.values.map { list ->
             val sorted = if (list.size == 1) list else distinctCopies(list, imageDigests).map { it to order(it) }
                 .sortedWith(compareBy<Pair<GrabItem, Score>> { it.second }).map { it.first }
@@ -301,15 +308,16 @@ object GrabGroups {
         resolution(item) == 0 && Regex("""(?:^|/)(?:master|playlist|manifest)\.(?:m3u8|mpd)$""",
             RegexOption.IGNORE_CASE).containsMatchIn(item.url.substringBefore('?').substringBefore('#'))
 
-    /** The width an image address asks for (w=800, -800x600, =s1600, 800px-, _1600w), or 0. */
-    fun widthHint(url: String): Int {
+    /** The width an image address asks for (w=800, -800x600, =s1600, 800px-, _1600w), or 0. [sure]: no guessing. */
+    fun widthHint(url: String, sure: Boolean = false): Int {
         val u = url.lowercase(Locale.ROOT)
         val found = listOfNotNull(
             Regex("[?&](?:w|width|imwidth|maxwidth|max-w|sz|size|s)=(\\d{2,5})").find(u)?.groupValues?.get(1),
             Regex("[-_/](\\d{2,5})x\\d{2,5}").find(u)?.groupValues?.get(1),
             Regex("=[sw](\\d{2,5})").find(u)?.groupValues?.get(1),
             Regex("/(\\d{2,5})px-").find(u)?.groupValues?.get(1),
-            Regex("[-_](\\d{3,4})w?\\.(?:jpe?g|png|webp|avif|gif)").find(u)?.groupValues?.get(1),
+            // A number at the end can as well be the article's.
+            if (sure) null else Regex("[-_](\\d{3,4})w?\\.(?:jpe?g|png|webp|avif|gif)").find(u)?.groupValues?.get(1),
             Regex("/w_(\\d{2,5})").find(u)?.groupValues?.get(1),
         )
         return found.mapNotNull { it.toIntOrNull() }.maxOrNull() ?: 0
@@ -349,8 +357,22 @@ object GrabGroups {
         override fun compareTo(other: Score): Int = compareValuesBy(this, other, { it.notMaster }, { -it.size }, { -it.bytes }, { it.format }, { it.network })
     }
 
-    private fun bestFirst(sizes: Map<String, Long>, dims: Map<String, Pair<Int, Int>>, streams: Map<String, StreamInfo>): (GrabItem) -> Score {
+    private fun bestFirst(sizes: Map<String, Long>, dims: Map<String, Pair<Int, Int>>, streams: Map<String, StreamInfo>, seen: Map<String, Pair<Int, Int>>): (GrabItem) -> Score {
+        // An original nobody has looked at yet: as big as its address asks for, in the shape of the copy that shows it.
+        fun original(i: GrabItem): Long {
+            dims[i.url]?.let { return it.first.toLong() * it.second }
+            if (i.width > 0 && i.height > 0) return i.width.toLong() * i.height
+            val copy = seen[i.url] ?: seen[i.poster] ?: dims[i.poster]
+            val area = copy?.let { it.first.toLong() * it.second } ?: 0L
+            val w = widthHint(i.url, sure = true).toLong()
+            return when {
+                w == 0L -> maxOf(PLAIN_PIXELS, area + 1)
+                copy == null || copy.first <= 0 -> w * w
+                else -> w * w * copy.second / copy.first + if (w >= copy.first) 1 else 0
+            }
+        }
         fun pixels(i: GrabItem): Long {
+            if (i.original) return original(i)
             if (i.width > 0 && i.height > 0) return i.width.toLong() * i.height
             dims[i.url]?.let { return it.first.toLong() * it.second }
             val w = i.width.takeIf { it > 0 } ?: widthHint(i.url)

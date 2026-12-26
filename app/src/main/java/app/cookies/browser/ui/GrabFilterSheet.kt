@@ -69,7 +69,6 @@ internal fun ColumnScope.GrabFilters(session: GrabSession, all: List<GrabGroup>,
     val facts = all.map(session::facts)
     fun left(v: GrabView, filter: GrabFilter = session.filter) = facts.count { filter.accepts(it.kind) && v.accepts(it) }
     val formats = remember(facts) { tally(facts.flatMap { it.formats }) }
-    val sites = remember(facts) { tally(facts.map { it.site }.filter { it.isNotEmpty() }).take(8) }
     val hues = remember(facts) { facts.mapNotNullTo(HashSet()) { it.hue } }
     val pictures = facts.any { it.width > 0 && it.height > 0 }
     val changed = view.active > 0 || session.filter != GrabFilter.ALL || session.sort != GrabSort.BEST || session.reversed
@@ -118,10 +117,6 @@ internal fun ColumnScope.GrabFilters(session: GrabSession, all: List<GrabGroup>,
         if (formats.size > 1) Part("Format") {
             formats.forEach { f -> val on = f in view.formats
                 Pick(f, on, left(view.copy(formats = setOf(f)))) { session.view = view.copy(formats = if (on) view.formats - f else view.formats + f) } }
-        }
-        if (sites.size > 1) Part("Website") {
-            sites.forEach { f -> val on = f in view.sites
-                Pick(f, on, left(view.copy(sites = setOf(f)))) { session.view = view.copy(sites = if (on) view.sites - f else view.sites + f) } }
         }
 
         Spacer(Modifier.height(18.dp))

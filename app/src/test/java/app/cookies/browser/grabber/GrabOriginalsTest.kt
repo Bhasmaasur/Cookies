@@ -52,6 +52,55 @@ class GrabOriginalsTest {
         assertEquals(small.url, GrabGroups.group(items, dims = mapOf(full to (200 to 300))).single().best.url)
     }
 
+    @Test fun shopsHaveMoreThanTheyShow() {
+        fun check(from: String, to: String?) = assertEquals(from, to, GrabOriginals.whole(from))
+        // Each of these was tried on the shop's own server.
+        check("https://saree.com/cdn/shop/files/PSAGD1465.jpg?v=1779350961&width=1080", "https://saree.com/cdn/shop/files/PSAGD1465.jpg?v=1779350961")
+        check("https://cdn.shopify.com/s/files/1/0049/files/navy_2_2.jpg?v=17&width=223&height=318", "https://cdn.shopify.com/s/files/1/0049/files/navy_2_2.jpg?v=17")
+        check("https://www.pure-elegance.com/cdn/shop/files/90Y127__475_A_1024x.jpg?v=1773426527", "https://www.pure-elegance.com/cdn/shop/files/90Y127__475_A.jpg?v=1773426527")
+        check("https://ik.imagekit.io/4sjmoqtje/kalki-usa/tr:w-370,c-at_max/cdn/shop/files/sg292704-3.jpg?v=1753985558", "https://ik.imagekit.io/4sjmoqtje/kalki-usa/cdn/shop/files/sg292704-3.jpg?v=1753985558")
+        check("https://assets2.andaazfashion.com/media/catalog/product/b/r/brown-1_1.jpg?tr=w-520,h-780,c-at_max,q-70", "https://assets2.andaazfashion.com/media/catalog/product/b/r/brown-1_1.jpg")
+        check("https://medias.utsavfashion.com/media/catalog/product/cache/1/small_image/295x/040ec09b1e35df139433887a97daa66f/w/o/woven.jpg", "https://medias.utsavfashion.com/media/catalog/product/w/o/woven.jpg")
+        check("https://assets.panashindia.com/media/catalog/product/cache/f459d99b59c1a206dc61d197e44e4d4a/7/7/7715sr10-510.jpg", "https://assets.panashindia.com/media/catalog/product/7/7/7715sr10-510.jpg")
+        check("https://us.anitadongre.com/dw/image/v2/images/F26BSR5_Dark%20Pink_1.jpg?sw=850&sh=1275&sm=fit&strip=false", "https://us.anitadongre.com/dw/image/v2/images/F26BSR5_Dark%20Pink_1.jpg?strip=false")
+        check("https://img.taneira.com/Taneira/Catalog/SABFOSHSS0101_1.jpg?aio=w-480&sw=480&sh=728", "https://img.taneira.com/Taneira/Catalog/SABFOSHSS0101_1.jpg")
+        check("https://m.media-amazon.com/images/I/71LAEiYZj6L._AC_UL320_.jpg", "https://m.media-amazon.com/images/I/71LAEiYZj6L.jpg")
+        check("https://blog.example/wp-content/uploads/2026/01/saree-683x1024.jpg", "https://blog.example/wp-content/uploads/2026/01/saree.jpg")
+        // Nothing asked for, nothing to leave out; and an address that's signed stays as it is.
+        check("https://saree.com/cdn/shop/files/PSAGD1465.jpg?v=1779350961", null)
+        check("https://site.example/photo-683x1024.jpg", null)
+        check("https://site.example/find?q=saree&format=jpg", null)
+        check("https://preview.redd.it/x.jpg?width=640&crop=smart&s=0a1b2c", null)
+    }
+
+    @Test fun theWholePictureComesFirstAndTheRestIsKeptInCaseItIsntThere() {
+        val said = "https://shop.example/cdn/shop/files/saree.jpg?v=1&width=460"; val whole = "https://shop.example/cdn/shop/files/saree.jpg?v=1"
+        val copy = GrabItem(brave(said), GrabKind.IMAGE, 500, 750)
+        val items = Grabber.merge(listOf(copy), emptyList(), emptyList())
+        assertEquals(setOf(copy.url, said, whole), items.map { it.url }.toSet())
+        fun group(gone: Set<String> = emptySet(), dims: Map<String, Pair<Int, Int>> = emptyMap()) = GrabGroups.group(GrabOriginals.worthwhile(items, gone), dims = dims).single()
+        assertEquals("the shrunken one isn't offered", listOf(whole, copy.url), group().choices.map { it.url })
+        assertEquals("460 wide is less than the page shows", listOf(copy.url, said), group(setOf(whole)).choices.map { it.url })
+        assertEquals(listOf(copy.url), group(setOf(whole, said)).choices.map { it.url })
+        assertEquals("1200 \u00d7 1600", group(dims = mapOf(whole to (1200 to 1600))).choices[0].label)
+    }
+
+    @Test fun aTallPictureIsntTakenForAWideOne() {
+        val full = "https://shop.example/pictures/saree-683x1024.jpg"
+        val copy = GrabItem(brave(full), GrabKind.IMAGE, 500, 750)
+        assertEquals(full, GrabGroups.group(Grabber.merge(listOf(copy), emptyList(), emptyList())).single().best.url)
+        // The number at the end is the article's, not the width.
+        val article = "https://shop.example/pictures/saree_123.jpg"
+        assertEquals(article, GrabGroups.group(Grabber.merge(listOf(GrabItem(brave(article), GrabKind.IMAGE, 500, 750)), emptyList(), emptyList())).single().best.url)
+    }
+
+    @Test fun everySizeAShopShowsIsOnePicture() {
+        val at = "https://shop.example/cdn/shop/files/saree.jpg?v=1"
+        val g = GrabGroups.group(Grabber.merge(listOf(GrabItem("$at&width=300", GrabKind.IMAGE, 300, 450), GrabItem("$at&width=900", GrabKind.IMAGE, 900, 1350)), emptyList(), emptyList())).single()
+        assertEquals(at, g.best.url)
+        assertEquals(3, g.choices.size)
+    }
+
     @Test fun aPageThatKnowsTheOriginalsSizeIsBelievedUntilItsMeasured() {
         val small = GrabItem("https://external-content.duckduckgo.com/iu/?u=x", GrabKind.IMAGE, 474, 711)
         val full = GrabItem("https://cdn.example/woman.jpg", GrabKind.IMAGE, 853, 1280, poster = small.url, original = true)

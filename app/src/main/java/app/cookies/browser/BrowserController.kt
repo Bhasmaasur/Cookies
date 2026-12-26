@@ -229,7 +229,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     fun measured(item: GrabItem): Boolean = !item.original || dims[item.url] != null || sizes[item.url] != null
 
     fun groups() = GrabGroups.group(
-        if (gone.isEmpty()) items else items.filter { it.url !in gone }, sizes, dims, imageDigests, streams, estimated, if (combine) twins else emptyMap(),
+        app.cookies.browser.grabber.GrabOriginals.worthwhile(items, gone.keys), sizes, dims, imageDigests, streams, estimated, if (combine) twins else emptyMap(),
     )
 
     /** Pixels of [item], or of the copy it's shown by while it hasn't been measured. */
@@ -243,9 +243,6 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
         return seen.all { v -> val d = dims[v.url]; Grabber.isSmall(if (d == null) v else v.copy(width = d.first, height = d.second), sizes[v.url]) }
     }
 
-    private val sites = java.util.concurrent.ConcurrentHashMap<String, String>()
-    fun siteOf(g: GrabGroup): String = choice(g).item.url.let { u -> sites.getOrPut(u) { app.cookies.browser.browser.UrlUtils.displayHost(u) } }
-
     /** Any copy will do: only one of them is looked at. */
     fun lookOf(g: GrabGroup): PictureLook? = looks[shownFrom(choice(g).item)] ?: g.variants.firstNotNullOfOrNull { looks[it.url] }
 
@@ -257,7 +254,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
         return GrabFacts(
             g.kind, g.variants.mapNotNullTo(LinkedHashSet()) { v -> GrabChoices.formatOf(v).takeIf { it.isNotEmpty() && it != "Stream" && it != "DASH" } },
             width = d?.first ?: if (film) lines * 16 / 9 else 0, height = d?.second ?: if (film) lines else 0,
-            hue = lookOf(g)?.hue, site = siteOf(g), versions = g.choices.size, small = isSmall(g), selected = isSelected(g),
+            hue = lookOf(g)?.hue, versions = g.choices.size, small = isSmall(g), selected = isSelected(g),
             unmeasured = !measured(c.item) && c.item.width == 0,
         )
     }
@@ -2605,15 +2602,25 @@ class BrowserController(internal val activity: ComponentActivity) {
             val index = if (files.size > 1) i + 1 else 0
             if (session.measured(c.item)) saveGrab(session, c, index)
             else app.appScope.launch {
-                val there = gate.withPermit { app.grabNet.measure(c.url, session.refererOf(c.url), grabAgent(session)) }
-                if (there) saveGrab(session, c.copy(bytes = app.grabNet.cachedSize(c.url) ?: -1L), index)
-                else {
-                    session.gone[c.url] = true
-                    val copy = session.items.firstOrNull { it.url == c.item.poster } ?: GrabItem(c.item.poster, GrabKind.IMAGE, label = c.item.label)
-                    saveGrab(session, GrabChoice(copy.url, c.label, "", copy.url, copy, bytes = session.sizes[copy.url] ?: -1L), index)
-                }
+                val item = gate.withPermit { biggest(session, c.item) }
+                saveGrab(session, if (item.url == c.url) c.copy(bytes = app.grabNet.cachedSize(c.url) ?: -1L)
+                    else GrabChoice(item.url, c.label, "", item.url, item, bytes = app.grabNet.cachedSize(item.url) ?: session.sizes[item.url] ?: -1L), index)
             }
         }
+    }
+
+    /** [original], or the next best there is of it: one its site hands out, and no smaller than the copy on the page. */
+    private suspend fun biggest(session: GrabSession, original: GrabItem): GrabItem {
+        val copy = session.items.firstOrNull { it.url == original.poster } ?: GrabItem(original.poster, GrabKind.IMAGE, label = original.label)
+        val shown = session.sizeOf(copy)?.let { it.first.toLong() * it.second } ?: 0L
+        val others = session.items.filter { it.original && it.poster == original.poster && it.url != original.url && it.url !in session.gone }
+        for (o in listOf(original) + others) {
+            if (!app.grabNet.measure(o.url, null, grabAgent(session))) { session.gone[o.url] = true; continue }
+            val d = app.grabNet.cachedDims(o.url)
+            if (d != null) session.dims[o.url] = d
+            if (d == null || d.first.toLong() * d.second >= shown) return o
+        }
+        return copy
     }
 
     private fun grabQueued(n: Int) = showMessage(if (n == 1) "Download started" else "$n downloads started", "View") { open(Screen.DOWNLOADS) }

@@ -6,10 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GrabViewTest {
-    private val tall = GrabFacts(GrabKind.IMAGE, setOf("JPG"), 500, 750, PictureHue.RED, "a.example")
-    private val wide = GrabFacts(GrabKind.IMAGE, setOf("PNG", "WEBP"), 3840, 2160, PictureHue.BLUE, "b.example", versions = 3)
-    private val film = GrabFacts(GrabKind.VIDEO, setOf("MP4"), 1920, 1080, site = "a.example")
-    private val book = GrabFacts(GrabKind.FILE, setOf("PDF"), site = "a.example")
+    private val tall = GrabFacts(GrabKind.IMAGE, setOf("JPG"), 500, 750, PictureHue.RED)
+    private val wide = GrabFacts(GrabKind.IMAGE, setOf("PNG", "WEBP"), 3840, 2160, PictureHue.BLUE, versions = 3)
+    private val film = GrabFacts(GrabKind.VIDEO, setOf("MP4"), 1920, 1080)
+    private val book = GrabFacts(GrabKind.FILE, setOf("PDF"))
     private val icon = GrabFacts(GrabKind.IMAGE, setOf("PNG"), 32, 32, small = true)
     private val all = listOf(tall, wide, film, book, icon)
     private fun left(v: GrabView) = all.filter(v::accepts)
@@ -23,9 +23,8 @@ class GrabViewTest {
         assertEquals(listOf(wide), left(GrabView(lines = 2160)))
         assertEquals(listOf(tall), left(GrabView(hues = setOf(PictureHue.RED, PictureHue.PINK))))
         assertEquals(listOf(wide, book), left(GrabView(formats = setOf("WEBP", "PDF"))))
-        assertEquals(listOf(tall, film, book), left(GrabView(sites = setOf("a.example"))))
         assertEquals(listOf(wide), left(GrabView(severalOnly = true)))
-        assertEquals(listOf(film), left(GrabView(sites = setOf("a.example"), lines = 720)))
+        assertEquals(listOf(film), left(GrabView(formats = setOf("MP4", "JPG"), lines = 720)))
     }
 
     @Test fun whatIsntKnownIsntHidden() {

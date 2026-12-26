@@ -270,7 +270,6 @@ private fun FilterRow(session: GrabSession, shown: List<GrabGroup>) {
             if (v.shape != GrabShape.ANY) add(v.shape.label to { session.view = v.copy(shape = GrabShape.ANY) })
             v.hues.forEach { h -> add(h.label to { session.view = v.copy(hues = v.hues - h) }) }
             v.formats.forEach { f -> add(f to { session.view = v.copy(formats = v.formats - f) }) }
-            v.sites.forEach { f -> add(f to { session.view = v.copy(sites = v.sites - f) }) }
             if (v.severalOnly) add("Several versions" to { session.view = v.copy(severalOnly = false) })
             if (!v.hideSmall) add("With tiny pictures" to { session.view = v.copy(hideSmall = true) })
         }

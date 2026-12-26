@@ -71,6 +71,59 @@ object GrabOriginals {
 
     private fun join(base: URI, ref: String): String? = runCatching { base.resolve(ref.replace(" ", "%20")).toString() }.getOrNull()
 
+    // ------------------------------------------------------------------ without the size limit
+
+    private val SHOPIFY = Regex("_(?:\\d{1,4}x\\d{0,4}|x\\d{1,4})(?:_crop_[a-z]+)?(?:@[23]x)?(?=\\.[a-z]{3,4}$)", RegexOption.IGNORE_CASE)
+    private val AMAZON = Regex("\\._[^/]+_(?=\\.[a-z]{3,4}$)", RegexOption.IGNORE_CASE)
+    private val MAGENTO = Regex("/cache/(?:\\d+/[a-z_]+/(?:\\d*x\\d*/)?)?[0-9a-f]{32}/")
+    private val WORDPRESS = Regex("-\\d{2,4}x\\d{2,4}(?=\\.(?:jpe?g|png|webp|gif)$)", RegexOption.IGNORE_CASE)
+    private val WIDTHS = setOf("w", "width", "sw", "wid", "imwidth", "maxwidth", "max-w")
+    private val SIZING = WIDTHS + setOf("h", "height", "sh", "sm", "hei", "aio", "tr", "fit", "crop", "optimize", "quality", "q", "auto", "format", "fm", "dpr", "pad_color")
+    /** An address that vouches for every part of itself: changed, it opens nothing. */
+    private val SIGNED = setOf("s", "sig", "sign", "signature", "hash", "token", "hmac", "policy", "expires", "oh", "x-amz-signature", "x-goog-signature")
+    private val whole = object : LinkedHashMap<String, String>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 3000
+    }
+
+    /**
+     * Shops keep the picture as it was uploaded and make smaller ones on request: "…/saree.jpg?width=460". This is the
+     * address without that request, or null when [url] doesn't ask for a size. Whether the picture is really there shows
+     * when it's opened (see BrowserController.saveGrabs); if not, the one that was asked for is still known.
+     */
+    fun whole(url: String): String? {
+        synchronized(whole) { whole[url]?.let { return it.ifEmpty { null } } }
+        val full = runCatching { unsized(url) }.getOrNull()?.takeIf { it != url }
+        synchronized(whole) { whole[url] = full.orEmpty() }
+        return full
+    }
+
+    private fun unsized(url: String): String? {
+        if (!url.startsWith("http", ignoreCase = true)) return null
+        val host = url.substringAfter("://").substringBefore('/').substringBefore('?').lowercase(Locale.ROOT)
+        val bare = url.substringBefore('#')
+        var path = bare.substringBefore('?')
+        val query = bare.substringAfter('?', "").split('&').filter { it.isNotEmpty() }
+        val names = query.mapTo(HashSet()) { it.substringBefore('=').lowercase(Locale.ROOT) }
+        if (names.any { it in SIGNED }) return null
+        val imageKit = host.endsWith("imagekit.io")
+        if (imageKit) path = path.replace(Regex("/tr:[^/]+"), "")
+        path = when {
+            host == "cdn.shopify.com" || "/cdn/shop/" in path -> path.replace(SHOPIFY, "")
+            host.endsWith("media-amazon.com") || host.endsWith("ssl-images-amazon.com") -> path.replace(AMAZON, "")
+            "/cache/" in path -> path.replace(MAGENTO, "/")
+            "/wp-content/uploads/" in path -> path.replace(WORDPRESS, "")
+            else -> path
+        }
+        // Only where a size is asked for: "q" or "format" alone may well mean something else.
+        val sized = query.any { it.substringBefore('=').lowercase(Locale.ROOT) in WIDTHS && it.substringAfter('=', "").toIntOrNull() != null } ||
+            query.any { it.startsWith("tr=") && Regex("(?:^|,|:)[wh]-\\d").containsMatchIn(it.substringAfter('=')) }
+        val left = if (sized) query.filterNot { it.substringBefore('=').lowercase(Locale.ROOT) in SIZING } else query
+        return path + (if (left.isEmpty()) "" else "?" + left.joinToString("&"))
+    }
+
+    /** The fullest address known for the picture at [url]: what every small copy of it has in common. */
+    fun fullest(url: String): String = (of(url) ?: url).let { whole(it) ?: it }
+
     /**
      * [items] with the originals of the small copies among them. Each is shown by its copy: a site's own server isn't
      * contacted for an original until you open or download it.
@@ -80,9 +133,22 @@ object GrabOriginals {
         val out = ArrayList<GrabItem>(items.size + 16)
         for (item in items) {
             out += item
-            val full = (if (item.kind == GrabKind.IMAGE && !item.original) of(item.url) else null) ?: continue
-            if (there.add(Grabber.key(full))) out += GrabItem(full, GrabKind.IMAGE, label = item.label, poster = item.url, original = true)
+            if (item.kind != GrabKind.IMAGE) continue
+            val shown = if (item.original) item.poster else item.url
+            val named = if (item.original) item.url else of(item.url)
+            // At least as big as the smaller one the page named, if it said how big that is.
+            whole(named ?: item.url)?.let { u ->
+                if (there.add(Grabber.key(u))) out += GrabItem(u, GrabKind.IMAGE, if (item.original) item.width else 0, if (item.original) item.height else 0, label = item.label, poster = shown, original = true)
+            }
+            if (!item.original && named != null && there.add(Grabber.key(named))) out += GrabItem(named, GrabKind.IMAGE, label = item.label, poster = item.url, original = true)
         }
         return out
+    }
+
+    /** [items] without what isn't there ([gone]), and without shrunken originals while the whole one may be had. */
+    fun worthwhile(items: List<GrabItem>, gone: Set<String>): List<GrabItem> {
+        if (items.none { it.original }) return if (gone.isEmpty()) items else items.filter { it.url !in gone }
+        val there = items.mapNotNullTo(HashSet()) { i -> i.url.takeIf { i.original && it !in gone } }
+        return items.filter { it.url !in gone && !(it.original && whole(it.url)?.let { w -> w in there } == true) }
     }
 }
