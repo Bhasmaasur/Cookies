@@ -6,7 +6,7 @@ on:
         description: Release tag
         type: string
         required: true
-        default: v1.27.0
+        default: v2.1.0
   release:
     types: [published]
 
@@ -44,17 +44,9 @@ jobs:
           apk="Cookies-${TAG#v}.apk"
           "$tools/apksigner" verify --print-certs "$apk" > certificates.txt
           test "$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' certificates.txt)" = 1
-          if [[ "$TAG" == v1.22.0 ]]; then
-            package="io.github.bhasmaasur.cookies"
-            pin="18318b8b8cd891c804bfb86f412c9cf7aed04b509d6f04c3d6a4f88daf20bc1d"
-          elif [[ "$TAG" =~ ^v1\.2[3-9]\. ]]; then
-            package="io.github.bhasmaasur.cookies.browser"
-            pin="90d26088edaddf6205ee6da6872a5f33b9b21160ca7eb637a613efe366d65d2c"
-          else
-            # A new signing key from 1.30.0 on (see docs/MIGRATION.md).
-            package="io.github.bhasmaasur.cookies.browser"
-            pin="cc11baf7b7f495e896a51154ac1bf9566515aaaa6a268abb4ff8a22895cabda8"
-          fi
+          # The key since 1.30.0. Older releases had another one and are no longer published (see docs/MIGRATION.md).
+          package="io.github.bhasmaasur.cookies.browser"
+          pin="cc11baf7b7f495e896a51154ac1bf9566515aaaa6a268abb4ff8a22895cabda8"
           grep -Fx "Signer #1 certificate SHA-256 digest: $pin" certificates.txt
           "$tools/aapt" dump badging "$apk" > package.txt
           grep -F "package: name='$package' " package.txt | grep -F "versionName='${TAG#v}'"

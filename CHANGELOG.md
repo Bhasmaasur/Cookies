@@ -1,5 +1,7 @@
 # Cookies changelog
 
+Versions before 1.30.0 can no longer be downloaded. Their notes stay here as a record.
+
 ## 2.1.0
 
 - **Your app icon now changes the look of the whole app.** Pick one, and the buttons, pages, cards, glass bars, menus and Settings take on its colours. The home page gets a drawing of its own: waves for Ocean, sprinkles for Donut, bats for Halloween, lanterns for Eid, a sky of stars for Moon. All of it works with Light, Dark and Night. **Golden** keeps the plain colours you know.

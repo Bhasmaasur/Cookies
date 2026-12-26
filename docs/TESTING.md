@@ -13,11 +13,11 @@ See the [2.1.0 verification record](RELEASE.md#verification) for completed autom
 ## Real phone tests
 
 - [ ] Test an ARM phone running Android 10 and a current Android phone. Include an ARM64 device with 16 KB pages if available. Verify launch, keyboard, rotation, light and dark themes, and relaunch.
-- [ ] Install beside 1.22.0. Verify that the old copy keeps its data. Import a sample settings and bookmarks backup. Confirm site sign-ins and passwords stay separate.
+- [ ] Export settings and bookmarks, install Cookies fresh and import the file. Confirm site sign-ins and passwords aren't in it.
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
 - [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that automatic update checks start on and an existing opt-out stays off.
 - [ ] Open each of the nine Settings folders and return with both Android Back and the toolbar arrow. Check large text and small screens.
-- [ ] Update from 1.23.0 with a saved accent and background. Confirm both colours still appear, including after importing a backup.
+- [ ] Update from 1.30.0 with a saved accent and background. Confirm both colours still appear, including after importing a backup.
 - [ ] Test hue and shade drags in both mixers. Try black, white, matching colours and a pasted six-digit code. Confirm Back and Cancel discard changes, then check Apply after reopening the app.
 - [ ] Try portrait, landscape, the keyboard and screen reader adjustments. Verify text remains readable. Check Default returns the background to the theme and preserves any home photo.
 - [ ] Play audio or a video with sound, switch tabs, leave Cookies and lock the screen. Confirm pause and resume still work. Check for a floating video on supported phones and sites. Confirm a muted preview stays silent and there is no background play setting.
@@ -51,7 +51,7 @@ See the [2.1.0 verification record](RELEASE.md#verification) for completed autom
 
 - [ ] Check for a release on return and during a minute of normal browsing. Verify quick app switching, network recovery, a server-requested delay and an unobstructed screen.
 
-- [ ] Upgrade from 1.26.0 and confirm the browser keeps its data. Check a fresh install and a phone that previously had automatic checks explicitly disabled.
+- [ ] Upgrade from the previous release and confirm the browser keeps its data. Check a fresh install and a phone that previously had automatic checks explicitly disabled.
 - [ ] With a newer stable version on a controlled test channel, verify the prompt on the home page and a restored tab. Try opening the menu, typing and playing video. Verify that the prompt waits. Check private tabs, Tor, the app lock and picture-in-picture mode.
 - [ ] Choose Later. Reopen the app and check that reminders wait 24 hours for that version. Check manually during the pause. Test a newer version, a network failure and the retry interval.
 

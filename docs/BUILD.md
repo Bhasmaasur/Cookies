@@ -30,7 +30,7 @@ bash gradlew --max-workers=2 :app:assembleRelease -Pfdroid
 
 ## Publishing a new version
 
-These steps are for the release maintainer. Keep existing tags and files unchanged. Use the stable signing key for 1.23.0 and later.
+These steps are for the release maintainer. Keep the tag and files of a published version unchanged. Use the signing key that 1.30.0 and later have.
 
 1. Increase both the version code and version name. Keep the simulated release in [UpdatePromptTest](../app/src/test/java/app/cookies/browser/ui/UpdatePromptTest.kt) newer than the version under test so the dialog can appear. Review the changes, release notes and [third-party sources and notices](../licenses/THIRD_PARTY.md). Push the reviewed revision to the default branch.
 2. Open **Actions → Build Cookies**. Check both jobs for that exact revision. Download **Cookies-owner-kit** only from a trusted default-branch run. The kit contains the unsigned APK, corresponding project ZIP and desktop signing tool. It has no private key.
@@ -38,7 +38,7 @@ These steps are for the release maintainer. Keep existing tags and files unchang
 4. Select the separate private backup ZIP and enter the password from the recovery record. The tool checks the signing certificate. Keep the backup, recovery record and passwords out of the repository, Actions, releases and issue reports.
 5. Test the signed APK in the versioned **Ready** folder. Complete the [release checklist](TESTING.md) and check the corresponding sources and notices before distributing it. Never attach a debug or unsigned APK, signing backup or owner kit to a release.
 6. Under **Releases → Draft a new release**, tag the exact revision from `revision.txt`. For a version `X.Y.Z`, use tag `vX.Y.Z` and attach `Cookies-X.Y.Z.apk`, `Cookies-X.Y.Z-source.zip` and `SHA256SUMS.txt` from the Ready folder. Update the README, version badges and verification record to match.
-7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous stable version. The 1.22.0 test app has a different ID and certificate.
+7. Select **Pre-release** for testing. For a reviewed stable release, clear that option and mark the release as latest. Confirm the signed APK and source downloads without signing in. Verify the checksums and signer, then test the update from a phone running the previous stable version.
 
 ## Verifying public downloads
 

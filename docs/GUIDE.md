@@ -10,9 +10,7 @@
 
 **Already on 1.30.0?** Open the APK and tap **Update**, or use the update prompt in the app. Your bookmarks and settings stay.
 
-**On 1.23–1.29?** Version 1.30.0 has a new signing key, so Android can't install it over your old Cookies, and the update prompt in the old app fails. [Save your data and move](MIGRATION.md#from-129-or-older) first.
-
-**On 1.22.0 or an older test version?** Keep your old copy. The stable app installs alongside it under a new Android ID and signing certificate. [Move your bookmarks and settings](MIGRATION.md). Passwords and active sign-ins stay in the old copy.
+**On 1.29 or older?** Android can't install the new version over your old Cookies, because its signing key was lost and replaced. The update prompt in the old app fails too. [Save your data and move](MIGRATION.md#from-129-or-older) first. Versions before 1.30.0 can no longer be downloaded, so save what you need before you remove the old app.
 
 1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.1.0), select **Assets → Cookies-2.1.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If Android asks, allow installation from this source. You can turn that permission off afterwards.
@@ -146,14 +144,14 @@ Screens from simulated Android tests. [View the Settings folders](settings-folde
 
 ## Updating inside the app
 
-[Install the stable app separately](#installing-cookies) if you use 1.22.0 or earlier. Once you have 1.23.0 or later, use the built-in updater.
+From 1.30.0 on, Cookies updates itself. On an older version, [move your data first](MIGRATION.md).
 
-Starting with 1.25, Cookies shows an **Update available** pop-up with the version and file size when it finds a newer stable release. You can stay in your current tab.
+Cookies shows an **Update available** pop-up with the version and file size when it finds a newer stable release. You can stay in your current tab.
 
 - Tap **Update** to download from GitHub. Cookies checks the size, SHA-256 checksum, app ID, version and signing certificate. Tap **Install** and confirm with Android.
 - Tap **Later** to pause reminders for that version for 24 hours. A different release can still appear. You can always check manually under **Settings → About Cookies → Check for updates**.
 
-**Automatic update alerts** start on in the GitHub build and respect your saved choice. From 1.27, Cookies checks when you open or return to the app and about once a minute during normal browsing. Quick app switches share a check. The pop-up waits while you type, use a menu or play media.
+**Automatic update alerts** start on in the GitHub build and respect your saved choice. Cookies checks when you open or return to the app and about once a minute during normal browsing. Quick app switches share a check. The pop-up waits while you type, use a menu or play media.
 
 Automatic checks pause when Cookies is closed, in private tabs or while Tor is on. Network problems or GitHub request limits can delay alerts. Turn them off in **Settings → About Cookies**. [How update checks work](../PRIVACY.md)
 
