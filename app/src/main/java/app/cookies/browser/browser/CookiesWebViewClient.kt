@@ -45,6 +45,14 @@ class CookiesWebViewClient(
         if (request.isForMainFrame && tab.popupCheck != null && !controller.checkPopup(tab, uri.toString())) return true
         if (request.isForMainFrame && !request.isRedirect && (uri.scheme == "https" || uri.scheme == "http") &&
             controller.blocksRedirect(tab, view, uri.toString(), request.hasGesture())) return true
+        if (request.isForMainFrame && (uri.scheme == "https" || uri.scheme == "http") && request.method.equals("GET", true)) {
+            // A page sending you into your own network by itself (a router's settings), or a tracker's link.
+            if (!request.hasGesture() && !request.isRedirect && shields.blocksHome(uri.host.orEmpty(), tab.pageHost)) {
+                controller.showMessage("${tab.pageHost.removePrefix("www.")} tried to open something on your own network. Cookies stopped it")
+                return true
+            }
+            if (controller.opensCleaned(tab, uri.toString())) return true
+        }
         // An address that imitates your bank's: asked about before anything of it loads.
         if (request.isForMainFrame && controller.safety.stops(tab, uri.toString())) return true
         if (request.isForMainFrame && (uri.scheme == "https" || uri.scheme == "http")) {
@@ -95,6 +103,11 @@ class CookiesWebViewClient(
         // Reached without asking first (a form, a script): stopped before it's drawn.
         if (tab.error?.warning == null && controller.safety.stops(tab, url)) { view.stopLoading(); return }
         val host = UrlUtils.host(url)
+        // Back or Forward to a site with another choice about scripts than the one you were on: opened again the right way.
+        if (url.startsWith("http") && view.settings.javaScriptEnabled == settings.scriptsBlocked(host)) {
+            view.settings.javaScriptEnabled = !settings.scriptsBlocked(host)
+            main.post { if (tab.webView === view) view.reload() }
+        }
         val cameFrom = tab.pageHost
         if (host != tab.pageHost || tab.url != url) {
             tab.blocked = 0
@@ -114,6 +127,7 @@ class CookiesWebViewClient(
         tab.pageHost = host
         tab.shieldsActive = shields.isOn(host)
         tab.loading = true
+        tab.settingOff = false
         if (!tab.retrying) tab.error = null
         tab.favicon = favicon
         if (url.startsWith("https://") && tab.upgradedFrom != null && UrlUtils.host(tab.upgradedFrom!!) != host) tab.upgradedFrom = null
@@ -145,6 +159,7 @@ class CookiesWebViewClient(
             }
         }
         tab.loading = false
+        tab.settingOff = false
         tab.progress = 1f
         tab.canGoBack = view.canGoBack()
         tab.canGoForward = view.canGoForward()
@@ -155,6 +170,7 @@ class CookiesWebViewClient(
         if (tab.error == null && !tab.isPrivate && !UrlUtils.isSignInStep(url) && tab.returnToGrabber == null)
             controller.history.record(controller.safety.remembered(url), controller.safety.rememberedTitle(url, tab.title))
         if (tab.webView === view) controller.passwords.onPageFinished(tab, view)
+        checkRefusal(view, url)
         // Reddit's own page saying it turned you away (its browser check looks like any other page,
         // and may come with the same error code, so only the words count).
         if (tab.webView === view && tab.error == null && UrlUtils.isReddit(url)) view.evaluateJavascript(REDDIT_REFUSED) {
@@ -174,6 +190,23 @@ class CookiesWebViewClient(
     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
         if (!request.isForMainFrame) return
         pageFailed(view, request.url, error.description?.toString() ?: "")
+    }
+
+    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+        if (request.isForMainFrame && tab.webView === view) tab.refusal = request.url.toString() to response.statusCode
+    }
+
+    /** The site answered with an error and nothing to show for it: WebView puts up a grey page of its own then, without a word to the app. */
+    private fun checkRefusal(view: WebView, url: String) {
+        val (at, code) = tab.refusal ?: return
+        tab.refusal = null
+        if (tab.webView !== view || tab.error != null || UrlUtils.host(at) != UrlUtils.host(url)) return
+        view.evaluateJavascript("location.href.indexOf('chrome-error:')===0") { grey ->
+            if (grey != "true" || tab.webView !== view || tab.error != null || tab.url != url) return@evaluateJavascript
+            val (title, detail) = NetErrors.refusal(code)
+            tab.failedSinceLoad = true
+            tab.error = PageError(title, detail, url)
+        }
     }
 
     /** The page itself (not one of its files) failed to load, with WebView's [desc] ("net::ERR_…"). */
@@ -269,6 +302,10 @@ class CookiesWebViewClient(
             if (ref != null && UrlUtils.host(ref) == waiting) main.post { controller.upgradeAnswered(tab) }
         }
 
+        if (tab.shieldsActive && shields.blocksHome(host, pageHost)) {
+            noteBlocked()
+            return app.cookies.browser.shields.Stealth.response(request, url)
+        }
         if (tab.shieldsActive && (shields.isThreat(host) || shields.shouldBlock(url, host, pageHost, request.requestHeaders["Accept"]))) {
             noteBlocked()
             val redirect = shields.redirectFor(url, host, pageHost, request.requestHeaders["Accept"])

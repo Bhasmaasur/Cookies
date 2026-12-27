@@ -23,6 +23,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.tappableElementIgnoringVisibility
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -440,6 +444,27 @@ fun MessageHost(controller: BrowserController, modifier: Modifier = Modifier) {
 }
 
 /**
+ * While YouTube's video is alone on the screen the phone's bars are hidden, but the page under it keeps its place and size as if
+ * they were there: laid out again, it would jump, and the video with it (see VideoSlide).
+ */
+val LocalSteadyBars = androidx.compose.runtime.compositionLocalOf { false }
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun steadyStatusBars(): androidx.compose.foundation.layout.WindowInsets =
+    if (LocalSteadyBars.current) androidx.compose.foundation.layout.WindowInsets.statusBarsIgnoringVisibility else androidx.compose.foundation.layout.WindowInsets.statusBars
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun steadyNavigationBars(): androidx.compose.foundation.layout.WindowInsets =
+    if (LocalSteadyBars.current) androidx.compose.foundation.layout.WindowInsets.navigationBarsIgnoringVisibility else androidx.compose.foundation.layout.WindowInsets.navigationBars
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun steadyTappableElement(): androidx.compose.foundation.layout.WindowInsets =
+    if (LocalSteadyBars.current) androidx.compose.foundation.layout.WindowInsets.tappableElementIgnoringVisibility else androidx.compose.foundation.layout.WindowInsets.tappableElement
+
+/**
  * Padding for the status bar, navigation bar and keyboard as one modifier that always stays in the
  * same place in the chain; only which bars it covers changes.
  *
@@ -458,8 +483,8 @@ fun Modifier.barsPadding(
      */
     imeAtOnce: Boolean = false,
 ): Modifier {
-    val s = androidx.compose.foundation.layout.WindowInsets.statusBars
-    val n = androidx.compose.foundation.layout.WindowInsets.navigationBars
+    val s = steadyStatusBars()
+    val n = steadyNavigationBars()
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val k = if (imeAtOnce) androidx.compose.foundation.layout.WindowInsets.imeAnimationTarget else androidx.compose.foundation.layout.WindowInsets.ime
     val insets = remember(status, navigation, ime, s, n, k) {

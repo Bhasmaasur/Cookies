@@ -84,7 +84,7 @@ class SettingsScrollTest {
         scenario.saveScreen("settings-folders")
         val folders = mapOf(
             "Search" to "Search suggestions", "Customize" to "Quotes",
-            "Accounts & passwords" to "Passwords", "Security" to "Always protected",
+            "Accounts & passwords" to "Passwords", "Security" to "Lock Cookies",
             "Privacy & Tor" to "Browse through Tor", "Shields" to "Block ads & trackers",
             "Downloads" to "Confirm before downloading", "Library & backup" to "Export settings & bookmarks",
             "About Cookies" to "Check for updates",
@@ -139,7 +139,7 @@ class SettingsScrollTest {
         open()
         scenario.onActivity { ctl.settings.themeMode = ThemeMode.LIGHT }
         repeat(10) { frame() }
-        assertEquals("the first icon keeps the app's own colours", BackgroundTone.DEFAULT.light.toInt(), ground())
+        assertEquals("the logo's own look", grounds(CookieIcon.Sunflower), ground())
         enter("Customize")
         enter("App icon")
         fun choose(icon: CookieIcon) { compose.onNodeWithContentDescription(icon.label).performClick(); repeat(60) { frame() } }
@@ -210,6 +210,10 @@ class SettingsScrollTest {
     @Test fun dragShadeAndPickHueEvenStartingFromBlack() {
         open()
         enter("Customize")
+        compose.onNodeWithText("Always black in Night").assertExists()
+        scenario.onActivity { ctl.handleBack(); ctl.settings.themeMode = ThemeMode.LIGHT; ctl.settings.backgroundName = "#000000" }
+        repeat(60) { frame() }
+        enter("Customize")
         enter("Background colour")
         compose.onNodeWithContentDescription("Hue").performTouchInput {
             click(Offset(width * 0.73f, height * 0.5f))
@@ -237,8 +241,8 @@ class SettingsScrollTest {
     @Test fun mixedFillsStayExactEvenWhenAccentAndBackgroundAreIdentical() {
         for (argb in listOf(0xFF000000, 0xFFFFFFFF, 0xFF777777, 0xFF757575, 0xFF157D9B, 0xFFFFDD00, 0xFFAA00F0)) {
             val chosen = Color(argb)
-            for (night in listOf(false, true)) {
-                val c = browserColors(night, night, chosen, BackgroundTone.DEFAULT, customBackground = chosen)
+            for (dark in listOf(false, true)) {
+                val c = browserColors(dark, false, chosen, BackgroundTone.DEFAULT, customBackground = chosen)
                 assertEquals(chosen, c.background)
                 assertEquals(chosen, c.accent)
                 assertEquals(onAccentFor(chosen), c.onAccent)
@@ -264,7 +268,7 @@ class SettingsScrollTest {
             }
             val photo = browserColors(dark, night, accent, BackgroundTone.DEFAULT, Color.Red, Color.Cyan, Color.Blue)
             assertEquals(Color.Red, photo.accent)
-            assertEquals(Color.Blue, photo.background)
+            assertEquals(if (night) Color.Black else Color.Blue, photo.background)
         }
     }
 

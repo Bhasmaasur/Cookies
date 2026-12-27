@@ -29,7 +29,14 @@ internal object ProfilePicture {
     }
 
     fun matches(a: Account, p: AccountProvider, address: String) =
-        a.provider == p && a.signedIn && a.syncPhoto && a.email.isNotBlank() && a.email.equals(address, true)
+        a.provider == p && a.signedIn && a.syncPhoto && a.email.isNotBlank() && plain(a.email) == plain(address)
+
+    /** One spelling for one mailbox: Gmail takes no notice of dots, so people leave them out when they sign in. */
+    private fun plain(address: String): String {
+        val e = address.trim().lowercase()
+        val name = e.substringBeforeLast('@'); val site = e.substringAfterLast('@')
+        return if (site == "gmail.com" || site == "googlemail.com") name.replace(".", "") + "@gmail.com" else e
+    }
 
     const val SCRIPT = """
 (function(){
@@ -47,7 +54,7 @@ internal object ProfilePicture {
       c.getContext('2d').drawImage(img,0,0,144,144);
       src=c.toDataURL('image/jpeg',0.9);
     } catch(e) {
-      if(!/^https:\/\/lh[3-6]\.googleusercontent\.com\/a-?\//.test(src)) continue;
+      if(!/^https:\/\/lh[3-6]\.googleusercontent\.com\/(a-?|ogw)\//.test(src)) continue;
     }
     if(src.length<=65536) return {email:addresses[0], picture:src};
   }
@@ -59,7 +66,10 @@ internal object ProfilePicture {
     // provider CDN, without cookies, referrer, redirects, query parameters or a lookup by email.
     fun publicThumbnail(p: AccountProvider, src: String): Boolean =
         p == AccountProvider.GOOGLE && src.length <= 1024 &&
-            Regex("""https://lh[3-6]\.googleusercontent\.com/a-?/[a-zA-Z0-9_=-]+""").matches(src)
+            Regex("""https://lh[3-6]\.googleusercontent\.com/((a-?|ogw)/[\w=-]+|-[\w-]+(/[\w-]+){3,5}/photo\.jpg)""").matches(src)
+
+    /** The same picture, as big as it's shown here: what a page has is often only 32 dots wide. */
+    fun sharp(src: String): String = if (src.endsWith("/photo.jpg")) src else src.substringBefore('=') + "=s192-c"
 
     private const val PREFIX = "data:image/jpeg;base64,"
     private const val LIMIT = 256 * 1024
@@ -67,12 +77,14 @@ internal object ProfilePicture {
         val bytes = when {
             src.startsWith(PREFIX) && src.length <= 65536 -> Base64.decode(src.substring(PREFIX.length), Base64.DEFAULT)
             publicThumbnail(p, src) -> {
-                val request = Request.Builder().url(src).build()
-                client.newBuilder().cookieJar(okhttp3.CookieJar.NO_COOKIES).followRedirects(false).followSslRedirects(false)
-                    .build().newCall(request).execute().use { r ->
+                val plain = client.newBuilder().cookieJar(okhttp3.CookieJar.NO_COOKIES).followRedirects(false).followSslRedirects(false).build()
+                fun get(url: String) = runCatching {
+                    plain.newCall(Request.Builder().url(url).build()).execute().use { r ->
                         require(r.isSuccessful && r.header("Content-Type")?.startsWith("image/") == true)
                         r.peekBody(LIMIT.toLong() + 1).bytes()
                     }
+                }.getOrNull()
+                get(sharp(src)) ?: get(src) ?: return null
             }
             else -> return null
         }

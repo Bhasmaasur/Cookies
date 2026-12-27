@@ -40,6 +40,23 @@ class PageLightTest {
         assertTrue(p.shrunk(0, 2, 1, 1).brightness() < 0.4f)
     }
 
+    @Test fun aButtonAtTheEndOfAPageDoesNotTintTheBar() {
+        val white = 0xFFFFFFFF.toInt(); val blue = 0xFF0071E3.toInt()
+        val page = Pixels(IntArray(40) { if (it % 20 in 6..10) blue else white }, 20, 2)
+        assertEquals(white, page.ground(0))
+        // A photo has no colour of its own: the mean of it.
+        val photo = Pixels(IntArray(20) { (255 shl 24) or (it * 12 shl 16) or (it * 12 shl 8) or it * 12 }, 20, 1)
+        assertEquals(114, photo.ground(0) and 255)
+    }
+
+    @Test fun theBarsColoursFlowFromOneToTheNext() {
+        val black = Pixels(IntArray(4) { 0xFF000000.toInt() }, 4, 1); val grey = Pixels(IntArray(4) { 0xFF808080.toInt() }, 4, 1)
+        assertTrue("the first is there at once", grey.from(null, 0.5f) === grey)
+        var now = black; var steps = 0
+        while (now !== grey && steps < 20) { now = grey.from(now, 0.5f); steps++ }
+        assertTrue("and it arrives, after a few steps: $steps", steps in 3..7)
+    }
+
     @Test fun coloursMeetOnTheWay() {
         val light = browserColors(dark = false, night = false, accent = Color(0xFFC05308), backgroundTone = BackgroundTone.DEFAULT)
         val dark = browserColors(dark = true, night = false, accent = Color(0xFFC05308), backgroundTone = BackgroundTone.DEFAULT)

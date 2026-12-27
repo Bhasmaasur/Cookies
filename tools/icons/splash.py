@@ -15,9 +15,11 @@ def ground(h, dark):
 def styles(kinds):
     out = ''
     for name, accent, tint in looks:
-        for kind, parent, dark in kinds: out += f'    <style name="Cookies.Splash.{kind}.{name}" parent="{parent}">\n        <item name="android:windowSplashScreenBackground">{ground(tint or accent, dark)}</item>\n    </style>\n'
+        for kind, parent, dark in kinds: out += f'    <style name="Cookies.Splash.{kind}.{name}" parent="{parent}">\n        <item name="android:windowSplashScreenBackground">{ground(tint or accent, dark)}</item>\n        <item name="android:windowBackground">{ground(tint or accent, dark)}</item>\n    </style>\n'
     return out
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<!-- Written by tools/icons/splash.py. -->\n<resources>\n'
-open(RES + 'values-v31/splash_looks.xml', 'w').write(HEAD + styles([('Light', 'Cookies.Splash.Light', False), ('Dark', 'Cookies.Splash.Dark', True), ('System', 'Cookies.Splash.Light', False)]) + '</resources>\n')
-open(RES + 'values-night-v31/splash_looks.xml', 'w').write(HEAD + styles([('System', 'Cookies.Splash.Dark', True)]) + '</resources>\n')
+# For Golden, which has the app's plain colours, when the theme follows the phone.
+SYSTEM = '    <style name="Cookies.Splash.System" parent="Cookies.Splash.%s" />\n'
+open(RES + 'values-v31/splash_looks.xml', 'w').write(HEAD + SYSTEM % 'Light' + styles([('Light', 'Cookies.Splash.Light', False), ('Dark', 'Cookies.Splash.Dark', True), ('System', 'Cookies.Splash.Light', False)]) + '</resources>\n')
+open(RES + 'values-night-v31/splash_looks.xml', 'w').write(HEAD + SYSTEM % 'Dark' + styles([('System', 'Cookies.Splash.Dark', True)]) + '</resources>\n')
 print(len(looks), 'looks')

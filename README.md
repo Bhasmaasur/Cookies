@@ -26,7 +26,7 @@
 <p align="center">
   <a href="docs/GUIDE.md#choose-your-cookies-icon"><picture>
     <source media="(max-width: 600px)" srcset="docs/images/icons-compact.webp">
-    <img src="docs/images/icons.webp" width="100%" alt="The Cookies app icons, from Golden and Strawberry to Aurora, Holi and Bhasmaasur">
+    <img src="docs/images/icons.webp" width="100%" alt="The Cookies app icons, from Sunflower and Golden to Aurora, Holi and Bhasmaasur">
   </picture></a>
 </p>
 

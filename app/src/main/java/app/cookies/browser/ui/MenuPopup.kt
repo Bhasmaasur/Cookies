@@ -113,30 +113,80 @@ fun MenuPopup(controller: BrowserController) {
 @Composable
 private fun MenuCard(controller: BrowserController, close: () -> Unit) {
     val c = Cookies.colors
-    val tab = controller.current
-    val onPage = tab != null && !tab.showingHome
-    val marked = onPage && controller.bookmarks.isBookmarked(tab!!.url)
+    val open = controller.sheet == Sheet.Menu
+    val tab = asLastOpen(open, controller.current)
+    val onPage = asLastOpen(open, tab != null && !tab.showingHome)
+    val marked = asLastOpen(open, onPage && controller.bookmarks.isBookmarked(tab!!.url))
     val tor = controller.tor
-    val torOn = controller.settings.useTor
+    val torOn = asLastOpen(open, controller.settings.useTor)
     val torDetail = when {
         !torOn -> "For .onion sites"
         tor.state == TorState.ON -> "Connected"
         tor.state == TorState.STARTING -> "Connecting\u2026 ${tor.progress}%"
         else -> "Couldn't connect"
     }
-    val drag = controller.menuDrag
+    MenuPane(controller.menuDrag, fromTop = controller.settings.actionsAtTop) {
+        // Quick page actions, as in Chrome's top row.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            QuickAction(Icons.AutoMirrored.Rounded.ArrowForward, "Forward", tab?.canGoForward == true) { controller.goForward(); close() }
+            QuickAction(if (marked) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (marked) "Remove bookmark" else "Bookmark", onPage, active = marked) {
+                controller.toggleBookmark(); close()
+            }
+            QuickAction(Icons.Rounded.ContentCopy, "Copy link", onPage) { tab?.let { controller.copy(it.url) }; close() }
+            QuickAction(Icons.Rounded.Share, "Share", onPage) { controller.share(); close() }
+            QuickAction(Icons.Rounded.Refresh, "Reload", onPage) { tab?.let { controller.retry(it) }; close() }
+        }
+        Divider()
+        val link = asLastOpen(open, tab?.url)
+        val cleanLink = remember(link) { app.cookies.browser.browser.CleanLinks.alternative(link) }
+        if (onPage && cleanLink != null) {
+            MenuRow(Icons.Rounded.ContentCopy, "Copy clean link", detail = "Remove common tracking tags") {
+                controller.copy(cleanLink)
+                close()
+            }
+        }
+        MenuRow(Icons.Rounded.Add, "New tab") { controller.openNewTab(); close() }
+        if (controller.privateTabsSupported) {
+            MenuRow(Icons.Rounded.VisibilityOff, "New private tab", detail = "No history, cookies wiped on close") { controller.openPrivateTab(); close() }
+        }
+        MenuRow(OnionIcon, "Tor", detail = torDetail, checked = torOn, tint = if (torOn) TorPurple else null) {
+            controller.setTor(!torOn); close()
+        }
+        Divider()
+        MenuRow(Icons.Rounded.History, "History") { close(); controller.open(Screen.HISTORY) }
+        MenuRow(Icons.Rounded.Bookmarks, "Bookmarks") { close(); controller.open(Screen.BOOKMARKS) }
+        MenuRow(Icons.Rounded.Key, "Passwords") { close(); controller.openPasswords() }
+        MenuRow(Icons.Rounded.Download, "Downloads") { close(); controller.open(Screen.DOWNLOADS) }
+        MenuRow(Icons.Rounded.AddLink, "Download from a link") { close(); controller.sheet = Sheet.AddDownload }
+        MenuRow(Icons.Rounded.PhotoLibrary, "Grabber", enabled = onPage) { close(); controller.openGrabber() }
+        Divider()
+        MenuRow(Icons.Rounded.FindInPage, "Find in page", enabled = onPage) { close(); controller.openFind() }
+        MenuRow(Icons.Rounded.DesktopWindows, "Desktop site", enabled = onPage, checked = asLastOpen(open, tab?.desktopMode == true)) { controller.toggleDesktop(); close() }
+        MenuRow(Icons.Rounded.PictureAsPdf, "Save as PDF", enabled = onPage) { close(); controller.savePdf() }
+        Divider()
+        MenuRow(Icons.Rounded.Palette, "Customize") { close(); controller.open(Screen.CUSTOMIZE) }
+        MenuRow(Icons.Rounded.Settings, "Settings") { close(); controller.open(Screen.SETTINGS) }
+    }
+}
+
+/**
+ * A menu's piece of glass, for a finger that slides over it: a light glides from item to item under it, and a
+ * menu taller than the screen moves along.
+ */
+@Composable
+internal fun MenuPane(drag: MenuDrag, fromTop: Boolean, width: androidx.compose.ui.unit.Dp = 280.dp, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    val c = Cookies.colors
     val reduce = Cookies.reduceMotion
     val scroll = rememberScrollState()
     val density = LocalDensity.current
-    val fromTop = controller.settings.actionsAtTop
     // The light under the finger: it glides from item to item, and a little past each.
-    val content = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val inside = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val light = remember { Animatable(Rect.Zero, Rect.VectorConverter) }
     val lit = drag.hovered
     val glow by animateFloatAsState(if (lit != null) 1f else 0f, tween(if (lit != null) 90 else 160), label = "menuLight")
     LaunchedEffect(lit) {
         val to = lit?.at?.takeIf { it.isAttached } ?: return@LaunchedEffect
-        val from = content[0]?.takeIf { it.isAttached } ?: return@LaunchedEffect
+        val from = inside[0]?.takeIf { it.isAttached } ?: return@LaunchedEffect
         val r = from.localBoundingBoxOf(to, clipBounds = false)
         if (glow == 0f || reduce) light.snapTo(r) else light.animateTo(r, spring(dampingRatio = 0.68f, stiffness = 900f))
     }
@@ -171,7 +221,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
     val mark = c.text.copy(alpha = if (c.isDark) 0.13f else 0.08f)
     Column(
         Modifier
-            .width(280.dp)
+            .width(width)
             .onGloballyPositioned { drag.card = it }
             .graphicsLayer {
                 if (stretch != 0f && size.height > 0f) {
@@ -187,7 +237,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
             .heightIn(max = 860.dp)
             .elastic()
             .verticalScroll(scroll)
-            .onGloballyPositioned { content[0] = it }
+            .onGloballyPositioned { inside[0] = it }
             .drawBehind {
                 if (glow <= 0f) return@drawBehind
                 val r = light.value
@@ -199,45 +249,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
             }
             .padding(vertical = 10.dp),
     ) {
-        // Quick page actions, as in Chrome's top row.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            QuickAction(Icons.AutoMirrored.Rounded.ArrowForward, "Forward", tab?.canGoForward == true) { controller.goForward(); close() }
-            QuickAction(if (marked) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (marked) "Remove bookmark" else "Bookmark", onPage, active = marked) {
-                controller.toggleBookmark(); close()
-            }
-            QuickAction(Icons.Rounded.ContentCopy, "Copy link", onPage) { tab?.let { controller.copy(it.url) }; close() }
-            QuickAction(Icons.Rounded.Share, "Share", onPage) { controller.share(); close() }
-            QuickAction(Icons.Rounded.Refresh, "Reload", onPage) { tab?.let { controller.retry(it) }; close() }
-        }
-        Divider()
-        val cleanLink = remember(tab?.url) { app.cookies.browser.browser.CleanLinks.alternative(tab?.url) }
-        if (onPage && cleanLink != null) {
-            MenuRow(Icons.Rounded.ContentCopy, "Copy clean link", detail = "Remove common tracking tags") {
-                controller.copy(cleanLink)
-                close()
-            }
-        }
-        MenuRow(Icons.Rounded.Add, "New tab") { controller.openNewTab(); close() }
-        if (controller.privateTabsSupported) {
-            MenuRow(Icons.Rounded.VisibilityOff, "New private tab", detail = "No history, cookies wiped on close") { controller.openPrivateTab(); close() }
-        }
-        MenuRow(OnionIcon, "Tor", detail = torDetail, checked = torOn, tint = if (torOn) TorPurple else null) {
-            controller.setTor(!torOn); close()
-        }
-        Divider()
-        MenuRow(Icons.Rounded.History, "History") { close(); controller.open(Screen.HISTORY) }
-        MenuRow(Icons.Rounded.Bookmarks, "Bookmarks") { close(); controller.open(Screen.BOOKMARKS) }
-        MenuRow(Icons.Rounded.Key, "Passwords") { close(); controller.openPasswords() }
-        MenuRow(Icons.Rounded.Download, "Downloads") { close(); controller.open(Screen.DOWNLOADS) }
-        MenuRow(Icons.Rounded.AddLink, "Download from a link") { close(); controller.sheet = Sheet.AddDownload }
-        MenuRow(Icons.Rounded.PhotoLibrary, "Grabber", enabled = onPage) { close(); controller.openGrabber() }
-        Divider()
-        MenuRow(Icons.Rounded.FindInPage, "Find in page", enabled = onPage) { close(); controller.openFind() }
-        MenuRow(Icons.Rounded.DesktopWindows, "Desktop site", enabled = onPage, checked = tab?.desktopMode == true) { controller.toggleDesktop(); close() }
-        MenuRow(Icons.Rounded.PictureAsPdf, "Save as PDF", enabled = onPage) { close(); controller.savePdf() }
-        Divider()
-        MenuRow(Icons.Rounded.Palette, "Customize") { close(); controller.open(Screen.CUSTOMIZE) }
-        MenuRow(Icons.Rounded.Settings, "Settings") { close(); controller.open(Screen.SETTINGS) }
+        content()
     }
 }
 
@@ -257,7 +269,7 @@ private fun QuickAction(icon: ImageVector, label: String, enabled: Boolean, acti
 }
 
 @Composable
-private fun MenuRow(
+internal fun MenuRow(
     icon: ImageVector,
     label: String,
     enabled: Boolean = true,

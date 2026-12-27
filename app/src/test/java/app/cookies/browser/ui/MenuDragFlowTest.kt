@@ -86,6 +86,58 @@ class MenuDragFlowTest {
         assertEquals(Screen.BOOKMARKS, ctl.topScreen)
     }
 
+    private fun button(name: String) = compose.onNodeWithContentDescription(name).fetchSemanticsNode().boundsInRoot.center
+    private fun hold(p: Offset) { down(p); repeat(8) { compose.onRoot().performTouchInput { advanceEventTime(60) }; idle(60) }; idle(400) }
+
+    @Test fun everyButtonAtTheBottomOffersMoreWhenHeld() {
+        start(top = false)
+        ui { ctl.settings.splitToolbar = true }
+        val home = button("Home"); val book = button("Bookmarks"); val search = button("Search")
+        // Held, then slid onto something and let go: done in one movement.
+        hold(book)
+        assertEquals(Sheet.Quick(app.cookies.browser.NavButton.BOOKMARKS), ctl.sheet)
+        assertTrue(Buzz.LONG_PRESS in felt)
+        assertTrue("above the button", at("History").y < book.y - 60f)
+        to(at("History"))
+        assertNotNull(ctl.quickDrag.hovered)
+        up()
+        assertEquals(listOf(Screen.HISTORY), ctl.screens.toList())
+        assertNull(ctl.sheet)
+        ui { ctl.closeAllScreens() }
+        // Held and let go: it stays, to tap in.
+        hold(home); up()
+        assertEquals(Sheet.Quick(app.cookies.browser.NavButton.HOME), ctl.sheet)
+        assertTrue("nothing to scroll on the home page", compose.onAllNodes(androidx.compose.ui.test.hasText("Top of the page")).fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithText("Home in a new tab").performClick(); idle()
+        assertEquals(2, ctl.tabs.size)
+        assertNull(ctl.sheet)
+        // The tabs.
+        val tabs = at("2")
+        hold(tabs); picture("held-tabs"); to(at("Close this tab")); up()
+        assertEquals(1, ctl.tabs.size)
+        // Let go beside it, and Back: closed, nothing done.
+        hold(search); to(at("Search settings")); to(Offset(search.x, 200f)); up()
+        assertNull(ctl.sheet); assertTrue(ctl.screens.isEmpty())
+        hold(search); up(); assertEquals(Sheet.Quick(app.cookies.browser.NavButton.SEARCH), ctl.sheet)
+        // A plain tap still does what it did, and so does a swipe across the bar.
+        ui { ctl.sheet = null }
+        compose.onNodeWithContentDescription("Search").performClick(); idle(); assertTrue(ctl.editingAddress); ui { ctl.editingAddress = false }
+        down(home); to(home + Offset(200f, 0f)); up(); assertNull(ctl.sheet)
+    }
+
+    @Test fun pastingAnAddressOrWords() {
+        start(top = false)
+        ui { ctl.settings.splitToolbar = true }
+        fun copy(text: String) = ui { ctl.activity.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", text)) }
+        copy("Look: https://a.example/story?id=1 nice")
+        hold(button("Search")); up()
+        compose.onNodeWithText("Paste and go").performClick(); idle()
+        assertEquals("https://a.example/story?id=1", ctl.current!!.url)
+        copy("best  chai\nin delhi")
+        ui { ctl.pasteAndGo() }
+        assertTrue(ctl.current!!.url, "best+chai+in+delhi" in ctl.current!!.url)
+    }
+
     @Test fun slideOntoAnItemAndLetGo() {
         start()
         down(menuAt)

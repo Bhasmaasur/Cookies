@@ -54,6 +54,8 @@ class BrowserTab(
     var loading by mutableStateOf(false)
     /** The address bar slid away while scrolling down the page (it comes back on scrolling up). */
     var barHidden by mutableStateOf(false)
+    /** The page runs on under the bar at the bottom of the screen. Not when it keeps something of its own down there (see [app.cookies.browser.BrowserController.onPageBottom]). */
+    var barFloats by mutableStateOf(true)
     internal var scrollRun = 0
     internal var barToggledAt = 0L
     var canGoBack by mutableStateOf(false)
@@ -116,6 +118,8 @@ class BrowserTab(
     var forAccount = false
     /** Something of its first page has been drawn (until then the app's own colour shows, not blank white). */
     var painted by mutableStateOf(false)
+    /** On its way to an address it was given, before the site has answered. */
+    var settingOff by mutableStateOf(false)
     /**
      * The third-party cookie setting last given to [webView]. Only a real change is passed on: WebView
      * drops the pages it keeps for Back whenever a setting is set, even to the same value.
@@ -151,6 +155,10 @@ class BrowserTab(
      * script tells the app which link it was.
      */
     @Volatile var touchedLink: Pair<String, Long>? = null
+    /** The page's address and the number the site answered with, when that was an error (404, 429, 503…). */
+    var refusal: Pair<String, Int>? = null
+    /** The last link that was opened without its tracking codes, and when: a site that insists on them gets them. */
+    var cleanedLink: Pair<String, Long>? = null
     val httpOnlyHosts = HashSet<String>()
     var openedByApp = false
     var openerId: Long? = null

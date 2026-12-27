@@ -15,11 +15,21 @@ import app.cookies.browser.ui.theme.CookiesColors
 import app.cookies.browser.ui.theme.CookiesTheme
 import app.cookies.browser.ui.theme.accentOf
 import app.cookies.browser.ui.theme.browserColors
+import app.cookies.browser.ui.theme.worn
+import app.cookies.browser.data.BackgroundTone
 import app.cookies.browser.ui.theme.onAccentFor
 import androidx.compose.ui.graphics.Color
 import app.cookies.browser.data.ThemeMode
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import app.cookies.browser.ui.theme.Cookies
 
@@ -32,19 +42,19 @@ class MainActivity : ComponentActivity() {
         val own = settings.ownColours
         val same = style == appIcon.value
         if (same && own == null) return
-        if (!same) {
-            if (runCatching { style.activate(this) }.isFailure) {
-                controller.showMessage("Couldn’t change the icon on this phone")
-                return
-            }
-            appIcon.value = style
-            showIconInRecents()
+        if (!same && runCatching { style.activate(this) }.isFailure) {
+            controller.showMessage("Couldn’t change the icon on this phone")
+            return
         }
-        // Colours mixed for the last look would hide this one. They can be had back.
-        settings.wear(null)
-        controller.applyLaunchScreen()
+        controller.dissolve {
+            appIcon.value = style
+            // Colours mixed for the last look would hide this one. They can be had back.
+            settings.wear(null)
+        }
+        if (!same) showIconInRecents(style)
+        controller.applyLaunchScreen(style)
         val says = if (same) "All of Cookies has the ${style.label} look again" else "All of Cookies now has the ${style.label} look. Your home screen may take a moment to follow."
-        if (own == null) controller.showMessage(says) else controller.showMessage(says, "Keep my colours") { settings.wear(own) }
+        if (own == null) controller.showMessage(says) else controller.showMessage(says, "Keep my colours") { controller.dissolve { settings.wear(own) } }
     }
 
     private lateinit var controller: BrowserController
@@ -72,7 +82,7 @@ class MainActivity : ComponentActivity() {
      * itself, the Recents screen on some phones (and in app cloners) shows Android's stand-in icon.
      * The picture fills its square, on the icon's own black, so it fits whatever shape it's cut to.
      */
-    private fun showIconInRecents() {
+    private fun showIconInRecents(style: CookieIcon = appIcon.value) {
         runCatching {
             val px = getSystemService(android.app.ActivityManager::class.java).launcherLargeIconSize.coerceIn(96, 256)
             val black = getColor(R.color.cookies_logo_bg)
@@ -81,7 +91,6 @@ class MainActivity : ComponentActivity() {
             canvas.drawColor(black)
             // The cookie is 44 of its drawing's 108 across: drawn to take 70% of the picture.
             val half = (px * 0.70f * 108f / 44f / 2f).toInt()
-            val style = appIcon.value
             if (style == CookieIcon.Original) {
                 getDrawable(R.drawable.cookies_icon_fg)!!.apply { setBounds(px / 2 - half, px / 2 - half, px / 2 + half, px / 2 + half); draw(canvas) }
             } else {
@@ -98,10 +107,12 @@ class MainActivity : ComponentActivity() {
     private fun coloursNow(s: app.cookies.browser.data.Settings, dark: Boolean): CookiesColors {
         val photo = s.matchPhotoColors && s.homePhotoVersion != 0L && s.photoAccent != 0
         val look = appIcon.value.look
-        val own = s.customBackground?.let { Color(it) }
+        val night = s.themeMode == ThemeMode.NIGHT
+        // Night is black, whatever colours are chosen, and Dark is dark.
+        val own = if (night) null else s.customBackground?.let { worn(Color(it), dark, s.backgroundPickedDark) }
         return browserColors(
-            dark, night = s.themeMode == ThemeMode.NIGHT, accent = accentOf(s.accent, look, if (own != null) onAccentFor(own) == Color.White else dark),
-            backgroundTone = s.backgroundTone, customBackground = own,
+            dark, night = night, accent = accentOf(s.accent, look, if (own != null) onAccentFor(own) == Color.White else dark),
+            backgroundTone = if (night) BackgroundTone.DEFAULT else s.backgroundTone, customBackground = own,
             photoAccent = if (photo) Color(s.photoAccent) else null, photoTint = if (photo) Color(s.photoTint) else null, look = look,
         )
     }
@@ -134,13 +145,19 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(background) {
                     window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb()))
                 }
+                // The very first picture is the bare page, in the launch screen's colour. It's ready at once, and stays up while
+                // the phone prepares the glass for the first time, which would otherwise leave the window black that long.
+                var ready by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { withFrameNanos { }; ready = true }
                 CompositionLocalProvider(LocalCookieIcon provides appIcon.value) {
-                    CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                    if (ready) CookiesRoot(controller, onExit = { moveTaskToBack(true) })
+                    else Box(Modifier.fillMaxSize().background(background))
                 }
             }
         }
         // Once the first screen is up and the app is idle, warm the web engine for the first page.
         window.decorView.post {
+            controller.applyLaunchScreen()
             android.os.Looper.myQueue().addIdleHandler { if (::controller.isInitialized) controller.warmUp(); false }
         }
     }

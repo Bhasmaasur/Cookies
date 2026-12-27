@@ -41,6 +41,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -75,11 +76,13 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
         controller.sheet != Sheet.Tabs && controller.front?.let { !it.showingHome && it.error == null } == true
     val clockOnLight = (if (besidePage) controller.pageLight.topIsLight else null) ?: !c.isDark
     val buttonsOnLight = (if (besidePage && !controller.settings.actionsAtTop && controller.current?.barHidden != true) controller.pageLight.bottomIsLight else null) ?: !c.isDark
-    LaunchedEffect(clockOnLight, buttonsOnLight) {
+    // Over the black around a video that's slid down, light icons.
+    val dark by remember(controller) { androidx.compose.runtime.derivedStateOf { controller.videoSlide.part > 0.3f } }
+    LaunchedEffect(clockOnLight, buttonsOnLight, dark) {
         (view.context as? Activity)?.window?.let { w ->
             WindowCompat.getInsetsController(w, view).apply {
-                isAppearanceLightStatusBars = clockOnLight
-                isAppearanceLightNavigationBars = buttonsOnLight
+                isAppearanceLightStatusBars = clockOnLight && !dark
+                isAppearanceLightNavigationBars = buttonsOnLight && !dark
             }
         }
     }
@@ -98,7 +101,15 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
     val recordApp = glassOn && !webShowing
     // Over a web page the menu's glass sees the small picture the bars have of it (see PageLight).
     val pictured = remember(c.background) { PageBackdrop(controller.pageLight, c.background) }
-    val menuOverPage = glassOn && webShowing && controller.topScreen == null && (controller.sheet == Sheet.Menu || controller.sheet == Sheet.Tabs)
+    val menuOverPage = glassOn && webShowing && controller.topScreen == null && (controller.sheet == Sheet.Menu || controller.sheet is Sheet.Quick || controller.sheet == Sheet.Tabs)
+    // Until it has faded away: glass that turned solid on its way out flashed.
+    val overPicture = remember(pictured) { arrayOf(false) }
+    var menuFades by remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (menuOverPage && !menuFades && !overPicture[0]) overPicture[0] = pictured.hold()
+    LaunchedEffect(menuOverPage) {
+        if (menuOverPage) menuFades = true else { kotlinx.coroutines.delay(260L); menuFades = false; overPicture[0] = false }
+    }
+    val picturedNow = glassOn && overPicture[0] && (menuOverPage || menuFades)
     // Screenshots, the recent apps and other apps' windows follow what's on screen.
     val safety = controller.safety
     LaunchedEffect(safety.screenSecret, safety.nothingOnTop, safety.protectedInFront, controller.settings.appLock) { controller.updateSecureWindow() }
@@ -113,19 +124,20 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
       // Everything below is what the menu, messages and tab switcher see through their glass.
       Box(Modifier.fillMaxSize().then(if (recordApp) Modifier.layerBackdrop(appBackdrop) else Modifier)) {
         // The browser stays composed underneath, so pages keep their state while screens slide over it.
-        BrowserScreen(controller)
+        CompositionLocalProvider(LocalSteadyBars provides controller.videoSlide.steady) { BrowserScreen(controller) }
         AnimatedContent(
             targetState = controller.topScreen,
             transitionSpec = {
-                when {
+                // No change of size to animate: growing from nothing, a screen was uncovered from its corner.
+                (when {
                     reduce -> fadeIn(tween(90)) togetherWith fadeOut(tween(90))
                     controller.navForward ->
                         (slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow)) { it / 5 } + fadeIn(tween(200))) togetherWith
                             fadeOut(tween(160))
                     else -> fadeIn(tween(160)) togetherWith (slideOutHorizontally(tween(220)) { it / 6 } + fadeOut(tween(180)))
-                }
+                }) using null
             },
-            label = "screens",
+            label = "screens", modifier = Modifier.fillMaxSize(),
         ) { screen ->
             StaggerScope(screen) { when (screen) {
                 null -> Box(Modifier)
@@ -145,8 +157,9 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
             } }
         }
       }
+      VideoSlideCover(controller)
       if (!controller.inPip) CompositionLocalProvider(
-          LocalGlassBackdrop provides when { recordApp -> appBackdrop; menuOverPage && controller.pageLight.whole != null -> pictured; else -> null },
+          LocalGlassBackdrop provides when { picturedNow -> pictured; recordApp -> appBackdrop; else -> null },
       ) {
         SiteWindow(controller)
         FindBar(controller)
@@ -155,6 +168,7 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
         SheetHost(controller)
         TabSwitcher(controller)
         MenuPopup(controller)
+        QuickMenu(controller)
         ImportDialog(controller)
         controller.editingBookmark?.let { b ->
             EditBookmarkDialog(
@@ -163,6 +177,19 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
             ) { url, title -> controller.bookmarks.update(b.id, url, title); controller.editingBookmark = null }
         }
         val onBrowser = controller.topScreen == null && !controller.editingAddress
+        // The app in its last colours, fading away over the new ones (see BrowserController.dissolve).
+        controller.curtain?.let { picture ->
+            val left = remember(picture) { androidx.compose.animation.core.Animatable(1f) }
+            LaunchedEffect(picture) {
+                // Once the new colours have been drawn beneath.
+                repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+                left.animateTo(0f, tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                if (controller.curtain === picture) controller.curtain = null
+            }
+            androidx.compose.foundation.Image(
+                picture, null, Modifier.fillMaxSize().graphicsLayer { alpha = left.value }, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
+            )
+        }
         MessageHost(
             controller,
             Modifier.align(Alignment.BottomCenter)

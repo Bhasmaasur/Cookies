@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.StrokeCap
@@ -85,6 +86,7 @@ fun HomePage(controller: BrowserController) {
     val intro = remember(tabId) { tabId != null && controller.introTabId == tabId }
     HomeContent(
         intro = intro,
+        over = remember(tabId) { controller.introOver.takeIf { intro }.also { controller.introOver = null } },
         onLanded = {
             if (controller.introTabId == tabId) controller.introTabId = -1L
             controller.buzz(Buzz.TICK)
@@ -101,7 +103,7 @@ fun HomePage(controller: BrowserController) {
 }
 
 @Composable
-fun HomeContent(
+internal fun HomeContent(
     greeting: String,
     quote: Quote? = null,
     photo: ImageBitmap? = null,
@@ -110,6 +112,8 @@ fun HomeContent(
     popups: Long,
     showStats: Boolean = true,
     intro: Boolean = false,
+    /** The web page it opens over: it grows up in front of that. From another home page only what's on it moves. */
+    over: PageStill? = null,
     onLanded: () -> Unit = {},
     /** Room the floating bar takes, and what sits in the top corner. */
     barAtTop: Boolean = false,
@@ -120,7 +124,7 @@ fun HomeContent(
     val onPhoto = photo != null
     val play = intro && !Cookies.reduceMotion
     // The opening: the page grows up from the + like a card, the cookie spins in, then the words rise.
-    val page = remember { Animatable(if (play) 0f else 1f) }
+    val page = remember { Animatable(if (play && over != null) 0f else 1f) }
     val mark = remember { Animatable(if (play) 0f else 1f) }
     val words = remember { Animatable(if (play) 0f else 1f) }
     val rest = remember { Animatable(if (play) 0f else 1f) }
@@ -135,11 +139,10 @@ fun HomeContent(
     }
     val density = LocalDensity.current
     val rise = with(density) { 18.dp.toPx() }
-    Box(Modifier.fillMaxSize().drawBehind {
-        // A brief dim behind the growing card, so it reads as a page arriving.
-        val dim = (1f - page.value).coerceIn(0f, 1f)
-        if (dim > 0f) drawRect(Color.Black.copy(alpha = 0.28f * dim))
-    }) {
+    val behind by remember { androidx.compose.runtime.derivedStateOf { over != null && page.value < 1f } }
+    Box(Modifier.fillMaxSize()) {
+    // The page it came from stays in sight, out of focus and a little darker, until the new one covers it.
+    if (behind && over != null) Box(Modifier.fillMaxSize().blur(10.dp).drawBehind { with(over) { paint() }; drawRect(Color.Black.copy(alpha = 0.16f)) })
     BoxWithConstraints(
         Modifier.fillMaxSize().graphicsLayer {
             val p = page.value
@@ -181,6 +184,8 @@ fun HomeContent(
                 val sc = 0.35f + 0.65f * m
                 scaleX = sc; scaleY = sc
                 alpha = m.coerceIn(0f, 1f)
+                // Its glow reaches past its edges: faded as one picture, that was cut off in a square.
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                 rotationZ = -50f * (1f - m)
             }) { CookieMark(116.dp, breathing = !onPhoto) }
             Spacer(Modifier.height(30.dp))

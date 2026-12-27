@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,8 +81,12 @@ internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: (
         shape = androidx.compose.ui.graphics.RectangleShape,
         dragHandle = null,
     ) {
+        // What's behind goes out of focus as the sheet comes up, and is by the time it's half way: its glass is easy to read then.
+        var tall by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val screen = androidx.compose.ui.platform.LocalView.current
+        val up = { if (tall == 0) 0f else runCatching { (screen.rootView.height - state.requireOffset()) / tall * 2f }.getOrDefault(0f) }
         Column(
-            Modifier.blurBehind().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+            Modifier.blurBehind(there = up).onSizeChanged { tall = it.height }.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                 .clip(SheetShape).background(glassPopupColor(c.sheet)).glassEdge(SheetShape),
         ) {
             Box(
@@ -97,7 +102,7 @@ internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: (
 @Composable
 fun SheetHost(controller: BrowserController) {
     val sheet = controller.sheet ?: return
-    if (sheet == Sheet.Menu || sheet == Sheet.Tabs) return // drawn by MenuPopup and TabSwitcher
+    if (sheet == Sheet.Menu || sheet is Sheet.Quick || sheet == Sheet.Tabs) return // drawn by MenuPopup, QuickMenu and TabSwitcher
     key(sheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
@@ -108,7 +113,7 @@ fun SheetHost(controller: BrowserController) {
             StaggerScope(sheet) { when (sheet) {
                 Sheet.Tabs -> {}
                 Sheet.Shields -> ShieldsSheet(controller)
-                Sheet.Menu -> {}
+                Sheet.Menu, is Sheet.Quick -> {}
                 Sheet.AddDownload -> AddLinkSheet(controller, close)
                 is Sheet.Link -> LinkSheet(controller, sheet, close)
                 is Sheet.DownloadPrompt -> DownloadPromptSheet(controller, sheet, close)
@@ -195,6 +200,11 @@ private fun ThisSite(controller: BrowserController, tab: app.cookies.browser.bro
             else "For banking and other important sites: encrypted only, no screenshots, nothing of it kept, no scripts of Cookies\u2019 own",
             controller.safety.isProtected(host), { controller.setProtectionForCurrentSite(it) }, Icons.Rounded.Security, enabled = !controller.safety.sites.isCertain(host),
         )
+        if (!tab.isPrivate) {
+            val site = remember(host) { UrlUtils.site(host) }
+            SwitchRow("Forget when closed", "Its cookies and everything it stored go with its last tab", s.forgetsOnClose(site), { s.setForgetsOnClose(site, it) }, Icons.Rounded.AutoDelete)
+        }
+        SwitchRow("Block scripts", "The strictest choice. Most sites need scripts to work", s.scriptsBlocked(host), { controller.setScriptsForCurrentSite(it) }, Icons.Rounded.Block)
     }
 }
 

@@ -36,6 +36,22 @@ class CookiesWebView(context: Context) : WebView(context) {
         return super.onFilterTouchEventForSecurity(event)
     }
 
+    /** The slide of YouTube's video (see VideoSlide) sees every touch first, and keeps the ones it answers with true. */
+    var slides: ((android.view.MotionEvent) -> Boolean)? = null
+    private var slid = false
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) slid = false
+        if (slides?.invoke(ev) == true && !slid) {
+            slid = true
+            // The page had the beginning of this touch: for it, it's over.
+            val over = android.view.MotionEvent.obtain(ev).apply { action = android.view.MotionEvent.ACTION_CANCEL }
+            super.dispatchTouchEvent(over)
+            over.recycle()
+        }
+        return slid || super.dispatchTouchEvent(ev)
+    }
+
     /** When a finger last pulled the page past its top (uptime ms). */
     @Volatile var lastTopOverscrollAt = 0L
         private set

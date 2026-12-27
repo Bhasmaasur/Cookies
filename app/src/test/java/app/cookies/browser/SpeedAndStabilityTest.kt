@@ -37,7 +37,7 @@ class SpeedAndStabilityTest {
         )
         // 1.11 put 565 KB of generic rules into every page; the script itself stays small (passwords,
         // downloads through the page, autoplay and touch and hold included).
-        assertTrue("script is ${js.length / 1024} KB", js.length < 49_000)
+        assertTrue("script is ${js.length / 1024} KB", js.length < 59_000)
         assertTrue(js.contains("function survey()"))
         File("build").mkdirs()
         File("build/cookies-page-script.js").writeText(js)
@@ -47,7 +47,7 @@ class SpeedAndStabilityTest {
         )
         assertTrue(withPasswords.contains("pwfill:"))
         assertTrue(!js.contains("pwfill:") || js.contains("&& false"))
-        assertTrue("script is ${withPasswords.length / 1024} KB", withPasswords.length < 50_000)
+        assertTrue("script is ${withPasswords.length / 1024} KB", withPasswords.length < 59_500)
         File("build/cookies-page-script-passwords.js").writeText(withPasswords)
         // The standard script includes playback support for audible media.
         assertTrue(js.contains("function sounding()"))
@@ -55,6 +55,14 @@ class SpeedAndStabilityTest {
         // With the part about ad-blocker walls on, for tools/page-script-tests/adwall-test.js.
         File("build/cookies-page-script-walls.js").writeText(PageScripts.documentStart(
             PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42, adWalls = true),
+        ))
+        // With the lists of exceptions as they are in the app, for tools/page-script-tests/guard-test.js.
+        File("build/cookies-page-script-guard.js").writeText(PageScripts.documentStart(
+            PageScripts.Options(
+                "_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42,
+                homeHosts = app.cookies.browser.security.HomeNet.trusted(File("src/main/assets/filters/brave-localhost.txt").readText()),
+                trueCanvas = ShieldsManager.exactPlaces(File("src/main/assets/filters/brave-webcompat.json").readText()),
+            ),
         ))
         // On a protected site (banking), for tools/page-script-tests/banking-test.js.
         File("build/cookies-page-script-bank.js").writeText(PageScripts.documentStart(

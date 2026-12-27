@@ -21,6 +21,8 @@
 **Cookies doesn’t tell its developer, Bhasmaasur, who you are, what you browse, how often you open the app or how long you use it.** GitHub counts file downloads. Cookies sends no active-user counts or usage reports.
 
 - The **Shields** feature blocks ads and trackers using local filter lists. Tap the shield in the address bar to change blocking for a site. Turn on **Customize → Privacy stats** to see your own counts, which stay on your phone.
+- **Links open without tracking codes.** Parts of an address that tell a site who you are, such as `fbclid` and `gclid`, are taken off first. Links that lead through a click counter open the page they're meant for.
+- **Websites can't reach your home network.** A page can't look for your router, printer or cameras.
 - **Search suggestions** can send text to your search engine as you type. **Connect to sites early** can contact sites before you open them. Both start on in normal tabs. Turn them off under **Settings → Search**. Past searches and visited sites appear under the address bar only if you turn on **Show history in search** there.
 - **Private tabs** use separate browser storage on supported devices. Downloads, bookmarks and copied text can remain after you close a tab.
 
@@ -79,6 +81,8 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
+| Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
+| Watch a YouTube video on its own | On a video's page, slide the video down. Slide it up or go back to return to the page. |
 | Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and an address that imitates one is stopped with a warning. To protect another site too, tap the shield and turn on **Extra protection**. |
 | Mix an accent or background | In **Settings → Customize → Colours**, tap **Accent colour** or **Background colour**. |
 | Restore a colour | Open its mixer, tap **Default** and then **Apply**. |
@@ -118,7 +122,7 @@ The English lines are brief interpretations written for Cookies. Some passages a
 
 ### Your profile photo
 
-On supported account pages, Cookies can use the picture labelled with the same email you saved. For an existing account, tap its picture, open the account details and select **Sync profile photo**. If a site keeps its picture private, choose one from your gallery. **Use initials instead** stops automatic photo updates for that account.
+Cookies gets the photo of a Google account from Google by itself, a moment after you sign in. On the account pages of other services, it can use the picture labelled with the same email you saved. To get a photo again, tap the account's picture, open the account details and select **Sync profile photo**. If a site keeps its picture private, choose one from your gallery. **Use initials instead** stops automatic photo updates for that account.
 
 ### Public Instagram pages
 

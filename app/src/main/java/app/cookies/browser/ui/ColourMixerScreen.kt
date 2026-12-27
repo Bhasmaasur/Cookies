@@ -46,13 +46,17 @@ import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.Cookies
 import app.cookies.browser.ui.theme.accentOf
 import app.cookies.browser.ui.theme.browserColors
+import app.cookies.browser.ui.theme.worn
 import app.cookies.browser.ui.theme.onAccentFor
 import kotlin.math.roundToInt
 
 @Composable
 internal fun ColourControls(controller: BrowserController) {
     val c = Cookies.colors
-    ColourRow("Background colour", c.background) { controller.open(Screen.BACKGROUND_MIXER) }
+    if (controller.settings.themeMode == ThemeMode.NIGHT) RowFrame("Background colour", subtitle = "Always black in Night") {
+        Box(Modifier.size(30.dp).background(Color.Black, CircleShape).border(1.dp, c.text.copy(alpha = 0.2f), CircleShape))
+        Spacer(Modifier.width(26.dp))
+    } else ColourRow("Background colour", c.background) { controller.open(Screen.BACKGROUND_MIXER) }
     ColourRow("Accent colour", c.accent) { controller.open(Screen.ACCENT_MIXER) }
 }
 
@@ -75,7 +79,7 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
     val c = Cookies.colors
     val s = controller.settings
     val focus = LocalFocusManager.current
-    val original = if (background) c.background else c.accent
+    val original = if (background) s.customBackground?.let { Color(it) } ?: c.background else c.accent
     val night = s.themeMode == ThemeMode.NIGHT
     val dark = night || s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && isSystemInDarkTheme())
     val photo = controller.homePhoto != null && s.matchPhotoColors
@@ -96,7 +100,7 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
     var reset by rememberSaveable { mutableStateOf(false) }
     val rgb = ColourCode.parse("#$hex")
     val preview = if (rgb != null) Color(rgb) else Color.hsv(hue, saturation, value)
-    val bg = if (background) preview else c.background
+    val bg = if (background) worn(preview, dark, dark) else c.background
     val accent = if (background) c.accent else preview
 
     fun updateCode(code: String, useDefault: Boolean = false) {
@@ -119,9 +123,10 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
     }
     fun applyColour() {
         if (rgb == null) return
-        if (dirty) {
+        if (dirty) controller.dissolve {
             if (background) {
                 s.backgroundName = if (reset) BackgroundTone.DEFAULT.name else ColourCode.format(rgb)
+                s.backgroundPickedDark = !reset && dark
             } else {
                 s.accent = if (reset) ColourCode.DEFAULT_ACCENT else ColourCode.format(rgb)
                 s.matchPhotoColors = false
@@ -228,8 +233,8 @@ internal fun ColourMixerScreen(controller: BrowserController, background: Boolea
             )
             if (background) Text(
                 if (reset) "The background will follow your theme again."
-                else if (night) "Only Night uses this colour. Choose Default for pure black."
-                else "System, Light and Dark share this colour. Night has its own background.",
+                else if (bg != preview) "The Dark theme stays dark, so it wears a deep shade of this colour."
+                else "Dark wears a deep shade of a bright colour. Night is always black.",
                 color = c.textSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp),
             ) else if (photo) Text(
                 "Applying a new accent turns off photo matching.",

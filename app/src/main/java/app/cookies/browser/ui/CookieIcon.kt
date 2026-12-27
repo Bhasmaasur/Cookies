@@ -34,6 +34,7 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.MainActivity
 import app.cookies.browser.R
 import app.cookies.browser.data.Settings
+import app.cookies.browser.data.ThemeMode
 import app.cookies.browser.ui.theme.Cookies
 import app.cookies.browser.ui.theme.Look
 import app.cookies.browser.ui.theme.Scene
@@ -48,7 +49,7 @@ internal enum class CookieIcon(
     /** What it does to the whole app. */
     val look: Look? = null,
 ) {
-    /** The app's own mark, in the app's own colours. (Its launcher entry keeps the name it had, so nobody's home screen loses it.) */
+    /** The golden cookie, in the app's own colours: the logo of 2.0 and 2.1. */
     Classic("Golden", R.drawable.glaze_golden, R.drawable.glaze_golden_fg),
     Midnight("Midnight", R.drawable.glaze_midnight, R.drawable.glaze_midnight_fg, Look(0xFFE08A24, 0xFFFFD27A, Scene.STARS, 0xFF8A8AA6)),
     Clear("Clear", R.drawable.glaze_clear, R.drawable.glaze_clear_fg, Look(0xFF4A7BD0, 0xFF9CC4F0, Scene.BUBBLES, 0xFF7FA6DC, 0xFF7FB0F0)),
@@ -130,47 +131,78 @@ internal enum class CookieIcon(
     Grove("Grove", R.drawable.biscuit_grove, null, Look(0xFF1E8A3C, 0xFF90E060, Scene.LEAVES, 0xFF38A858, 0xFF58D070)),
     Original("Original", R.drawable.cookies_icon_fg, null, Look(0xFF1C1C1E, 0xFF8E8E96, Scene.CHIPS, 0xFF909090, 0xFFF4F4F6));
 
-    fun component(context: Context) = ComponentName(context, "app.cookies.browser.launcher." + name)
+    /**
+     * The icon's entry on the home screen. The first one, "Classic", always wears the app's logo, whichever that is: nobody
+     * who never chose an icon loses the entry on their home screen when the logo changes. So Golden has one of its own.
+     */
+    fun component(context: Context) = entry(context, when (this) { STANDARD -> "Classic"; Classic -> "Golden"; else -> name })
+
+    /** Every entry that shows this icon. Sunflower had one of its own before it became the logo, and whoever chose it then still has that one. */
+    private fun entries(context: Context) = if (this == STANDARD) listOf(component(context), entry(context, name)) else listOf(component(context))
+
     fun activate(context: Context) {
         val pm = context.packageManager
         val enable = PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         val disable = PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         val flags = PackageManager.DONT_KILL_APP
+        val mine = component(context)
+        val first = STANDARD.component(context)
         // Only the entries that change: with this many, asking the phone about each one again would take a moment.
-        val others = entries.filter { it != this && pm.getComponentEnabledSetting(it.component(context)).let { now -> now == enable || (it == Classic && now != disable) } }
+        val others = CookieIcon.entries.flatMap { it.entries(context) }
+            .filter { it != mine && pm.getComponentEnabledSetting(it).let { now -> now == enable || (it == first && now != disable) } }
         if (Build.VERSION.SDK_INT >= 33) {
             pm.setComponentEnabledSettings(
-                listOf(PackageManager.ComponentEnabledSetting(component(context), enable, flags)) + others.map { PackageManager.ComponentEnabledSetting(it.component(context), disable, flags) },
+                listOf(PackageManager.ComponentEnabledSetting(mine, enable, flags)) + others.map { PackageManager.ComponentEnabledSetting(it, disable, flags) },
             )
         } else {
             // Enable first. Even an interrupted switch leaves a working launcher entry.
-            pm.setComponentEnabledSetting(component(context), enable, flags)
-            for (other in others) pm.setComponentEnabledSetting(other.component(context), disable, flags)
+            pm.setComponentEnabledSetting(mine, enable, flags)
+            for (other in others) pm.setComponentEnabledSetting(other, disable, flags)
         }
         note(context, this)
     }
 
     companion object {
         private const val KEY = "app_icon"
+        /** Set once the entries mean what they do since Sunflower is the logo. */
+        private const val MOVED = "app_icon_sunflower"
+
+        /** The app's logo: what you have until you choose another icon. */
+        val STANDARD get() = Sunflower
+
+        private fun entry(context: Context, name: String) = ComponentName(context, "app.cookies.browser.launcher.$name")
 
         /** The icon as Cookies last saw it. */
         fun last(context: Context): CookieIcon? = Settings.open(context).getString(KEY, null)?.let { name -> entries.firstOrNull { it.name == name } }
 
         /** The one found last time is asked about first, so a start doesn't ask the phone about all of them. */
         fun active(context: Context): CookieIcon {
-            fun state(icon: CookieIcon) = context.packageManager.getComponentEnabledSetting(icon.component(context))
-            fun on(icon: CookieIcon) = state(icon) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            fun state(entry: ComponentName) = context.packageManager.getComponentEnabledSetting(entry)
+            fun on(icon: CookieIcon) = icon.entries(context).any { state(it) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
+            keepGolden(context)
             val seen = last(context)
-            // The first icon is on until another one is chosen, without ever having been switched on.
-            if (seen != null && (on(seen) || seen == Classic && state(seen) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)) return seen
-            return (entries.firstOrNull { on(it) } ?: Classic).also { note(context, it) }
+            // The logo is on until another icon is chosen, without ever having been switched on.
+            if (seen != null && (on(seen) || seen == STANDARD && state(seen.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)) return seen
+            return (CookieIcon.entries.firstOrNull { on(it) } ?: STANDARD).also { note(context, it) }
+        }
+
+        /**
+         * Up to 2.1 the first entry was Golden's. Whoever went back to Golden after another icon chose it, and keeps it.
+         * Whoever never chose any has the logo, and gets the new one.
+         */
+        private fun keepGolden(context: Context) {
+            val prefs = Settings.open(context)
+            if (prefs.getBoolean(MOVED, false)) return
+            prefs.edit().putBoolean(MOVED, true).apply()
+            val chosen = context.packageManager.getComponentEnabledSetting(STANDARD.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            if (chosen && last(context) == Classic) runCatching { Classic.activate(context) }
         }
 
         private fun note(context: Context, icon: CookieIcon) { Settings.open(context).edit().putString(KEY, icon.name).apply() }
     }
 }
 
-internal val LocalCookieIcon = compositionLocalOf { CookieIcon.Classic }
+internal val LocalCookieIcon = compositionLocalOf { CookieIcon.STANDARD }
 
 @Composable
 internal fun CookieTile(style: CookieIcon, size: Dp, modifier: Modifier = Modifier) {
@@ -183,7 +215,7 @@ internal fun CookieTile(style: CookieIcon, size: Dp, modifier: Modifier = Modifi
 
 /** Icons that belong together, as they lie in the folder. */
 internal val iconShelves: List<Pair<String, List<CookieIcon>>> = listOf(
-    "Cookies" to listOf(CookieIcon.Classic, CookieIcon.Midnight, CookieIcon.Clear, CookieIcon.DoubleChoc),
+    "Cookies" to listOf(CookieIcon.Sunflower, CookieIcon.Classic, CookieIcon.Midnight, CookieIcon.Clear, CookieIcon.DoubleChoc),
     "Treats" to listOf(CookieIcon.Donut, CookieIcon.Cream, CookieIcon.Macaron, CookieIcon.Dipped, CookieIcon.JamHeart, CookieIcon.Cinnamon, CookieIcon.Waffle, CookieIcon.Rainbow),
     "Flavours" to listOf(CookieIcon.Strawberry, CookieIcon.Pistachio, CookieIcon.MintChip, CookieIcon.Blueberry, CookieIcon.RedVelvet, CookieIcon.Lemon, CookieIcon.Lavender, CookieIcon.Confetti, CookieIcon.Mango, CookieIcon.Peach, CookieIcon.Cherry, CookieIcon.Chai),
     "Moods" to listOf(CookieIcon.Sunset, CookieIcon.Ocean, CookieIcon.Forest, CookieIcon.Berry, CookieIcon.Aurora, CookieIcon.Flame, CookieIcon.Sunrise, CookieIcon.Twilight, CookieIcon.Galaxy, CookieIcon.Peacock, CookieIcon.Storm, CookieIcon.Desert),
@@ -191,7 +223,7 @@ internal val iconShelves: List<Pair<String, List<CookieIcon>>> = listOf(
     "Metals" to listOf(CookieIcon.Gold, CookieIcon.RoseGold, CookieIcon.Silver, CookieIcon.Copper, CookieIcon.Titanium, CookieIcon.Paper, CookieIcon.Ink),
     "Shapes" to listOf(CookieIcon.Heart, CookieIcon.Star, CookieIcon.Flower, CookieIcon.Moon, CookieIcon.Cloud, CookieIcon.Clover, CookieIcon.Kitty, CookieIcon.Paw, CookieIcon.Gingerbread),
     "Festivals" to listOf(CookieIcon.Holi, CookieIcon.Diwali, CookieIcon.Christmas, CookieIcon.NewYear, CookieIcon.Halloween, CookieIcon.Eid, CookieIcon.Easter),
-    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Honey, CookieIcon.Glacier, CookieIcon.Lava, CookieIcon.Matcha, CookieIcon.Lotus, CookieIcon.Sunflower),
+    "Nature" to listOf(CookieIcon.Sakura, CookieIcon.Honey, CookieIcon.Glacier, CookieIcon.Lava, CookieIcon.Matcha, CookieIcon.Lotus),
     "Characters" to listOf(CookieIcon.Pirate, CookieIcon.Ghost, CookieIcon.Orbit, CookieIcon.Neon),
     "Bhasmaasur" to listOf(CookieIcon.Bhasmaasur, CookieIcon.Crescent, CookieIcon.Inferno, CookieIcon.Grove),
     "Where it began" to listOf(CookieIcon.Original),
@@ -282,5 +314,20 @@ private fun IconChoice(controller: BrowserController, style: CookieIcon, chosen:
         ) { CookieTile(style, 60.dp) }
         Spacer(Modifier.height(5.dp))
         Text(style.label, style = if (chosen) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodySmall, color = if (chosen) c.text else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The style of the launch screen in [mode] with [icon] (see values-v31/splash_looks.xml). */
+internal fun launchTheme(context: Context, mode: ThemeMode, icon: CookieIcon): Int {
+    fun of(theme: String, plain: Int): Int {
+        if (icon.look == null) return plain
+        val own = context.resources.getIdentifier("Cookies.Splash.$theme.${icon.name}", "style", context.packageName)
+        return if (own != 0) own else plain
+    }
+    return when (mode) {
+        ThemeMode.NIGHT -> R.style.Cookies_Splash_Black
+        ThemeMode.DARK -> of("Dark", R.style.Cookies_Splash_Dark)
+        ThemeMode.LIGHT -> of("Light", R.style.Cookies_Splash_Light)
+        ThemeMode.SYSTEM -> of("System", R.style.Cookies_Splash_System)
     }
 }

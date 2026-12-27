@@ -164,6 +164,7 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
             if (a.email.isBlank() && email != null && store.find(p, email) == null) a = a.copy(email = email)
             refreshed.remove(a.id)
             store.update(a.copy(signedIn = true, signedInAt = System.currentTimeMillis()))
+            if (p == AccountProvider.GOOGLE) { notBefore = 0L; controller.mainHandler.postDelayed({ findPictures() }, 1_200) }
             controller.buzz(Buzz.CONFIRM)
             controller.showMessage("Signed in to ${p.label}" + if (a.email.isNotBlank()) " as ${a.email}" else "")
             // Done with it: back to where you were, once its page has shown that it worked.
@@ -173,12 +174,13 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
             return
         }
         if (email == null) return
-        store.find(p, email)?.let { store.markSignedIn(it.id, true); return }
+        store.find(p, email)?.let { store.markSignedIn(it.id, true); if (p == AccountProvider.GOOGLE) { notBefore = 0L; findPictures() }; return }
         if (store.isDeclined(email)) return
         store.decline(email) // asked once: adding takes it back off the list
         controller.whenCalm {
             controller.showMessage("Add $email to your accounts in Cookies?", "Add") {
                 store.add(p, email, signedIn = true)
+                findPictures()
                 controller.front?.takeIf { it.id == tabId && !it.isPrivate }?.let { active ->
                     active.webView?.let { v -> v.url?.let { url -> schedulePicture(active, v, url) } }
                 }
@@ -208,9 +210,8 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
                     if (!current() || raw == null || raw.length > 67000) return@evaluateJavascript
                     val result = runCatching { org.json.JSONObject(raw) }.getOrNull() ?: return@evaluateJavascript
                     val address = result.optString("email")
-                    val account = store.find(p, address) ?: return@evaluateJavascript
-                    if (ProfilePicture.matches(account, p, address) && due(account.id))
-                        saveFromProvider(account, result.optString("picture"))
+                    val account = store.items.firstOrNull { ProfilePicture.matches(it, p, address) } ?: return@evaluateJavascript
+                    if (due(account.id)) saveFromProvider(account, result.optString("picture"))
                 }
             }
         }, delay)
@@ -219,13 +220,50 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
     private fun due(id: String): Boolean = id !in syncing &&
         (refreshed[id]?.let { SystemClock.elapsedRealtime() - it >= 6 * 60 * 60_000L } ?: true)
 
+    /** Google's answer to which accounts are signed in here, and a picture by its address. Tests replace them. */
+    internal var askGoogle: ((String?) -> Unit) -> Unit = { then -> GoogleAccounts.ask(controller.activity, then) }
+    internal var load: (AccountProvider, String) -> android.graphics.Bitmap? = { p, src -> ProfilePicture.decode(p, src, controller.app.http) }
+    /** Who waits for Google's answer: the account asked for (or none in particular), and what then. */
+    private val waiting = ArrayList<Pair<String?, (Boolean) -> Unit>>()
+    /** No answer: not again before this. */
+    private var notBefore = 0L
+
+    /** A Google account that's signed in and has no picture yet, or one from more than a week ago. */
+    private fun lacksPicture(a: Account): Boolean = ProfilePicture.matches(a, AccountProvider.GOOGLE, a.email) && due(a.id) &&
+        (a.photo == null || File(controller.app.filesDir, a.photo).lastModified() < System.currentTimeMillis() - 7 * 24 * 60 * 60_000L)
+
+    /**
+     * Gets the pictures of the signed-in Google accounts from Google, with nothing to see of it. Until now a picture was only
+     * found when a Google page with it was open for a while, and the sign-in window closes before that.
+     * [then] hears whether there was a picture for [wanted].
+     */
+    fun findPictures(wanted: Account? = null, then: (Boolean) -> Unit = {}) {
+        if (controller.settings.useTor || controller.safety.locked) return then(false)
+        if (wanted == null && (SystemClock.elapsedRealtime() < notBefore || store.items.none(::lacksPicture))) return then(false)
+        waiting += wanted?.id to then
+        if (waiting.size > 1) return
+        askGoogle { answer ->
+            val found = answer?.let { GoogleAccounts.read(it) }
+            if (found == null) notBefore = SystemClock.elapsedRealtime() + 10 * 60_000L
+            val asked = waiting.toList(); waiting.clear()
+            val got = HashSet<String>()
+            if (found != null) for (a in store.items.toList()) {
+                if (asked.none { it.first == a.id } && !lacksPicture(a)) continue
+                val one = found.firstOrNull { f -> f.emails.any { ProfilePicture.matches(a, AccountProvider.GOOGLE, it) } } ?: continue
+                if (one.photo != null) { got += a.id; saveFromProvider(a, one.photo) }
+                else refreshed[a.id] = SystemClock.elapsedRealtime() // it has none: no need to ask again today
+            }
+            asked.forEach { (id, tell) -> tell(id in got) }
+        }
+    }
+
     private fun saveFromProvider(a: Account, src: String) {
         if (!syncing.add(a.id)) return
         val app = controller.app
         app.appScope.launch {
             try {
                 val item = withContext(Dispatchers.IO) {
-                    val bmp = ProfilePicture.decode(a.provider, src, app.http) ?: return@withContext null
+                    val bmp = load(a.provider, src) ?: return@withContext null
                     val file = File(app.filesDir, "avatar_" + java.util.UUID.randomUUID() + ".jpg")
                     runCatching {
                         file.outputStream().use { check(bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)) }
@@ -260,9 +298,15 @@ class AccountAssistant(private val controller: BrowserController, val store: Acc
 
     fun refreshPicture(a: Account) {
         refreshed.remove(a.id)
-        store.update(a.copy(syncPhoto = true))
-        manage(a)
-        controller.showMessage("Looking for a profile photo labelled with your email")
+        val asked = a.copy(syncPhoto = true)
+        store.update(asked)
+        fun onItsPage() {
+            manage(asked)
+            controller.showMessage("Looking for a profile photo labelled with your email")
+        }
+        if (a.provider != AccountProvider.GOOGLE) return onItsPage()
+        controller.sheet = null
+        findPictures(asked) { got -> if (got) controller.showMessage("Profile photo updated") else onItsPage() }
     }
 
     val photos = mutableStateMapOf<String, ImageBitmap>()

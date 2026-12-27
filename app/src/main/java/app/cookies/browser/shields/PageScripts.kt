@@ -27,6 +27,10 @@ object PageScripts {
         val passwords: Boolean = false,
         /** Close walls that ask to turn off the ad blocker (see the part about walls). */
         val adWalls: Boolean = false,
+        /** Sites that may talk to this phone and the network at home (see security/HomeNet). */
+        val homeHosts: Collection<String> = emptyList(),
+        /** "host/path" beginnings where changed canvas reads break the page (maps, picture editors). */
+        val trueCanvas: Collection<String> = emptyList(),
         /** Banking and other protected sites: only the password manager's part runs there. */
         val safeHosts: Collection<String> = emptyList(),
     )
@@ -91,6 +95,25 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     Function.prototype.toString = ftsMasked;
   } catch (e) {}
   function wrapped(orig, handler) { if (plain) return orig; var p = new Proxy(orig, handler); try { masks.set(p, masks.get(orig) || orig); } catch (e) {} return p; }
+
+  // A page may not reach the phone it's on or the network at home (see security/HomeNet). The app stops
+  // ordinary requests; a WebSocket only passes by here. It fails as if nobody answered.
+  if (shields && !plain) (function () {
+    function home(h) {
+      h = String(h).toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+      return /^(localhost|::1?|0\.0\.0\.0)$|\.(localhost|local|lan|internal|home|home\.arpa)$|^(0|10|127)\.\d+\.\d+\.\d+$|^192\.168\.\d+\.\d+$|^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$|^169\.254\.\d+\.\d+$|^f[cd][0-9a-f]{2}:|^fe[89ab][0-9a-f]:|^::ffff:/.test(h);
+    }
+    var WS = window.WebSocket;
+    if (!WS || home(location.hostname) || home(top) || under(top, ${JSONArray(o.homeHosts.toList())})) return;
+    try {
+      var guardedWs = wrapped(WS, {construct: function (t, a, nt) {
+        try { if (home(new URL(String(a[0]), location.href).hostname)) a = ['wss://home.invalid/']; } catch (e) {}
+        return Reflect.construct(t, a, nt);
+      }});
+      window.WebSocket = guardedWs;
+      Object.defineProperty(WS.prototype, 'constructor', {value: guardedWs, writable: true, enumerable: false, configurable: true});
+    } catch (e) {}
+  })();
 
   // Autoplay as Chrome allows it: a muted video may start by itself (YouTube's watch page starts
   // that way, with "Tap to unmute"); sound waits until you've tapped or typed on the page. WebView
@@ -215,6 +238,56 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
       bridge.postMessage(JSON.stringify({t: 'pc', u: u.origin}));
     } catch (e) {}
   }, {capture: true, passive: true});
+
+  // The app's bar floats over the end of the page. Where the page keeps something of its own at the bottom of the
+  // screen (its buttons, a box to write in, a cookie banner), or doesn't scroll at all, the app is told, and the page
+  // stops above the bar instead.
+  if (bridge && isTop) (function () {
+    // 0: nothing there, 1: something of the page's own, 2: (still) too short to scroll, or held still by a window over it.
+    var told = -1, turns = 0, timer = 0;
+    function up(el) { return el.parentElement || (el.getRootNode && el.getRootNode().host) || null; }
+    function held(el) { return /hidden|clip/.test(getComputedStyle(el).overflowY); }
+    function finds() {
+      var b = document.body, e = document.scrollingElement || document.documentElement, W = innerWidth, H = innerHeight;
+      if (!b || !e || !H) return -1;
+      // The page is a bar's height shorter while it stops above the bar: it has to be clearly longer to go back under it.
+      var still = e.scrollHeight - H < H * (told === 2 ? 0.45 : 0.2) || held(b) || held(document.documentElement);
+      var ys = [H - 5, H * 0.955, H * 0.91], xs = [0.07, 0.3, 0.5, 0.7, 0.93];
+      for (var i = 0; i < ys.length; i++) for (var j = 0; j < xs.length; j++) {
+        for (var el = document.elementFromPoint(W * xs[j], ys[i]); el && el !== b && el !== document.documentElement; el = up(el)) {
+          var c = getComputedStyle(el);
+          if (c.position !== 'fixed' && c.position !== 'sticky') continue;
+          var r = el.getBoundingClientRect();
+          // A background the size of the screen isn't something you'd tap.
+          if (r.height > H * 0.9 && !el.querySelector('a,button,input,textarea,[role="button"]')) break;
+          if (c.position === 'sticky' && (!c.bottom || c.bottom === 'auto' || r.bottom < H - 2)) break;
+          return still ? 2 : 1;
+        }
+      }
+      return still ? 2 : 0;
+    }
+    function look(first) {
+      timer = 0;
+      try {
+        var k = finds(), back = told === 2 && k === 0;
+        // Pages that load as an app are short until their first content is there: those go back under the bar, twice at most.
+        if (k < 0 || k === told || (told === 1 && !first) || (k === 0 && !first && !back) || (back && ++turns > 2)) return;
+        told = k;
+        bridge.postMessage(JSON.stringify({t: 'bb', v: k ? 1 : 0, s: first || back ? 1 : 0}));
+      } catch (e) {}
+    }
+    function soon(ms) { if (told !== 1 && !timer) timer = setTimeout(look, ms); }
+    function start() {
+      setTimeout(look, 250);
+      setTimeout(function () { look(true); }, document.readyState === 'complete' ? 900 : 2200);
+      try { new MutationObserver(function () { soon(700); }).observe(document.body, {childList: true, subtree: true}); } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.addEventListener('scroll', function () { soon(300); }, {passive: true, capture: true});
+    window.addEventListener('pointerup', function () { soon(400); }, {passive: true, capture: true});
+    // Back brought this page back as it was: the app has forgotten what it knew.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { told = -1; turns = 0; look(true); } });
+  })();
 
   // Where you are on the page, for Back. WebView keeps the pages you leave when it can; when it can't
   // and Back builds the page again, the app sends "scrollto" and this takes you back to the same place
@@ -727,27 +800,37 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
       if (m) { try { return new RegExp(m[1], m[2]); } catch (e) { return /(?!)/; } }
       return { test: function (t) { return t.indexOf(a) >= 0; } };
     }
+    var OP = new RegExp(':(' + OPS.filter(function (o) { return o !== 'has' && o !== 'not'; }).join('|') + ')\\(');
+    // Where the "[" at [i] closes: a "]" or ")" in quotes doesn't count.
+    function shut(s, i) {
+      for (var q = ''; ++i < s.length;) { var c = s[i]; if (c === '\\') i++; else if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c; else if (c === ']') return i; }
+      return i;
+    }
+    // Where the "(" before [i] closes. In plain [text], a "[" is just a letter.
+    function end(s, i, text) {
+      for (var d = 1; i < s.length; i++) { var c = s[i]; if (c === '\\') i++; else if (c === '(') d++; else if (c === ')') { if (!--d) return i; } else if (c === '[' && !text) i = shut(s, i); }
+      return i;
+    }
+    // "div:has-text(Ad):upward(2) > p": where to start, then step after step. What stands between and after them is a selector from there on.
     function parse(sel) {
-      var steps = [], i = 0, base = '', depth = 0, start = 0;
-      // split "base:op(arg):op(arg)" at top-level procedural operators
-      var re = /:(-?[a-z][a-z-]*)\(/g, m, last = 0, firstOp = -1;
-      while ((m = re.exec(sel))) {
-        if (OPS.indexOf(m[1]) < 0) continue;
-        if (m[1] === 'has' || m[1] === 'not') { // native unless the inside is procedural
-          var inner = sel.slice(m.index + m[0].length);
-          if (!/:(has-text|-abp-contains|upward|matches-css|min-text-length|xpath|-abp-has|remove)\(/.test(inner)) continue;
-        }
-        // is this op at depth 0?
-        var d = 0; for (var k = 0; k < m.index; k++) { var ch = sel[k]; if (ch === '(') d++; else if (ch === ')') d--; }
-        if (d !== 0) continue;
-        if (firstOp < 0) firstOp = m.index;
-        var j = m.index + m[0].length, dd = 1;
-        while (j < sel.length && dd > 0) { if (sel[j] === '(') dd++; else if (sel[j] === ')') dd--; j++; }
-        steps.push([m[1], sel.slice(m.index + m[0].length, j - 1)]);
-        re.lastIndex = j;
+      var steps = [], from = 0, base = null, i, m;
+      function plain(to) {
+        var t = sel.slice(from, to);
+        if (to < sel.length && /\S\s*[>+~\s]\s*$/.test(t)) t += '*'; // ".box > :has-text(Ad)"
+        if (base === null) base = t.trim(); else if (t.trim()) steps.push(['at', t]);
       }
-      base = firstOp < 0 ? sel : sel.slice(0, firstOp);
-      return { base: base.trim(), steps: steps };
+      for (i = 0; i < sel.length; i++) {
+        if (sel[i] === '\\') i++;
+        else if (sel[i] === '[') i = shut(sel, i);
+        else if (sel[i] === ':' && (m = /^:(-?[a-z][a-z-]*)\(/.exec(sel.slice(i, i + 40)))) {
+          var op = m[1], mine = OPS.indexOf(op) >= 0, at = i + m[0].length, to = end(sel, at, mine && !/^(has|not|if|if-not|-abp-has)$/.test(op)), arg = sel.slice(at, to);
+          // The browser does :has() and :not() itself, unless one of these steps is in it.
+          if (mine && (!/^(has|not)$/.test(op) || OP.test(arg))) { plain(i); steps.push([op, arg]); from = to + 1; }
+          i = to;
+        }
+      }
+      plain(sel.length);
+      return { base: base || '', steps: steps };
     }
     var rules = [];
     for (var r = 0; r < list.length; r++) { try { rules.push(parse(list[r])); } catch (e) {} }
@@ -760,7 +843,11 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
       var action = null;
       for (var s = 0; s < rule.steps.length; s++) {
         var op = rule.steps[s][0], a = rule.steps[s][1], next = [];
-        if (op === 'has-text' || op === '-abp-contains' || op === 'contains') { var t = textRe(a); nodes.forEach(function (n) { if (t.test(n.textContent || '')) next.push(n); }); }
+        if (op === 'at') nodes.forEach(function (n) {
+          var p = n.parentElement, q = n === document ? document.querySelectorAll(a) : p ? p.querySelectorAll(':scope > :nth-child(' + (1 + [].indexOf.call(p.children, n)) + ')' + a) : [];
+          for (var k = 0; k < q.length; k++) next.push(q[k]);
+        });
+        else if (op === 'has-text' || op === '-abp-contains' || op === 'contains') { var t = textRe(a); nodes.forEach(function (n) { if (t.test(n.textContent || '')) next.push(n); }); }
         else if (op === 'min-text-length') { var len = parseInt(a, 10) || 0; nodes.forEach(function (n) { if ((n.textContent || '').length >= len) next.push(n); }); }
         else if (op === 'upward' || op === 'nth-ancestor') {
           var num = /^\d+$/.test(a) ? parseInt(a, 10) : -1;
@@ -895,7 +982,12 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     var seed = ${o.seed} | 0;
     for (var i = 0; i < top.length; i++) seed = (seed * 31 + top.charCodeAt(i)) | 0;
     seed = seed & 0x7fffffff;
+    // Maps and picture editors read back what they drew and need it exact.
+    var here = host + location.pathname;
+    var exact = ${JSONArray(o.trueCanvas.toList())}.some(function (p) { return here.indexOf(p) === 0; });
     function farble(data) {
+      // A few pixels (a colour picker, a tap on a 3D model) tell nothing about the phone.
+      if (exact || !data || data.length < 1024) return;
       var s = seed;
       for (var i = 0; i < data.length; i += 4) {
         s = (s * 1103515245 + 12345) & 0x7fffffff;
@@ -935,6 +1027,59 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     };
     fixed('hardwareConcurrency');
     fixed('deviceMemory');
+    // The same for pictures drawn away from the page, and for 3D.
+    try {
+      var OC = window.OffscreenCanvas && OffscreenCanvas.prototype, OX = window.OffscreenCanvasRenderingContext2D && OffscreenCanvasRenderingContext2D.prototype;
+      if (OX) {
+        var ogid = OX.getImageData;
+        OX.getImageData = wrapped(ogid, {apply: function (t, th, a) { var img = Reflect.apply(t, th, a); try { farble(img.data); } catch (e) {} return img; }});
+        OC.convertToBlob = wrapped(OC.convertToBlob, {apply: function (t, th, a) {
+          try {
+            if (th.width && th.height && th.width * th.height <= 4194304) {
+              var o = new OffscreenCanvas(th.width, th.height), x = o.getContext('2d');
+              x.drawImage(th, 0, 0);
+              var img = ogid.call(x, 0, 0, o.width, o.height); farble(img.data); x.putImageData(img, 0, 0);
+              return Reflect.apply(t, o, a);
+            }
+          } catch (e) {}
+          return Reflect.apply(t, th, a);
+        }});
+      }
+    } catch (e) {}
+    // The exact graphics chip narrows a phone down to a few models: pages get a common one of the same make.
+    var chip = function (v) {
+      return typeof v !== 'string' ? v : v.replace(/Adreno \(TM\) \d+/, 'Adreno (TM) 650').replace(/Mali-[A-Z]\d+( M[CP]\d+)?/, 'Mali-G78')
+        .replace(/PowerVR [\w-]+ [\w-]+/, 'PowerVR Rogue GE8320').replace(/Xclipse \d+/, 'Xclipse 920');
+    };
+    ['WebGLRenderingContext', 'WebGL2RenderingContext'].forEach(function (k) {
+      try {
+        var G = window[k] && window[k].prototype;
+        if (!G) return;
+        G.getParameter = wrapped(G.getParameter, {apply: function (t, th, a) { var v = Reflect.apply(t, th, a); return a[0] === 37446 ? chip(v) : v; }});
+        G.readPixels = wrapped(G.readPixels, {apply: function (t, th, a) {
+          var r = Reflect.apply(t, th, a);
+          try { if (a[6] instanceof Uint8Array || a[6] instanceof Uint8ClampedArray) farble(a[6]); } catch (e) {}
+          return r;
+        }});
+      } catch (e) {}
+    });
+    // Sound, measured another way.
+    try {
+      var hum = function (d) { if (!d || d.length < 128) return; var s = seed; for (var i = 0; i < d.length; i += 97) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] += (s & 1) ? 1e-7 : -1e-7; } };
+      var AN = window.AnalyserNode && AnalyserNode.prototype;
+      if (AN) ['getFloatFrequencyData', 'getFloatTimeDomainData'].forEach(function (k) {
+        if (AN[k]) AN[k] = wrapped(AN[k], {apply: function (t, th, a) { var r = Reflect.apply(t, th, a); try { hum(a[0]); } catch (e) {} return r; }});
+      });
+      var AC = window.AudioBuffer && AudioBuffer.prototype;
+      if (AC && AC.copyFromChannel) AC.copyFromChannel = wrapped(AC.copyFromChannel, {apply: function (t, th, a) { var r = Reflect.apply(t, th, a); try { hum(a[0]); } catch (e) {} return r; }});
+    } catch (e) {}
+    // Your connection, your battery, which apps you have, and Chrome's own ways of telling sites what you
+    // like: no page needs them, so, as in Brave, they aren't there.
+    [[Navigator.prototype, ['connection', 'getBattery', 'getInstalledRelatedApps', 'joinAdInterestGroup', 'leaveAdInterestGroup', 'updateAdInterestGroups',
+      'clearOriginJoinedAdInterestGroups', 'runAdAuction', 'canLoadAdAuctionFencedFrame', 'createAuctionNonce', 'getInterestGroupAdAuctionData']],
+      [Document.prototype, ['browsingTopics', 'interestCohort']], [window, ['sharedStorage']]].forEach(function (x) {
+      x[1].forEach(function (k) { try { if (k in x[0]) delete x[0][k]; } catch (e) {} });
+    });
   }
 
   // Media that plays, for the media notification, the lock screen, the floating window and background
@@ -1092,6 +1237,70 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
         return Reflect.apply(t, th, a);
       }});
     } catch (e) {}
+  })();
+
+  // YouTube's video can be slid down to have it alone on the screen, as in YouTube's own app. The app moves the page for that
+  // (see media/VideoSlide); the page only says where its player is, whether a finger is on it, and the colours at the video's
+  // edges for the light around it. YouTube's own pull (a jump to full screen that turns the picture sideways) gets no moves.
+  if (bridge && isTop && !safe && under(host, ['youtube.com'])) (function () {
+    var alone = false, fx = 0, fy = 0, whose = 0, was = '', small = null, timer = 0, LIES = '[role="dialog"],[aria-modal="true"],dialog,tp-yt-iron-overlay-backdrop,bottom-sheet-container,.dialog-container';
+    function player() {
+      if (!/^\/(watch|live\/)/.test(location.pathname) || document.fullscreenElement || innerHeight <= innerWidth) return null;
+      var v = document.querySelector('#movie_player video, .html5-video-player video');
+      var p = v && (v.closest('#movie_player, .html5-video-player') || v), r = p && p.getBoundingClientRect();
+      return r && r.width > innerWidth * 0.9 && r.height > 80 && r.height < innerHeight * 0.8 && r.top > -2 && r.top < innerHeight * 0.3 ? {v: v, r: r} : null;
+    }
+    function edges(v) {
+      try {
+        if (!small) { small = document.createElement('canvas'); small.width = 12; small.height = 8; small = small.getContext('2d', {willReadFrequently: true}); }
+        small.drawImage(v, 0, 0, 12, 8);
+        var d = small.getImageData(0, 0, 12, 8).data, out = [];
+        [0, 6].forEach(function (y) {
+          for (var x = 0; x < 12; x += 4) {
+            var c = [0, 0, 0];
+            for (var j = y; j < y + 2; j++) for (var i = x; i < x + 4; i++) for (var k = 0; k < 3; k++) c[k] += d[(j * 12 + i) * 4 + k] / 8;
+            out.push((Math.round(c[0]) << 16) + (Math.round(c[1]) << 8) + Math.round(c[2]));
+          }
+        });
+        return out;
+      } catch (e) { return undefined; }
+    }
+    function say(p, finger) {
+      var r = p && p.r;
+      try { bridge.postMessage(JSON.stringify(r ? {t: 'vs', x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, d: finger ? 1 : 0, c: alone ? edges(p.v) : undefined} : {t: 'vs', w: 0})); } catch (e) {}
+    }
+    // Said once for each place it has, so that a finger is known to be on it from its first move.
+    function look() {
+      var p = document.hidden ? null : player(), k = p ? [p.r.left, p.r.top, p.r.width, p.r.height, location.href].join() : '';
+      if (document.hidden || (k === was && !alone)) return;
+      was = k; say(p);
+    }
+    setInterval(function () { if (!alone) look(); }, 1000);
+    bridge.addEventListener('message', function (ev) {
+      if (ev.data !== 'vs:1' && ev.data !== 'vs:0') return;
+      alone = ev.data === 'vs:1'; clearInterval(timer);
+      if (alone) { look(); timer = setInterval(look, 400); }
+    });
+    function moved(e) {
+      var t = e.touches ? e.touches[0] : e;
+      if (!t) return;
+      if (!whose) {
+        var dx = t.clientX - fx, dy = t.clientY - fy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+        whose = Math.abs(dy) > Math.abs(dx) * 1.2 && (dy > 0 || alone) ? 1 : 2;
+      }
+      if (whose === 1) e.stopImmediatePropagation();
+    }
+    window.addEventListener('touchstart', function (e) {
+      window.removeEventListener('touchmove', moved, true); window.removeEventListener('pointermove', moved, true);
+      try {
+        var t = e.touches[0], p = e.touches.length === 1 && player(), r = p && p.r;
+        if (!r || t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) return;
+        if (!alone && e.target.closest && e.target.closest(LIES) && !e.target.closest('#player-container-id, #movie_player')) { was = ''; say(null); return; }
+        fx = t.clientX; fy = t.clientY; whose = 0; say(p, true);
+        ['touchmove', 'pointermove'].forEach(function (k) { window.addEventListener(k, moved, {capture: true, passive: true}); });
+      } catch (x) {}
+    }, {capture: true, passive: true});
   })();
 
   if (bridge) {

@@ -26,11 +26,12 @@ for (const [url, content, hidden] of [
   if(content.includes(grid)) assert.equal(w.document.querySelector('main a').getAttribute('href'),'/p/photo/');
   w.close();
 }
-for (const [label, expected] of [
+for (const [label, expected, at = 'a/test=s96'] of [
   ['Google Account (Test@Example.org)', 'test@example.org'],
+  ['Google Account (Test@Example.org)', 'test@example.org', 'ogw/test=s64-c-mo'],
   ['Google Account', undefined], ['Google Account (a@example.org b@example.org)', undefined],
 ]) {
-  const w = page('https://myaccount.google.com/', '<button aria-label="'+label+'"><img src="https://lh3.googleusercontent.com/a/test=s96"></button>');
+  const w = page('https://myaccount.google.com/', '<button aria-label="'+label+'"><img src="https://lh3.googleusercontent.com/'+at+'"></button>');
   const img = w.document.querySelector('img');
   Object.defineProperties(img,{ complete:{value:true},naturalWidth:{value:96},naturalHeight:{value:96} });
   img.getClientRects = () => [{}];

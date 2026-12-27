@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -194,16 +195,25 @@ fun blurBehindAvailable(): Boolean {
  * Blurs everything behind the sheet, dialog or menu this sits in, so a busy web page can't show
  * through and make its text hard to read. Must be applied inside that window's own content.
  */
-fun Modifier.blurBehind(radius: Dp = 26.dp): Modifier = composed {
+fun Modifier.blurBehind(radius: Dp = 26.dp, there: (() -> Float)? = null): Modifier = composed {
     val view = androidx.compose.ui.platform.LocalView.current
     val px = with(androidx.compose.ui.platform.LocalDensity.current) { radius.roundToPx() }
     val glassOn = LocalGlassOn.current
-    androidx.compose.runtime.DisposableEffect(view, px, glassOn) {
-        if (glassOn && android.os.Build.VERSION.SDK_INT >= 31) runCatching { applyBlurBehind(view, px) }
-        onDispose { }
+    val reduce = Cookies.reduceMotion
+    val now by androidx.compose.runtime.rememberUpdatedState(there)
+    androidx.compose.runtime.LaunchedEffect(view, px, glassOn) {
+        if (!glassOn || android.os.Build.VERSION.SDK_INT < 31) return@LaunchedEffect
+        // It comes into focus and goes out of it, in steps: each is a call to the phone's window manager.
+        suspend fun show(part: Float) { runCatching { applyBlurBehind(view, (px * part).toInt()) } }
+        if (now == null) {
+            if (!reduce) for (i in 1 until BLUR_STEPS) { show(i / BLUR_STEPS.toFloat()); kotlinx.coroutines.delay(24L) }
+            show(1f)
+        } else androidx.compose.runtime.snapshotFlow { kotlin.math.round((now?.invoke() ?: 1f).coerceIn(0f, 1f) * BLUR_STEPS) / BLUR_STEPS }.collect { show(it) }
     }
     this
 }
+
+private const val BLUR_STEPS = 8
 
 @androidx.annotation.RequiresApi(31)
 private fun applyBlurBehind(view: android.view.View, px: Int) {

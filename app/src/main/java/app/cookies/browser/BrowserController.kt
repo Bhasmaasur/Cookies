@@ -48,6 +48,7 @@ import app.cookies.browser.ui.CookieIcon
 import app.cookies.browser.ui.Buzz
 import app.cookies.browser.ui.Buzzer
 import app.cookies.browser.ui.MenuDrag
+import app.cookies.browser.ui.launchTheme
 import app.cookies.browser.downloads.DownloadItem
 import app.cookies.browser.downloads.PageDownloads
 import app.cookies.browser.downloads.PageFetchException
@@ -57,6 +58,8 @@ import app.cookies.browser.browser.PopupCheck
 import app.cookies.browser.browser.OnScreen
 import app.cookies.browser.browser.TabGroup
 import app.cookies.browser.browser.PageError
+import app.cookies.browser.browser.RequestFields
+import app.cookies.browser.media.VideoSlide
 import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.browser.WebViewFactory
@@ -117,10 +120,15 @@ enum class Screen {
     ACCENT_MIXER, BACKGROUND_MIXER, APP_ICONS,
 }
 
+/** The buttons at the bottom that offer more when they're held. (The menu's own opens the menu.) */
+enum class NavButton { HOME, BOOKMARKS, SEARCH, TABS }
+
 sealed interface Sheet {
     data object Tabs : Sheet
     data object Shields : Sheet
     data object Menu : Sheet
+    /** What one of the buttons at the bottom offers when it's held (see ui/QuickMenu). */
+    data class Quick(val button: NavButton) : Sheet
     data object AddDownload : Sheet
     data class Link(val linkUrl: String?, val imageUrl: String?, val tabId: Long) : Sheet
     data class DownloadPrompt(
@@ -388,6 +396,18 @@ class BrowserController(internal val activity: ComponentActivity) {
     val downloads = app.downloads
     val history = app.history
     val tor = app.tor
+    /** Sliding YouTube's video down to have it alone on the screen, as in YouTube's own app. */
+    val videoSlide = VideoSlide(
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + androidx.compose.ui.platform.AndroidUiDispatcher.Main),
+        object : VideoSlide.Host {
+            override fun maySlide() = videoMaySlide()
+            override fun screenHeight() = activity.window.decorView.height
+            override fun videoAlone(alone: Boolean) = showVideoAlone(alone)
+            override fun tell(message: String) { runCatching { current?.pageReply?.postMessage(message) } }
+            override fun reduceMotion() = settings.reduceMotion
+        },
+    )
+
     /** The built-in password manager, as it works in pages. */
     val passwords = PasswordAssistant(this, app.passwords)
     /** Accounts added to Cookies, and noticing sign-ins to their services (see AccountAssistant). */
@@ -950,12 +970,35 @@ class BrowserController(internal val activity: ComponentActivity) {
         WebViewFactory.endSession(tab.url)
     }
 
+    /** A site you asked to be forgotten (the shield): with its last tab go its cookies and everything it stored. */
+    private fun forgetClosed(tab: BrowserTab) {
+        if (tab.isPrivate || tab.showingHome) return
+        val site = UrlUtils.site(tab.pageHost)
+        if (!settings.forgetsOnClose(site)) return
+        val url = tab.url
+        // Once the page is really gone: it could still write something.
+        mainHandler.postDelayed({ if ((tabs + windows).none { UrlUtils.site(it.pageHost) == site }) WebViewFactory.forgetSite(url) }, 700)
+    }
+
+    /** The switch in the site's sheet: no scripts on this site. */
+    fun setScriptsForCurrentSite(blocked: Boolean) {
+        val tab = current ?: return
+        settings.setScriptsBlocked(tab.pageHost, blocked)
+        val wv = tab.webView ?: return
+        WebViewFactory.prepareSite(wv, tab, this, tab.url)
+        wv.reload()
+    }
+
     /** The tab whose home page plays the opening animation once; set when the person opens a new tab. */
     var introTabId by mutableLongStateOf(-1L)
+
+    /** The page a new tab opens over, small and so out of focus, while the new one grows in front of it. Null from the home page. */
+    internal var introOver: app.cookies.browser.ui.PageStill? = null
 
     /** A new tab the person asked for (the + buttons and the menu): a firm tap, then the home page grows in. */
     fun openNewTab(group: TabGroup? = null): BrowserTab {
         buzz(Buzz.CONFIRM)
+        introOver = if (settings.reduceMotion) null else pageLight.still()
         val tab = if (group != null) newTabInGroup(group) else newTab()
         introTabId = tab.id
         return tab
@@ -971,6 +1014,35 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     /** Sliding from the ⋮ button into its menu. */
     val menuDrag = MenuDrag(::buzz)
+    /** The finger that holds one of the other buttons at the bottom, and where that button is on the screen. */
+    val quickDrag = MenuDrag(::buzz)
+    var quickAnchor by mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
+
+    /** Whether there's text to paste. Asked without reading it, so the phone doesn't say Cookies did. */
+    fun canPaste(): Boolean = runCatching {
+        activity.getSystemService(ClipboardManager::class.java).primaryClipDescription?.let { it.hasMimeType("text/*") } == true
+    }.getOrDefault(false)
+
+    /** Opens the address you copied, or searches for the words. */
+    fun pasteAndGo() {
+        val clip = runCatching { activity.getSystemService(ClipboardManager::class.java).primaryClip }.getOrNull()
+        val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(activity)?.toString()?.trim().orEmpty()
+        if (text.isEmpty()) { showMessage("There\u2019s nothing to paste"); return }
+        // A message with a link in it: the link.
+        submit(if (text.any(Char::isWhitespace)) UrlUtils.firstUrlIn(text) ?: text.replace(Regex("\\s+"), " ").take(500) else text)
+    }
+
+    /** Back to the start of the page. */
+    fun toTop() {
+        val tab = current ?: return
+        val wv = tab.webView ?: return
+        tab.barHidden = false
+        // The page's own way first, which glides; a page that scrolls a box inside itself is moved by its script.
+        wv.evaluateJavascript(
+            "(function(){var s={top:0,behavior:'smooth'};window.scrollTo(s);var e=document.elementFromPoint(innerWidth/2,innerHeight/2);" +
+                "for(;e&&e!==document.body;e=e.parentElement)if(e.scrollTop>0&&e.scrollHeight>e.clientHeight+1)e.scrollTo(s);})()", null,
+        )
+    }
     /** The colours of the open page, for the glass around it (see PageLight). */
     val pageLight = PageLight()
 
@@ -1205,12 +1277,16 @@ class BrowserController(internal val activity: ComponentActivity) {
             return
         }
         tab.upgradedFrom = null
+        // A link from another app or the address bar can carry trackers' codes too.
+        if (!auto && shields.isOn(host) && !safety.isProtected(host)) url = shields.links.instead(url, "")
         if (safety.stops(tab, url)) return
         if (upgrades(tab, url)) {
             tab.upgradedFrom = url
             url = UrlUtils.upgrade(url)
             shields.onUpgrade()
         }
+        // The page that was open before you went to the home page doesn't come up again on the way to the next one.
+        if (tab.showingHome) tab.painted = false
         tab.showingHome = false
         // Trying a failed page again by itself, the error page stays up (saying so) until it loads:
         // clearing it showed WebView's own grey error page in between.
@@ -1233,14 +1309,16 @@ class BrowserController(internal val activity: ComponentActivity) {
             return
         }
         WebViewFactory.applyPageScript(wv, tab, this)
-        val headers = if (settings.globalPrivacyControl && tab.shieldsActive) mapOf("Sec-GPC" to "1") else emptyMap()
+        val headers = RequestFields.forPage(settings.globalPrivacyControl && tab.shieldsActive)
         WebViewFactory.prepareSite(wv, tab, this, url)
         wv.loadUrl(url, headers)
+        tab.settingOff = true
         if (tab.upgradedFrom != null) watchUpgrade(tab, url)
     }
 
     private fun showWaiting(tab: BrowserTab, url: String, error: PageError) {
         tab.showingHome = false
+        tab.settingOff = false
         tab.url = url
         tab.pageHost = UrlUtils.host(url)
         tab.loading = false
@@ -1268,6 +1346,23 @@ class BrowserController(internal val activity: ComponentActivity) {
             }
             TorState.STARTING -> {}
         }
+    }
+
+    /**
+     * Opens [url], which a page in [tab] is going to, without the codes that say who tapped the link, and straight at
+     * its goal when it leads through a tracker (see LinkGuard). False when there's nothing to change.
+     */
+    fun opensCleaned(tab: BrowserTab, url: String): Boolean {
+        val host = UrlUtils.host(url)
+        if (!shields.isOn(host) || tab.pageHost.isNotEmpty() && !shields.isOn(tab.pageHost) || safety.isProtected(host)) return false
+        val to = shields.links.instead(url, tab.pageHost)
+        if (to == url) return false
+        // The site put it back in: it won't open without.
+        val last = tab.cleanedLink
+        if (last != null && UrlUtils.host(last.first) == host && SystemClock.uptimeMillis() - last.second < 5_000) return false
+        tab.cleanedLink = url to SystemClock.uptimeMillis()
+        load(tab, to)
+        return true
     }
 
     /** What the person typed in the address bar. */
@@ -1310,6 +1405,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         signOutOf(tab)
         tabs.removeAt(idx)
         destroyWebView(tab)
+        forgetClosed(tab)
         dropEmptyGroups()
         // Closing the last tab really closes it. In the tab switcher, it stays empty until you open a
         // tab or leave it (then a fresh home tab opens); anywhere else a fresh home tab opens at once.
@@ -1344,7 +1440,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         windows.toList().forEach { dropWindow(it) }
         val open = tabs.toList()
         tabs.clear()
-        open.forEach { signOutOf(it); destroyWebView(it) }
+        open.forEach { signOutOf(it); destroyWebView(it); forgetClosed(it) }
         groups.clear()
         newTab()
         sheet = null
@@ -1373,6 +1469,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         tab.showingHome = true
         tab.error = null
         tab.loading = false
+        tab.settingOff = false
     }
 
     // ------------------------------------------------------------ navigation
@@ -1381,6 +1478,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun handleBack(): Boolean {
         if (safety.locked) return false
         if (fullscreenView != null) { exitFullscreen(fromPage = false); return true }
+        if (videoSlide.alone) { videoSlide.up(); return true }
         if (findOpen) { closeFind(); return true }
         if (editingAddress) { editingAddress = false; return true }
         if (sheet != null) { sheet = null; return true }
@@ -1744,7 +1842,24 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
     }
 
+    /** Sites whose pages keep something at the bottom, as last seen: the next page starts out that way. */
+    private val bottoms = object : LinkedHashMap<String, Boolean>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>) = size > 200
+    }
+
+    /**
+     * What the page script found at the bottom of the screen: [keeps] is something of the page's own that stays there (its
+     * buttons, a box to write in, a banner), or that the page doesn't scroll. Then the page stops above the bar, so it can
+     * be reached, and stays that way: a page that shows and hides such things mustn't jump. [first]: the look once it has loaded.
+     */
+    fun onPageBottom(tab: BrowserTab, keeps: Boolean, first: Boolean) {
+        if (!keeps && !first) return
+        tab.barFloats = !keeps
+        if (!tab.isPrivate && tab.pageHost.isNotEmpty()) bottoms[tab.pageHost] = keeps
+    }
+
     fun onPageStarted(tab: BrowserTab, cameFrom: String = "") {
+        if (cameFrom != tab.pageHost) tab.barFloats = bottoms[tab.pageHost] != true
         // Left the site that asked to turn off the ad blocker: a next visit may open it again once more.
         if (tab.wallReloadedFor != null && tab.wallReloadedFor != UrlUtils.site(tab.pageHost)) tab.wallReloadedFor = null
         passwords.onPageStarted(tab)
@@ -1970,6 +2085,7 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     fun enterFullscreen(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (fullscreenView != null) { callback.onCustomViewHidden(); return }
+        videoSlide.end()
         fullscreenView = view
         fullscreenCallback = callback
         WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
@@ -1987,6 +2103,51 @@ class BrowserController(internal val activity: ComponentActivity) {
                 rotateForVideo(view, dims.getOrElse(0) { 0 }, dims.getOrElse(1) { 0 })
             }
         }.onFailure { rotateForVideo(view, 0, 0) }
+    }
+
+    /** Nothing but the page is on the screen, and that's upright. */
+    internal fun videoMaySlide(): Boolean {
+        val tab = current ?: return false
+        val v = activity.window.decorView
+        return !tab.showingHome && tab.error == null && !inPip && fullscreenView == null && window == null && sheet == null && topScreen == null &&
+            !editingAddress && !findOpen && v.height > v.width
+    }
+
+    /** The black around a video that's slid down: it slides from there too, and a tap brings up the player's buttons (or takes them away). */
+    internal fun touchOnBlack(ev: android.view.MotionEvent) {
+        val slid = videoSlide.onBlack(ev)
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> blackTouched = ev.rawX to ev.rawY
+            android.view.MotionEvent.ACTION_UP -> blackTouched?.let { (x, y) ->
+                val slop = android.view.ViewConfiguration.get(activity).scaledTouchSlop
+                val held = ev.eventTime - ev.downTime
+                if (!slid && videoSlide.alone && held < 400 && kotlin.math.hypot(ev.rawX - x, ev.rawY - y) < slop) tapVideo()
+                blackTouched = null
+            }
+        }
+    }
+    private var blackTouched: Pair<Float, Float>? = null
+
+    /** A tap near the video's left edge, where the player has no button. */
+    private fun tapVideo() {
+        val wv = current?.webView ?: return
+        val at = videoSlide.quietSpot(wv) ?: return
+        val now = SystemClock.uptimeMillis()
+        listOf(android.view.MotionEvent.ACTION_DOWN to now, android.view.MotionEvent.ACTION_UP to now + 40).forEach { (what, t) ->
+            val e = android.view.MotionEvent.obtain(now, t, what, at.x, at.y, 0).apply { source = android.view.InputDevice.SOURCE_TOUCHSCREEN }
+            wv.dispatchTouchEvent(e); e.recycle()
+        }
+    }
+
+    private fun showVideoAlone(alone: Boolean) {
+        WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+            if (alone) {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            } else show(WindowInsetsCompat.Type.systemBars())
+        }
+        val on = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        runCatching { if (alone) activity.window.addFlags(on) else activity.window.clearFlags(on) }
     }
 
     private fun rotateForVideo(view: View, w: Int, h: Int) {
@@ -2175,6 +2336,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     fun onDownloadRequested(tab: BrowserTab, url: String, ua: String?, contentDisposition: String?, mime: String?, length: Long) {
+        tab.settingOff = false
         // A window opened only to hand over a file: the file is what was wanted, the window isn't.
         tab.popupCheck?.let { check ->
             tab.popupCheck = null
@@ -2757,6 +2919,31 @@ class BrowserController(internal val activity: ComponentActivity) {
     // ------------------------------------------------------------ look & feel
 
     /** On Android 12+, also tells the system, so web pages get the same light or dark preference. */
+    /** How the app looked a moment ago, over how it looks now, while it fades. */
+    var curtain by mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+
+    /**
+     * Changes the app's colours ([change]) behind a picture of how it looked, which then fades: the whole screen turns at
+     * once, bars, cards, glass and all, instead of each part in its own time.
+     */
+    fun dissolve(change: () -> Unit) {
+        val view = activity.window.decorView
+        val secure = activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+        if (settings.reduceMotion || secure || !resumed || view.width <= 0 || view.height <= 0) { change(); return }
+        var done = false
+        fun go(picture: android.graphics.Bitmap?) {
+            if (done) return
+            done = true
+            curtain = picture?.asImageBitmap()
+            change()
+        }
+        val picture = runCatching { android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888) }.getOrNull()
+        if (picture == null) { go(null); return }
+        // A phone that's slow to hand over the picture doesn't hold the change up.
+        mainHandler.postDelayed({ go(null) }, 120)
+        runCatching { android.view.PixelCopy.request(activity.window, picture, { got -> go(picture.takeIf { got == android.view.PixelCopy.SUCCESS }) }, mainHandler) }.onFailure { go(null) }
+    }
+
     fun applyThemeMode() {
         rebuildForTheme()
         if (Build.VERSION.SDK_INT < 31) return
@@ -2769,20 +2956,14 @@ class BrowserController(internal val activity: ComponentActivity) {
         applyLaunchScreen()
     }
 
-    /** The launch screen is drawn by the system before Cookies starts; tell it the theme, and the icon's look, for next time. */
-    fun applyLaunchScreen() {
-        if (Build.VERSION.SDK_INT >= 33) runCatching {
-            val icon = CookieIcon.active(activity)
-            fun of(theme: String, plain: Int) =
-                if (icon.look == null) plain else activity.resources.getIdentifier("Cookies.Splash.$theme.${icon.name}", "style", activity.packageName).let { if (it != 0) it else plain }
-            activity.splashScreen.setSplashScreenTheme(
-                when (settings.themeMode) {
-                    ThemeMode.NIGHT -> R.style.Cookies_Splash_Night
-                    ThemeMode.DARK -> of("Dark", R.style.Cookies_Splash_Dark)
-                    ThemeMode.LIGHT -> of("Light", R.style.Cookies_Splash_Light)
-                    ThemeMode.SYSTEM -> of("System", 0)
-                },
-            )
+    /**
+     * The launch screen is drawn by the system before Cookies starts; tell it the theme, and the icon's look, for next time.
+     * Android drops the call without a word for an activity it doesn't know yet, so MainActivity makes it again once the
+     * window is up: whatever was stored before, the next start has the right colour.
+     */
+    internal fun applyLaunchScreen(icon: CookieIcon = CookieIcon.active(activity)) {
+        if (Build.VERSION.SDK_INT >= 31) runCatching {
+            activity.splashScreen.setSplashScreenTheme(launchTheme(activity, settings.themeMode, icon))
         }
     }
 
@@ -3263,6 +3444,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     fun onPipChanged(pip: Boolean) {
+        videoSlide.end()
         inPip = pip
         if (pip) {
             sheet = null
@@ -3297,6 +3479,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         CookieManager.getInstance().flush()
     }
 
+    private val accountPhotos = Runnable { if (resumed && activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) accounts.findPictures() }
+
     fun onResume() {
         resumed = true
         if (!inPip) { pipPageSize = null; pipVideoRect = null }
@@ -3312,6 +3496,9 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (front?.isPrivate == false && !safety.locked) {
             app.quotes.showIfPending(settings.showQuotes)
         }
+        // Once the app has settled: a signed-in Google account that still shows its initials gets its photo.
+        main.removeCallbacks(accountPhotos)
+        main.postDelayed(accountPhotos, 4_000)
     }
 
     init {

@@ -202,13 +202,10 @@ class Settings(context: Context) {
     var themeMode: ThemeMode
         get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
         set(v) { themeName = v.name }
-    // The old shared colour stays available outside Night. Both the startup window and
-    // the live theme read this same selection. Editing Night explicitly has its own slot.
-    private var regularBackground by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
-    private var nightBackground by string("night_background", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
-    var backgroundName: String
-        get() = if (themeMode == ThemeMode.NIGHT) nightBackground else regularBackground
-        set(v) { if (themeMode == ThemeMode.NIGHT) nightBackground = v else regularBackground = v }
+    /** The page's colour: the look's, or one the person mixed. Night has none of it: it's black (see ui/theme, [app.cookies.browser.ui.theme.worn]). */
+    var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
+    /** Whether that was picked with a dark theme on: then Light wears a light shade of it. */
+    var backgroundPickedDark by bool("background_picked_dark", false)
     var backgroundTone: BackgroundTone
         get() = BackgroundTone.entries.firstOrNull { it.name == backgroundName } ?: BackgroundTone.DEFAULT
         set(v) { backgroundName = v.name }
@@ -216,17 +213,17 @@ class Settings(context: Context) {
     var accent by string("accent", ColourCode.DEFAULT_ACCENT, valid = ColourCode::validAccent)
 
     /** Colours the person mixed, or took from their photo. */
-    class OwnColours internal constructor(internal val accent: String, internal val background: String, internal val night: String, internal val photo: Boolean)
+    class OwnColours internal constructor(internal val accent: String, internal val background: String, internal val pickedDark: Boolean, internal val photo: Boolean)
 
     /** What there is of those; null while the app wears nothing but its icon's look. */
-    val ownColours: OwnColours? get() = OwnColours(accent, regularBackground, nightBackground, matchPhotoColors)
-        .takeUnless { it.accent == ColourCode.DEFAULT_ACCENT && it.background == BackgroundTone.DEFAULT.name && it.night == BackgroundTone.DEFAULT.name && !it.photo }
+    val ownColours: OwnColours? get() = OwnColours(accent, backgroundName, backgroundPickedDark, matchPhotoColors)
+        .takeUnless { it.accent == ColourCode.DEFAULT_ACCENT && it.background == BackgroundTone.DEFAULT.name && !it.photo }
 
     /** Puts [own] colours on, or with none, leaves every colour to the look of the app icon. */
     fun wear(own: OwnColours?) {
         accent = own?.accent ?: ColourCode.DEFAULT_ACCENT
-        regularBackground = own?.background ?: BackgroundTone.DEFAULT.name
-        nightBackground = own?.night ?: BackgroundTone.DEFAULT.name
+        backgroundName = own?.background ?: BackgroundTone.DEFAULT.name
+        backgroundPickedDark = own?.pickedDark ?: false
         matchPhotoColors = own?.photo ?: false
     }
 
@@ -284,6 +281,26 @@ class Settings(context: Context) {
     }
 
     fun shieldsOn(host: String): Boolean = blockAds && host.removePrefix("www.").lowercase() !in offHosts.value
+
+    // What you chose for one site with the shield (kept out of backups): no scripts, and nothing kept once it's closed.
+    private val scriptless = mutableStateOf(prefs.getStringSet("sites_no_scripts", emptySet())!!.toSet())
+    private val forgotten = mutableStateOf(prefs.getStringSet("sites_forgotten", emptySet())!!.toSet())
+
+    fun scriptsBlocked(host: String): Boolean = scriptless.value.isNotEmpty() && host.removePrefix("www.").lowercase() in scriptless.value
+    fun setScriptsBlocked(host: String, on: Boolean) {
+        val h = host.removePrefix("www.").lowercase()
+        if (h.isEmpty()) return
+        scriptless.value = if (on) scriptless.value + h else scriptless.value - h
+        prefs.edit().putStringSet("sites_no_scripts", scriptless.value).apply()
+    }
+
+    /** [site] is the whole site (example.co.uk), as its cookies are shared between its parts. */
+    fun forgetsOnClose(site: String): Boolean = site in forgotten.value
+    fun setForgetsOnClose(site: String, on: Boolean) {
+        if (site.isEmpty()) return
+        forgotten.value = if (on) forgotten.value + site else forgotten.value - site
+        prefs.edit().putStringSet("sites_forgotten", forgotten.value).apply()
+    }
 
     /** Close walls that ask to turn off the ad blocker, and hide it from the sites that show them. */
     var passAdWalls by bool("pass_ad_walls", true)
@@ -348,11 +365,6 @@ class Settings(context: Context) {
         while (keys.hasNext()) {
             val k = keys.next()
             if (exportable[k]?.set?.invoke(o.opt(k)) == true) n++
-        }
-        // Older partial colour imports apply to the active picker. Full backups before
-        // 1.26 used one shared background, which now belongs to the regular themes.
-        if (!o.has("night_background") && !o.has("theme_mode") && themeMode == ThemeMode.NIGHT) {
-            (o.opt("background_tone") as? String)?.takeIf(ColourCode::validBackground)?.let { nightBackground = it }
         }
         return n
     }

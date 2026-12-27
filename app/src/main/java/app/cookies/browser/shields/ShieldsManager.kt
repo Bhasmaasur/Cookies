@@ -64,6 +64,35 @@ class ShieldsManager(
     /** The protected hosts opened since Cookies started: the page script is told these, and stays out of them. */
     private val safeHosts = LinkedHashSet<String>()
 
+    /** Takes trackers' codes off links, and skips their stops on the way. */
+    val links by lazy { LinkGuard.open(context) }
+    private fun asset(name: String) = runCatching { context.assets.open("filters/$name").bufferedReader().use { it.readText() } }.getOrDefault("")
+    /** Sites that may talk to this phone and the network at home: their service needs it. */
+    val trustedAtHome: Set<String> by lazy { app.cookies.browser.security.HomeNet.trusted(asset("brave-localhost.txt")) }
+    /** Where the fingerprint guard leaves pictures exact, from Brave's list of sites it broke (MPL-2.0). */
+    private val trueCanvas: List<String> by lazy { exactPlaces(asset("brave-webcompat.json")) }
+
+    /** Whether [pageHost]'s page is stopped from asking this phone, or the network at home, for something at [host]. */
+    fun blocksHome(host: String, pageHost: String): Boolean =
+        app.cookies.browser.security.HomeNet.isHome(host) && isOn(pageHost) && !app.cookies.browser.security.HomeNet.allows(pageHost, host, trustedAtHome)
+
+    /**
+     * A request from a site's service worker, which no page's WebView sees. Whose it is comes from the address it says it
+     * comes from; without one only what's dangerous anywhere is stopped. Null: let it through.
+     */
+    fun answerWorker(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? {
+        val url = request.url.toString()
+        val host = request.url.host?.lowercase()
+        if (host == null || !url.startsWith("http")) return null
+        fun header(name: String) = request.requestHeaders?.entries?.firstOrNull { it.key.equals(name, true) }?.value
+        val owner = app.cookies.browser.browser.UrlUtils.host(header("Referer") ?: header("Origin") ?: "")
+        if (owner.isNotEmpty() && !isOn(owner)) return null
+        val stop = isThreat(host) || owner.isNotEmpty() && (blocksHome(host, owner) || shouldBlock(url, host, owner, header("Accept"), wait = false))
+        if (!stop) return null
+        scope.launch(Dispatchers.Main) { onBlocked() }
+        return Stealth.response(request, url, redirectFor(url, host, owner, header("Accept")), quiet = isQuiet(owner))
+    }
+
     /** [host] is about to open. True when the page script has to be registered again to know it. Main thread. */
     fun noteProtected(host: String): Boolean {
         val h = host.lowercase().removePrefix("www.")
@@ -149,6 +178,8 @@ class ShieldsManager(
 
     fun start() {
         waitUntil = android.os.SystemClock.uptimeMillis() + MAX_START_WAIT_MS
+        // Read away from the main thread, before the first link needs it.
+        scope.launch(Dispatchers.Default) { links; trustedAtHome; trueCanvas }
         scope.launch(Dispatchers.Default) {
             loadThreats()
             // Fake sites live for hours or days: this list is looked at daily, the others every four days.
@@ -496,6 +527,8 @@ class ShieldsManager(
             fingerprintGuard = settings.blockAds && settings.fingerprintGuard,
             seed = sessionSeed,
             blockWebRtc = settings.useTor,
+            homeHosts = trustedAtHome,
+            trueCanvas = trueCanvas,
             longPressMs = android.view.ViewConfiguration.getLongPressTimeout(),
             passwords = settings.savePasswords || settings.fillPasswords,
             adWalls = settings.blockAds && settings.passAdWalls,
@@ -523,6 +556,15 @@ class ShieldsManager(
     }
 
     companion object {
+        /** "www.example.com/maps/": the pages of Brave's list ([text]) whose pictures must stay exact, as the beginning of their address without "www.". */
+        internal fun exactPlaces(text: String): List<String> = runCatching {
+            val a = org.json.JSONArray(text)
+            (0 until a.length()).map { a.getJSONObject(it) }.filter { "\"canvas\"" in it.optString("exceptions") }.flatMap { o ->
+                val inc = o.getJSONArray("include")
+                (0 until inc.length()).map { inc.getString(it).substringAfter("://").removePrefix("*.").removePrefix("www.").substringBefore('*') }
+            }.filter { it.isNotEmpty() && '/' in it }.distinct()
+        }.getOrDefault(emptyList())
+
         const val UPDATE_EVERY_MS = 4L * 24 * 60 * 60 * 1000
         /** The longest any request waits for the rules after the app opens. */
         const val MAX_START_WAIT_MS = 1_200L

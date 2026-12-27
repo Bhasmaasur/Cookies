@@ -77,6 +77,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
@@ -89,6 +92,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import app.cookies.browser.BrowserController
+import app.cookies.browser.NavButton
 import app.cookies.browser.Sheet
 import app.cookies.browser.browser.BrowserTab
 import app.cookies.browser.browser.PageError
@@ -127,17 +131,24 @@ fun BrowserScreen(controller: BrowserController) {
     val glass = LocalGlassOn.current
     val pageBackdrop = rememberLayerBackdrop()
     val light = controller.pageLight
-    // On the home page the bar floats over the page, so its glass bends the picture behind it. On a web page
-    // it sits in line with the page instead, so no part of the site is ever under it, on a ground that
-    // reflects the page's edge (see PageLight): the page itself is never recorded into a glass layer (that
-    // blanked pages while loading).
+    // On the home page the bars float over the page, so their glass bends the picture behind them. A web page is
+    // never recorded into a glass layer (that blanked pages while loading): there the glass sees a small picture
+    // of the page's edge instead (see PageLight).
     val onHome = tab == null || tab.showingHome
     val overlayBar = onHome
     val docked = !overlayBar
     // Scrolling down a page slides the address bar away; scrolling up brings it back.
     // In the floating window (picture in picture) only the page's video shows.
     val pip = controller.inPip
-    val barHidden = pip || (tab != null && !onHome && tab.barHidden && !controller.editingAddress)
+    val barGoes = tab != null && !onHome && tab.barHidden && !controller.editingAddress
+    // First the page gets its new height, out of sight below the screen, and then the bar slides away: a page takes a
+    // moment to fill the new part, and that moment showed as an empty strip at the end of the screen.
+    var barAway by remember(tab?.id, onHome, top) { mutableStateOf(barGoes) }
+    LaunchedEffect(tab?.id, onHome, top, barGoes) {
+        if (barGoes && !barAway && top) tab?.webView?.let { drawnAgain(it) }
+        barAway = barGoes
+    }
+    val barHidden = pip || barAway
     val barEnter = expandVertically(tween(200)) + fadeIn(tween(200))
     val barExit = shrinkVertically(tween(180)) + fadeOut(tween(140))
     // The page isn't laid out again at every step while a bar slides (a heavy page can't keep up, and
@@ -145,8 +156,9 @@ fun BrowserScreen(controller: BrowserController) {
     val barThere = remember(top, overlayBar) { MutableTransitionState(!barHidden) }.apply { targetState = !barHidden }
     val stripShown = controller.groupBarShowing && !imeOpen && !barHidden
     val stripThere = remember(top, overlayBar) { MutableTransitionState(stripShown) }.apply { targetState = stripShown }
-    val barSlides = top && !overlayBar && !pip && !barThere.isIdle
-    val stripSlides = top && !overlayBar && !pip && !stripThere.isIdle
+    val aboutToGo = barGoes && !barAway
+    val barSlides = top && !overlayBar && !pip && (!barThere.isIdle || aboutToGo)
+    val stripSlides = top && !overlayBar && !pip && (!stripThere.isIdle || aboutToGo && stripShown) && tab?.barFloats != true
     val heights = remember { IntArray(2) }
     fun Modifier.noteHeight(i: Int) = layout { m, cons -> val p = m.measure(cons); heights[i] = p.height; layout(p.width, p.height) { p.place(0, 0) } }
     // At the bottom, a web page runs to the edge of the screen when Android shows only its thin
@@ -157,18 +169,23 @@ fun BrowserScreen(controller: BrowserController) {
     val splitShown = split && docked && !imeOpen && !barHidden
     val toEdge = pageRunsUnderGestureLine(
         onHome,
-        WindowInsets.navigationBars.getBottom(density),
-        WindowInsets.tappableElement.getBottom(density),
+        steadyNavigationBars().getBottom(density),
+        steadyTappableElement().getBottom(density),
     )
+    // The page runs on under the bar at the bottom, which floats over it with nothing behind. Scrolling down slides the
+    // bar away, so the page's last lines can always be read. Only a page with buttons of its own down there, or
+    // one that doesn't scroll, stops above the bar (see BrowserTab.barFloats): nothing you can tap is ever under it.
+    val floats = docked && !pip && tab?.barFloats == true && tab.error == null
     Column(
         // One padding modifier, always in the same place (see barsPadding): adding and removing
         // separate ones here crashed the app when a restored web page gave way to the home page.
         Modifier.fillMaxSize().background(if (pip) Color.Black else c.background)
-            .barsPadding(navigation = top && docked && !toEdge && !splitShown, ime = !behind, imeAtOnce = !onHome),
+            .barsPadding(navigation = docked && !toEdge && (floats || top && !splitShown), ime = !behind, imeAtOnce = !onHome),
     ) {
         if (docked) {
-            Ground(light, atTop = true, reflects = !onHome && !pip) {
-                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+            // Over the home page as that fades away (see staysPut).
+            Ground(light, atTop = true, reflects = !onHome && !pip, modifier = Modifier.zIndex(1f)) {
+                Spacer(Modifier.windowInsetsTopHeight(steadyStatusBars()))
                 if (top) {
                     AnimatedVisibility(barThere, enter = barEnter, exit = barExit, modifier = Modifier.noteHeight(0)) {
                         BottomBar(controller, tab, atTop = true)
@@ -193,10 +210,14 @@ fun BrowserScreen(controller: BrowserController) {
                 Box(Modifier.fillMaxSize().then(if (overlayBar) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
                     key(tab.id) {
                         Crossfade(targetState = tab.showingHome, animationSpec = tween(220), label = "page") { home ->
-                            if (home) HomePage(controller) else WebPage(tab, controller)
+                            Box(Modifier.staysPut(leaving = home != tab.showingHome)) {
+                                if (home) HomePage(controller) else {
+                                    WebPage(tab, controller)
+                                    PageCover(shown = !tab.painted && tab.error == null && (tab.settingOff || tab.loading && tab.progress < 0.7f))
+                                }
+                            }
                         }
                     }
-                    if (!onHome) PageCover(shown = !tab.painted && tab.loading && tab.error == null && tab.progress < 0.7f)
                     androidx.compose.animation.AnimatedVisibility(
                         visible = tab.error != null && !tab.showingHome,
                         enter = fadeIn(tween(200)), exit = fadeOut(tween(150)),
@@ -209,6 +230,22 @@ fun BrowserScreen(controller: BrowserController) {
                     }
                 }
                 ProgressLine(tab, Modifier.align(if (top) Alignment.TopCenter else Alignment.BottomCenter))
+            }
+            if (floats) OverPage(light, Modifier.align(Alignment.BottomCenter)) {
+                if (top) GroupStrip(controller, StripLook.FLOATING, hidden = imeOpen || barHidden, modifier = Modifier.barsPadding(navigation = !split || imeOpen), shown = stripThere)
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = if (top) splitShown else !barHidden && !imeOpen,
+                    enter = slideInVertically(tween(200)) { it } + fadeIn(tween(200)),
+                    // The keyboard takes its place at once.
+                    exit = if (imeOpen) fadeOut(tween(0)) else slideOutVertically(tween(160)) { it } + fadeOut(tween(140)),
+                ) {
+                    Column {
+                        if (top) SplitRow(controller) else {
+                            GroupStrip(controller, StripLook.FLOATING)
+                            BottomBar(controller, tab, atTop = false)
+                        }
+                    }
+                }
             }
             if (overlayBar) {
                 CompositionLocalProvider(LocalGlassBackdrop provides pageBackdrop) {
@@ -239,7 +276,7 @@ fun BrowserScreen(controller: BrowserController) {
         }
         // For the keyboard it's gone at once, and the page takes its place in the same step; the
         // keyboard uncovers it again as it goes down.
-        if (!top && !overlayBar && !imeOpen) {
+        if (!top && !overlayBar && !imeOpen && !floats) {
             // The ground is there from the first step to the last; only the bar slides over it.
             Ground(light, atTop = false, reflects = true) {
                 AnimatedVisibility(
@@ -255,35 +292,86 @@ fun BrowserScreen(controller: BrowserController) {
             }
         }
         // Scrolled away: the page still stops above Android's three buttons.
-        if (!top && docked && !toEdge && !imeOpen && !pip && barHidden && barThere.isIdle) Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        if (!top && docked && !floats && !toEdge && !imeOpen && !pip && barHidden && barThere.isIdle) Spacer(Modifier.windowInsetsBottomHeight(steadyNavigationBars()))
         // The group strip stays above the bottom controls in Split.
-        if (top && !overlayBar) GroupStrip(
+        if (top && !overlayBar && !floats) GroupStrip(
             controller, StripLook.FLOATING, hidden = imeOpen || barHidden,
             modifier = Modifier.noteHeight(1).background(if (pip) Color.Black else c.background).barsPadding(navigation = !splitShown),
             shown = stripThere,
         )
-        if (splitShown) Ground(light, atTop = false, reflects = true) { SplitRow(controller) }
+        if (splitShown && !floats) Ground(light, atTop = false, reflects = true) { SplitRow(controller) }
     }
+    // The home page fades over into a web page: until that's over, the edges have the colours of both.
+    var comes by remember { mutableStateOf(onHome) }
+    LaunchedEffect(onHome) { if (!onHome && comes) delay(240L); comes = onHome }
+    // An address that turns out to be a file, or nothing at all: the page before it shows again.
+    LaunchedEffect(tab?.id, tab?.settingOff) { if (tab?.settingOff == true) { delay(15_000L); tab.settingOff = false } }
     // Colours of the page's edges, for the ground under the bars. Not on pages with extra protection: those aren't pictured at all.
     val seen = tab?.takeIf { glass && !onHome && !pip && it.error == null && !controller.safety.isProtected(it.pageHost) }
-    val clear = controller.resumed && controller.topScreen == null && !controller.editingAddress && !controller.findOpen && !behind &&
-        controller.sheet != Sheet.Menu && controller.sheet != Sheet.Tabs
+    // (Nor of the black around a video that's slid down: the bars kept that for their glass once it was over.)
+    val videoSlides = controller.videoSlide.place != null
+    val clear = !comes && (tab?.painted == true || tab?.loading != true && tab?.settingOff != true) && controller.resumed && controller.topScreen == null && !controller.editingAddress && !controller.findOpen && !behind &&
+        controller.sheet != Sheet.Menu && controller.sheet !is Sheet.Quick && controller.sheet != Sheet.Tabs && !videoSlides
     FollowPage(light, seen?.webView, clear, with(density) { 96.dp.roundToPx() })
-    LaunchedEffect(tab?.id, tab?.progress, tab?.loading, tab?.painted) { light.stir() }
+    LaunchedEffect(tab?.id, tab?.progress, tab?.loading, tab?.painted, videoSlides) { light.stir() }
+}
+
+/**
+ * One of two pages that fade into each other, where the bars around them change at the same moment: the one that's
+ * [leaving] keeps the size and the place it had, instead of jumping by a bar's height on its way out.
+ */
+@Composable
+private fun Modifier.staysPut(leaving: Boolean): Modifier {
+    val had = remember { arrayOfNulls<Pair<androidx.compose.ui.unit.IntSize, androidx.compose.ui.geometry.Offset>>(1) }
+    return layout { m, cons ->
+        val was = had[0]?.takeIf { leaving && it.first.width == cons.maxWidth }
+        val p = m.measure(if (was == null) cons else androidx.compose.ui.unit.Constraints.fixed(was.first.width, was.first.height))
+        layout(cons.maxWidth, cons.maxHeight) {
+            val here = coordinates?.positionInRoot()
+            if (was == null) { if (here != null && !leaving) had[0] = androidx.compose.ui.unit.IntSize(p.width, p.height) to here; p.place(0, 0) }
+            else p.place(0, if (here == null) 0 else (was.second.y - here.y).roundToInt())
+        }
+    }
+}
+
+/** Waits until [page] has drawn itself at the size it was just given, or a moment. */
+private suspend fun drawnAgain(page: android.webkit.WebView) {
+    kotlinx.coroutines.withTimeoutOrNull(160L) {
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        kotlinx.coroutines.suspendCancellableCoroutine { waiting ->
+            page.postVisualStateCallback(0L, object : android.webkit.WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) { if (waiting.isActive) waiting.resumeWith(Result.success(Unit)) }
+            })
+        }
+    }
 }
 
 /** What a bar beside a web page stands on: a reflection of the page's edge, which the bar's glass then bends. */
 @Composable
-private fun Ground(light: PageLight, atTop: Boolean, reflects: Boolean, content: @Composable ColumnScope.() -> Unit) {
+private fun Ground(light: PageLight, atTop: Boolean, reflects: Boolean, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val ground = rememberLayerBackdrop()
     val glass = LocalGlassOn.current && glassSupported()
     OnPage(if (!reflects || !glass) null else if (atTop) light.topIsLight else light.bottomIsLight) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(modifier.fillMaxWidth()) {
         Box(
             Modifier.matchParentSize().then(if (glass) Modifier.layerBackdrop(ground) else Modifier)
                 .then(if (reflects && glass) Modifier.pageLight(light, atTop) else Modifier.background(Cookies.colors.background)),
         )
         CompositionLocalProvider(LocalGlassBackdrop provides if (glass) ground else null) { Column(Modifier.fillMaxWidth(), content = content) }
+        }
+    }
+}
+
+/** Bars that float over a web page. Their glass sees the page's last lines above them, small, and carried on below. */
+@Composable
+private fun OverPage(light: PageLight, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val glass = LocalGlassOn.current && glassSupported()
+    androidx.compose.runtime.DisposableEffect(light) { onDispose { light.covered = 0 } }
+    OnPage(if (glass) light.bottomIsLight else null) {
+        val c = Cookies.colors
+        val sees = remember(light, c.background, c.isDark) { EdgeBackdrop(light, c.background, if (c.isDark) Color.Black else Color.White) }
+        CompositionLocalProvider(LocalGlassBackdrop provides if (glass) sees else null) {
+            Column(modifier.fillMaxWidth().onSizeChanged { light.covered = it.height }, content = content)
         }
     }
 }
@@ -297,11 +385,11 @@ private fun SplitRow(controller: BrowserController) {
             .glass(RoundedCornerShape(50), fallback = Cookies.colors.raised, fallbackShadow = 8.dp),
         horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoundIconButton(Icons.Outlined.Home, "Home", { controller.showHome() }, size = 48.dp, iconSize = 23.dp)
-        RoundIconButton(Icons.Outlined.BookmarkBorder, "Bookmarks", { controller.open(Screen.BOOKMARKS) }, size = 48.dp, iconSize = 23.dp)
-        RoundIconButton(Icons.Rounded.Search, "Search", { controller.editingAddress = true }, size = 48.dp, iconSize = 23.dp)
-        TabsButton(controller.tabs.size, { controller.openTabSwitcher() }, size = 48.dp)
-        Box(Modifier.opensMenuByDragging(controller.menuDrag, menu)) {
+        Box(Modifier.offersMore(controller, NavButton.HOME)) { RoundIconButton(Icons.Outlined.Home, "Home", { controller.showHome() }, size = 48.dp, iconSize = 23.dp) }
+        Box(Modifier.offersMore(controller, NavButton.BOOKMARKS)) { RoundIconButton(Icons.Outlined.BookmarkBorder, "Bookmarks", { controller.open(Screen.BOOKMARKS) }, size = 48.dp, iconSize = 23.dp) }
+        Box(Modifier.offersMore(controller, NavButton.SEARCH)) { RoundIconButton(Icons.Rounded.Search, "Search", { controller.editingAddress = true }, size = 48.dp, iconSize = 23.dp) }
+        Box(Modifier.offersMore(controller, NavButton.TABS)) { TabsButton(controller.tabs.size, { controller.openTabSwitcher() }, size = 48.dp) }
+        Box(Modifier.opensMenuByDragging(controller.menuDrag, open = menu)) {
             RoundIconButton(Icons.Rounded.MoreVert, "Menu", menu, size = 48.dp, iconSize = 23.dp)
         }
     }
@@ -347,7 +435,7 @@ internal fun WebPage(tab: BrowserTab, controller: BrowserController, here: Boole
                 PullRefreshLayout(ctx).apply {
                     page = object : PullRefreshLayout.Page {
                         override fun atTop() = wv.scrollY <= 0 && !wv.canScrollVertically(-1)
-                        override fun refusesPull() = tab.innerScrolledDown || tab.pageKeepsPull
+                        override fun refusesPull() = tab.innerScrolledDown || tab.pageKeepsPull || controller.videoSlide.holds(wv)
                         override fun lastTopOverscrollAt(): Long =
                             if (CookiesWebView.reportsOverscroll) (wv as? CookiesWebView)?.lastTopOverscrollAt ?: -1L else -1L
                     }
@@ -369,6 +457,7 @@ internal fun WebPage(tab: BrowserTab, controller: BrowserController, here: Boole
                 frame.reduceMotion = reduce
                 frame.setColors(spinnerBg, spinnerFg)
                 PipZoom.apply(frame, if (controller.inPip && frozen != null) frozen else null, controller.pipVideoRect, area, controller.app.media.now)
+                controller.videoSlide.keep(wv)
                 // Read here, not above: only this block runs again as the page loads, not the whole page.
                 frame.onPageState(tab.loading, tab.progress)
             },
@@ -424,8 +513,9 @@ internal fun ProgressLine(tab: BrowserTab, modifier: Modifier) {
     val c = Cookies.colors
     var trip by remember(tab) { mutableStateOf(false) }
     var most by remember(tab) { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    androidx.compose.runtime.LaunchedEffect(tab, tab.loading) {
-        if (tab.loading) { if (!trip) most = 0f; trip = true }
+    val under = tab.loading || tab.settingOff
+    androidx.compose.runtime.LaunchedEffect(tab, under) {
+        if (under) { if (!trip) most = 0f; trip = true }
         else if (trip) { kotlinx.coroutines.delay(450); trip = false }
     }
     // Past 90% only once it's really over: another page may follow.
@@ -494,6 +584,7 @@ private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Bo
         onTabs = { controller.openTabSwitcher() },
         onMenu = { controller.sheet = Sheet.Menu },
         menuDrag = controller.menuDrag,
+        tabsHold = Modifier.offersMore(controller, NavButton.TABS),
         atTop = atTop,
         showNav = controller.settings.showNavButtons,
         split = controller.settings.splitToolbar,
@@ -523,6 +614,8 @@ fun BottomBarContent(
     onBookmark: () -> Unit = {},
     onBookmarkHold: () -> Unit = {},
     menuDrag: MenuDrag? = null,
+    /** What the tabs button does when it's held. */
+    tabsHold: Modifier = Modifier,
     split: Boolean = false,
 ) {
     val c = Cookies.colors
@@ -609,8 +702,8 @@ fun BottomBarContent(
             }
         if (!split) GlassGroup(height = BarHeight) {
             accountSlot?.invoke()
-            TabsButton(state.tabCount, onTabs, size = 42.dp)
-            Box(Modifier.opensMenuByDragging(menuDrag, onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu, size = 42.dp, iconSize = 23.dp) }
+            Box(tabsHold) { TabsButton(state.tabCount, onTabs, size = 42.dp) }
+            Box(Modifier.opensMenuByDragging(menuDrag, open = onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu, size = 42.dp, iconSize = 23.dp) }
         } else accountSlot?.let { slot -> GlassGroup(height = BarHeight) { slot() } }
     }
 }

@@ -2,6 +2,53 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.2.0
+
+**Sunflower is the new logo.** Cookies starts out with it, and with its look. If you chose another icon, you keep it. Golden is still there under **Customize → App icon**.
+
+**Slide YouTube's video down to watch it on its own,** as in YouTube's app. The video follows your finger to the middle of a black screen while the page fades out, without a white flash and without turning the picture sideways. Slide it up, or go back, and the page is where you left it.
+
+**More protection, on every website and without a switch to find:**
+
+- **Links open without tracking codes.** The part of an address that tells a site who you are (`fbclid`, `gclid`, `igsh` and 60 more) is taken off before the page opens, whether you tapped the link, typed it or came from another app.
+- **Tracking stops are skipped.** A link that leads through an ad or click counter opens the page it's meant for, straight away. The same goes for Google's AMP copies.
+- **Your phone and home network are closed to websites.** A page can't look for your router, printer or cameras, or talk to apps on your phone.
+- **Your phone is harder to recognise.** Its graphics chip, 3D drawings, sound, battery and connection no longer tell it apart from others.
+- **Trackers can't hide in the background.** What a site's service worker asks for goes through Shields too.
+- **Per site, with the shield:** Forget when closed deletes everything the site stored when you close its last tab. Block scripts is the strictest choice.
+
+**The page runs to the bottom of the screen.** The blurred strip behind the bottom bar is gone, and only the bar floats over the page. On sites with buttons of their own down there, the page stops above the bar so that you can tap them.
+
+**Hold a button at the bottom for more.** Each of the five now opens a small menu that grows out of it. Keep your finger down, slide to an item and let go to pick it.
+
+- **Home:** the top of the page, Home in a new tab, or Customize.
+- **Bookmarks:** bookmark the page you're on, History or Downloads.
+- **Search:** Paste and go with what you copied, Find in page, or the search settings.
+- **Tabs:** a new tab, a new private tab, or close the one you're on.
+
+**Your Google photo shows up in Accounts.** Cookies now gets it right after you sign in, without opening another page. Before, your initial stayed.
+
+**Night is always black and Dark is always dark,** also with a background colour of your own. A light colour used to stay light in both. Dark now shows a deep shade of it, and Night leaves it out.
+
+**Smoother throughout:**
+
+- A new theme, colour or icon fades in over the whole screen at once, instead of part by part.
+- The strip at the end of a page no longer goes blank for a moment as the address bar slides away.
+- Going from the home page to a website and back, nothing jumps, and the page you had open before doesn't flash up first. A new tab opens without a grey flash.
+- Settings, History and the other screens no longer uncover themselves from a corner.
+- Menus and sheets stay clear glass until they're gone, and the blur behind a sheet comes and goes with it.
+- The glass bars pass from one colour of the page to the next, and no longer turn yellow while a page loads.
+
+**Websites:**
+
+- On about 300 sites the ad blocker read some of its rules wrongly and could hide more than the ads. On The Times of India that was nearly the whole front page.
+- When a site turns you away without a word ("too many requests"), Cookies says what happened, instead of Android's grey error page.
+
+## 2.1.1 (private test)
+
+- **Cookies no longer opens with a black screen in the Light theme.** The window has the light colour of your look from the first moment until the page is there.
+- **The Accounts sheet is redesigned.** The services sit in an even grid of coloured glass, with one line that says what they're for. Pick one, and the next sheet is about that service alone. With an account added, it's at the top with Inbox and Manage below it, and a plus adds another.
+
 ## 2.1.0
 
 - **Your app icon now changes the look of the whole app.** Pick one, and the buttons, pages, cards, glass bars, menus and Settings take on its colours. The home page gets a drawing of its own: waves for Ocean, sprinkles for Donut, bats for Halloween, lanterns for Eid, a sky of stars for Moon. All of it works with Light, Dark and Night. **Golden** keeps the plain colours you know.

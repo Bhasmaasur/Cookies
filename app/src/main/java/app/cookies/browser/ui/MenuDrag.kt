@@ -121,15 +121,15 @@ internal val LocalMenuDrag = staticCompositionLocalOf<MenuDrag?> { null }
 /** Holding ⋮ this long opens the menu without moving. */
 internal const val MENU_HOLD_MS = 320L
 
-/** Opens the menu ([open]) by sliding off this button or holding it, and follows the finger from there. */
+/** Opens the menu ([open]) by holding this button, or sliding off it (unless it only opens [held]), and follows the finger from there. */
 @Composable
-internal fun Modifier.opensMenuByDragging(drag: MenuDrag?, open: () -> Unit): Modifier {
+internal fun Modifier.opensMenuByDragging(drag: MenuDrag?, held: Boolean = false, open: () -> Unit): Modifier {
     if (drag == null) return this
     val currentOpen by rememberUpdatedState(open)
     val me = remember { arrayOfNulls<LayoutCoordinates>(1) }
     return this
         .onGloballyPositioned { me[0] = it }
-        .pointerInput(drag) {
+        .pointerInput(drag, held) {
             val slop = viewConfiguration.touchSlop
             val arm = 24.dp.toPx()
             fun root(p: Offset) = me[0]?.takeIf { it.isAttached }?.localToRoot(p) ?: p
@@ -149,6 +149,7 @@ internal fun Modifier.opensMenuByDragging(drag: MenuDrag?, open: () -> Unit): Mo
                     if (up && ch.isConsumed) { drag.cancel(); break }
                     // A plain tap, or not enough yet: the button's own.
                     if (!opened && (up || (ch.position - down.position).getDistance() <= slop)) { if (up) break else continue }
+                    if (!opened && held) break
                     if (!opened) start(held = false)
                     ch.consume()
                     if (up) { drag.release(root(ch.position)); break }

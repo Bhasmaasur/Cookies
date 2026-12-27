@@ -285,17 +285,19 @@ class SignInWindowFlowTest {
 
     @Test fun thePageIsLaidOutOnceWhenTheAddressBarMoves() {
         val tab = start()
-        for (grouped in listOf(false, true)) for (top in listOf(true, false)) for (glass in listOf(true, false)) {
-            ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass }
+        for (grouped in listOf(false, true)) for (top in listOf(true, false)) for (glass in listOf(true, false)) for (floats in listOf(true, false)) {
+            ui { ctl.settings.splitToolbar = false; ctl.settings.toolbarOnTop = top; ctl.settings.liquidGlass = glass; tab.barFloats = floats }
             if (grouped && tab.groupId == null) ui { ctl.groupTabs(listOf(tab, ctl.newTab("https://b.example/", select = false))) }
             if (grouped) assertTrue(ctl.groupBarShowing)
             idle(2000)
             val wv = tab.webView!!
             val hide = heights(wv) { if (it == 0) tab.barHidden = true }
-            assertEquals("hiding (top=$top glass=$glass grouped=$grouped): $hide", 2, hide.size)
-            assertTrue(hide.last() > hide.first())
+            // A bar that floats over the end of the page takes nothing from it, so there the page isn't laid out again at all.
+            val sizes = if (floats && !top) 1 else 2
+            assertEquals("hiding (top=$top glass=$glass grouped=$grouped floats=$floats): $hide", sizes, hide.size)
+            if (sizes == 2) assertTrue(hide.last() > hide.first())
             val show = heights(wv) { if (it == 0) tab.barHidden = false }
-            assertEquals("showing (top=$top glass=$glass grouped=$grouped): $show", 2, show.size)
+            assertEquals("showing (top=$top glass=$glass grouped=$grouped floats=$floats): $show", sizes, show.size)
             assertEquals(hide.first(), show.last())
         }
     }

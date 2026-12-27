@@ -37,6 +37,15 @@ object NetErrors {
 
     private val unanswered = listOf("CONNECTION_REFUSED", "TIMED_OUT", "CONNECTION_RESET", "CONNECTION_CLOSED", "EMPTY_RESPONSE", "SSL_", "CERT_", "CONNECTION_FAILED")
 
+    /** What to say when a site answered with nothing but an error number. */
+    fun refusal(code: Int): Pair<String, String> = when (code) {
+        404, 410 -> "This page isn\u2019t there" to "The site has no page at this address. It may have moved, or the address is mistyped."
+        429 -> "The site asks you to wait" to "It has had too many visits from your connection for now. Try again in a few minutes."
+        401, 403, 451 -> "The site doesn\u2019t let you in" to "It turned this connection away (error $code). Signing in, or another network, may help."
+        in 500..599 -> "The site has a problem" to "It\u2019s up to the site to fix this (error $code). Try again in a while."
+        else -> "The site sent nothing" to "It answered with error $code and no page."
+    }
+
     /** The server is there, but not with encryption (as far as can be told from the error). */
     fun noEncryption(description: String?): Boolean = description.orEmpty().substringAfter("ERR_", "").let { c -> unanswered.any { c.contains(it) } }
 

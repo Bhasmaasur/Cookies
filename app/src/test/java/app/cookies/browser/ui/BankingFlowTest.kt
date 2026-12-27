@@ -90,6 +90,22 @@ class BankingFlowTest {
 
     private fun secret(): Boolean { var f = 0; scenario.onActivity { f = it.window.attributes.flags }; return f and WindowManager.LayoutParams.FLAG_SECURE != 0 }
 
+    // ------------------------------------------------------------ what a bank's firewall sees
+
+    /** 2.2.0 first sent "X-Requested-With" without a value: SBI, HDFC NetBanking, Kotak and others answered "Request Rejected". */
+    @Test fun aBankIsAskedNothingItsFirewallTurnsAway() {
+        start()
+        for (gpc in listOf(true, false)) for (url in listOf("https://www.onlinesbi.sbi/", "https://netbanking.hdfcbank.com/netbanking/", "https://news.example/")) {
+            ctl.settings.globalPrivacyControl = gpc
+            val tab = visit(url)
+            val sent = shadowOf(tab.webView!!).lastAdditionalHttpHeaders.orEmpty()
+            assertTrue("nothing without a value: $sent", sent.values.none { it.isBlank() })
+            assertTrue("$sent", sent.keys.none { it.equals("X-Requested-With", true) })
+            assertEquals(if (gpc) "1" else null, sent["Sec-GPC"])
+            assertNull(tab.error)
+        }
+    }
+
     // ------------------------------------------------------------ fake copies
 
     @Test fun aFakeBankIsStoppedBeforeAnythingLoads() {
@@ -376,7 +392,8 @@ class BankingFlowTest {
         compose.onNodeWithText("Block screenshots there").assertDoesNotExist()
         compose.onNodeWithText("Warn about fake copies").assertDoesNotExist()
         compose.onNodeWithText("Extra protection").assertDoesNotExist()
-        compose.onNodeWithText("Always protected").assertExists()
+        compose.onNodeWithText("Always protected").assertDoesNotExist()
+        compose.onNodeWithText("On every website").assertDoesNotExist()
         compose.onNodeWithText("Lock Cookies").assertExists()
         picture("security-screen")
     }

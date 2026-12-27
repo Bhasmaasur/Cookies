@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,9 +53,11 @@ fun CustomizeScreen(controller: BrowserController) {
         )
         GroupTitle("Theme", Modifier.padding(horizontal = PageMargin))
         Segmented(ThemeMode.entries.map { it.label }, ThemeMode.entries.indexOf(s.themeMode)) {
-            s.themeMode = ThemeMode.entries[it]
-            controller.applyThemeMode()
-            controller.onSettingsChanged()
+            controller.dissolve {
+                s.themeMode = ThemeMode.entries[it]
+                controller.applyThemeMode()
+                controller.onSettingsChanged()
+            }
         }
         Spacer(Modifier.height(22.dp))
         Group { IconFolder(controller) }
@@ -128,9 +129,8 @@ fun CustomizeScreen(controller: BrowserController) {
 @Composable
 fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifier: Modifier = Modifier, photo: ImageBitmap? = null, split: Boolean = false) {
     val c = Cookies.colors
-    val bg by animateColorAsState(c.background, tween(300), label = "bg")
     val shape = RoundedCornerShape(30.dp)
-    Box(modifier.fillMaxWidth().height(256.dp).clip(shape).background(bg).homeLight(photo == null).border(1.dp, c.text.copy(alpha = 0.10f), shape)) {
+    Box(modifier.fillMaxWidth().height(256.dp).clip(shape).background(c.background).homeLight(photo == null).border(1.dp, c.text.copy(alpha = 0.10f), shape)) {
         if (photo != null) {
             Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f)))

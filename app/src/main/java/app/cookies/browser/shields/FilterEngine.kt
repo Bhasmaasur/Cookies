@@ -736,6 +736,7 @@ class FilterEngine {
             if (exception) { for (d in include) hostUnhide.getOrPut(d) { HashSet() }.add(selector); return }
             if (include.isEmpty()) return // generic procedural filters are too costly to run everywhere
             for (d in include) hostProcedural.getOrPut(d) { LinkedHashSet() }.add(selector)
+            for (d in exclude) hostUnhide.getOrPut(d) { HashSet() }.add(selector)
             cosmeticRules++
             return
         }
@@ -749,6 +750,8 @@ class FilterEngine {
             for (d in exclude) hostUnhide.getOrPut(d) { HashSet() }.add(selector)
         } else {
             for (d in include) hostHide.getOrPut(d) { LinkedHashSet() }.add(selector)
+            // "news.example,~shop.news.example##.box": everywhere on the site but there.
+            for (d in exclude) hostUnhide.getOrPut(d) { HashSet() }.add(selector)
         }
         cosmeticRules++
     }

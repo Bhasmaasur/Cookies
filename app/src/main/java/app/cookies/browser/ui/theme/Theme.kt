@@ -258,6 +258,20 @@ private fun mixedBackground(bg: Color, accent: Color): CookiesColors {
     )
 }
 
+/**
+ * The colour someone [chose] for the page, as a theme wears it. Dark stays dark: a bright colour becomes a deep shade of
+ * itself. And a deep one that was [chosenInDark] becomes a pale one in Light. What you pick for the theme you're in is what you get.
+ */
+internal fun worn(chose: Color, dark: Boolean, chosenInDark: Boolean): Color {
+    val deep = chose.luminance() <= 0.05f
+    val (hue, saturation) = hsvOf(chose)
+    return when {
+        dark && !deep -> Color.hsv(hue, (saturation * 1.6f).coerceAtMost(0.62f), 0.16f)
+        !dark && deep && chosenInDark -> Color.hsv(hue, (saturation * 0.2f).coerceAtMost(0.13f), 0.975f)
+        else -> chose
+    }
+}
+
 /** The main colour: one the person mixed, or else the app icon's, or the app's own caramel. */
 internal fun accentOf(setting: String, look: Look?, dark: Boolean): Color =
     if (setting == ColourCode.DEFAULT_ACCENT && look != null) look.accent(dark) else Color(ColourCode.accent(setting))
@@ -271,7 +285,7 @@ internal fun browserColors(
     val picked = photoAccent ?: accent
     val second = look?.second?.takeIf { picked == look.accent || picked == look.accentDark }
     fun CookiesColors.dressed() = withContrast().copy(look = look, second = second, onAccent = if (second != null) lookInk(picked) else onAccentFor(picked))
-    if (customBackground != null) return mixedBackground(customBackground, picked).dressed()
+    if (customBackground != null && !night) return mixedBackground(customBackground, picked).dressed()
     val base = when {
         look != null && backgroundTone == BackgroundTone.DEFAULT && photoTint == null -> lookColors(look, dark, night, picked)
         night -> nightColors(picked)

@@ -1,4 +1,4 @@
-# Third-party components in Cookies 2.1.0
+# Third-party components in Cookies 2.2.0
 
 The [signed APK and matching project](../docs/RELEASE.md#verification) use the versions below. The application ZIP contains the Cookies project. Its [Gradle configuration](../app/build.gradle.kts) also pulls in dependencies from upstream projects.
 
@@ -32,6 +32,7 @@ GPL-3.0) does. No VRKA source code was copied.
 | Threat Intelligence Feeds, mini (`app/src/main/assets/filters/threats.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | HaGeZi Multi PRO and native tracker lists (`app/src/main/assets/filters/hagezi-*.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | Peter Lowe’s blocklist (`app/src/main/assets/filters/peter-lowe.txt`) | [McRae General Public License 4.r53](https://pgl.yoyo.org/license/), non-commercial | https://pgl.yoyo.org/adservers/ |
+| Links without tracking codes, trackers' redirects, sites that may use the local network, and sites that need exact pictures (`app/src/main/assets/filters/brave-*`), from Brave's adblock-lists | [MPL-2.0](MPL-2.0.txt) | https://github.com/brave/adblock-lists |
 | Public Suffix List, the entries added since OkHttp's copy (`app/src/main/resources/cookies/suffixes.txt`) | [MPL-2.0](MPL-2.0.txt) | https://publicsuffix.org |
 
 The scriptlets and the procedural-filter runner in `shields/Scriptlets.kt` and

@@ -99,6 +99,8 @@ object WebViewFactory {
         // Back and Forward show the page exactly as you left it (where you were, what you'd typed, the
         // video's position), as in Chrome, instead of building it again from the start.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) runCatching { keepPagesForBack(context, wv.settings) }
+        keepQuiet(wv.settings)
+        guardProfile(wv, tab)
         configurePrediction(wv, tab, controller)
         CookieManager.getInstance().setAcceptCookie(true)
         val thirdParty = controller.thirdPartyCookies(tab.pageHost)
@@ -121,6 +123,7 @@ object WebViewFactory {
             }
             false
         }
+        (wv as? CookiesWebView)?.let { v -> v.slides = { ev -> !tab.showingHome && controller.current === tab && controller.videoSlide.onTouch(v, ev) } }
         wv.setFindListener { active, count, _ -> controller.onFindResult(tab, active, count) }
         wv.setOnScrollChangeListener { _, _, y, _, oldY -> controller.onPageScrolled(tab, y, y - oldY) }
 
@@ -183,6 +186,8 @@ object WebViewFactory {
                         if (isMainFrame) tab.onScreen = seen else tab.onScreenInFrame = seen
                     }
                     "aw" -> if (isMainFrame && tab.webView === wv) controller.onAdWall(tab, obj.optString("k") == "page", obj.optInt("n"))
+                    // Something of the page's own at the bottom of the screen: the bar mustn't lie on it.
+                    "bb" -> if (isMainFrame && tab.webView === wv) controller.onPageBottom(tab, obj.optInt("v") == 1, obj.optInt("s") == 1)
                     "tu" -> {
                         tab.innerScrolledDown = obj.optInt("v") == 1
                         if (isMainFrame) tab.pageKeepsPull = obj.optInt("o") == 1
@@ -208,6 +213,13 @@ object WebViewFactory {
                         if (isMainFrame) tab.onScreen = seen else tab.onScreenInFrame = seen
                         if (tab.webView === wv) controller.onMediaReport(tab, np, wv) { m -> tab.webView === wv && runCatching { reply.postMessage(m) }.isSuccess }
                     }
+                    // YouTube's player, for sliding the video down (see VideoSlide).
+                    "vs" -> if (isMainFrame && tab.webView === wv) {
+                        fun n(k: String) = obj.optDouble(k, 0.0).toFloat()
+                        val colours = obj.optJSONArray("c")?.takeIf { it.length() == 6 }?.let { a -> IntArray(6) { a.optInt(it) or 0xFF000000.toInt() } }
+                        controller.videoSlide.playerAt(wv, wv.url.orEmpty(), n("x"), n("y"), n("w"), n("h"), n("vw"), colours)
+                        if (obj.optInt("d") == 1) controller.videoSlide.fingerOnPlayer(wv)
+                    }
                     "mr" -> if (isMainFrame && tab.webView === wv) controller.onVideoRect(
                         tab, obj.optDouble("x"), obj.optDouble("y"), obj.optDouble("w"), obj.optDouble("h"), obj.optDouble("vw"),
                     )
@@ -230,6 +242,56 @@ object WebViewFactory {
         applyPageScript(wv, tab, controller)
         applyDesktop(context, wv, tab)
         return wv
+    }
+
+    /** What Android's web engine would tell sites about the app around it, and advertisers about you. */
+    @Suppress("DEPRECATION")
+    private fun keepQuiet(s: WebSettings) {
+        // "Attribution reporting": the phone itself noting which ad you saw before you bought something.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ATTRIBUTION_REGISTRATION_BEHAVIOR))
+            runCatching { WebSettingsCompat.setAttributionRegistrationBehavior(s, WebSettingsCompat.ATTRIBUTION_BEHAVIOR_DISABLED) }
+        // Players may ask Google whether this is a real phone. They needn't be told which app you use.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEBVIEW_MEDIA_INTEGRITY_API_STATUS)) runCatching {
+            WebSettingsCompat.setWebViewMediaIntegrityApiStatus(s, androidx.webkit.WebViewMediaIntegrityApiStatusConfig
+                .Builder(androidx.webkit.WebViewMediaIntegrityApiStatusConfig.WEBVIEW_MEDIA_INTEGRITY_API_ENABLED_WITHOUT_APP_IDENTITY).build())
+        }
+    }
+
+    private val guarded = HashSet<String>()
+
+    /**
+     * Once for normal tabs and once for each set of private ones. A site's service worker keeps running behind its pages,
+     * and what it asks for doesn't pass by their WebView: without this, trackers and dangerous sites got through that way.
+     */
+    private fun guardProfile(wv: WebView, tab: BrowserTab) {
+        val profile = runCatching { WebViewCompat.getProfile(wv) }.getOrNull()
+        if (!guarded.add(profile?.name.orEmpty())) return
+        // The wish not to be sold goes along with everything a page asks for, as far as this WebView can do that.
+        if (profile != null && WebViewFeature.isFeatureSupported(WebViewFeature.CUSTOM_REQUEST_HEADERS)) runCatching {
+            RequestFields.forPage(app.cookies.browser.CookiesApp.instance.settings.globalPrivacyControl).forEach { (name, value) ->
+                profile.addCustomHeader(androidx.webkit.CustomHeader(name, value, setOf("*")))
+            }
+        }.onFailure { android.util.Log.w("CookiesWebView", "No headers of our own on this WebView", it) }
+        runCatching {
+            val workers = profile?.serviceWorkerController ?: if (tab.isPrivate) return else android.webkit.ServiceWorkerController.getInstance()
+            workers.setServiceWorkerClient(object : android.webkit.ServiceWorkerClient() {
+                override fun shouldInterceptRequest(request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? =
+                    app.cookies.browser.CookiesApp.instance.shields.answerWorker(request)
+            })
+        }.onFailure { android.util.Log.w("CookiesWebView", "Service workers aren't watched on this WebView", it) }
+    }
+
+    /** Deletes everything the site at [url] stored: its cookies, databases, caches and workers. */
+    fun forgetSite(url: String) {
+        val host = UrlUtils.host(url)
+        if (host.isEmpty()) return
+        val storage = android.webkit.WebStorage.getInstance()
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA) &&
+            runCatching { androidx.webkit.WebStorageCompat.deleteBrowsingDataForSite(storage, UrlUtils.site(host)) { } }.isSuccess) return
+        val jar = CookieManager.getInstance()
+        for (gone in expired(jar.getCookie(url).orEmpty(), host)) runCatching { jar.setCookie(url, gone) }
+        jar.flush()
+        runCatching { storage.deleteOrigin(url.substringBefore("://") + "://" + host) }
     }
 
     /** The WebView profile private tabs use. */
@@ -411,6 +473,8 @@ object WebViewFactory {
         val scheme = uri.scheme?.lowercase() ?: return
         if (scheme != "https" && scheme != "http") return
         val host = uri.host?.lowercase() ?: return
+        val scripts = !controller.settings.scriptsBlocked(host)
+        if (wv.settings.javaScriptEnabled != scripts) wv.settings.javaScriptEnabled = scripts
         // A protected site: the page script is told before its page starts.
         if (controller.shields.noteProtected(host)) applyPageScript(wv, tab, controller)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return

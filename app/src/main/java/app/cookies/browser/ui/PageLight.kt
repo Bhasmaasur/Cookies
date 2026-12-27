@@ -52,10 +52,9 @@ import kotlin.math.roundToInt
 
 /**
  * The light a web page throws on the bars around it. A live page can't be drawn through a glass layer
- * (WebView skipped frames and left pages blank when it was), and laying the page under the bars would put
- * its own buttons where they can't be tapped. So the page stays between the bars, and the bars show a
- * blurred reflection of its edges: a picture of a few dozen pixels, taken as it scrolls. Colours flow into
- * the glass as if the page went on beneath it.
+ * (WebView skipped frames and left pages blank when it was). So the bars' glass shows a blurred reflection of
+ * the page's edges instead: a picture of a few dozen pixels, taken as it scrolls. Colours flow into the glass
+ * as if it were the page beneath.
  *
  * The picture is copied from what the phone has just drawn ([PixelCopy]), away from the thread that scrolls,
  * so WebView draws nothing twice and never waits. It's never kept or saved.
@@ -74,6 +73,13 @@ class PageLight {
      */
     var topIsLight by mutableStateOf<Boolean?>(null); private set
     var bottomIsLight by mutableStateOf<Boolean?>(null); private set
+    /** The one colour of the page's last line: what a bar stands on that the page stops above. */
+    var bottomTone by mutableStateOf<Color?>(null); private set
+
+    /** How much of the page's end lies under floating bars, in pixels: they're no part of its picture. */
+    var covered by androidx.compose.runtime.mutableIntStateOf(0)
+    /** How much of the page [whole] shows, in pixels. */
+    internal var wholeSize = IntSize.Zero; private set
 
     /** Where the page is on the screen. */
     internal var at: LayoutCoordinates? = null
@@ -88,7 +94,20 @@ class PageLight {
     /** It moved since the last picture: one more is due, however long that takes. */
     private var owed = false
 
-    fun forget() { top = null; bottom = null; whole = null; topIsLight = null; bottomIsLight = null }
+    fun forget() { top = null; bottom = null; whole = null; bottomTone = null; topIsLight = null; bottomIsLight = null; topNow = null; bottomNow = null }
+
+    /** The colours as they are on their way from the last picture's to the newest one's. */
+    private var topNow: Pixels? = null
+    private var bottomNow: Pixels? = null
+    /** Since when nothing has been drawn over the page. */
+    internal var clearSince = 0L
+
+    /** The page as it was last seen, or null: none open, or one that isn't pictured. */
+    internal fun still(): PageStill? {
+        val p = whole ?: return null
+        val page = at?.takeIf { it.isAttached } ?: return null
+        return PageStill(p, top, wholeSize, page.positionInWindow())
+    }
 
     /** Looks at the page in [window] as it moves, and a few times after it stopped. [strip]: how much of its end shows under the bar, in pixels. */
     internal suspend fun follow(window: Window, strip: Int) {
@@ -109,7 +128,7 @@ class PageLight {
 
     private suspend fun look(window: Window, strip: Int) {
         val page = at?.takeIf { it.isAttached }?.boundsInWindow() ?: return
-        val from = Rect(page.left.roundToInt().coerceAtLeast(0), page.top.roundToInt().coerceAtLeast(0), page.right.roundToInt(), page.bottom.roundToInt())
+        val from = Rect(page.left.roundToInt().coerceAtLeast(0), page.top.roundToInt().coerceAtLeast(0), page.right.roundToInt(), page.bottom.roundToInt() - covered)
         if (from.width() < SMALLER * STRIP_W || from.height() < strip * 2) return
         val began = SystemClock.uptimeMillis()
         val copy = copy(window, from) ?: return
@@ -118,11 +137,19 @@ class PageLight {
             val px = IntArray(copy.width * copy.height).also { copy.getPixels(it, 0, copy.width, 0, 0, copy.width, copy.height) }
             val all = Pixels(px, copy.width, copy.height)
             val line = (8 * copy.height / from.height().coerceAtLeast(1)).coerceAtLeast(2)
-            all.shrunk(0, line, TONES, 1).calmed(0.6f) to all.shrunk(copy.height - (strip * copy.height / from.height()).coerceAtLeast(STRIP_H), copy.height, STRIP_W, STRIP_H)
+            // The line that shows how far the page is lies over its first pixels, in a colour that isn't the page's.
+            val below = (LOADING_LINE * copy.height / from.height().coerceAtLeast(1)) + 1
+            Triple(all.shrunk(below, below + line, TONES, 1).calmed(0.6f), all.shrunk(copy.height - (strip * copy.height / from.height()).coerceAtLeast(STRIP_H), copy.height, STRIP_W, STRIP_H), all.ground(copy.height - 2))
         }
-        val (first, last) = seen
-        if (first differs top) top = first.picture()
-        if (last differs bottom) bottom = last.picture()
+        val (first, last, one) = seen
+        // The colours flow from one to the next instead of jumping: two or three pictures and they're there.
+        val firstNow = first.from(topNow, 0.5f); val lastNow = last.from(bottomNow, 0.5f)
+        if (firstNow !== first || lastNow !== last) owed = true
+        topNow = firstNow; bottomNow = lastNow
+        bottomTone = bottomTone?.takeIf { lastNow !== last }?.let { androidx.compose.ui.graphics.lerp(it, Color(one), 0.5f) } ?: Color(one)
+        wholeSize = IntSize(from.width(), from.height())
+        if (firstNow differs top) top = firstNow.picture()
+        if (lastNow differs bottom) bottom = lastNow.picture()
         topIsLight = isLight(first.brightness(), topIsLight)
         bottomIsLight = isLight(last.brightness(), bottomIsLight)
         whole = copy.asImageBitmap()
@@ -142,6 +169,8 @@ class PageLight {
         const val STRIP_W = 40
         const val STRIP_H = 10
         private const val TONES = 8
+        /** The height of the loading line on the densest screens, in pixels. */
+        private const val LOADING_LINE = 12
         /** The copy has this many times fewer pixels each way. */
         private const val SMALLER = 7
         /** How long after the page last moved to look again: pictures and ads arrive late. */
@@ -174,12 +203,32 @@ internal class Pixels(val argb: IntArray, val width: Int, val height: Int) {
         }, w, h)
     }
 
+    /**
+     * The colour the page itself has from line [from] on: the one most of it shares, so a button or a few letters there
+     * don't tint it. Where there's no such colour (a photo), the mean.
+     */
+    fun ground(from: Int): Int {
+        val part = argb.copyOfRange((from.coerceIn(0, height - 1)) * width, argb.size)
+        val alike = part.groupBy { it and 0xF0F0F0 }.values.maxBy { it.size }
+        val of = if (alike.size * 5 >= part.size * 2) alike.toIntArray() else part
+        return Pixels(of, of.size, 1).shrunk(0, 1, 1, 1).argb[0]
+    }
+
     /** Every field [much] closer to the mean of them all: behind the clock, a row of photos becomes one quiet colour with a hint of each. */
     fun calmed(much: Float): Pixels {
         fun of(shift: Int): (Int) -> Int = { it shr shift and 255 }
         val means = listOf(16, 8, 0).map { shift -> argb.sumOf(of(shift)).toFloat() / argb.size }
         fun field(p: Int, i: Int, shift: Int) = (of(shift)(p) + (means[i] - of(shift)(p)) * much).roundToInt().coerceIn(0, 255) shl shift
         return Pixels(IntArray(argb.size) { (255 shl 24) or field(argb[it], 0, 16) or field(argb[it], 1, 8) or field(argb[it], 2, 0) }, width, height)
+    }
+
+    /** On the way here from [old], [much] of it done; this itself once hardly anything is left of the way. */
+    fun from(old: Pixels?, much: Float): Pixels {
+        if (old == null || old.width != width || old.height != height) return this
+        fun off(a: Int, b: Int, shift: Int) = (a shr shift and 255) - (b shr shift and 255)
+        if (argb.indices.all { i -> listOf(16, 8, 0).all { kotlin.math.abs(off(argb[i], old.argb[i], it)) <= 6 } }) return this
+        fun field(a: Int, b: Int, shift: Int) = ((b shr shift and 255) + off(a, b, shift) * much).roundToInt().coerceIn(0, 255) shl shift
+        return Pixels(IntArray(argb.size) { i -> (255 shl 24) or field(argb[i], old.argb[i], 16) or field(argb[i], old.argb[i], 8) or field(argb[i], old.argb[i], 0) }, width, height)
     }
 
     /** From 0, black, to 1, white. */
@@ -194,6 +243,9 @@ internal class Pixels(val argb: IntArray, val width: Int, val height: Int) {
     }
 }
 
+/** How long a menu, sheet or the tab switcher takes to fade away, and a little. */
+private const val MENU_GONE_MS = 220L
+
 /**
  * Keeps [light] in step with a [page] (null: nothing to follow) while it's [clear] of anything drawn over it in the same
  * window; meanwhile the last picture stays.
@@ -202,27 +254,35 @@ internal class Pixels(val argb: IntArray, val width: Int, val height: Int) {
 internal fun FollowPage(light: PageLight, page: Any?, clear: Boolean, strip: Int) {
     val window = (LocalView.current.context as? Activity)?.window
     LaunchedEffect(page) { light.forget() }
-    LaunchedEffect(page, clear, window) { if (page != null && clear && window != null) light.follow(window, strip) }
+    LaunchedEffect(clear) { if (clear) light.clearSince = SystemClock.uptimeMillis() }
+    LaunchedEffect(page, clear, window) {
+        if (page == null || !clear || window == null) return@LaunchedEffect
+        // A menu that was over it is still fading away: a picture now would have the menu's colours.
+        delay((MENU_GONE_MS - (SystemClock.uptimeMillis() - light.clearSince)).coerceIn(0L, MENU_GONE_MS))
+        // On the main thread by name: the pictures are worked out beside it, and what comes of them belongs here.
+        withContext(Dispatchers.Main.immediate) { light.follow(window, strip) }
+    }
 }
 
 /**
- * A bar's ground. Below the page it's the page's last lines, mirrored, as if the page ran on under the bar; above it,
- * the colour of its first line, carried up behind the clock. It starts exactly where the page ends, without a seam.
+ * A bar's ground. Below the page it's the one colour the page ends with; above it, the colours of its first line,
+ * carried up behind the clock. It starts exactly where the page ends, without a seam.
  */
 @Composable
 fun Modifier.pageLight(light: PageLight, atTop: Boolean): Modifier {
     val c = Cookies.colors
     val wash = if (c.isDark) Color.Black else Color.White
+    // A page's first colours come up out of the app's own.
+    val seen = (if (atTop) light.top != null else light.bottomTone != null)
+    val there by animateFloatAsState(if (seen) 1f else 0f, tween(if (seen && !Cookies.reduceMotion) 220 else 0), label = "pageLight")
     return this.drawBehind {
         drawRect(c.background)
         if (atTop) {
             val p = light.top ?: return@drawBehind
-            stretch(p)
-            drawRect(Brush.verticalGradient(listOf(wash.copy(alpha = 0.32f), wash.copy(alpha = 0f))))
+            stretch(p, there)
+            drawRect(Brush.verticalGradient(listOf(wash.copy(alpha = 0.32f * there), wash.copy(alpha = 0f))))
         } else {
-            val p = light.bottom ?: return@drawBehind
-            scale(1f, -1f) { stretch(p) }
-            drawRect(Brush.verticalGradient(0f to wash.copy(alpha = 0f), 0.35f to wash.copy(alpha = 0.16f), 1f to wash.copy(alpha = 0.5f)))
+            drawRect(light.bottomTone ?: return@drawBehind, alpha = there)
         }
     }
 }
@@ -236,18 +296,54 @@ internal fun OnPage(isLight: Boolean?, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalCookies provides (if (turned == 0f) own else if (turned == 1f) other else own.towards(other, turned)), content = content)
 }
 
-private fun DrawScope.stretch(p: ImageBitmap) =
-    drawImage(p, dstOffset = IntOffset.Zero, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.High)
+private fun DrawScope.stretch(p: ImageBitmap, alpha: Float) =
+    drawImage(p, dstOffset = IntOffset.Zero, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), alpha = alpha, filterQuality = FilterQuality.High)
+
+/** A picture of a web page as it was a moment ago, a seventh of its size, and where it was on the screen. */
+internal class PageStill(private val picture: ImageBitmap, private val above: ImageBitmap?, private val page: IntSize, private val at: Offset) {
+    /** All of it, the size it had; what's above the page (its bar) in the colours the page has at its top. */
+    fun DrawScope.paint() {
+        val whole = size
+        above?.let { drawImage(it, dstSize = IntSize(page.width, at.y.roundToInt().coerceAtLeast(1)), filterQuality = FilterQuality.High) }
+        translate(at.x, at.y) { drawImage(picture, dstSize = IntSize(page.width, maxOf(page.height, (whole.height - at.y).roundToInt())), filterQuality = FilterQuality.High) }
+    }
+}
 
 /** What a menu's glass sees over a web page: the page's own small picture, where the page is. */
 internal class PageBackdrop(private val light: PageLight, private val ground: androidx.compose.ui.graphics.Color) : Backdrop {
+    /** The page as it was when the menu opened: that's what it sees until it's gone, also when it leads to another page. */
+    private val held = arrayOfNulls<Any>(1)
+    private class Held(val picture: ImageBitmap, val size: IntSize, val at: Offset)
+
+    /** Before a menu opens. False when there's no picture of the page. */
+    fun hold(): Boolean {
+        val p = light.whole; val page = light.at?.takeIf { it.isAttached }
+        held[0] = if (p == null || page == null) null else Held(p, light.wholeSize, page.positionInWindow())
+        return held[0] != null
+    }
+
     override val isCoordinatesDependent = true
     override fun DrawScope.drawBackdrop(density: Density, coordinates: LayoutCoordinates?, layerBlock: (GraphicsLayerScope.() -> Unit)?) {
         drawRect(ground)
-        val p = light.whole ?: return
+        val h = held[0] as? Held ?: return
+        val from = h.at - (coordinates?.takeIf { it.isAttached }?.positionInWindow() ?: Offset.Zero)
+        translate(from.x, from.y) { drawImage(h.picture, dstSize = h.size, filterQuality = FilterQuality.High) }
+    }
+}
+
+/** What the glass of a bar over a web page sees: the page's last lines above the bar, mirrored, as if they were what's beneath. */
+internal class EdgeBackdrop(private val light: PageLight, private val ground: Color, private val wash: Color) : Backdrop {
+    override val isCoordinatesDependent = true
+    override fun DrawScope.drawBackdrop(density: Density, coordinates: LayoutCoordinates?, layerBlock: (GraphicsLayerScope.() -> Unit)?) {
+        drawRect(ground)
+        val p = light.bottom ?: return
         val page = light.at?.takeIf { it.isAttached } ?: return
         val here = coordinates?.takeIf { it.isAttached }?.positionInWindow() ?: Offset.Zero
         val from = page.positionInWindow() - here
-        translate(from.x, from.y) { drawImage(p, dstSize = page.size, filterQuality = FilterQuality.High) }
+        val band = IntSize(page.size.width, light.covered.coerceAtLeast(1))
+        translate(from.x, from.y + page.size.height - band.height) {
+            scale(1f, -1f, Offset(0f, band.height / 2f)) { drawImage(p, dstSize = band, filterQuality = FilterQuality.High) }
+            drawRect(wash.copy(alpha = 0.2f), size = androidx.compose.ui.geometry.Size(band.width.toFloat(), band.height.toFloat()))
+        }
     }
 }

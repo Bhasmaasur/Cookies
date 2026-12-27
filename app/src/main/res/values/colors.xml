@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cookies_bg">#F2F2F7</color>
+    <!-- The ground of the logo's look: what the very first start opens with. -->
+    <color name="cookies_bg">#EBF3F9</color>
     <color name="cookies_accent">#C05308</color>
     <color name="cookies_logo_bg">#000000</color>
 </resources>

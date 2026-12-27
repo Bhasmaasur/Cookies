@@ -2,6 +2,8 @@ package app.cookies.browser.ui
 
 import android.os.Looper
 import android.webkit.WebView
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -84,13 +86,73 @@ class AccountFlowTest {
     private fun say(tab: BrowserTab, origin: String, obj: JSONObject, reply: Reply = Reply()) =
         s.onActivity { ctl.passwords.onMessage(tab, tab.webView, origin, obj, reply) }
 
+    @Test fun aSignedInGoogleAccountShowsItsPhoto() {
+        start()
+        val photo = "https://lh3.googleusercontent.com/a/ACg8oc_x=s96-c"
+        var asked = 0; val loaded = java.util.Collections.synchronizedList(ArrayList<String>())
+        s.onActivity {
+            ctl.accounts.askGoogle = { then -> asked++; then("""["gaia.l.a.r",[["gaia.l.a",1,"Asha Rao","Asha.Rao@gmail.com","$photo"],["gaia.l.a",1,"B","b@gmail.com",""]]]""") }
+            ctl.accounts.load = { _, src -> loaded += src; android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888) }
+            ctl.accounts.store.add(AccountProvider.GOOGLE, "asharao@gmail.com", signedIn = true)
+            ctl.accounts.store.add(AccountProvider.GOOGLE, "b@gmail.com", signedIn = true)
+            ctl.accounts.store.add(AccountProvider.GOOGLE, "notsignedin@gmail.com")
+            ctl.accounts.findPictures()
+        }
+        // The picture is written beside the main thread.
+        repeat(40) { if (ctl.accounts.store.items.first().photo == null) { Thread.sleep(50); idle(250) } }
+        val (a, b, c) = ctl.accounts.store.items
+        assertEquals(listOf(photo), loaded.toList())
+        assertNotNull("its photo is there", a.photo); assertNotNull(ctl.accounts.photoOf(a))
+        assertNull("this one has none", b.photo); assertNull(c.photo)
+        s.onActivity { ctl.accounts.findPictures() }
+        assertEquals("and that's that for today", 1, asked)
+        // Initials by choice stay initials, whatever Google has.
+        s.onActivity { ctl.accounts.removePhoto(a.id); ctl.accounts.findPictures() }
+        idle()
+        assertNull(ctl.accounts.store.get(a.id)!!.photo); assertEquals(1, asked)
+    }
+
     @Test fun theHomePageHasTheAccountButton() {
         start()
         compose.onNodeWithContentDescription("Accounts").assertExists().performClick()
         idle(1000)
         assertEquals(Sheet.Accounts, ctl.sheet)
-        compose.onNodeWithText("Offer my emails in sign-in forms").assertExists()
-        compose.onNodeWithText("Google").assertExists()
+        compose.onNodeWithText("Add your accounts").assertExists()
+        for (p in AccountProvider.entries) compose.onNodeWithText(if (p == AccountProvider.OTHER) "Other" else p.label).assertExists()
+        // Nothing to suggest yet, so nothing to switch off.
+        compose.onNodeWithText("Suggest my email").assertDoesNotExist()
+        s.close()
+    }
+
+    @Test fun theSheetWithAccounts() {
+        start()
+        s.onActivity {
+            ctl.accounts.store.add(AccountProvider.GOOGLE, "sam@gmail.com", "Sam Lee")
+            ctl.sheet = Sheet.Accounts
+        }
+        idle(1000)
+        for (t in listOf("Sam Lee", "sam@gmail.com", "Sign in", "Inbox", "Manage", "Suggest my email")) compose.onNodeWithText(t).assertExists()
+        val was = ctl.settings.offerAccountEmails
+        compose.onNodeWithText("Suggest my email").performClick()
+        idle()
+        assertEquals(!was, ctl.settings.offerAccountEmails)
+        ctl.settings.offerAccountEmails = was
+        // The plus: the services, any other address with its form, and the way back.
+        compose.onNodeWithContentDescription("Add an account").performClick()
+        idle(1000)
+        assertEquals(Sheet.AddAccount(), ctl.sheet)
+        compose.onNodeWithText("Other").performClick()
+        idle(1000)
+        compose.onNodeWithText("Add").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Email").performTextInput("sam@work.example")
+        idle()
+        compose.onNodeWithText("Add").assertIsEnabled()
+        compose.onNodeWithContentDescription("Back").performClick()
+        idle(1000)
+        compose.onNodeWithText("Proton").assertExists()
+        compose.onNodeWithContentDescription("Back").performClick()
+        idle(1000)
+        assertEquals(Sheet.Accounts, ctl.sheet)
         s.close()
     }
 
