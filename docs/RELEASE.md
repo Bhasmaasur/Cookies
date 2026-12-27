@@ -1,6 +1,6 @@
-# Cookies 2.2.1 for Android · Stable release
+# Cookies 2.3.0 for Android · Stable release
 
-[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.1/Cookies-2.2.1.apk) · [Install](GUIDE.md#installing-cookies) · [Verify](../SECURITY.md#checking-a-build)
+[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.3.0/Cookies-2.3.0.apk) · [Install](GUIDE.md#installing-cookies) · [Verify](../SECURITY.md#checking-a-build)
 
 Android 10 or newer · ARM 32-bit and 64-bit · 122 MB
 
@@ -10,32 +10,30 @@ Android 10 or newer · ARM 32-bit and 64-bit · 122 MB
 
 ## What's new
 
-- Choose several files at once when a website takes more than one.
-- Uploads go on at full speed when you leave Cookies or the screen turns off.
-- Passkeys, off at first, for password managers that accept Cookies. See the [changelog](../CHANGELOG.md#221).
+- Search with another engine just once: tap Brave, Google, YouTube or DuckDuckGo above the keyboard while you type.
+- Get a newer video engine under **Settings → Downloads**, without waiting for a new Cookies.
+- Download from a link reads YouTube much faster, shows the title and picture first, and has a way back from See files and WhatsApp Status. See the [changelog](../CHANGELOG.md#230).
 
 ## Verification
 
-The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/52112638243) checked [revision 8c0a9b8](https://github.com/Bhasmaasur/Cookies/tree/8c0a9b801b2e3856c5d23d2e790d29ce0a8d4adb), tagged `v2.2.1`. The published APK was built from the same app source in a separate run and then signed. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `103`.
+The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/52146523220) checked [revision 5567b9a](https://github.com/Bhasmaasur/Cookies/tree/5567b9a7f63e5776e36b00ac18c51612f0d5392b), tagged `v2.3.0`. The published APK is that build's, signed by the owner. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `104`.
 
 | Check | Result |
 | --- | --- |
-| Android unit and simulated UI tests | 462 passed, 0 failed. The F-Droid variant test passed separately. |
-| Page scripts, link and updater checks | Page tests, clean-link checks and update checks passed |
+| Android unit and simulated UI tests | 501 passed, 0 failed. The F-Droid variant test passed separately. |
+| Page scripts, link and updater checks | Page tests, clean-link checks, update checks and engine signature checks passed |
 | Android build | Release build, lint and F-Droid build completed successfully |
-| Android 14 emulator | Browsing, Grabber, downloads, accounts, looks and animations were checked on 2.2.1 |
-| Uploads | On an Android 16 emulator, three picked files arrived together. A 100 MB file kept its full speed with Cookies in the background and with the screen off, where 2.2.0 stopped after about ten seconds. |
-| Passkeys | With the switch on, GitHub offers a passkey. Signing in with one hasn't been tested. |
-| Update from an older version | Installed over 2.1.0 on the emulator, both signed with a test key |
-| Media engine | The emulator can't run the engine, so it hasn't been tested on a phone as part of these checks. |
+| Search icons | On Android 14 and 16 emulators: each layout, sideways, a small screen, large text, private tabs and with Tor connected |
+| Video engine | On a real phone, a YouTube video was saved and the engine updated in Settings, with a test copy of the same code. On an emulator, a damaged engine and one that didn't start were replaced by the built-in one. |
+| Update from an older version | Installed over 2.2.1 and 1.30.0 on the emulator, all signed with a test key. The bookmark, history, theme and search engine stayed. |
 | Signature | APK Signature Scheme v3 verified against the [certificate](../signing/Cookies.crt), the same as 1.30.0 |
-| Public downloads | APK and source ZIP matched the [checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.1/SHA256SUMS.txt) in an [automatic check](https://github.com/Bhasmaasur/Cookies/actions/runs/52114042611) |
+| Public downloads | APK and source ZIP matched the [checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v2.3.0/SHA256SUMS.txt) in an [automatic check](https://github.com/Bhasmaasur/Cookies/actions/runs/52149719463) |
 
-These checks were automated. See the [device checklist](TESTING.md) for hands-on tests.
+These checks were automated, apart from the real phone. See the [device checklist](TESTING.md) for hands-on tests.
 
 | File | Size in bytes | SHA-256 |
 | --- | ---: | --- |
-| [Cookies-2.2.1.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.1/Cookies-2.2.1.apk) | 121,768,834 | `22e67d248e43144798e76645f9c7055086281b1dc3910f82f298637f157310f2` |
-| [Cookies-2.2.1-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.1/Cookies-2.2.1-source.zip) | 16,867,688 | `504d4afb318c873d976d4dfcd2cf211388a19c76ca7f08ea8ebea191a49bf861` |
+| [Cookies-2.3.0.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v2.3.0/Cookies-2.3.0.apk) | 121,846,769 | `31767c6bdc6db580b60de9269869111a528b9fbc22d810719193d48261ede9fc` |
+| [Cookies-2.3.0-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v2.3.0/Cookies-2.3.0-source.zip) | 16,957,150 | `35c9497207070e6d7f61618d88e5f6214081105bd48e743ee471ab9a41a824c8` |
 
 [Build instructions](BUILD.md) · [Third-party notices](../licenses/THIRD_PARTY.md) · [Privacy](../PRIVACY.md)
