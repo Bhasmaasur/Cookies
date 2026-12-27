@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.0/Cookies-2.2.0.apk"><img src="docs/images/download-apk.svg" width="310" alt="Download Cookies 2.2.0 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.2.1/Cookies-2.2.1.apk"><img src="docs/images/download-apk.svg" width="310" alt="Download Cookies 2.2.1 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 122 MB
 </p>
@@ -36,5 +36,5 @@
 </p>
 
 <p align="center">
-  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">455 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
+  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">462 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
 </p>
