@@ -9,8 +9,12 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- While a bank's page or a password shows, other apps' windows can't lie over it (Android 12 and later). -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <!-- Passkeys: a browser asks the password manager for the website that's open, not for itself (Android 14 and later). -->
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- An upload goes on with the screen off (see UploadKeeper). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Background play: videos and music go on playing when you leave the app. -->
@@ -1154,6 +1158,13 @@
         <service
             android:name=".downloads.DownloadService"
             android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- With Cookies swiped away its pages are gone, and what they were sending with them. -->
+        <service
+            android:name=".downloads.UploadService"
+            android:exported="false"
+            android:stopWithTask="true"
             android:foregroundServiceType="dataSync" />
 
         <service

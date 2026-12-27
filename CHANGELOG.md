@@ -2,6 +2,13 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.2.1
+
+- **Choose several files at once** when a website takes more than one, as GitHub does for a release. Before, picking two gave the page nothing.
+- **Uploads go on at full speed when you leave Cookies** or the screen turns off. Before, they stood still after about ten seconds, until you came back. A small notification shows how much has been sent, and goes away when it's done.
+- **Pictures and videos to upload are picked from the phone's file list,** also from Android 13 on. That avoids an Android error that could stop such an upload halfway.
+- **Passkeys (new, off at first):** turn them on under **Settings → Accounts & passwords**, and websites such as GitHub offer to sign you in with one. Your password manager decides which browsers it answers. Google Password Manager has to approve Cookies first.
+
 ## 2.2.0
 
 **Sunflower is the new logo.** Cookies starts out with it, and with its look. If you chose another icon, you keep it. Golden is still there under **Customize → App icon**.

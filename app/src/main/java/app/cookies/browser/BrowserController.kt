@@ -58,6 +58,7 @@ import app.cookies.browser.browser.PopupCheck
 import app.cookies.browser.browser.OnScreen
 import app.cookies.browser.browser.TabGroup
 import app.cookies.browser.browser.PageError
+import app.cookies.browser.browser.FilePicker
 import app.cookies.browser.browser.RequestFields
 import app.cookies.browser.media.VideoSlide
 import app.cookies.browser.browser.SearchEngine
@@ -530,6 +531,8 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     private var nextTabId = 1L
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    /** The tab whose page asked for files. */
+    private var filesFor = -1L
     private var askedNotifications = false
     private val main = Handler(Looper.getMainLooper())
 
@@ -610,7 +613,9 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        fileCallback?.onReceiveValue(Borders.picked(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data), activity.packageName))
+        val files = Borders.picked(FilePicker.answer(result.resultCode, result.data), activity.packageName)
+        if (files != null && fileCallback != null) app.uploads.picked(filesFor)
+        fileCallback?.onReceiveValue(files)
         fileCallback = null
     }
     private val photoLauncher = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -1080,7 +1085,7 @@ class BrowserController(internal val activity: ComponentActivity) {
      * A tab playing audio or video keeps its page, even in the background; so does one with a
      * pop-up open (a sign-in window reports back to the page that opened it, which must still be there).
      */
-    private fun isBusy(t: BrowserTab) = t.onScreen?.playing == true || t.onScreenInFrame?.playing == true ||
+    private fun isBusy(t: BrowserTab) = app.uploads.active && app.uploads.tabId == t.id || t.onScreen?.playing == true || t.onScreenInFrame?.playing == true ||
         tabs.any { it.openedAsWindow && it.openerId == t.id && it.webView != null } || windows.any { tabUnder(it) == t.id }
 
     private fun enforceLiveLimit() {
@@ -1712,6 +1717,13 @@ class BrowserController(internal val activity: ComponentActivity) {
         refreshWebViews()
     }
 
+    /** Websites may ask for passkeys, or not. A page finds that out as it opens, so the one in front is opened again. */
+    fun setPasskeys(on: Boolean) {
+        settings.passkeys = on
+        (tabs + windows).forEach { t -> t.webView?.let { WebViewFactory.allowPasskeys(it.settings, on) } }
+        current?.takeIf { !it.showingHome && it.error == null }?.webView?.reload()
+    }
+
     /** Web pages show dark when the app is dark or "Darken websites" is on, whatever the app theme. */
     fun webDark(): Boolean = settings.darkenWebsites || when (settings.themeMode) {
         ThemeMode.DARK, ThemeMode.NIGHT -> true
@@ -2217,11 +2229,15 @@ class BrowserController(internal val activity: ComponentActivity) {
         findIndex = if (count == 0) 0 else active + 1
     }
 
-    fun chooseFiles(callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+    fun chooseFiles(tab: BrowserTab, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
         fileCallback?.onReceiveValue(null)
         fileCallback = callback
+        filesFor = tab.id
         try {
-            fileLauncher.launch(params.createIntent())
+            val several = params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE
+            // (A folder, or a place to save to, on newer WebViews: those requests are theirs.)
+            val files = several || params.mode == WebChromeClient.FileChooserParams.MODE_OPEN
+            fileLauncher.launch(if (files) FilePicker.request(params.acceptTypes, several) else params.createIntent())
         } catch (e: ActivityNotFoundException) {
             fileCallback = null
             callback.onReceiveValue(null)
@@ -3332,7 +3348,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         runCatching { wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !keep) }
     }
 
-    private val letGoOfPage = Runnable { setKept(false) }
+    private val letGoOfPage: Runnable = Runnable { if (app.uploads.active) keepWhileAway(true) else setKept(false) }
 
     /**
      * Going to your mail for a sign-in code, to a password app or to a chat to copy something, and

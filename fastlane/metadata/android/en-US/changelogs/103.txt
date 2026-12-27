@@ -1,0 +1,3 @@
+Choose several files at once when a website takes more than one.
+Uploads go on at full speed when you leave Cookies or the screen turns off. Before, they stood still.
+New under Accounts & passwords: passkeys, for password managers that accept Cookies.

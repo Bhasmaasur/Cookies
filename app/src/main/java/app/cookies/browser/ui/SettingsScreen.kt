@@ -102,6 +102,9 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     Group { AccountsSettingsRow(controller) }
                     Group {
                     LinkRow(Icons.Rounded.Key, "Passwords", "${controller.passwords.store.count}") { controller.openPasswords() }
+                    if (app.cookies.browser.browser.WebViewFactory.passkeysPossible) SwitchRow(
+                        "Passkeys", "Sites can ask your password manager for a passkey", s.passkeys, { controller.setPasskeys(it) }, Icons.Rounded.Fingerprint,
+                    )
                     }
                 }
                 Screen.SHIELD_SETTINGS -> Group {

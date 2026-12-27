@@ -36,6 +36,8 @@ class CookiesApp : Application() {
     lateinit var http: OkHttpClient; private set
     /** [http] with the browser's cookies: for downloads and checking links, never for the app's own requests. */
     lateinit var webHttp: OkHttpClient; private set
+    /** Uploads from web pages go on when you leave Cookies. */
+    val uploads by lazy { app.cookies.browser.downloads.UploadKeeper(this) }
     /** Downloads that pages fetch for the app (see PageDownloads). */
     val pageDownloads by lazy {
         val main = android.os.Handler(android.os.Looper.getMainLooper())

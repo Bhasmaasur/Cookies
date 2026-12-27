@@ -140,6 +140,8 @@ class Settings(context: Context) {
     var fillPasswords by bool("pw_fill", true)
     /** Ask for the fingerprint, face or screen lock before filling a saved password (a phone without one isn't asked). */
     var authBeforeFill by bool("pw_auth_fill", true, export = false)
+    /** Websites may ask for a passkey (see WebViewFactory.allowPasskeys). */
+    var passkeys by bool("passkeys", false)
     var filtersUpdatedAt by long("filters_updated_at", 0L)
 
     // Security. The protection of banks and other important sites, and the warning about their fake copies, are always

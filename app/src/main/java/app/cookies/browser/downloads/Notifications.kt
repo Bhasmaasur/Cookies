@@ -22,6 +22,8 @@ object Notifications {
     const val CHANNEL_ACTIVE = "downloads_active"
     const val CHANNEL_DONE = "downloads_done"
     const val PROGRESS_ID = 1001
+    const val CHANNEL_UPLOADS = "uploads_active"
+    const val UPLOAD_ID = 1002
 
     /** The app icon's own colour; black for the first ones. */
     private fun colour(context: Context) = CookieIcon.last(context)?.look?.accent?.toArgb() ?: 0xFF000000.toInt()
@@ -29,6 +31,9 @@ object Notifications {
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL_ACTIVE, "Downloads in progress", NotificationManager.IMPORTANCE_LOW).apply {
+            setShowBadge(false)
+        })
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_UPLOADS, "Uploads in progress", NotificationManager.IMPORTANCE_LOW).apply {
             setShowBadge(false)
         })
         nm.createNotificationChannel(NotificationChannel(CHANNEL_DONE, "Finished downloads", NotificationManager.IMPORTANCE_DEFAULT))
@@ -118,7 +123,24 @@ object Notifications {
         post(context, item.id.toInt(), n)
     }
 
-    fun update(context: Context, n: Notification) {
-        post(context, PROGRESS_ID, n)
+    fun update(context: Context, n: Notification, id: Int = PROGRESS_ID) {
+        post(context, id, n)
     }
+
+    /** Neither the site nor the files are named: a private tab's upload looks the same. */
+    fun uploading(context: Context, u: UploadKeeper): Notification = NotificationCompat.Builder(context, CHANNEL_UPLOADS)
+        .setSmallIcon(R.drawable.cookies_notification)
+        .setColor(colour(context))
+        .setContentTitle("Uploading")
+        .setContentText(formatBytes(u.total) + " sent" + if (u.speed > 0) " · ${formatBytes(u.speed)}/s" else "")
+        .setOnlyAlertOnce(true)
+        .setOngoing(true)
+        .setSilent(true)
+        .setProgress(0, 0, true)
+        .setContentIntent(PendingIntent.getActivity(
+            context, 2, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ))
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        .build()
 }

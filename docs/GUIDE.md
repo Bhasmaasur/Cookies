@@ -82,6 +82,8 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
+| Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on when you leave Cookies. |
+| Sign in with a passkey | Turn on **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |
 | Watch a YouTube video on its own | On a video's page, slide the video down. Slide it up or go back to return to the page. |
 | Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and an address that imitates one is stopped with a warning. To protect another site too, tap the shield and turn on **Extra protection**. |
 | Mix an accent or background | In **Settings → Customize → Colours**, tap **Accent colour** or **Background colour**. |

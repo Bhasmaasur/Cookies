@@ -100,6 +100,7 @@ object WebViewFactory {
         // video's position), as in Chrome, instead of building it again from the start.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) runCatching { keepPagesForBack(context, wv.settings) }
         keepQuiet(wv.settings)
+        allowPasskeys(wv.settings, settings.passkeys)
         guardProfile(wv, tab)
         configurePrediction(wv, tab, controller)
         CookieManager.getInstance().setAcceptCookie(true)
@@ -263,6 +264,19 @@ object WebViewFactory {
      * Once for normal tabs and once for each set of private ones. A site's service worker keeps running behind its pages,
      * and what it asks for doesn't pass by their WebView: without this, trackers and dangerous sites got through that way.
      */
+    /** Whether this phone's WebView can pass a website's question for a passkey on to the password manager. */
+    val passkeysPossible: Boolean by lazy { runCatching { WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION) }.getOrDefault(false) }
+
+    /**
+     * Lets websites ask for a passkey, for their own address only: WebView tells the password manager which site is open. The
+     * password manager decides whether it answers this browser. Google's only answers those on its own list.
+     */
+    fun allowPasskeys(s: WebSettings, on: Boolean) {
+        if (passkeysPossible) runCatching {
+            WebSettingsCompat.setWebAuthenticationSupport(s, if (on) WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER else WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_NONE)
+        }.onFailure { android.util.Log.w("CookiesWebView", "No passkeys on this WebView", it) }
+    }
+
     private fun guardProfile(wv: WebView, tab: BrowserTab) {
         val profile = runCatching { WebViewCompat.getProfile(wv) }.getOrNull()
         if (!guarded.add(profile?.name.orEmpty())) return

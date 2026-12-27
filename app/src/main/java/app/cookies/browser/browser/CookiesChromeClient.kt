@@ -40,7 +40,7 @@ class CookiesChromeClient(
     override fun onHideCustomView() { controller.exitFullscreen() }
 
     override fun onShowFileChooser(webView: WebView, filePathCallback: ValueCallback<Array<Uri>>, fileChooserParams: FileChooserParams): Boolean =
-        controller.chooseFiles(filePathCallback, fileChooserParams)
+        controller.chooseFiles(tab, filePathCallback, fileChooserParams)
 
     // Camera, microphone and location stay off: sites can't switch them on by asking.
     override fun onPermissionRequest(request: PermissionRequest) {
