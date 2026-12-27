@@ -4,15 +4,19 @@ import android.os.Looper
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import app.cookies.browser.BrowserController
 import app.cookies.browser.BuildConfig
 import app.cookies.browser.CookiesApp
 import app.cookies.browser.MainActivity
 import app.cookies.browser.Screen
+import app.cookies.browser.updates.EngineState
 import app.cookies.browser.updates.Release
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -78,5 +82,35 @@ class FdroidUpdateTest {
         settle()
         compose.onNodeWithText("Update available").assertExists()
         assertFalse("One check doesn't turn on daily checks", app.settings.checkAppUpdates)
+    }
+
+    @Test fun newerEnginesNeedAYesToo() {
+        com.kyant.backdrop.runtimeShadersDisabledForTests = true
+        val app = RuntimeEnvironment.getApplication() as CookiesApp
+        assertFalse("Looking for engines starts off", app.settings.checkEngine)
+        compose.mainClock.autoAdvance = false
+        scenario = ActivityScenario.launch(MainActivity::class.java).also {
+            it.onActivity { a ->
+                ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController
+            }
+        }
+        settle()
+        scenario!!.onActivity { ctl.open(Screen.DOWNLOAD_SETTINGS) }
+        settle()
+        for (row in listOf("Check", "Tell me about new versions")) {
+            compose.onNodeWithText(row).performScrollTo().performClick()
+            settle()
+            compose.onNodeWithText("Look outside F-Droid?").assertExists()
+            compose.onNodeWithText("No").performClick()
+            settle()
+            compose.onNodeWithText("Look outside F-Droid?").assertDoesNotExist()
+        }
+        assertFalse(app.settings.checkEngine)
+        assertEquals("Nobody said yes, so nothing was looked up", EngineState.Idle, app.engineUpdater.state)
+        compose.onNodeWithText("Tell me about new versions").performClick()
+        settle()
+        compose.onNodeWithText("Check GitHub").performClick()
+        settle()
+        assertTrue(app.settings.checkEngine)
     }
 }

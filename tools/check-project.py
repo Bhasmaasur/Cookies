@@ -51,6 +51,10 @@ check('"Bhasmaasur/Cookies"' in policy, "release location")
 check('signingConfigs.getByName("debug")' not in config, "release signing")
 check(sha("gradle/wrapper/gradle-wrapper.jar") == "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172", "Gradle wrapper")
 check(sha("app/src/main/res/raw/ytdlp") == "64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf", "bundled media tool")
+with zipfile.ZipFile(main / "res/raw/ytdlp") as engine:
+    version = re.search(r"^__version__ = '([0-9.]+)'$", engine.read("yt_dlp/version.py").decode(), re.M).group(1)
+check(f'BUNDLED_VERSION = "{version}"' in (src / "downloads/SiteEngine.kt").read_text() and
+      f"| yt-dlp | {version} |" in (root / "licenses/THIRD_PARTY.md").read_text(), "version of the bundled media tool")
 with zipfile.ZipFile(root/"gradle/wrapper/gradle-wrapper.jar") as jar:
     check(jar.testzip() is None, "wrapper integrity")
 for xml in main.rglob("*.xml"):

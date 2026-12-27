@@ -1371,8 +1371,15 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     /** What the person typed in the address bar. */
-    fun submit(text: String) {
-        val url = UrlUtils.fromInput(text, settings.searchEngine)
+    fun submit(text: String) = openTyped(text, UrlUtils.fromInput(text, settings.searchEngine), isSearch = false)
+
+    /** Searches with [engine] this one time; the engine you chose stays as it is. */
+    fun searchOnce(text: String, engine: SearchEngine) {
+        val words = UrlUtils.wordsIn(text) ?: return
+        openTyped(words, engine.searchUrl(words), isSearch = true)
+    }
+
+    private fun openTyped(text: String, url: String, isSearch: Boolean) {
         if (url.isEmpty()) return
         editingAddress = false
         closeFind()
@@ -1383,7 +1390,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         // "example.com" typed without http(s): tried over HTTPS first, and if the site has no working
         // HTTPS, over plain http (as Chrome does), instead of ending on an error page.
         val typed = text.trim()
-        if (tab.error == null && tab.webView != null && url.startsWith("https://") && !typed.contains("://") && UrlUtils.canUpgrade("http://$typed")) {
+        if (!isSearch && tab.error == null && tab.webView != null && url.startsWith("https://") && !typed.contains("://") && UrlUtils.canUpgrade("http://$typed")) {
             tab.upgradedFrom = "http://$typed"
             watchUpgrade(tab, url)
         }
@@ -2444,9 +2451,10 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     /**
      * Queues a page link for yt-dlp in the quality [spec]: the one video, or [items] of a playlist. [info] is
-     * what the page said, when that's known already; without it the page is read when the download starts.
+     * what the page said, when that's known already; without it the page is read when the download starts, and it's
+     * called [title] until then.
      */
-    fun queueLink(url: String, info: SiteInfo?, spec: String, options: SiteOptions, items: IntRange? = null) {
+    fun queueLink(url: String, info: SiteInfo?, spec: String, options: SiteOptions, items: IntRange? = null, title: String? = null) {
         askNotificationPermission()
         buzz(Buzz.CONFIRM)
         val list = info?.takeIf { it.isPlaylist }?.entries.orEmpty().let { all ->
@@ -2457,11 +2465,11 @@ class BrowserController(internal val activity: ComponentActivity) {
             val lines = spec.substringAfter(':').toIntOrNull() ?: 0
             // Trimmed or cut, it's smaller than the whole video by an amount nobody knows yet.
             val estimate = if (spec.startsWith("v:") && !options.trims && options.skip.isEmpty()) info?.sizes?.get(lines) ?: -1 else -1
-            downloads.enqueueSite(url, info?.title ?: UrlUtils.displayHost(url).ifEmpty { "video" }, spec, info?.thumbnail, estimate, options)
+            downloads.enqueueSite(url, info?.title ?: title ?: UrlUtils.displayHost(url).ifEmpty { "video" }, spec, info?.thumbnail, estimate, options)
         }
         sheet = null
         val n = maxOf(1, list.size)
-        showMessage(if (n == 1) "Added to the queue" else "$n added to the queue", "View") { open(Screen.DOWNLOADS) }
+        showMessage(if (n == 1) "Added to Downloads" else "$n added to Downloads", "View") { open(Screen.DOWNLOADS) }
     }
 
     /** The one file Save media offers: the video, audio or picture the user is looking at now. */

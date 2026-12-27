@@ -63,7 +63,7 @@ internal fun addressRows(
     }
     val low = q.lowercase()
     val asUrl = UrlUtils.fromInput(q, engine)
-    val address = SearchEngine.queryOf(asUrl) == null
+    val address = asUrl != engine.searchUrl(q)
     if (address) rows += AddressRow(AddressRow.Kind.ADDRESS, UrlUtils.displayHost(asUrl).ifEmpty { q }, asUrl, asUrl, q)
 
     if (private) {

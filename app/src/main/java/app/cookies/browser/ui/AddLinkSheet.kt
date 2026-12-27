@@ -2,6 +2,7 @@ package app.cookies.browser.ui
 
 import android.content.ClipboardManager
 import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -69,7 +71,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** What the sheet shows below the address. */
-private sealed interface LinkView {
+internal sealed interface LinkView {
     /** Video or audio, the quality and the button. */
     data object Compose : LinkView
     data object Files : LinkView
@@ -113,6 +115,10 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
     var file by remember { mutableStateOf<PageFile?>(null) }
     var info by remember { mutableStateOf<SiteInfo?>(null) }
     var trouble by remember { mutableStateOf<String?>(null) }
+    /** The engine couldn't read it, but a newer one may. */
+    var engineMayHelp by remember { mutableStateOf(false) }
+    /** Counts up to read the same link again. */
+    var again by remember { mutableStateOf(0) }
     var reading by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var complaint by remember { mutableStateOf<String?>(null) }
@@ -137,11 +143,18 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         engine = try { site.ensureReady(); Result.success(site.version()) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { Result.failure(e) }
+        // Loaded by the time there's a link.
+        if (engine?.isSuccess == true) runCatching { site.warm() }
     }
+    DisposableEffect(Unit) { onDispose { site.rest() } }
+    // Back leaves the files or statuses first, and only then the sheet.
+    BackHandler { if (view != LinkView.Compose) view = LinkView.Compose else close() }
+
+    LookForEngineQuietly(controller)
 
     // The link is read as soon as it's there: the page itself for its files, and the media engine for its video.
-    LaunchedEffect(target, valid) {
-        page = null; file = null; info = null; trouble = null; reading = false
+    LaunchedEffect(target, valid, again) {
+        page = null; file = null; info = null; trouble = null; engineMayHelp = false; reading = false
         if (!valid || magnet || loop || direct) return@LaunchedEffect
         // Typed by hand: not until you've stopped.
         kotlinx.coroutines.delay(if (link == pasted) 100L else 1_200L)
@@ -149,9 +162,16 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         try {
             kotlinx.coroutines.coroutineScope {
                 val media = launch {
-                    try { info = site.probe(target) }
+                    try {
+                        info = site.probe(target)
+                        // For the download that's likely to follow.
+                        launch { runCatching { site.warm() } }
+                    }
                     catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch (e: Exception) { trouble = (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again." }
+                    catch (e: Exception) {
+                        engineMayHelp = (e as? SiteException)?.engineMayHelp == true
+                        trouble = (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again."
+                    }
                 }
                 val kind = try { controller.linkInspector.inspect(target, DownloadRepository.DEFAULT_UA) }
                     catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -174,7 +194,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         val known = info
         form.remember(controller.settings)
         if (known != null || !list) {
-            controller.queueLink(target, known, form.spec, form.options, form.range.takeIf { form.playlist })
+            controller.queueLink(target, known, form.spec, form.options, form.range.takeIf { form.playlist }, page?.title?.takeIf { page?.isSignIn != true })
             return
         }
         // Many videos: which ones has to be known before they can be queued.
@@ -201,12 +221,12 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         }
     }
 
-    SheetTitle("Download from a link", "Videos, music, photos, GIFs, PDFs or other files")
+    LinkSheetTop(view) { view = LinkView.Compose }
     Column(
         Modifier.elastic(atStart = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LinkAddress(url, ::change) {
+        if (view == LinkView.Compose) LinkAddress(url, ::change) {
             val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
             val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
             val exact = text.takeIf { !it.any(Char::isWhitespace) && it.toHttpUrlOrNull() != null }
@@ -216,8 +236,6 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         val files = page?.files.orEmpty()
         when {
             view == LinkView.Statuses -> Plain {
-                Row { QuietPill("Back to the link", { view = LinkView.Compose }) }
-                Spacer(Modifier.height(12.dp))
                 StatusPicker(controller)
             }
             magnet -> {
@@ -233,8 +251,6 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
             }
             file != null -> Plain { FileList(controller, null, listOf(file!!)) }
             view == LinkView.Files -> Plain {
-                Row { QuietPill("Back to video & audio", { view = LinkView.Compose }) }
-                Spacer(Modifier.height(10.dp))
                 if (files.isEmpty()) Text(
                     "No files found. For pages that load as you scroll, open the page and try Grabber.",
                     style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp),
@@ -245,7 +261,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                 val status = when {
                     complaint != null -> complaint!!
                     adding -> "Reading the playlist…"
-                    reading && info == null -> "Reading the link…"
+                    reading && info == null -> if (LinkTarget.looksLikeList(target) || form.playlist) "Reading the link…" else "Reading the link… You can start without waiting."
                     failure != null -> when {
                         page?.isSignIn == true -> "This site asks you to sign in. Sign in on the page in Cookies, then try again."
                         files.isNotEmpty() -> "No video or audio here, but there ${if (files.size == 1) "is 1 file" else "are ${files.size} files"}."
@@ -253,7 +269,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                     }
                     engine == null -> "Getting the download engine ready…"
                     engine!!.isFailure -> engine!!.exceptionOrNull()?.message ?: "The download engine couldn't start"
-                    else -> "yt-dlp ${engine!!.getOrNull()} ready"
+                    else -> "yt-dlp ${site.version()} ready"
                 }
                 LinkComposer(
                     form,
@@ -261,10 +277,20 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                         info, busy = adding || (reading && info == null && complaint == null), status = status,
                         failed = complaint != null || failure != null || engine?.isFailure == true,
                         canAdd = valid && !adding && engine?.isFailure != true && (failure == null || page?.isSignIn == true), inList = inList,
+                        // The page itself is there long before the engine has worked out its video.
+                        glimpse = page?.takeIf { reading && info == null && !it.isSignIn }?.let { p ->
+                            // Without a picture it's likely a page that only says who runs the site.
+                            val picture = p.files.firstOrNull { f -> f.kind == FileKind.IMAGE && f.previewAllowed }?.url
+                            if (picture == null) null else p.title?.let { LinkGlimpse(it, parsed?.host?.removePrefix("www."), picture) }
+                        },
                     ),
                     picture = { controller.app.grabNet.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) },
                     loops = { found -> Loops(controller, found) }, add = ::add,
                 )
+                val newer = controller.app.engineUpdater.state
+                if (failure != null && engineMayHelp && page?.isSignIn != true) EngineHelp(controller) { again++ }
+                else if (newer is app.cookies.browser.updates.EngineState.Available && !newer.release.early && !reading)
+                    QuietPill("Update engine to ${newer.release.label}", { controller.app.engineUpdater.update() }, icon = Icons.Rounded.SystemUpdateAlt)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // The page couldn't even be opened as one: it may be a file all the same.
                     if (failure != null && page == null && parsed != null) QuietPill("Download as a file", {
@@ -279,6 +305,24 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                     }, icon = Icons.Rounded.PhotoLibrary)
                 }
             }
+        }
+    }
+}
+
+/** What the sheet is about; on the pages inside it, with the way back in front. */
+@Composable
+internal fun LinkSheetTop(view: LinkView, back: () -> Unit) {
+    if (view == LinkView.Compose) {
+        SheetTitle("Download from a link", "Videos, music, photos, GIFs, PDFs or other files")
+        return
+    }
+    val c = Cookies.colors
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 24.dp, top = 6.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", back, Modifier.background(c.fill, androidx.compose.foundation.shape.CircleShape), size = 48.dp, iconSize = 26.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f).tap(scaleTo = 1f, onClick = back)) {
+            Text(if (view == LinkView.Files) "Files on this page" else "WhatsApp Status", style = MaterialTheme.typography.headlineSmall, color = c.text)
+            Text("Back to the link", style = MaterialTheme.typography.bodySmall, color = c.accentStrong)
         }
     }
 }

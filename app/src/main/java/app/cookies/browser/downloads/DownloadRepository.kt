@@ -420,6 +420,7 @@ class DownloadRepository(
                 item.status = DownloadStatus.FAILED
                 item.processing = false
                 item.error = friendly(e)
+                item.engineMayHelp = (e as? SiteException)?.engineMayHelp == true
                 item.speed = 0
                 Notifications.failed(context, item)
             } finally {

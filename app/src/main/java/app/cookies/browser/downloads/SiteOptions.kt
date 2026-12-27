@@ -32,6 +32,8 @@ data class SiteOptions(
     val headers: List<Pair<String, String>> = emptyList(),
 ) {
     val trims: Boolean get() = start.isNotBlank() || end.isNotBlank()
+    /** The site is asked with headers of its own, so what it answered without them doesn't count. */
+    val asksDifferently: Boolean get() = referer.isNotBlank() || origin.isNotBlank() || userAgent.isNotBlank() || headers.isNotEmpty()
 
     /** What's wrong with these, to say before anything is queued; null when they're fine. */
     fun problem(torOn: Boolean = false): String? {

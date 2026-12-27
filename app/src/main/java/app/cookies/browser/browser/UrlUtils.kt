@@ -15,6 +15,8 @@ enum class SearchEngine(
     val deep: Boolean = false,
     /** Where this engine's own search suggestions come from (OpenSearch JSON); null when it has none. */
     val suggest: String? = null,
+    /** False for one that only finds its own things (YouTube): for a single search, not to search with every time. */
+    val usual: Boolean = true,
 ) {
     DUCKDUCKGO("DuckDuckGo", "https://duckduckgo.com/?q=%s", "duckduckgo.com", suggest = "https://duckduckgo.com/ac/?q=%s&type=list"),
     BRAVE("Brave Search", "https://search.brave.com/search?q=%s", "search.brave.com", suggest = "https://search.brave.com/api/suggest?q=%s"),
@@ -23,6 +25,7 @@ enum class SearchEngine(
     GOOGLE("Google", "https://www.google.com/search?q=%s", "google.com", suggest = "https://www.google.com/complete/search?client=firefox&q=%s"),
     BING("Bing", "https://www.bing.com/search?q=%s", "bing.com", suggest = "https://www.bing.com/osjson.aspx?query=%s"),
     YANDEX("Yandex", "https://yandex.com/search/?text=%s", "yandex.com", suggest = "https://suggest.yandex.com/suggest-ff.cgi?part=%s"),
+    YOUTUBE("YouTube", "https://www.youtube.com/results?search_query=%s", "youtube.com", usual = false),
     AHMIA("Ahmia", "https://ahmia.fi/search/?q=%s", "ahmia.fi",
         "Onion sites on the Tor network. Opening them needs Tor", deep = true),
     ARCHIVE("Internet Archive", "https://archive.org/search?query=%s", "archive.org",
@@ -38,7 +41,7 @@ enum class SearchEngine(
     private val param = template.substringAfter('?').substringBefore('=')
 
     private fun read(u: okhttp3.HttpUrl): String? {
-        val host = u.host.removePrefix("www.")
+        val host = u.host.removePrefix("www.").let { if (this == YOUTUBE) it.removePrefix("m.") else it }
         val mine = base.host.removePrefix("www.")
         // Google answers from your country's address (google.co.in).
         if (host != mine && !(this == GOOGLE && host.startsWith("google."))) return null
@@ -47,6 +50,12 @@ enum class SearchEngine(
     }
 
     companion object {
+        /** Those you can search with every time, in the order they're offered. */
+        val choices: List<SearchEngine> = entries.filter { it.usual }
+
+        /** All of them, in the order they have in the row above the keyboard (see ui/SearchRow). */
+        val inRow: List<SearchEngine> = listOf(BRAVE, GOOGLE, YOUTUBE, DUCKDUCKGO).let { first -> first + entries.filter { it !in first } }
+
         /** What was searched for, when [url] is a results page of any of these engines. */
         fun queryOf(url: String): String? {
             if ('?' !in url) return null
@@ -125,6 +134,18 @@ object UrlUtils {
         // Other schemes (javascript:, file:, intent: …) typed into the bar are searched, never run.
         if (schemeRe.containsMatchIn(text) && !text.contains(' ') && text.contains("://")) return engine.searchUrl(text)
         return engine.searchUrl(text)
+    }
+
+    /**
+     * What the engines above the keyboard would search for: the words in the box, or null when it holds a whole
+     * address (one with "https://" or a page after the site's name), which is there to be opened and may say more
+     * than you'd tell a search engine. A bare name stays: "node.js" could be either.
+     */
+    fun wordsIn(input: String): String? {
+        val text = input.trim()
+        if (text.isEmpty() || text.startsWith("http://", true) || text.startsWith("https://", true) || text.startsWith("about:", true)) return null
+        if (!text.contains(' ') && (text.contains("://") || (text.any { it in "/?#" } && hostLike.matches(text)))) return null
+        return text.replace(Regex("\\s+"), " ")
     }
 
     fun host(url: String): String = url.toHttpUrlOrNull()?.host ?: ""

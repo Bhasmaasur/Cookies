@@ -6,10 +6,13 @@ import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import app.cookies.browser.updates.EngineHost
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -20,6 +23,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.URI
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantReadWriteLock
+import kotlin.concurrent.read
 
 /** One video in a playlist. */
 data class SiteEntry(val url: String, val title: String, val thumbnail: String? = null)
@@ -55,7 +62,11 @@ class SiteResult(val file: File, val subtitles: List<File> = emptyList(), /** So
 data class SiteProgress(val percent: Float, val totalBytes: Long, val speed: Long)
 
 /** The link could not be read as a media page. */
-class SiteException(message: String, val unsupported: Boolean = false) : Exception(message)
+class SiteException(
+    message: String, val unsupported: Boolean = false,
+    /** The engine didn't understand the site, which a newer one may. Not for private videos, lost connections and the like. */
+    val engineMayHelp: Boolean = false,
+) : Exception(message)
 
 /**
  * Page-link downloads, the way VRKA does them: yt-dlp reads the page (YouTube, Instagram,
@@ -63,7 +74,23 @@ class SiteException(message: String, val unsupported: Boolean = false) : Excepti
  * or turns them into an audio file. Both run on the phone, from the youtubedl-android
  * packaging. Nothing goes to any server but the site itself.
  */
-class SiteEngine(private val context: Context, private val torProxy: () -> String?) {
+class SiteEngine(private val context: Context, private val torProxy: () -> String?) : EngineHost {
+    private val home = File(context.noBackupFilesDir, YoutubeDL.baseName)
+    /** Which yt-dlp runs: the app's own, or a newer one that was downloaded. */
+    val engines by lazy {
+        EngineStore(home, BUNDLED_VERSION, { File(native, "libpython.zip.so").length().toString() }) { context.resources.openRawResource(app.cookies.browser.R.raw.ytdlp) }
+    }
+    private val native get() = context.applicationInfo.nativeLibraryDir
+    /** Outlives the screens: a link goes on being read when its sheet closes. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val script = File(home, "cookies-start.py")
+    /** YouTube's prepared script, by engine version. Nothing about you or what you watch. */
+    private val kept = File(context.cacheDir, "engine")
+    private val runner by lazy { EngineRunner("$native/libpython.so", script, pythonEnv(), ScriptSolver(context)::solve) }
+    private val reads = SiteReads(scope) { url -> read(url) }
+    private val compiling = AtomicBoolean()
+    /** Held for reading by everything that runs the engine: Python opens its file again and again, so it may not change meanwhile. */
+    private val inUse = ReentrantReadWriteLock()
     private val initLock = Mutex()
     @Volatile private var ready = false
     val isReady: Boolean get() = ready
@@ -78,8 +105,11 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             if (ready) return
             withContext(Dispatchers.IO) {
                 try {
+                    engines.prepare()
                     YoutubeDL.getInstance().init(context)
                     FFmpeg.getInstance().init(context)
+                    val start = context.resources.openRawResource(app.cookies.browser.R.raw.engine_start).use { it.readBytes() }
+                    if (!script.isFile || !script.readBytes().contentEquals(start)) script.writeBytes(start)
                 } catch (e: Throwable) {
                     android.util.Log.e("CookiesSite", "Engine start failed", e)
                     throw SiteException("The download engine couldn't start: ${describe(e)}")
@@ -89,8 +119,33 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         }
     }
 
-    /** Reads the page behind [url]: title, picture, and the qualities on offer. */
+    /**
+     * Has the engine loaded and waiting, for a link that's about to come. Nothing is fetched yet. It costs some
+     * memory, so not on phones with little of it, and it's let go again after a while ([rest]).
+     */
+    suspend fun warm() {
+        ensureReady()
+        if (context.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice != false) return
+        withContext(Dispatchers.IO) { if (inUse.readLock().tryLock()) try { runner.warm(engines.quickest) } finally { inUse.readLock().unlock() } }
+    }
+
+    /** No link is expected any more. A download that was just asked for still gets the waiting engine. */
+    fun rest() { resting?.cancel(); resting = scope.launch { delay(20_000); runner.cool() } }
+    @Volatile private var resting: kotlinx.coroutines.Job? = null
+
+    /** What a link led to: for the screen, and as the engine wrote it. */
+    private class Read(val info: SiteInfo, val json: String)
+
+    /** The same address can answer differently through Tor. */
+    private fun keyOf(url: String) = "${torProxy()}\n$url"
+
+    /** Reads the page behind [url]: title, picture, and the qualities on offer. Right away if that was done a moment ago. */
     suspend fun probe(url: String): SiteInfo {
+        resting?.cancel()
+        return withContext(Dispatchers.IO) { reads.get(keyOf(url), url).info }
+    }
+
+    private suspend fun read(url: String): Read {
         ensureReady()
         return withContext(Dispatchers.IO) {
             var cookies: File? = null
@@ -104,21 +159,40 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             val pid = "probe-${System.nanoTime()}"
             // Asked about another link meanwhile: the engine stops, instead of finishing for nobody.
             val stopper = CoroutineScope(currentCoroutineContext()).launch {
-                try { awaitCancellation() } finally { runCatching { YoutubeDL.getInstance().destroyProcessById(pid) } }
+                try { awaitCancellation() } finally { runner.stop(pid) }
             }
             val out = try {
-                YoutubeDL.getInstance().execute(req, pid).out
-            } catch (e: YoutubeDL.CanceledException) {
+                run(req, pid)
+            } catch (e: EngineStopped) {
                 throw SiteException("Stopped")
             } catch (e: YoutubeDLException) {
                 throw friendlyError(e.message)
             } finally {
                 stopper.cancel()
                 cookies?.delete()
+                tidy()
             }
             val json = out.lineSequence().map { it.trim() }.lastOrNull { it.startsWith("{") }
                 ?: throw SiteException("Nothing to download was found on that page", unsupported = true)
-            parseInfo(JSONObject(json), url)
+            Read(parseInfo(JSONObject(json), url), json)
+        }
+    }
+
+    /** After the engine ran: makes its compiled copy if there's none yet, and keeps only YouTube's newest scripts. */
+    private fun tidy() {
+        scope.launch {
+            runCatching {
+                kept.listFiles()?.filter { it.name != engines.engine.version }?.forEach { it.deleteRecursively() }
+                val scripts = File(kept, "${engines.engine.version}/challenge-solver").listFiles().orEmpty()
+                scripts.sortedByDescending { it.lastModified() }.drop(3).forEach { it.delete() }
+            }
+            if (engines.isCompiled || !compiling.compareAndSet(false, true)) return@launch
+            // Tried once per start of the app: a phone where it doesn't work goes on without.
+            inUse.read {
+                val copy = engines.roomForCompiled()
+                try { if (runner.compile(engines.file, copy)) engines.useCompiled(copy) else copy.delete() }
+                catch (e: Exception) { copy.delete(); android.util.Log.w("CookiesSite", "No compiled copy", e) }
+            }
         }
     }
 
@@ -136,15 +210,30 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         if (options.trims && torProxy() != null) throw SiteException("Trimming needs a direct connection. Turn Tor off, or download the whole video.")
         return withContext(Dispatchers.IO) {
             var note: String? = null
-            try {
+            // The sheet read this link a moment ago, or is about to have: no need to ask the site all over again.
+            val known = if (ownName || spec == GIF || options.asksDifferently) null else try {
+                reads.known(keyOf(url))?.takeIf { !it.info.isPlaylist }?.json
+            } catch (e: SiteException) { null }
+            currentCoroutineContext().ensureActive()
+            suspend fun fetch(options: SiteOptions) {
+                if (known != null) try {
+                    return fetch(id, url, spec, connections, options, ownName, onLine, known)
+                } catch (e: YoutubeDLException) {
+                    currentCoroutineContext().ensureActive()
+                    if (e.message.orEmpty().contains("subtitle", true)) throw e
+                    android.util.Log.w("CookiesSite", "What the sheet read doesn't work any more, reading it again", e)
+                }
                 fetch(id, url, spec, connections, options, ownName, onLine)
+            }
+            try {
+                fetch(options)
             } catch (e: YoutubeDLException) {
                 // A site that won't give its subtitles right now shouldn't cost you the video.
                 if (!options.subtitles || !e.message.orEmpty().contains("subtitle", true)) throw friendlyError(e.message)
                 currentCoroutineContext().ensureActive()
                 note = "Subtitles weren't available"
                 try {
-                    fetch(id, url, spec, connections, options.copy(subtitles = false), ownName, onLine)
+                    fetch(options.copy(subtitles = false))
                 } catch (again: YoutubeDLException) { throw friendlyError(again.message) }
             }
             val dir = dirFor(id)
@@ -164,11 +253,13 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     }
 
     /** One run of the engine. Throws its own exception, so the caller can see what went wrong. */
-    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, onLine: (String) -> Unit) {
+    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, onLine: (String) -> Unit, known: String? = null) {
         val dir = dirFor(id).apply { mkdirs() }
         var cookies: File? = null
+        val answer = known?.let { File(dir, "known.json").apply { writeText(it) } }
         val req = YoutubeDLRequest(url).apply {
             cookies = common(this, url)
+            if (answer != null) addOption("--load-info-json", answer.absolutePath)
             addOption("--newline")
             addOption("--progress")
             addOption("--no-mtime")
@@ -189,23 +280,115 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 .args(audio = spec.startsWith("a:")).forEach { (k, v) -> if (v == null) addOption(k) else addOption(k, v) }
         }
         try {
-            YoutubeDL.getInstance().execute(req, id.toString()) { _, _, line -> onLine(line) }
-        } catch (e: YoutubeDL.CanceledException) {
+            run(req, id.toString(), onLine)
+        } catch (e: EngineStopped) {
             throw kotlinx.coroutines.CancellationException("Paused")
         } finally {
             cookies?.delete()
+            answer?.delete()
+            tidy()
         }
+    }
+
+    /**
+     * Runs the engine. When a downloaded one can't even start, the app's own takes its place and has a go:
+     * a bad download must never leave Cookies without an engine.
+     */
+    private fun run(req: YoutubeDLRequest, pid: String, onLine: ((String) -> Unit)? = null): String {
+        val args = listOf(
+            "--cache-dir", File(kept, engines.engine.version).absolutePath,
+            "--js-runtimes", "quickjs:$native/libqjs.so", "--ffmpeg-location", "$native/libffmpeg.so",
+        ) + req.buildCommand()
+        fun once(): String = inUse.read {
+            val answer = runner.run(engines.quickest, args, pid, onLine)
+            if (answer.code > 0) throw YoutubeDLException(answer.err)
+            answer.out
+        }
+        val used = engines.engine
+        return try {
+            once()
+        } catch (e: YoutubeDLException) {
+            if (!cannotStart(e.message)) throw e
+            if (engines.dropCompiled()) try {
+                android.util.Log.e("CookiesSite", "The compiled copy doesn't start", e)
+                return once()
+            } catch (again: YoutubeDLException) { if (!cannotStart(again.message)) throw again }
+            if (!used.downloaded) throw e
+            android.util.Log.e("CookiesSite", "Engine ${used.version} doesn't start, back to the app's own", e)
+            alone(20) { if (engines.engine == used) engines.useBuiltIn() } || throw e
+            once()
+        }
+    }
+
+    private fun pythonEnv(): Map<String, String> {
+        val python = File(home, "packages/python/usr")
+        return mapOf(
+            "LD_LIBRARY_PATH" to "$python/lib:${File(home, "packages/ffmpeg/usr/lib")}", "SSL_CERT_FILE" to "$python/etc/tls/cert.pem",
+            "PATH" to "${System.getenv("PATH")}:$native", "PYTHONHOME" to "$python", "HOME" to "$python",
+            "TMPDIR" to context.cacheDir.absolutePath, "PYTHONDONTWRITEBYTECODE" to "1", "PYTHONUTF8" to "1",
+        )
+    }
+
+    /** Does [change] while nothing runs the engine; false when it was in use for all of [seconds]. */
+    private fun alone(seconds: Long, change: () -> Unit): Boolean {
+        val lock = inUse.writeLock()
+        if (!lock.tryLock(seconds, TimeUnit.SECONDS)) return false
+        try { runner.cool(); change(); compiling.set(false) } finally { lock.unlock() }
+        return true
+    }
+
+    // --------------------------------------------------------------- a newer engine (see EngineUpdater)
+
+    override val current: Engine get() = engines.engine
+
+    override suspend fun candidate(): File {
+        ensureReady()
+        return withContext(Dispatchers.IO) { engines.emptyCandidate() }
+    }
+
+    /** Has the phone's own Python load the download, YouTube's part included, and tell its version. */
+    override suspend fun tryCandidate(version: String) {
+        ensureReady()
+        withContext(Dispatchers.IO) {
+            val said = File.createTempFile("engine-", ".txt", context.cacheDir)
+            try {
+                val process = ProcessBuilder("$native/libpython.so", "-c", FIRST_START, engines.candidate.absolutePath)
+                    .redirectErrorStream(true).redirectOutput(said).apply {
+                        environment().putAll(pythonEnv())
+                    }.start()
+                try {
+                    check(process.waitFor(90, TimeUnit.SECONDS)) { "No answer" }
+                } finally { process.destroyForcibly() }
+                val answer = said.readText().trim()
+                check(process.exitValue() == 0 && answer.lineSequence().last() == version) { answer.takeLast(400) }
+            } catch (e: Exception) {
+                android.util.Log.e("CookiesSite", "Engine $version didn't pass its first start", e)
+                throw e
+            } finally { said.delete() }
+        }
+    }
+
+    override suspend fun switch(version: String, early: Boolean) = withContext(Dispatchers.IO) {
+        while (!alone(1) { engines.useCandidate(version, early) }) delay(500)
+        tidy()
+    }
+
+    override suspend fun discard() { withContext(Dispatchers.IO) { runCatching { engines.candidate.delete() } } }
+
+    /** Back to the engine that came with the app. False when downloads kept the other one busy. */
+    suspend fun useBuiltIn(): Boolean {
+        ensureReady()
+        return withContext(Dispatchers.IO) { alone(2) { engines.useBuiltIn() } }
     }
 
     /** Stops a running download; its partial file stays for resuming. */
     fun pause(id: Long) {
-        runCatching { YoutubeDL.getInstance().destroyProcessById(id.toString()) }
+        runner.stop(id.toString())
     }
 
     fun dirFor(id: Long) = File(workDir, id.toString())
 
-    fun version(): String = runCatching { YoutubeDL.getInstance().versionName(context) }.getOrNull()
-        ?.takeIf { it.isNotBlank() } ?: BUNDLED_VERSION
+    fun version(): String = engines.engine.label
 
     // --------------------------------------------------------------- helpers
 
@@ -227,14 +410,18 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
 
     /** The browser's cookies for the link's site, so pages you're signed in to work the same here. */
     private fun cookieFile(url: String): File? = runCatching {
-        // Never a bank's (this is for video pages).
-        if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) return null
-        val raw = CookieManager.getInstance().getCookie(url)?.takeIf { it.isNotBlank() } ?: return null
+        val raw = cookiesFor(url) ?: return null
         val uri = URI(url)
         val host = uri.host ?: return null
         val file = File(context.cacheDir, "site-cookies-${System.nanoTime()}.txt")
         file.writeText(netscapeCookies(host, raw, System.currentTimeMillis() / 1000 + 86_400, secure = url.startsWith("https://")))
         file
+    }.getOrNull()
+
+    /** Never a bank's (this is for video pages). */
+    private fun cookiesFor(url: String): String? = runCatching {
+        if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) null
+        else CookieManager.getInstance().getCookie(url)?.takeIf { it.isNotBlank() }
     }.getOrNull()
 
     private fun finishedFile(dir: File): File? = dir.listFiles()
@@ -244,6 +431,16 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     companion object {
         const val BUNDLED_VERSION = "2026.12.12"
         const val MAX_PLAYLIST = 200
+        /** Loads a downloaded engine as Python would, apart from its settings and without the network. */
+        const val FIRST_START = "import sys; sys.path.insert(0, sys.argv[1]); import yt_dlp, yt_dlp.version, " +
+            "yt_dlp_ejs.yt.solver; from yt_dlp.extractor.youtube import YoutubeIE; print(yt_dlp.version.__version__)"
+
+        /** Python couldn't load the engine at all. What the engine says of a site starts with "ERROR:". */
+        fun cannotStart(output: String?): Boolean {
+            val said = output.orEmpty()
+            return "ERROR:" !in said && ("Traceback (most recent call last)" in said || "can't find '__main__' module" in said ||
+                "can't open file" in said || "zipimport" in said || "SyntaxError: " in said)
+        }
         const val GIF = "gif:loop"
         /** The qualities "Download from a link" offers before it knows the video. */
         val QUALITIES = listOf(2160, 1440, 1080, 720, 480, 360)
@@ -348,6 +545,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             }
         }
 
+        private val NOT_A_BOT = Regex("confirm you.re not a bot", RegexOption.IGNORE_CASE)
         private val PROGRESS = Regex("""\[download]\s+([\d.]+)%\s+of\s+~?\s*([\d.]+)\s*([KMGT]?i?B)(?:\s+at\s+([\d.]+)\s*([KMGT]?i?B)/s)?""")
 
         /** Reads "[download]  42.0% of ~ 12.34MiB at 3.21MiB/s ETA 00:05" into numbers. */
@@ -391,6 +589,9 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 ?.removePrefix("ERROR:")?.trim()?.replace(Regex("""^\[[^\]]+]\s*[^:]*:\s*"""), "")
                 ?: msg.lineSequence().lastOrNull { it.isNotBlank() }?.trim().orEmpty()
             return when {
+                // YouTube doubts the connection, not the engine. An account used for this can get banned, so that isn't suggested.
+                NOT_A_BOT.containsMatchIn(msg) ->
+                    SiteException("The site thinks this connection is a bot. Wait a while, or try another network.")
                 msg.contains("Unsupported URL", true) -> SiteException("This page has no video or audio Cookies can read", unsupported = true)
                 msg.contains("Sign in to confirm", true) || msg.contains("login required", true) ||
                     (msg.contains("cookies", true) && msg.contains("authenticat", true)) ->
@@ -400,8 +601,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
                 msg.contains("Unable to download webpage", true) || msg.contains("Failed to resolve", true) ||
                     msg.contains("Connection refused", true) || msg.contains("timed out", true) ->
                     SiteException("Couldn't reach the site. Check the connection" + " (or Tor) and try again.")
-                error.isNotBlank() -> SiteException(error.take(240))
-                else -> SiteException("The download engine couldn't read that link")
+                error.isNotBlank() -> SiteException(error.take(240), engineMayHelp = true)
+                else -> SiteException("The download engine couldn't read that link", engineMayHelp = true)
             }
         }
 

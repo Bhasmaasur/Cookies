@@ -34,6 +34,8 @@ class DownloadItem(
     var partsDone by mutableIntStateOf(0)
     var partsTotal by mutableIntStateOf(0)
     var error by mutableStateOf<String?>(null)
+    /** It failed in a way that a newer download engine may solve. */
+    var engineMayHelp by mutableStateOf(false)
     var contentUri by mutableStateOf<String?>(null)
     var mime by mutableStateOf<String?>(null)
     var bars by mutableStateOf<List<SegmentBar>>(emptyList())

@@ -103,16 +103,24 @@ class Settings(context: Context) {
     var lastAppCheck by long("last_app_check", 0L)
     var appCheckRetryAfter by long("app_check_retry_after", 0L)
     var lastAppAttempt by long("last_app_attempt", 0L)
+    /** Look for a newer download engine when "Download from a link" opens. Opt-in for F-Droid, as above. */
+    var checkEngine by bool("check_engine", !BuildConfig.FDROID_BUILD, export = false)
+    var lastEngineCheck by long("last_engine_check", 0L)
     var cachedUpdate by string("cached_update", "", export = false)
     var deferredUpdateVersion by string("deferred_update_version", "", export = false)
     var deferredUpdateAt by long("deferred_update_at", 0L)
     var predictConnections by bool("predict_connections", true, export = false)
 
     // Search
-    private var searchEngineName by string("search_engine", SearchEngine.BRAVE.name, allowed = SearchEngine.entries.map { it.name }.toSet())
+    private var searchEngineName by string("search_engine", SearchEngine.BRAVE.name, allowed = SearchEngine.choices.map { it.name }.toSet())
     var searchEngine: SearchEngine
-        get() = SearchEngine.entries.firstOrNull { it.name == searchEngineName } ?: SearchEngine.BRAVE
+        get() = SearchEngine.choices.firstOrNull { it.name == searchEngineName } ?: SearchEngine.BRAVE
         set(v) { searchEngineName = v.name }
+    private var searchRowNames by string("search_row", "BRAVE,GOOGLE,YOUTUBE,DUCKDUCKGO", valid = { v -> v.all { it in 'A'..'Z' || it == ',' } })
+    /** The engines above the keyboard, each for one search (see ui/SearchRow). With none, there's no row. */
+    var searchRow: List<SearchEngine>
+        get() = searchRowNames.split(',').let { on -> SearchEngine.inRow.filter { it.name in on } }
+        set(v) { searchRowNames = v.joinToString(",") { it.name } }
     /** Suggestions from the chosen search engine while typing in the address bar. */
     var searchSuggestions by bool("search_suggestions", true, export = false)
     /** Your past searches and visited sites under the address bar. Off unless you ask for it. */

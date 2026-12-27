@@ -68,11 +68,13 @@ private val SheetShape = RoundedCornerShape(38.dp)
 /** The app's bottom sheet: a pane of glass that floats just off the edges of the screen, with its handle. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: () -> Unit, ownBack: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = Cookies.colors
     ModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = state,
+        // A sheet with pages of its own goes back through those first, with a BackHandler inside it.
+        properties = androidx.compose.material3.ModalBottomSheetProperties(shouldDismissOnBackPress = !ownBack),
         // A tall sheet, or one above the keyboard, stops below the clock instead of sliding under it.
         modifier = Modifier.statusBarsPadding(),
         // The pane is drawn inside: Material's own surface would reach the edges of the screen.
@@ -109,7 +111,7 @@ fun SheetHost(controller: BrowserController) {
         val close: () -> Unit = {
             scope.launch { state.hide() }.invokeOnCompletion { if (controller.sheet == sheet) controller.sheet = null }
         }
-        GlassSheet(state, { if (controller.sheet == sheet) controller.sheet = null }) {
+        GlassSheet(state, { if (controller.sheet == sheet) controller.sheet = null }, ownBack = sheet == Sheet.AddDownload) {
             StaggerScope(sheet) { when (sheet) {
                 Sheet.Tabs -> {}
                 Sheet.Shields -> ShieldsSheet(controller)

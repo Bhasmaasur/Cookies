@@ -779,17 +779,17 @@ private fun EngineBadge(engine: SearchEngine, onPick: (SearchEngine) -> Unit) {
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = if (e.about.isNotEmpty()) 6.dp else 0.dp),
             )
             header("Search with", 6.dp)
-            SearchEngine.entries.filter { !it.deep }.forEach { row(it) }
+            SearchEngine.choices.filter { !it.deep }.forEach { row(it) }
             HorizontalDivider(Modifier.padding(vertical = 6.dp, horizontal = 16.dp), color = c.border)
             header("Find what others miss", 2.dp)
-            SearchEngine.entries.filter { it.deep }.forEach { row(it) }
+            SearchEngine.choices.filter { it.deep }.forEach { row(it) }
         }
     }
 }
 
-/** A search engine's own logo, bundled in the app (nothing is fetched to show it). */
+/** A search engine's own logo, bundled in the app (nothing is fetched to show it). [says] null: what it's in says it. */
 @Composable
-fun EngineMark(engine: SearchEngine, size: Dp) {
+fun EngineMark(engine: SearchEngine, size: Dp, says: String? = engine.label) {
     val res = when (engine) {
         SearchEngine.DUCKDUCKGO -> app.cookies.browser.R.drawable.engine_duckduckgo
         SearchEngine.BRAVE -> app.cookies.browser.R.drawable.engine_brave
@@ -798,12 +798,13 @@ fun EngineMark(engine: SearchEngine, size: Dp) {
         SearchEngine.GOOGLE -> app.cookies.browser.R.drawable.engine_google
         SearchEngine.BING -> app.cookies.browser.R.drawable.engine_bing
         SearchEngine.YANDEX -> app.cookies.browser.R.drawable.engine_yandex
+        SearchEngine.YOUTUBE -> app.cookies.browser.R.drawable.engine_youtube
         SearchEngine.AHMIA -> app.cookies.browser.R.drawable.engine_ahmia
         SearchEngine.ARCHIVE -> app.cookies.browser.R.drawable.engine_archive
         SearchEngine.MARGINALIA -> app.cookies.browser.R.drawable.engine_marginalia
     }
     androidx.compose.foundation.Image(
-        androidx.compose.ui.res.painterResource(res), engine.label,
+        androidx.compose.ui.res.painterResource(res), says,
         modifier = Modifier.size(size),
     )
 }

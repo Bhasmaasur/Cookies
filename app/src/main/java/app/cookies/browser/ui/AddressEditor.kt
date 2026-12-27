@@ -9,7 +9,9 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -44,12 +46,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
@@ -61,6 +65,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.cookies.browser.BrowserController
+import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.delay
@@ -137,10 +142,18 @@ private fun EditorContent(controller: BrowserController) {
     LaunchedEffect(query) { list.scrollToItem(0) }
     // Going through the list puts the keyboard away, for a longer look; tap the box to get it back.
     val keyboard = LocalSoftwareKeyboardController.current
+    val again = rememberCoroutineScope()
     LaunchedEffect(list) {
         list.interactionSource.interactions.collect { if (it is DragInteraction.Start && (list.canScrollForward || list.canScrollBackward)) keyboard?.hide() }
     }
     var forgetting by remember { mutableStateOf<AddressRow?>(null) }
+    // The engines to search with this once, above the keyboard while there are words to search for.
+    val engines = controller.settings.searchRow
+    val rowShown = engines.isNotEmpty() && UrlUtils.wordsIn(typed) != null
+    var choosing by remember { mutableStateOf(false) }
+    // On its side, a phone has room beside the box and none under it.
+    val beside = LocalConfiguration.current.let { it.screenHeightDp < 480 && it.screenWidthDp >= 560 }
+    val searchThere: (SearchEngine) -> Unit = { controller.searchOnce(typed, it) }
 
     val onTop = controller.settings.addressAtTop
     val box: @Composable () -> Unit = {
@@ -149,7 +162,13 @@ private fun EditorContent(controller: BrowserController) {
         val glass = LocalGlassOn.current && glassSupported()
         Box {
             Box(Modifier.matchParentSize().then(if (glass) Modifier.layerBackdrop(ground) else Modifier).background(c.background))
-            CompositionLocalProvider(LocalGlassBackdrop provides if (glass) ground else null) { SearchBox(controller, field, focus, onField = { field = it }) }
+            CompositionLocalProvider(LocalGlassBackdrop provides if (glass) ground else null) {
+                SearchBox(controller, field, focus, onField = { field = it }) {
+                    AnimatedVisibility(beside && rowShown, enter = fadeIn(tween(140)) + expandHorizontally(), exit = fadeOut(tween(110)) + shrinkHorizontally()) {
+                        SearchRow(engines, searchThere, { choosing = true }, beside = true)
+                    }
+                }
+            }
         }
     }
     Column(
@@ -161,12 +180,14 @@ private fun EditorContent(controller: BrowserController) {
             .navigationBarsPadding(),
     ) {
         if (onTop) box()
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().elastic(),
+        SearchRowOver(
+            rowShown && !beside, engines, onSearch = searchThere, onChoose = { choosing = true }, Modifier.weight(1f),
+        ) { LazyColumn(
+            Modifier.fillMaxSize().elastic(),
             state = list,
             // At the bottom the best line is the one next to the box, too.
             reverseLayout = !onTop,
-            contentPadding = PaddingValues(vertical = 4.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = if (rowShown && !beside) SearchRowRoom else 4.dp),
         ) {
             // Lines are places, not things: a new letter changes what they say, and nothing flies about.
             items(rows.size) { i ->
@@ -178,8 +199,14 @@ private fun EditorContent(controller: BrowserController) {
                     onHold = if (r.search != null || r.kind == AddressRow.Kind.SITE) ({ forgetting = r }) else null,
                 )
             }
-        }
+        } }
         if (!onTop) box()
+    }
+
+    if (choosing) SearchIconsSheet(controller.settings) {
+        choosing = false
+        // Back to typing, where you were.
+        again.launch { delay(120); focus.requestFocus(); keyboard?.show() }
     }
 
     forgetting?.let { r ->
@@ -198,9 +225,9 @@ private fun EditorContent(controller: BrowserController) {
     }
 }
 
-/** Back, the box, and a microphone while it's empty. */
+/** Back, the box, and a microphone while it's empty; [end] is what else goes beside it. */
 @Composable
-private fun SearchBox(controller: BrowserController, field: TextFieldValue, focus: FocusRequester, onField: (TextFieldValue) -> Unit) {
+private fun SearchBox(controller: BrowserController, field: TextFieldValue, focus: FocusRequester, onField: (TextFieldValue) -> Unit, end: @Composable () -> Unit) {
     val c = Cookies.colors
     val context = LocalContext.current
     // Speech goes to the phone's voice service: not where nothing is meant to leave the phone.
@@ -253,6 +280,7 @@ private fun SearchBox(controller: BrowserController, field: TextFieldValue, focu
                 }.onFailure { controller.showMessage("Voice search didn't open") }
             }, size = BarHeight)
         }
+        end()
     }
 }
 

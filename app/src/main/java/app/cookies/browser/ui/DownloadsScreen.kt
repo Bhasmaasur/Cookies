@@ -69,6 +69,8 @@ class DownloadActions(
     val share: (DownloadItem) -> Unit,
     val copyLink: (String) -> Unit,
     val remove: (Long, Boolean) -> Unit,
+    /** Shown under a download that a newer engine may solve. */
+    val help: (@Composable (DownloadItem) -> Unit)? = null,
     /** A preview picture for the row, when one can be had. */
     val thumbnail: suspend (DownloadItem) -> Bitmap? = { null },
 )
@@ -84,6 +86,7 @@ fun DownloadsScreen(controller: BrowserController) {
             share = { controller.openDownload(repo.shareIntent(it)) },
             copyLink = controller::copy,
             remove = repo::remove,
+            help = { item -> EngineHelp(controller, Modifier.padding(top = 12.dp)) { repo.resume(item.id) } },
             thumbnail = { item ->
                 val net = controller.app.grabNet
                 item.thumbUrl?.let { net.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 120) }
@@ -189,6 +192,7 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
                 }
             }
         }
+        if (item.status == DownloadStatus.FAILED && item.engineMayHelp) actions.help?.invoke(item)
         val showBar = !done && !(item.status == DownloadStatus.FAILED && item.downloadedBytes == 0L)
         if (showBar) {
             Spacer(Modifier.height(12.dp))

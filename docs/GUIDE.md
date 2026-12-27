@@ -58,11 +58,22 @@ Open **••• → Download from a link** and tap **Paste**. Cookies reads the
 - **Video:** choose **Best available** or a resolution from 360p to 4K.
 - **Audio:** choose MP3 with a bitrate, M4A, Opus or WAV.
 - **Advanced options** has 60 FPS, playlists or part of one, subtitles, the cover picture, trimming, cutting out sponsor segments and network headers.
-- Check the line under **Download readout**, then tap **Add to queue**. Your quality choice is kept for next time.
+- Check the line under **Download readout**, then tap **Start Downloading**. Your quality choice is kept for next time.
 
 A link straight to a photo, PDF, archive or other file shows **Download file** instead. For the files on a page, tap **Find files** or **See files**. Filter by **Photos**, **GIFs**, **PDFs** or another type and tap the file you want.
 
 For items that appear after scrolling or playing, open the page in Cookies and use [Grabber](#grabber). Downloads go to **Downloads → Cookies**. Trimming is off while Tor is on.
+
+### Keep the video engine up to date
+
+yt-dlp is the part of Cookies that reads YouTube and other video pages. When a site changes, downloads from it can stop until yt-dlp is repaired. You can get a repaired version without a new Cookies.
+
+1. Open **Settings → Downloads → Video engine** and tap **Check**.
+2. If a newer version is out, tap **Update**. It's about 3 MB.
+
+When a link or download fails in a way that a newer version may solve, the same offer appears below it. If the regular version is already the newest, Cookies also looks for an early one.
+
+Cookies checks the signature of yt-dlp's makers and starts the new engine once before using it. **Go back to the built-in engine** returns to the one that came with Cookies. A newer engine can't solve private or copy-protected videos, or a site that takes your connection for a bot.
 
 ### WhatsApp Status downloads
 
@@ -80,6 +91,7 @@ For items that appear after scrolling or playing, open the page in Cookies and u
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
+| Search somewhere else just once | Type, then tap an icon above the keyboard: Brave, Google, YouTube or DuckDuckGo. Your usual search engine stays as it is. The gear next to them chooses which icons show. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
 | Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on when you leave Cookies. |

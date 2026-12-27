@@ -66,17 +66,17 @@ internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean 
 
 /** F-Droid's rule for built-in updaters: opt-in, as easy to refuse as to accept, and clear about its checks. */
 @Composable
-internal fun OutsideFdroidConsent(onNo: () -> Unit, onYes: () -> Unit) {
+internal fun OutsideFdroidConsent(
+    onNo: () -> Unit, onYes: () -> Unit, title: String = "Check outside F-Droid?",
+    text: String = "Cookies can check GitHub for the developer’s own APK. F-Droid doesn’t build or review that file, " +
+        "so installing it bypasses F-Droid’s checks. If you say no, updates still come through F-Droid.",
+) {
     val c = Cookies.colors
     AlertDialog(
         onDismissRequest = onNo,
-        title = { Text("Check outside F-Droid?", color = c.text) },
+        title = { Text(title, color = c.text) },
         text = {
-            Text(
-                "Cookies can check GitHub for the developer’s own APK. F-Droid doesn’t build or review that file, " +
-                    "so installing it bypasses F-Droid’s checks. If you say no, updates still come through F-Droid.",
-                style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
-            )
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
         },
         confirmButton = { TextButton(onClick = tapped(action = onYes)) { Text("Check GitHub", color = c.accentStrong) } },
         dismissButton = { TextButton(onClick = tapped(action = onNo)) { Text("No", color = c.accentStrong) } },

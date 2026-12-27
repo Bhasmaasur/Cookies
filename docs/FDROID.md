@@ -4,7 +4,7 @@ Cookies isn’t in F-Droid yet. This page lists what is ready and what is left.
 
 ## What F-Droid users get
 
-The F-Droid version has every feature of the GitHub version. One thing works differently: checking GitHub for updates starts off, and Cookies asks before it does so. [F-Droid’s inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for this.
+The F-Droid version has every feature of the GitHub version. One thing works differently: checking GitHub for updates of Cookies or its video engine starts off, and Cookies asks before it does so. [F-Droid’s inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) asks for this.
 
 F-Droid normally signs apps with its own key. Android can’t install a GitHub APK over that copy, so Cookies tells people to update in F-Droid instead. Someone moving between the two versions has to uninstall first, so they should export their bookmarks and settings.
 
@@ -14,6 +14,7 @@ F-Droid normally signs apps with its own key. Android can’t install a GitHub A
 | --- | --- |
 | Free software license | [LICENSE](../LICENSE) and [third-party notices](../licenses/THIRD_PARTY.md) |
 | Opt-in updater | `-Pfdroid`, see the [build guide](BUILD.md#f-droid-build) |
+| Opt-in engine updates | Looking for a newer yt-dlp starts off with `-Pfdroid`, and Cookies asks before it contacts GitHub |
 | yt-dlp built from source | [tools/build-ytdlp.sh](../tools/build-ytdlp.sh) |
 | Store listing | [fastlane/metadata/android/en-US](../fastlane/metadata/android/en-US) |
 | Draft recipe | [docs/fdroid](fdroid) |

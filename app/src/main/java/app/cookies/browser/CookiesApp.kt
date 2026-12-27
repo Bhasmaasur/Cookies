@@ -23,6 +23,8 @@ import java.util.concurrent.TimeUnit
 
 class CookiesApp : Application() {
     internal val updater by lazy { app.cookies.browser.updates.AppUpdater(this) }
+    /** Newer versions of the download engine alone. */
+    internal val engineUpdater by lazy { app.cookies.browser.updates.EngineUpdater(appScope, http, site) }
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     lateinit var settings: Settings; private set

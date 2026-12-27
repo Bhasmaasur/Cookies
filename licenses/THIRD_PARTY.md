@@ -42,7 +42,7 @@ uBlock Origin source code was copied.
 ## Search engine logos
 
 `app/src/main/res/drawable-nodpi/engine_*.png` are rendered from CC0-1.0 SVGs: DuckDuckGo, Brave,
-Google and Bing from the Iconify "logos" set (npm `@iconify-json/logos`), Ecosia and Startpage
+Google, Bing and YouTube from the Iconify "logos" set (npm `@iconify-json/logos`), Ecosia and Startpage
 from Simple Icons. Reddit is from the Iconify "logos" set; the Tor onion (Ahmia) and the Internet
 Archive building are Simple Icons glyphs on a plain circle; Yandex and Marginalia are drawn as
 letter marks. The logos themselves are trademarks of their owners, shown only to name each

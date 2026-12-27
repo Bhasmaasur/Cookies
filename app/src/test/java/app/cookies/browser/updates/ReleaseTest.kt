@@ -17,6 +17,8 @@ class ReleaseTest {
 
     @Test fun policyChecks() { UpdatePolicyChecks.main(emptyArray()) }
 
+    @Test fun enginePolicyChecks() { EnginePolicyChecks.main(emptyArray()) }
+
     @Test fun stableReleasesOnly() {
         val data = release().toString()
         assertEquals("1.22.0", Release.parse(data, "1.21.0")?.version)

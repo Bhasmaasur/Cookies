@@ -143,6 +143,24 @@ class SiteEngineTest {
             SiteEngine.friendlyError("ERROR: [youtube] abc: Requested format is not available").message)
     }
 
+    @Test fun knowsWhenANewerEngineMayHelp() {
+        for (said in listOf("ERROR: [youtube] abc: Requested format is not available", "ERROR: [youtube] abc: Unable to extract player version", ""))
+            assertTrue(said, SiteEngine.friendlyError(said).engineMayHelp)
+        val bot = SiteEngine.friendlyError("ERROR: [youtube] abc: Sign in to confirm you\u2019re not a bot. Use --cookies for the authentication")
+        assertEquals("The site thinks this connection is a bot. Wait a while, or try another network.", bot.message)
+        for (e in listOf(bot, SiteEngine.friendlyError("ERROR: [youtube] a: Private video"), SiteEngine.friendlyError("ERROR: Unsupported URL: https://x"),
+            SiteEngine.friendlyError("ERROR: Unable to download webpage: timed out"), SiteEngine.friendlyError("ERROR: [youtube] a: Sign in to confirm your age")))
+            assertFalse(e.message, e.engineMayHelp)
+    }
+
+    @Test fun tellsAnEngineThatCannotStartFromASiteThatFails() {
+        for (said in listOf("Traceback (most recent call last):\n  File \"<frozen runpy>\"\nModuleNotFoundError: No module named 'yt_dlp'",
+            "libpython.so: can't find '__main__' module in '/data/yt-dlp'", "  File \"yt-dlp\", line 2\nSyntaxError: source code cannot contain null bytes"))
+            assertTrue(said, SiteEngine.cannotStart(said))
+        for (said in listOf(null, "", "ERROR: [youtube] abc: Video unavailable", "Traceback (most recent call last):\nERROR: [x] y: failed"))
+            assertFalse("$said", SiteEngine.cannotStart(said))
+    }
+
     @Test fun tellsFilesFromPages() {
         assertTrue(isPlainFileLink("https://x.com/a/b.zip"))
         assertTrue(isPlainFileLink("https://x.com/v.mp4?token=1"))

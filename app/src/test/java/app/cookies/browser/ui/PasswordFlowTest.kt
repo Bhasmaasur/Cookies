@@ -37,6 +37,9 @@ import java.time.Duration
 class PasswordFlowTest {
     @get:Rule val compose = createEmptyComposeRule()
 
+    /** For each test here, whichever runs first. */
+    @org.junit.Before fun noShaders() { com.kyant.backdrop.runtimeShadersDisabledForTests = true }
+
     private class Reply : JavaScriptReplyProxy() {
         val sent = ArrayList<String>()
         override fun postMessage(message: String) { sent += message }

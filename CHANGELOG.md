@@ -2,6 +2,29 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.3.0
+
+**Search with another engine, just this once.** While you type in the address bar, Brave, Google, YouTube and DuckDuckGo wait above the keyboard. Tap one and it searches there. Your usual search engine stays as it is.
+
+- **Choose which icons show,** from none to all eleven, with the gear next to them or under **Settings → Search → Icons above the keyboard**.
+- **YouTube is new there.** It searches YouTube only, so it can't be your usual search engine.
+- **With the phone on its side,** the icons are beside the address, so that they don't cover the suggestions.
+
+**A newer video engine without a new Cookies.** When YouTube or another site changes, **Settings → Downloads → Video engine** gets the newest yt-dlp, about 3 MB.
+
+- **Checked before it's used:** Cookies checks the signature of its makers and starts it once. If it ever fails to start, the engine that came with Cookies takes over.
+- **A download that the engine couldn't read** offers a newer one: **Update engine and try again**.
+- **An update of Cookies now always brings its newer engine.** Before, the phone kept the copy it unpacked the first time.
+- **"Not a bot" errors say what they are:** the site doubts the connection, so a newer engine or signing in doesn't solve them.
+
+**Download from a link is much faster.**
+
+- **YouTube's player script** used to be worked through from the beginning for every video, most of the wait. The phone's web engine does that now, and Cookies keeps the result until YouTube changes the script. The engine itself is loaded while you paste.
+- **The title and picture come first,** and you can press the button without waiting for the rest. The download then uses what was already read.
+- **Closing Download from a link and opening it again** doesn't start over.
+- **Going back from See files and WhatsApp Status:** there's an arrow at the top, and the phone's Back returns to the link before it closes the sheet.
+- **Add to queue** is now called **Start Downloading**.
+
 ## 2.2.1
 
 - **Choose several files at once** when a website takes more than one, as GitHub does for a release. Before, picking two gave the page nothing.

@@ -75,7 +75,12 @@ data class LinkFacts(
     val canAdd: Boolean = false,
     /** The link names a video and the playlist it's in. */
     val inList: Boolean = false,
+    /** Shown until [info] is there. */
+    val glimpse: LinkGlimpse? = null,
 )
+
+/** What the page says of itself, before its video has been read. */
+data class LinkGlimpse(val title: String, val site: String?, val picture: String?)
 
 private val CARD = CardShape
 
@@ -134,19 +139,17 @@ private fun ChipRow(content: @Composable () -> Unit) = Row(
 
 /** What the link leads to, once it's been read. */
 @Composable
-private fun LinkFound(info: SiteInfo, picture: suspend (String) -> Bitmap?) {
+private fun LinkFound(title: String, meta: String, thumbnail: String?, isPlaylist: Boolean, picture: suspend (String) -> Bitmap?) {
     val c = Cookies.colors
     Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        val thumb by produceState<Bitmap?>(null, info.thumbnail) { value = info.thumbnail?.let { picture(it) } }
+        val thumb by produceState<Bitmap?>(null, thumbnail) { thumbnail?.let { picture(it) }?.let { value = it } }
         Box(Modifier.width(96.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
             thumb?.let { Image(it.asImageBitmap(), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
-                ?: Icon(if (info.isPlaylist) Icons.Rounded.PlaylistPlay else Icons.Rounded.Movie, null, tint = c.accentStrong)
+                ?: Icon(if (isPlaylist) Icons.Rounded.PlaylistPlay else Icons.Rounded.Movie, null, tint = c.accentStrong)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(info.title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val meta = listOfNotNull(info.site, info.uploader, info.durationSec.takeIf { it > 0 }?.let(::clock),
-                if (info.isPlaylist) "${info.entries.size} items" else null).joinToString(" · ")
+            Text(title, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -171,7 +174,12 @@ internal fun LinkComposer(form: LinkForm, facts: LinkFacts, picture: suspend (St
     val c = Cookies.colors
     val info = facts.info
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (info != null) { LinkFound(info, picture); loops(info) }
+        if (info != null) {
+            val meta = listOfNotNull(info.site, info.uploader, info.durationSec.takeIf { it > 0 }?.let(::clock),
+                if (info.isPlaylist) "${info.entries.size} items" else null).joinToString(" · ")
+            LinkFound(info.title, meta, info.thumbnail, info.isPlaylist, picture)
+            loops(info)
+        } else facts.glimpse?.let { LinkFound(it.title, it.site.orEmpty(), it.picture, false, picture) }
         LinkCard {
             Segmented(listOf("Video", "Audio"), if (form.audio) 1 else 0, inset = 0.dp) { form.audio = it == 1 }
             Spacer(Modifier.height(14.dp))
@@ -223,7 +231,7 @@ internal fun LinkComposer(form: LinkForm, facts: LinkFacts, picture: suspend (St
             if (extras.isNotEmpty()) Text(extras, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         val many = info?.takeIf { it.isPlaylist }?.entries?.indices?.count { !form.playlist || form.range?.contains(it + 1) != false } ?: 0
-        WideButton(if (many > 1) "Add $many to queue" else "Add to queue", facts.canAdd, press = add)
+        WideButton(if (many > 1) "Start Downloading ($many)" else "Start Downloading", facts.canAdd, press = add)
         if (facts.status.isNotEmpty() || facts.busy) Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (facts.busy) {
                 CircularProgressIndicator(Modifier.size(14.dp), color = c.accentStrong, strokeWidth = 2.dp)

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -77,15 +78,46 @@ class LinkAndQualityTest {
         for (t in listOf("Paste", "Video", "Audio", "Best available", "2160p 4K", "1080p FHD", "Advanced options", "Video · Best available · 60 FPS off", "yt-dlp 2026.12.12 ready"))
             compose.onNodeWithText(t).assertExists()
         compose.onNodeWithText("Best available").assertIsSelected()
-        compose.onNodeWithText("Add to queue").assertIsNotEnabled()
+        compose.onNodeWithText("Start Downloading").assertIsNotEnabled()
         picture("link-empty")
         compose.onNodeWithText("Paste").performClick()
         assertEquals("https://youtu.be/abc123", url)
         facts = facts.copy(canAdd = true)
-        compose.onNodeWithText("Add to queue").assertIsEnabled().performClick()
+        compose.onNodeWithText("Start Downloading").assertIsEnabled().performClick()
         assertEquals(1, added)
         compose.onNodeWithContentDescription("Clear the link").performClick()
         compose.onNodeWithText("Paste").assertExists()
+    }
+
+    @Test fun thePagesOwnTitleShowsWhileTheVideoIsStillBeingRead() {
+        url = "https://youtu.be/abc123"
+        facts = LinkFacts(busy = true, status = "Reading the link… You can start without waiting.", canAdd = true,
+            glimpse = LinkGlimpse("Morning raga at the ghats", "youtu.be", null))
+        linkScreen(dark = true)
+        compose.onNodeWithText("Morning raga at the ghats").assertExists()
+        compose.onNodeWithText("Start Downloading").assertIsEnabled()
+        picture("link-reading")
+    }
+
+    @Test fun thePagesInsideTheSheetSayHowToGoBack() {
+        var view by mutableStateOf<LinkView>(LinkView.Files)
+        compose.setContent { CookiesTheme(dark = true, reduceMotion = true) { Column(Modifier.background(Cookies.colors.sheet)) { LinkSheetTop(view) { view = LinkView.Compose } } } }
+        compose.onNodeWithText("Files on this page").assertExists()
+        picture("link-files-top")
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("Download from a link").assertExists()
+        view = LinkView.Statuses
+        compose.onNodeWithText("WhatsApp Status").assertExists()
+        compose.onNodeWithText("Back to the link").performClick()
+        compose.onNodeWithText("Download from a link").assertExists()
+        assertTrue(compose.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test fun aWholePlaylistSaysHowMany() {
+        val info = SiteEngine.parseInfo(JSONObject("""{"_type":"playlist","title":"Ragas","entries":[{"url":"https://a.example/1","title":"One"},{"url":"https://a.example/2","title":"Two"}]}"""), "https://a.example/list")
+        facts = LinkFacts(info, canAdd = true)
+        linkScreen()
+        compose.onNodeWithText("Start Downloading (2)").assertExists()
     }
 
     @Test fun whatTheLinkSaysFillsIn() {

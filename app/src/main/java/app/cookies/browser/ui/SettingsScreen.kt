@@ -82,6 +82,7 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                 Screen.SETTINGS -> SettingsFolders(controller)
                 Screen.SEARCH_SETTINGS -> Group {
                     LinkRow(Icons.Rounded.TravelExplore, "Search engine", s.searchEngine.label) { dialog = "engine" }
+                    LinkRow(Icons.Rounded.GridView, "Icons above the keyboard", s.searchRow.size.let { if (it == 0) "Off" else "$it" }) { dialog = "icons" }
                     SwitchRow(
                         "Search suggestions",
                         if (s.searchEngine.suggest == null) "${s.searchEngine.label} doesn't offer suggestions"
@@ -140,10 +141,13 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                         SwitchRow("Browse through Tor", torSubtitle(controller), s.useTor, { controller.setTor(it) }, OnionIcon)
                     }
                 }
-                Screen.DOWNLOAD_SETTINGS -> Group {
+                Screen.DOWNLOAD_SETTINGS -> {
+                    Group {
                     SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
                     SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
                     SwitchRow("Confirm before downloading", "Lets you rename a file before it starts", s.askBeforeDownload, { s.askBeforeDownload = it }, Icons.Rounded.TaskAlt)
+                    }
+                    EngineSettings(controller)
                 }
                 Screen.LIBRARY_SETTINGS -> {
                     Group("Library") {
@@ -195,15 +199,18 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                 Text("Cookies is free software under the GNU GPL, version 3, with no warranty.\n\n" +
                     "EasyList and EasyPrivacy (CC BY-SA 3.0), uBlock filters and HaGeZi’s lists (GPL-3.0), " +
                     "Peter Lowe’s blocklist (McRae GPL, non-commercial).\n\n" +
+                    "Downloads use yt-dlp (Unlicense, with Meriyah under ISC and astring under MIT), youtubedl-android and FFmpeg (GPL-3.0), " +
+                    "Python (PSF License) and QuickJS (MIT). Tor (BSD).\n\n" +
                     "Inter and Source Serif 4 (SIL Open Font License). Icons drawn from Lucide (ISC License).",
                     modifier = Modifier.verticalScroll(rememberScrollState()))
             },
             confirmButton = { TextButton(onClick = tapped { dialog = null }) { Text("Done") } },
         )
         "engine" -> ChoiceDialog(
-            "Search engine", SearchEngine.entries.map { it.label }, SearchEngine.entries.indexOf(s.searchEngine),
-            onPick = { s.searchEngine = SearchEngine.entries[it]; dialog = null }, onDismiss = { dialog = null },
+            "Search engine", SearchEngine.choices.map { it.label }, SearchEngine.choices.indexOf(s.searchEngine),
+            onPick = { s.searchEngine = SearchEngine.choices[it]; dialog = null }, onDismiss = { dialog = null },
         )
+        "icons" -> SearchIconsSheet(s) { dialog = null }
         "clear" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("Clear browsing data?") },
