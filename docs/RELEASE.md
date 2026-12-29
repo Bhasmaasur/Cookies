@@ -1,40 +1,34 @@
-# Cookies 2.4.5 for Android · Stable release
+# Cookies 2.4.6 for Android · Stable release
 
-[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/Cookies-2.4.5.apk) · [Install](GUIDE.md#installing-cookies) · [Verify](../SECURITY.md#checking-a-build)
+[**Download the signed APK**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk) · [Install](GUIDE.md#installing-cookies) · [Verify](../SECURITY.md#checking-a-build)
 
 Android 10 or newer · ARM 32-bit and 64-bit · 123 MB
 
-**On 1.30.0 or newer?** Open the APK and tap **Update**. Your bookmarks and settings stay.
-
-**Coming from 1.29.0 or older?** Versions from 1.30.0 on have a new signing key, because the old one was lost. Android can't install them over your old Cookies. [Save your bookmarks, settings and passwords first](MIGRATION.md#from-129-or-older).
-
 ## What's new
 
-- One clear icon for each folder in Shields, and everything against ads in one folder.
-- Fixed: on Android 14 and older, Cookies could close by itself as it started, if the phone was changing its colours at that moment. See the [changelog](../CHANGELOG.md#245).
-
-New in 2.4.2, just before: stronger blocking, **Hide a part**, a reading view, Translate and patient downloads. See [all of it](../CHANGELOG.md#242).
+- Uploads and downloads keep going behind another tab, in another app and with the screen off.
+- Files that only a page can fetch arrive faster, and downloads are lighter on the phone.
+- A steadier screen: the loading line, pull to refresh, sheets, the list of tabs and the shield in the address bar.
+- Fixed: a wrong password for a router is asked for again, **Listen** no longer gets stuck, and **Grabber** previews come back after a dropped connection. See the [changelog](../CHANGELOG.md#246).
 
 ## Verification
 
-The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/52607171939) checked [revision 8e39da7](https://github.com/Bhasmaasur/Cookies/tree/8e39da7d8d78c1eb55e39edfa9326e55c60d5da4), tagged `v2.4.5`. The published APK was built from the same app source in a separate run and then signed. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `111`.
+The [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/52633375313) checked [revision 6b1e0a5](https://github.com/Bhasmaasur/Cookies/tree/6b1e0a5167e5526d5095402cdb6e3a157a8768fb), tagged `v2.4.6`. The published APK comes from that same run and was then signed. The app ID is `io.github.bhasmaasur.cookies.browser` and the version code is `112`.
 
 | Check | Result |
 | --- | --- |
-| Android unit and simulated UI tests | 577 passed, 0 failed, 2 skipped. The F-Droid variant test passed separately. |
+| Android unit and simulated UI tests | 601 passed, 0 failed, 2 skipped. The F-Droid variant test passed separately. Two runs of the revision before failed in one video test. The fault was in how the tests are set up, not in the app, and is repaired in this revision. |
 | Page scripts, link and updater checks | Page tests, clean-link checks, update checks and engine signature checks passed |
 | Android build | Release build, lint and F-Droid build completed successfully |
-| Android 14 and 16 emulators | Browsing, Hide a part, Shields, the reading view, downloads, accounts, the game, starts and animations, without a crash of Cookies. Two runs were repeated: one emulator updated its Google services in the middle, which closes the apps using them, and one was overloaded just after it was switched on. |
-| Starting while the phone changes its colours | On an Android 14 emulator, Cookies closed by itself in 10 of 42 starts without the fix and in none of 42 with it. On Android 16 it never closed, with or without it. |
-| Update from an older version | Installed over 2.1.0 on the emulator, both signed with a test key. The bookmark and theme stayed. |
-| Signature | APK Signature Scheme v3 verified against the [certificate](../signing/Cookies.crt), the same as 1.30.0 |
-| Public downloads | APK and source ZIP matched the [checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/SHA256SUMS.txt) in an [automatic check](https://github.com/Bhasmaasur/Cookies/actions/runs/52610621620) |
+| Phones and emulators | Not recorded for this version before it was published. Uploads in the background depend on the phone most, so try those first (see the [device checklist](TESTING.md)). |
+| Signature | APK Signature Scheme v3 verified against the [certificate](../signing/Cookies.crt) |
+| Public downloads | APK and source ZIP matched the [checksums](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/SHA256SUMS.txt) in an [automatic check](https://github.com/Bhasmaasur/Cookies/actions/runs/52636711709) |
 
 These checks were automated. See the [device checklist](TESTING.md) for hands-on tests.
 
 | File | Size in bytes | SHA-256 |
 | --- | ---: | --- |
-| [Cookies-2.4.5.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/Cookies-2.4.5.apk) | 122,794,169 | `d6cc78d8a488927b1ce3e5aff9f2ce63046ebfe11dd2985861b21506855d2621` |
-| [Cookies-2.4.5-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/Cookies-2.4.5-source.zip) | 18,062,213 | `a65c440b4db92dffe09c998a693eab90cee0f2277ef007c8ea7236378fb78592` |
+| [Cookies-2.4.6.apk](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk) | 122,810,553 | `85ae500b059aec1401ea45d78cfdaf5fa3c4772aa9abaecb58fdd34c3b1633f2` |
+| [Cookies-2.4.6-source.zip](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6-source.zip) | 18,102,884 | `516ed7c6aa5fb2e1177552fbb962da3b5dd527120b8d323bca4467e20f14b2e7` |
 
 [Build instructions](BUILD.md) · [Third-party notices](../licenses/THIRD_PARTY.md) · [Privacy](../PRIVACY.md)

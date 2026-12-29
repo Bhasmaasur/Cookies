@@ -22,9 +22,9 @@ F-Droid normally signs apps with its own key. Android can’t install a GitHub A
 ## Left to do
 
 1. Build a public history. F-Droid looks for about six months of public development, or proof that the app has users. The public repository began on 24 December 2026.
-2. The draft recipe targets [v2.4.5](https://github.com/Bhasmaasur/Cookies/tree/v2.4.5) with version code 111. F-Droid builds and signs from the tagged source, so it needs no signed APK. For later versions, add a changelog named after the version code, up to 500 characters.
+2. The draft recipe targets [v2.4.6](https://github.com/Bhasmaasur/Cookies/tree/v2.4.6) with version code 112. F-Droid builds and signs from the tagged source, so it needs no signed APK. For later versions, add a changelog named after the version code, up to 500 characters.
 3. Replace the listing’s screenshots with ones from a real phone. The current ones come from an emulator with 2.4.2 and 2.4.5.
-4. In a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata), copy `io.github.bhasmaasur.cookies.browser.yml` to `metadata/` and the two `yt-dlp` files to `srclibs/`. Replace `v2.4.5` in `commit` with that tag’s full commit hash.
+4. In a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata), copy `io.github.bhasmaasur.cookies.browser.yml` to `metadata/` and the two `yt-dlp` files to `srclibs/`. Replace `v2.4.6` in `commit` with that tag’s full commit hash.
 5. Open the merge request and answer the reviewers.
 
 ## Tell the reviewers

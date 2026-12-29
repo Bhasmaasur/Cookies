@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [2.4.5 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [2.4.6 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -21,6 +21,7 @@ See the [2.4.5 verification record](RELEASE.md#verification) for completed autom
 - [ ] Test hue and shade drags in both mixers. Try black, white, matching colours and a pasted six-digit code. Confirm Back and Cancel discard changes, then check Apply after reopening the app.
 - [ ] Try portrait, landscape, the keyboard and screen reader adjustments. Verify text remains readable. Check Default returns the background to the theme and preserves any home photo.
 - [ ] Play audio or a video with sound, switch tabs, leave Cookies and lock the screen. Confirm pause and resume still work. Check for a floating video on supported phones and sites. Confirm a muted preview stays silent and there is no background play setting.
+- [ ] Upload a file of 500 MB or more to GitHub or a cloud drive. Meanwhile open another tab, then another app, then turn off the screen for a few minutes. Confirm it keeps its speed and finishes. Do the same with a download.
 - [ ] Compare tapping a switch with opening, holding, moving and closing tabs. Expect gentle feedback without stacked pulses. Turn off haptic feedback in Customize and repeat.
 - [ ] Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
 - [ ] Use private tabs, close them and start a new session. Confirm they show no normal suggestions, previews or restored site data. Verify the unavailable message on an unsupported WebView.

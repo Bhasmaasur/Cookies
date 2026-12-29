@@ -4,15 +4,15 @@
 
 ## Installing Cookies
 
-[**Download Cookies-2.4.5.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/Cookies-2.4.5.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
+[**Download Cookies-2.4.6.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
 
-**Cookies 2.4.5 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 123 MB.
+**Cookies 2.4.6 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 123 MB.
 
 **Already on 1.30.0 or newer?** Open the APK and tap **Update**, or use the update prompt in the app. Your bookmarks and settings stay.
 
 **On 1.29 or older?** Android can't install the new version over your old Cookies, because its signing key was lost and replaced. The update prompt in the old app fails too. [Save your data and move](MIGRATION.md#from-129-or-older) first. Versions before 1.30.0 can no longer be downloaded, so save what you need before you remove the old app.
 
-1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.4.5), select **Assets → Cookies-2.4.5.apk**.
+1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.4.6), select **Assets → Cookies-2.4.6.apk**.
 2. Open the APK from Downloads and tap **Install**. If Android asks, allow installation from this source. You can turn that permission off afterwards.
 3. Tap **Open** and look for the eight folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -112,7 +112,7 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | See who was blocked | Tap the shield, then **Who was blocked**. |
 | Play without the internet | On the "You're offline" page, tap **Play while you wait**. |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
-| Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on when you leave Cookies. |
+| Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on in another tab, in another app and with the screen off. Some phones stop apps in the background to save battery. |
 | Sign in with a passkey | Turn on **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |
 | Watch a YouTube video on its own | On a video's page, slide the video down. Slide it up or go back to return to the page. |
 | Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and an address that imitates one is stopped with a warning. To protect another site too, tap the shield and turn on **Extra protection**. |
@@ -201,7 +201,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Android build](BUILD.md) · [F-Droid](FDROID.md) · [Testing](TESTING.md) · [Changelog](../CHANGELOG.md) · [Verification](RELEASE.md#verification)
 
-Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [2.4.5 build](https://github.com/Bhasmaasur/Cookies/actions/runs/52607171939) passed 577 automated Android tests. The F-Droid test ran separately.
+Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [2.4.6 build](https://github.com/Bhasmaasur/Cookies/actions/runs/52633375313) passed 601 automated Android tests. The F-Droid test ran separately.
 
 [Original pencil sketch of Bhasmaasur and Cookies](images/sketch.webp)
 
