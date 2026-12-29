@@ -1,5 +1,6 @@
 # Builds and editors
 .gradle/
+.kotlin/
 build/
 local.properties
 node_modules/
