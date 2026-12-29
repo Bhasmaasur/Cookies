@@ -41,6 +41,7 @@ internal object GoogleAccounts {
     @SuppressLint("SetJavaScriptEnabled")
     fun ask(context: Context, then: (String?) -> Unit) {
         val main = Handler(Looper.getMainLooper())
+        app.cookies.browser.browser.EngineFiles.giveBack(context)
         val view = runCatching { WebView(context) }.getOrNull() ?: return then(null)
         var done = false
         fun finish(text: String?) {

@@ -108,11 +108,14 @@ class NewPartsTest {
     @Test fun filtersAreSwitchedAndRulesCount() = with { s, ctl ->
         s.onActivity { ctl.open(Screen.SHIELD_SETTINGS) }
         idle()
-        // Six folders, each with a page of its own; what's in them isn't on the first page.
+        // Five folders, each with a page of its own; what's in them isn't on the first page.
         val holds = mapOf(
             "Ad & tracker blocking" to "Block ads & trackers", "Pop-up & banner blocking" to "Block pop-ups", "Hide distractions" to "YouTube Shorts",
-            "Privacy protection" to "Upgrade to HTTPS", "Ad lists by language" to "Arabic", "Your rules & lists" to "Add a filter list",
+            "Privacy protection" to "Upgrade to HTTPS", "Your rules & lists" to "Add a filter list",
         )
+        val icons = ShieldFolder.entries.map { it.icon.name } + app.cookies.browser.ui.icons.Icons.Rounded.Layers.name
+        assertEquals("every folder has an icon of its own", icons.size, icons.toSet().size)
+        assertEquals("and a colour of its own", 5, ShieldFolder.entries.map { it.color }.toSet().size)
         for ((folder, row) in holds) {
             compose.onNodeWithText(row).assertDoesNotExist()
             compose.onNodeWithText(folder).performScrollTo().performClick()
@@ -124,6 +127,17 @@ class NewPartsTest {
             idle()
             assertEquals(Screen.SHIELD_SETTINGS, ctl.topScreen)
         }
+        // The languages are in the folder against ads, under a heading of their own.
+        compose.onNodeWithText("Block Ads by Languages").assertDoesNotExist()
+        compose.onNodeWithText("Ad & tracker blocking").performScrollTo().performClick()
+        idle()
+        compose.onNodeWithText("Block Ads by Languages").performScrollTo().assertIsDisplayed()
+        assertFalse("ar" in ctl.shields.topics().map { it.id })
+        compose.onNodeWithText("Arabic").performScrollTo().performClick()
+        idle()
+        assertTrue("ar" in ctl.shields.topics().map { it.id })
+        s.onActivity { ctl.closeScreen() }
+        idle()
         compose.onNodeWithText("Hide distractions").performScrollTo().performClick()
         idle()
         assertFalse("yt-shorts" in ctl.shields.topics().map { it.id })

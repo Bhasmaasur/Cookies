@@ -100,6 +100,12 @@ class CookiesApp : Application() {
         Thread(::openFonts, "cookies-text").start()
     }
 
+    /** Also when the phone's colours change: what the web engine needs may have gone with the old ones. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        app.cookies.browser.browser.EngineFiles.giveBack(this)
+    }
+
     /**
      * The first text an app shows makes the phone open the fonts for it: ours, and for the home page's verses its own Indian ones.
      * That's done here meanwhile, or the first screen waits for it.

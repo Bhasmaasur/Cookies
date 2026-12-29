@@ -1,0 +1,3 @@
+Shields: every folder has one clear icon that matches its name.
+"Ad lists by language" is now "Block Ads by Languages", and is part of the folder "Ad & tracker blocking".
+Fixed: Cookies could close by itself as it started on Android 14 and older.

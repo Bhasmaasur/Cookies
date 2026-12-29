@@ -301,12 +301,12 @@ fun ShieldsHeader(host: String, on: Boolean, enabled: Boolean, blocked: Int, sec
 }
 
 @Composable
-fun FilterListsRow(controller: BrowserController) {
+fun FilterListsRow(controller: BrowserController, modifier: Modifier = Modifier, tile: Dp = 30.dp) {
     val c = Cookies.colors
     val sh = controller.shields
     val scope = controller.app.appScope
     RowFrame(
-        "Filter lists", icon = Icons.Rounded.Layers,
+        "Filter lists", modifier, icon = Icons.Rounded.Layers, tile = tile,
         subtitle = if (sh.ready) "${formatCount(sh.ruleCount.toLong())} rules \u00b7 updated ${formatAgo(controller.settings.filtersUpdatedAt)}" else "Loading rules\u2026",
     ) {
         if (sh.updating) CircularProgressIndicator(color = c.accentStrong, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))

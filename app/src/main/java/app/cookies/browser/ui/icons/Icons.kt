@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-// Drawn from Lucide (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
+// Drawn from Lucide (https://lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors. AdClosed and WindowClosed were drawn for Cookies.
 // Made by tools/icons/interface.py: one family of thin, round lines for every icon in the app.
 
 private fun glyph(name: String, solid: Boolean, vararg lines: String): ImageVector =
@@ -157,6 +157,10 @@ object Icons {
         val Undo: ImageVector by lazy { glyph("Undo", false, "M9 14 4 9l5-5", "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11") }
         val Copies: ImageVector by lazy { glyph("Copies", false, "M15 12L15 18", "M12 15L18 15", "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z", "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2") }
         val Game: ImageVector by lazy { glyph("Game", false, "M6 11L10 11", "M8 9L8 13", "M15 12L15.01 12", "M18 10L18.01 10", "M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5") }
+        val AdClosed: ImageVector by lazy { glyph("AdClosed", false, "M14.5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7.5", "m17 2.5 5 5", "m22 2.5-5 5", "m5.3 16 2.5-6.2 2.5 6.2", "M6.2 14h3.2", "M12.9 9.8V16h.5a3.1 3.1 0 0 0 0-6.2z") }
+        val WindowClosed: ImageVector by lazy { glyph("WindowClosed", false, "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M2 8.5h20", "m9.7 12 4.6 4.6", "m14.3 12-4.6 4.6") }
+        val UserLock: ImageVector by lazy { glyph("UserLock", false, "M19 16v-2a2 2 0 0 0-4 0v2", "M9.5 15H7a4 4 0 0 0-4 4v2", "M6 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z", "M13.899 16h6.202a0.899 0.899 0 0 1 0.899 0.899v3.202a0.899 0.899 0 0 1 -0.899 0.899h-6.202a0.899 0.899 0 0 1 -0.899 -0.899v-3.202a0.899 0.899 0 0 1 0.899 -0.899z") }
+        val ListChecks: ImageVector by lazy { glyph("ListChecks", false, "M13 5h8", "M13 12h8", "M13 19h8", "m3 17 2 2 4-4", "m3 7 2 2 4-4") }
     }
 
     /** The same family: kept apart only because the screens name them so. */

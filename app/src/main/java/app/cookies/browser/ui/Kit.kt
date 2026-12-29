@@ -325,11 +325,12 @@ fun RowFrame(
     color: Color? = null,
     enabled: Boolean = true,
     titleColor: Color = Cookies.colors.text,
+    tile: Dp = 30.dp,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val c = Cookies.colors
     Row(modifier.fillMaxWidth().heightIn(min = 54.dp).padding(start = 16.dp, end = 16.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (icon != null) { IconTile(icon, color = color ?: colourOf(icon), enabled = enabled); Spacer(Modifier.width(16.dp)) }
+        if (icon != null) { IconTile(icon, color = color ?: colourOf(icon), size = tile, enabled = enabled); Spacer(Modifier.width(16.dp)) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) titleColor else c.textTertiary)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 1.dp))

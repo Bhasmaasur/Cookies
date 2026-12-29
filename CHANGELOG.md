@@ -2,6 +2,12 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.4.5
+
+- **One clear icon for each folder in Shields.** It shows what the folder's name says, in place of four tiny ones.
+- **Everything against ads is in one folder.** "Ad lists by language" is now called "Block Ads by Languages" and has moved into **Ad & tracker blocking**.
+- **Cookies could close by itself as it started,** on Android 14 and older, when the phone was changing its colours at that moment. That's fixed.
+
 ## 2.4.2
 
 **Stronger blocking.**

@@ -12,7 +12,7 @@ import android.webkit.WebView
  * that only when nothing on the page used the movement (no box scrolled by it, no map panned, no
  * slider moved, no page that asked to keep it). Pull to refresh starts only then, as in Chrome.
  */
-class CookiesWebView(context: Context) : WebView(context) {
+class CookiesWebView(context: Context) : WebView(context.also { EngineFiles.giveBack(it) }) {
     init { WebViewFactory.engineStarted = true }
 
     /** The keyboard must not learn from what's typed here (a protected site, a private tab). */

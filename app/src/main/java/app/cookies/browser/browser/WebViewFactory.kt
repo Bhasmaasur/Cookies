@@ -276,10 +276,17 @@ object WebViewFactory {
      * main thread can, in small steps. [then] runs on the main thread once that's done, or if it can't be done ahead.
      */
     fun loadAhead(context: Context, fully: Boolean, then: () -> Unit = {}) {
+        EngineFiles.begun = true
+        if (!fully || android.os.Build.VERSION.SDK_INT >= 35 || engineStarted) { startUp(context, fully, then); return }
+        // Loaded first. Then its files are made sure of and it's started, with nothing in between.
+        startUp(context, false) { EngineFiles.giveBack(context); startUp(context, true, then) }
+    }
+
+    private fun startUp(context: Context, fully: Boolean, then: () -> Unit) {
         val over = java.util.concurrent.atomic.AtomicBoolean()
         fun finish() { if (over.compareAndSet(false, true)) mainHandler.post { then() } }
         val beside = java.util.concurrent.Executor { work ->
-            kotlin.concurrent.thread(name = "cookies-web") { runCatching { work.run() }.onFailure { finish() } }
+            kotlin.concurrent.thread(name = "cookies-web") { runCatching { work.run() }.onFailure { finish() }; if (!fully) finish() }
         }
         runCatching {
             WebViewCompat.startUpWebView(

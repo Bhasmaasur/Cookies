@@ -31,6 +31,7 @@ internal class ScriptSolver(private val context: Context) {
     private suspend fun run(text: String): String? {
         val opened = CompletableDeferred<Unit>()
         val gone = CompletableDeferred<Unit>()
+        app.cookies.browser.browser.EngineFiles.giveBack(context)
         val web = WebView(context)
         try {
             web.settings.apply {

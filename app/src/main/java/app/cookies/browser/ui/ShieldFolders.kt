@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -38,13 +39,12 @@ import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.launch
 
 /** What Shields does, in folders by what it's for. Each opens on a page of its own. */
-internal enum class ShieldFolder(val screen: Screen, val title: String) {
-    ADS(Screen.SHIELD_ADS, "Ad & tracker blocking"),
-    BOXES(Screen.SHIELD_BOXES, "Pop-up & banner blocking"),
-    DISTRACTIONS(Screen.SHIELD_DISTRACTIONS, "Hide distractions"),
-    PRIVACY(Screen.SHIELD_PRIVACY, "Privacy protection"),
-    LANGUAGES(Screen.SHIELD_LANGUAGES, "Ad lists by language"),
-    OWN(Screen.SHIELD_OWN, "Your rules & lists");
+internal enum class ShieldFolder(val screen: Screen, val title: String, val icon: ImageVector, val color: Color) {
+    ADS(Screen.SHIELD_ADS, "Ad & tracker blocking", Icons.Rounded.AdClosed, Color(0xFFF0453A)),
+    BOXES(Screen.SHIELD_BOXES, "Pop-up & banner blocking", Icons.Rounded.WindowClosed, Color(0xFF1A7CF5)),
+    DISTRACTIONS(Screen.SHIELD_DISTRACTIONS, "Hide distractions", Icons.Rounded.VisibilityOff, Color(0xFFE8427C)),
+    PRIVACY(Screen.SHIELD_PRIVACY, "Privacy protection", Icons.Rounded.UserLock, Color(0xFF2DB457)),
+    OWN(Screen.SHIELD_OWN, "Your rules & lists", Icons.Rounded.ListChecks, Color(0xFF83838A));
 
     companion object { fun of(screen: Screen) = entries.firstOrNull { it.screen == screen } }
 }
@@ -60,31 +60,23 @@ private fun howMany(vararg switches: Boolean): String = switches.count { it }.le
 internal fun ShieldFolders(controller: BrowserController) {
     val s = controller.settings
     val on = controller.shields.topics().map { it.id }.toSet()
-    val spoken = Topic.REGIONS.count { it.id in on }
     val hidden = remember(s.ownRules) { OwnRules.parts(s.ownRules).count { it.on } }
-    @Composable fun folder(f: ShieldFolder, holds: String, state: String?, picture: @Composable () -> Unit) = Folder(f.title, holds, state, { controller.open(f.screen) }, picture)
+    @Composable fun folder(f: ShieldFolder, holds: String, state: String?) = Folder(f.title, holds, state, f.icon, f.color) { controller.open(f.screen) }
 
-    folder(ShieldFolder.ADS, "Ads, trackers and ad-blocker walls", if (!s.blockAds) "Off" else howMany(s.blockAds, s.hideAdLeftovers, s.passAdWalls)) {
-        FolderIcons(listOf(Icons.Rounded.Block, Icons.Rounded.VisibilityOff, Icons.Rounded.LockOpen))
-    }
+    // Most languages are meant to be off, so this one doesn't count its switches.
+    val everyAd = s.hideAdLeftovers && s.passAdWalls && Topic.REGIONS.all { it.id in on }
+    folder(ShieldFolder.ADS, "Also ad-blocker walls and ads in other languages", if (!s.blockAds) "Off" else if (everyAd) "All on" else "On")
     folder(
         ShieldFolder.BOXES, "Also cookie notices, chat bubbles and newsletters",
         howMany(s.blockPopups, s.blockAds && s.blockAnnoyances, *BOXES.map { s.blockAds && it.id in on }.toBooleanArray()),
-    ) { FolderIcons(listOf(Icons.Rounded.WebAsset, Icons.Rounded.Cookie, Icons.Rounded.Android, Icons.Rounded.AlternateEmail)) }
-    folder(ShieldFolder.DISTRACTIONS, "YouTube Shorts, AI answers and share buttons", howMany(*DISTRACTIONS.map { s.blockAds && it.id in on }.toBooleanArray())) {
-        FolderIcons(listOf(Icons.Rounded.Movie, Icons.Rounded.PlaylistPlay, Icons.Rounded.AutoAwesome, Icons.Rounded.Share))
-    }
+    )
+    folder(ShieldFolder.DISTRACTIONS, "YouTube Shorts, AI answers and share buttons", howMany(*DISTRACTIONS.map { s.blockAds && it.id in on }.toBooleanArray()))
     folder(
         ShieldFolder.PRIVACY, "HTTPS, third-party cookies and fingerprinting",
         howMany(s.httpsUpgrade, s.blockThirdPartyCookies, s.blockAds && s.fingerprintGuard, s.globalPrivacyControl),
-    ) { FolderIcons(listOf(Icons.Rounded.Https, Icons.Rounded.Cookie, Icons.Rounded.Fingerprint, Icons.Rounded.Policy)) }
-    folder(ShieldFolder.LANGUAGES, "For ads on sites in other languages", when { !s.blockAds || spoken == 0 -> "Off"; spoken == Topic.REGIONS.size -> "All on"; else -> "$spoken on" }) {
-        FolderLetters(listOf("\u0905" to Color(0xFFF08A1A), "A" to Color(0xFF1A7CF5), "\u6587" to Color(0xFFE8427C), "\u0639" to Color(0xFF2DB457)))
-    }
-    folder(ShieldFolder.OWN, "Parts you hid and lists you added", (hidden + controller.shields.ownLists().size).takeIf { it > 0 }?.toString()) {
-        FolderIcons(listOf(Icons.Rounded.Pick, Icons.Rounded.Link, Icons.Rounded.Add))
-    }
-    Group { FilterListsRow(controller) }
+    )
+    folder(ShieldFolder.OWN, "Parts you hid and lists you added", (hidden + controller.shields.ownLists().size).takeIf { it > 0 }?.toString())
+    Group { FilterListsRow(controller, Modifier.heightIn(min = FolderHeight), FolderTile) }
 }
 
 /** What's in one of them. */
@@ -95,13 +87,21 @@ internal fun ShieldFolderRows(controller: BrowserController, folder: ShieldFolde
     val changed = { controller.onSettingsChanged() }
     val on = sh.topics().map { it.id }.toSet()
     when (folder) {
-        ShieldFolder.ADS -> Group {
-            SwitchRow("Block ads & trackers", "uBlock Origin's filter lists, EasyList and EasyPrivacy", s.blockAds, { s.blockAds = it; changed() }, Icons.Rounded.Block)
-            SwitchRow("Hide ad leftovers", "Clears the empty boxes ads leave behind", s.hideAdLeftovers, { s.hideAdLeftovers = it; changed() }, Icons.Rounded.VisibilityOff, enabled = s.blockAds)
-            SwitchRow(
-                "Get past ad-blocker walls", "Closes requests to turn off your ad blocker, and hides it from sites that check",
-                s.passAdWalls, { s.passAdWalls = it; changed() }, Icons.Rounded.LockOpen, enabled = s.blockAds,
-            )
+        ShieldFolder.ADS -> {
+            Group {
+                SwitchRow("Block ads & trackers", "uBlock Origin's filter lists, EasyList and EasyPrivacy", s.blockAds, { s.blockAds = it; changed() }, Icons.Rounded.Block)
+                SwitchRow("Hide ad leftovers", "Clears the empty boxes ads leave behind", s.hideAdLeftovers, { s.hideAdLeftovers = it; changed() }, Icons.Rounded.VisibilityOff, enabled = s.blockAds)
+                SwitchRow(
+                    "Get past ad-blocker walls", "Closes requests to turn off your ad blocker, and hides it from sites that check",
+                    s.passAdWalls, { s.passAdWalls = it; changed() }, Icons.Rounded.LockOpen, enabled = s.blockAds,
+                )
+            }
+            // Those in use first, as they were when you came: a row doesn't run away from under your finger.
+            val rows = remember { Topic.REGIONS.sortedByDescending { it.id in on } }
+            Group(
+                "Block Ads by Languages", inset = 16.dp,
+                note = "For ads on sites in these languages. The ones for your phone\u2019s languages and country are on by themselves. Each takes a little memory, so leave off what you don\u2019t need.",
+            ) { rows.forEach { t -> TopicRow(controller, t, t.id in on) } }
         }
         ShieldFolder.BOXES -> Group {
             SwitchRow("Block pop-ups", "Only windows you tap to open are allowed", s.blockPopups, { s.blockPopups = it }, Icons.Rounded.WebAsset)
@@ -117,14 +117,6 @@ internal fun ShieldFolderRows(controller: BrowserController, folder: ShieldFolde
             SwitchRow("Block third-party cookies", "Stops cookies that follow you across sites", s.blockThirdPartyCookies, { s.blockThirdPartyCookies = it; changed() }, Icons.Rounded.Cookie)
             SwitchRow("Fingerprint guard", "Adds noise to canvas and audio, hides hardware details", s.fingerprintGuard, { s.fingerprintGuard = it; changed() }, Icons.Rounded.Fingerprint, enabled = s.blockAds)
             SwitchRow("Global Privacy Control", "Tells sites not to sell or share your data", s.globalPrivacyControl, { s.globalPrivacyControl = it; changed() }, Icons.Rounded.Policy)
-        }
-        ShieldFolder.LANGUAGES -> {
-            // Those in use first, as they were when you came: a row doesn't run away from under your finger.
-            val rows = remember { Topic.REGIONS.sortedByDescending { it.id in on } }
-            Group(
-                inset = 16.dp,
-                note = "For ads on sites in these languages. The ones for your phone\u2019s languages and country are on by themselves. Each takes a little memory, so leave off what you don\u2019t need.",
-            ) { rows.forEach { t -> TopicRow(controller, t, t.id in on) } }
         }
         ShieldFolder.OWN -> OwnRows(controller, onSites)
     }

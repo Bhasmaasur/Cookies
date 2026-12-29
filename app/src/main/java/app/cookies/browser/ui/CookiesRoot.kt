@@ -150,7 +150,7 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
                 Screen.DOWNLOADS -> DownloadsScreen(controller)
                 Screen.SETTINGS, Screen.SEARCH_SETTINGS, Screen.ACCOUNT_SETTINGS, Screen.PRIVACY_SETTINGS,
                 Screen.SHIELD_SETTINGS, Screen.DOWNLOAD_SETTINGS, Screen.LIBRARY_SETTINGS, Screen.ABOUT,
-                Screen.SHIELD_ADS, Screen.SHIELD_BOXES, Screen.SHIELD_DISTRACTIONS, Screen.SHIELD_PRIVACY, Screen.SHIELD_LANGUAGES, Screen.SHIELD_OWN ->
+                Screen.SHIELD_ADS, Screen.SHIELD_BOXES, Screen.SHIELD_DISTRACTIONS, Screen.SHIELD_PRIVACY, Screen.SHIELD_OWN ->
                     SettingsScreen(controller, screen)
                 Screen.HISTORY -> HistoryScreen(controller)
                 Screen.BOOKMARKS -> BookmarksScreen(controller)

@@ -34,7 +34,7 @@ See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, 
 - **Listen** reads the article aloud with your phone's voice. While it reads, tap a paragraph to go there.
 - **Translate:** choose **⋮ → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
 - **Hide a part of a page:** choose **⋮ → Hide a part** and tap what bothers you, or hold a link or a picture and choose **Hide on this site**. **+** and **−** pick more or less, the eye shows the page without it, and **Hide** keeps it that way on this site. Drag the small bar if it's in your way. To bring something back, tap the shield and then **Hidden by you here**.
-- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. There are lists for the ads of 31 languages and regions, and you can add a list by its address.
+- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions, and you can add a list by its address under **Your rules & lists**.
 
 ## Downloads
 
