@@ -1,6 +1,6 @@
 # Release checks for Cookies
 
-See the [2.4.2 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
+See the [2.4.5 verification record](RELEASE.md#verification) for completed automated checks. Copy this checklist for each candidate and treat unchecked items as pending. Use test accounts and public test data. Record phone model, Android and WebView versions, commit and outcome for every device run.
 
 ## Build and distribution
 
@@ -30,6 +30,7 @@ See the [2.4.2 verification record](RELEASE.md#verification) for completed autom
 ## Personalization and public pages
 
 - [ ] Set a pale System background and switch to Night. Confirm a black background without a flash. Mix a Night colour, go back to System and check both choices after reopening.
+- [ ] On Android 14 or older, change the wallpaper or the phone's colours and open Cookies right away, a few times. Confirm it stays open and a page loads.
 - [ ] Try the icons in **Customize → App icon** on Android 10 and Android 13 or later. Check the launcher, browser, recent apps, website links, shares and an in-place upgrade.
 - [ ] Check home readings offline on several opens, including at large text sizes. Confirm no content appears in private tabs.
 - [ ] Try supported test accounts, a missing picture, a second address and a gallery override. Check that using initials stops syncing.

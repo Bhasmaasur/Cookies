@@ -10,18 +10,18 @@ version and a short description of the impact in the private report.
 
 ## Checking a build
 
-Download the APK from [Cookies Releases](https://github.com/Bhasmaasur/Cookies/releases). A release marked **Pre-release** is for testing. The in-app updater only offers stable versions. For the stable 2.4.2 release, see the [release record](docs/RELEASE.md#verification).
+Download the APK from [Cookies Releases](https://github.com/Bhasmaasur/Cookies/releases). A release marked **Pre-release** is for testing. The in-app updater only offers stable versions. For the stable 2.4.5 release, see the [release record](docs/RELEASE.md#verification).
 
 Cookies uses Android ID `io.github.bhasmaasur.cookies.browser`. Android reports a signature conflict if you install it over 1.29.0 or older, because the key changed. [Move your data first](docs/MIGRATION.md#from-129-or-older). If a later update reports a conflict, stop and check the file.
 
-To check version 2.4.2 on a computer, download the [APK](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.2/Cookies-2.4.2.apk) and [SHA256SUMS.txt](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.2/SHA256SUMS.txt) into the same folder. On Linux with Android SDK Build Tools on your path, run the following commands.
+To check version 2.4.5 on a computer, download the [APK](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/Cookies-2.4.5.apk) and [SHA256SUMS.txt](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.5/SHA256SUMS.txt) into the same folder. On Linux with Android SDK Build Tools on your path, run the following commands.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS.txt
-apksigner verify --verbose --print-certs Cookies-2.4.2.apk
+apksigner verify --verbose --print-certs Cookies-2.4.5.apk
 ```
 
-Look for `Cookies-2.4.2.apk: OK` and successful signature verification. Compare the signer’s SHA-256 certificate digest with a trusted copy of the [stable certificate](signing/Cookies.crt). The file checksum changes between builds. The signer fingerprint for 1.30.0 and later is
+Look for `Cookies-2.4.5.apk: OK` and successful signature verification. Compare the signer’s SHA-256 certificate digest with a trusted copy of the [stable certificate](signing/Cookies.crt). The file checksum changes between builds. The signer fingerprint for 1.30.0 and later is
 
 ```text
 cc11baf7b7f495e896a51154ac1bf9566515aaaa6a268abb4ff8a22895cabda8
