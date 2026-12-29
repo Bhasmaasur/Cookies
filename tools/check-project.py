@@ -55,6 +55,10 @@ with zipfile.ZipFile(main / "res/raw/ytdlp") as engine:
     version = re.search(r"^__version__ = '([0-9.]+)'$", engine.read("yt_dlp/version.py").decode(), re.M).group(1)
 check(f'BUNDLED_VERSION = "{version}"' in (src / "downloads/SiteEngine.kt").read_text() and
       f"| yt-dlp | {version} |" in (root / "licenses/THIRD_PARTY.md").read_text(), "version of the bundled media tool")
+# The picture has the version in its name: under one name, browsers went on showing the button of the version before.
+button = re.search(r'releases/download/v([0-9.]+)/Cookies-([0-9.]+)\.apk"><img src="(docs/images/download-apk-([0-9.]+)\.svg)"[^>]* alt="Download Cookies ([0-9.]+) APK"', (root / "README.md").read_text())
+check(button and len(set(button.group(1, 2, 4, 5))) == 1 and (root / button.group(3)).exists() and
+      set(re.findall(r"[0-9]+\.[0-9]+\.[0-9]+", (root / button.group(3)).read_text())) == {button.group(1)}, "download button on the project page")
 with zipfile.ZipFile(root/"gradle/wrapper/gradle-wrapper.jar") as jar:
     check(jar.testzip() is None, "wrapper integrity")
 for xml in main.rglob("*.xml"):

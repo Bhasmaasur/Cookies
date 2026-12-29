@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk"><img src="docs/images/download-apk.svg" width="310" alt="Download Cookies 2.4.6 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk"><img src="docs/images/download-apk-2.4.6.svg" width="310" alt="Download Cookies 2.4.6 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 123 MB
 </p>
