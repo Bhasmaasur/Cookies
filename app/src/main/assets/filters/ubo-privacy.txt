@@ -1,7 +1,7 @@
 ! Title: uBlock filters – Privacy
 ! Expires: 7 days
-! Last modified: Sun, 20 Dec 2026 10:16:25 +0000
-! Diff-Path: ../patches/2026.12.20.732.patch#ublock-privacy
+! Last modified: Sat, 26 Dec 2026 07:06:13 +0000
+! Diff-Path: ../patches/2026.12.28.1212.patch#ublock-privacy
 ! Diff-Expires: 317 minutes
 ! License: https://github.com/uBlockOrigin/uAssets/blob/master/LICENSE
 ! *** uAssets:filters/privacy.txt ***
@@ -434,7 +434,7 @@ threads.com,threads.net##+js(json-prune, require.0.3.0.__bbox.define.[].2.is_lin
 bing.com##+js(href-sanitizer, body a[href^="/rebates/welcome?url=http"], ?url)
 ||bing.com/rebates/welcome?url=http$doc,urlskip=?url
 ||bing.com/alink/link?url=http$doc,urlskip=?url
-!||bing.com/web/xlsc.aspx
+||bing.com/web/xlsc.aspx
 bing.com##+js(href-sanitizer, a[href*="bing.com/ck/a"], ?u /^a1(.*)$/ -base64)
 ||bing.com/ck/a*u=a1$doc,urlskip=?u /^a1(.*)$/ -safebase64
 ||ds1.nl/redirect/*^dai_url=http$doc,urlskip=?dai_url
@@ -597,7 +597,6 @@ www.youtube.com##+js(no-xhr-if, /\/api\/stats\/atr\?.+?&rt=\d+\.\d+.+?&volume=\d
 !#endif
 /e/*^ip=*^beacon=
 /e/*^ip=*^compression=
-/flags/?v=*&compression=
 ! petametrics
 ||petametrics.com^$~script
 ||petametrics.com/*/__activity.
@@ -2056,12 +2055,15 @@ mashable.com##+js(href-sanitizer, a[href^="https://zdcs.link/"], ?u)
 ||prydwen.gg/api/v1/ping/
 vaughn.live##+js(no-fetch-if, method:POST body:zaraz)
 ||vaughn.live/vsz/
-x.com##+js(no-xhr-if, /api/1.1/flow/viewer.json)
+x.com##+js(no-xhr-if, viewer.json)
+x.com##+js(no-fetch-if, viewer.json)
 x.com##+js(no-xhr-if, method:/POST/i timeline.json)
 x.com##+js(no-fetch-if, method:/POST/i timeline.json)
 x.com##+js(proxy-apply-config, {"skipToString":true})
 x.com##+js(no-xhr-if, viewer_context.json)
 x.com##+js(no-fetch-if, viewer_context.json)
+x.com##+js(no-xhr-if, api.x.com/1.1/session/update.json method:/POST/i)
+x.com##+js(no-fetch-if, api.x.com/1.1/session/update.json method:/POST/i)
 ||x.com/i/api/1.1/graphql/viewer_context.json$ping
 telegraph.co.uk##.onward-journey
 civitai.com##+js(no-fetch-if, faro.civitai.com)
@@ -2142,7 +2144,10 @@ fcportables.com,filecatchers.com##+js(rmnt, script, /\\x|0X|0x|void function/)
 ||e.browser.lol^
 ||api.browser.lol/v7/client/logs
 ||analytics.vixcloud.cc^
+||r.freecode.sh^
 ||auth.freecode.sh/api/auth/freecode/analytics/
+/api/view$method=post,xhr,ping,domain=vidhigh-play.com|vidhigh-player.com|vidhigh-embed.com
+||exopanda.com/js/telemetry.js
 ! Merge in resource-abuse.txt
 ! *** uAssets:filters/resource-abuse.txt ***
 /edgemesh.*.js$script,domain=~edgemesh.com|~edgeno.de

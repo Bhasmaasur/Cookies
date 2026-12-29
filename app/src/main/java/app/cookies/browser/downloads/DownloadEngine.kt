@@ -131,6 +131,10 @@ class DownloadEngine(
     private val client: OkHttpClient,
     /** For downloads made with one request: like the browser's own (HTTP/2, compression). */
     private val singleClient: OkHttpClient = client,
+    /** The speed limit of all downloads together. */
+    private val pace: Pace = Pace(),
+    /** Whether so many bytes may be fetched a second time, for a file that can't be resumed. */
+    private val startOver: (Long) -> Boolean = { true },
 ) {
 
     suspend fun run(job: DownloadJob) {
@@ -246,6 +250,7 @@ class DownloadEngine(
                     val n = input.read(buf)
                     if (n < 0) break
                     if (!s.write(channel, buf, n)) break
+                    pace.took(n)
                 }
             }
         } finally {
@@ -382,6 +387,7 @@ class DownloadEngine(
                         if (n < 0) break
                         failures = 0
                         if (!seg.write(channel, buf, n)) break
+                        pace.took(n)
                     }
                 }
             } catch (e: ThrottledException) {
@@ -404,7 +410,24 @@ class DownloadEngine(
         }
     }
 
+    /** A server that can't go on in the middle of a file: when the connection breaks on the way, it's asked for all of it again. */
     private suspend fun runSingle(job: DownloadJob, channel: FileChannel) {
+        var failures = 0
+        while (true) {
+            try {
+                return runOnce(job, channel)
+            } catch (e: IOException) {
+                currentCoroutineContext().ensureActive()
+                val got = job.segments.firstOrNull()?.done ?: 0L
+                // Nothing at all came: that's an answer, not a broken connection. A form is sent once.
+                if (got <= 0 || e is HttpStatusException || job.headers.containsKey(POST_BODY) || ++failures > MAX_FRESH || !startOver(got)) throw e
+                delay(backoff(failures))
+            }
+        }
+    }
+
+    private suspend fun runOnce(job: DownloadJob, channel: FileChannel) {
+        channel.truncate(0)
         val seg = Segment(0, if (job.totalBytes > 0) job.totalBytes - 1 else Long.MAX_VALUE / 4)
         job.segments.clear()
         job.segments.add(seg)
@@ -422,6 +445,7 @@ class DownloadEngine(
                     val n = input.read(buf)
                     if (n < 0) break
                     if (!seg.write(channel, buf, n)) break
+                    pace.took(n)
                 }
             }
         } finally {
@@ -508,6 +532,7 @@ class DownloadEngine(
                             fos.write(buf, 0, n)
                             counted += n
                             job.streamBytes.addAndGet(n.toLong())
+                            pace.took(n)
                         }
                     }
                 }
@@ -581,6 +606,8 @@ class DownloadEngine(
         /** For one of many connections: they add up. */
         private const val RANGE_BUFFER = 64 * 1024
         const val MAX_RETRIES = 6
+        /** How often a file that can't be resumed is begun again by itself. */
+        const val MAX_FRESH = 3
         /**
          * How many of the [wanted] connections a file of [total] bytes gets: up to eight for any, and one more for
          * every megabyte. Setting up dozens takes longer than fetching a photo, and looks like an attack to its server.

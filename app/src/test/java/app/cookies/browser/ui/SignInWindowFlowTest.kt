@@ -45,7 +45,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SignInWindowFlowTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
 

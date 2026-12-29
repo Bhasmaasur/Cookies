@@ -65,7 +65,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        showIconInRecents()
         // If Cookies crashed last time, show the report first, in a screen of its own, before
         // anything here can crash again.
         val report = app.cookies.browser.data.CrashLog.take(this)
@@ -117,6 +116,12 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private fun isDark(mode: ThemeMode, phoneIsDark: Boolean): Boolean = when (mode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.NIGHT -> true
+        ThemeMode.SYSTEM -> phoneIsDark
+    }
+
     private fun start(savedInstanceState: Bundle?) {
         controller = BrowserController(this)
         if (savedInstanceState == null && CookiesApp.instance.settings.clearOnExit) controller.clearBrowsingData(includeHistory = true)
@@ -128,16 +133,12 @@ class MainActivity : ComponentActivity() {
             val s = CookiesApp.instance.settings
             val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
-            val dark = s.themeMode == ThemeMode.DARK || (s.themeMode == ThemeMode.SYSTEM && night)
+            val dark = isDark(s.themeMode, night)
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(coloursNow(s, dark).background.toArgb()))
         }
         setContent {
             val s = CookiesApp.instance.settings
-            val dark = when (s.themeMode) {
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK, ThemeMode.NIGHT -> true
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            }
+            val dark = isDark(s.themeMode, isSystemInDarkTheme())
             CookiesTheme(
                 coloursNow(s, dark), serifHeadings = s.serifHeadings, reduceMotion = s.reduceMotion,
             ) {
@@ -149,6 +150,8 @@ class MainActivity : ComponentActivity() {
                 // the phone prepares the glass for the first time, which would otherwise leave the window black that long.
                 var ready by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) { withFrameNanos { }; ready = true }
+                // The phone notes how long that took, and prepares for the next time what was used until here.
+                LaunchedEffect(ready) { if (ready) { repeat(2) { withFrameNanos { } }; reportFullyDrawn() } }
                 CompositionLocalProvider(LocalCookieIcon provides appIcon.value) {
                     if (ready) CookiesRoot(controller, onExit = { moveTaskToBack(true) })
                     else Box(Modifier.fillMaxSize().background(background))
@@ -158,6 +161,8 @@ class MainActivity : ComponentActivity() {
         // Once the first screen is up and the app is idle, warm the web engine for the first page.
         window.decorView.post {
             controller.applyLaunchScreen()
+            // (The picture for Recents isn't needed before there's something to see here.)
+            android.os.Looper.myQueue().addIdleHandler { showIconInRecents(); false }
             android.os.Looper.myQueue().addIdleHandler { if (::controller.isInitialized) controller.warmUp(); false }
         }
     }

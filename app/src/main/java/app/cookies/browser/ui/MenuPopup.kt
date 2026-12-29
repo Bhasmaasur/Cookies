@@ -67,9 +67,9 @@ import kotlin.math.exp
 import app.cookies.browser.data.Settings
 
 /**
- * The three-dot menu: a vertical list that drops from the menu button, like Chrome and Brave.
- * A row of quick page actions sits on top, then the full list. Slide from ⋮ onto an item and let go
- * to pick it in one movement (see [MenuDrag]).
+ * The three-dot menu. On top what you do with a page most, below it everything else the page can do, as a grid of icons
+ * that takes the room of two lines, and then the rest of the app as a list. Slide from ⋮ onto an item and let go to pick it
+ * in one movement (see [MenuDrag]).
  */
 @Composable
 fun MenuPopup(controller: BrowserController) {
@@ -125,7 +125,7 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
         tor.state == TorState.STARTING -> "Connecting\u2026 ${tor.progress}%"
         else -> "Couldn't connect"
     }
-    MenuPane(controller.menuDrag, fromTop = controller.settings.actionsAtTop) {
+    MenuPane(controller.menuDrag, fromTop = controller.settings.actionsAtTop, width = 304.dp) {
         // Quick page actions, as in Chrome's top row.
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             QuickAction(Icons.AutoMirrored.Rounded.ArrowForward, "Forward", tab?.canGoForward == true) { controller.goForward(); close() }
@@ -135,6 +135,24 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
             QuickAction(Icons.Rounded.ContentCopy, "Copy link", onPage) { tab?.let { controller.copy(it.url) }; close() }
             QuickAction(Icons.Rounded.Share, "Share", onPage) { controller.share(); close() }
             QuickAction(Icons.Rounded.Refresh, "Reload", onPage) { tab?.let { controller.retry(it) }; close() }
+        }
+        if (onPage) {
+            val tools = controller.tools
+            val desktop = asLastOpen(open, tab?.desktopMode == true)
+            Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    MenuTile(Icons.Rounded.Reader, "Reader", Modifier.weight(1f)) { close(); tools.openReader() }
+                    MenuTile(Icons.Rounded.Translate, "Translate", Modifier.weight(1f)) { controller.sheet = Sheet.Translate }
+                    MenuTile(Icons.Rounded.FindInPage, "Find in page", Modifier.weight(1f)) { close(); controller.openFind() }
+                    MenuTile(Icons.Rounded.DesktopWindows, "Desktop site", Modifier.weight(1f), on = desktop) { controller.toggleDesktop(); close() }
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    MenuTile(Icons.Rounded.PhotoLibrary, "Grabber", Modifier.weight(1f)) { close(); controller.openGrabber() }
+                    MenuTile(Icons.Rounded.Pick, "Hide a part", Modifier.weight(1f)) { close(); tools.startPicking() }
+                    MenuTile(Icons.Rounded.PictureAsPdf, "Save as PDF", Modifier.weight(1f)) { close(); controller.savePdf() }
+                    MenuTile(Icons.Rounded.AddToHome, "Add to phone", Modifier.weight(1f)) { close(); tools.addToHomeScreen() }
+                }
+            }
         }
         Divider()
         val link = asLastOpen(open, tab?.url)
@@ -158,11 +176,6 @@ private fun MenuCard(controller: BrowserController, close: () -> Unit) {
         MenuRow(Icons.Rounded.Key, "Passwords") { close(); controller.openPasswords() }
         MenuRow(Icons.Rounded.Download, "Downloads") { close(); controller.open(Screen.DOWNLOADS) }
         MenuRow(Icons.Rounded.AddLink, "Download from a link") { close(); controller.sheet = Sheet.AddDownload }
-        MenuRow(Icons.Rounded.PhotoLibrary, "Grabber", enabled = onPage) { close(); controller.openGrabber() }
-        Divider()
-        MenuRow(Icons.Rounded.FindInPage, "Find in page", enabled = onPage) { close(); controller.openFind() }
-        MenuRow(Icons.Rounded.DesktopWindows, "Desktop site", enabled = onPage, checked = asLastOpen(open, tab?.desktopMode == true)) { controller.toggleDesktop(); close() }
-        MenuRow(Icons.Rounded.PictureAsPdf, "Save as PDF", enabled = onPage) { close(); controller.savePdf() }
         Divider()
         MenuRow(Icons.Rounded.Palette, "Customize") { close(); controller.open(Screen.CUSTOMIZE) }
         MenuRow(Icons.Rounded.Settings, "Settings") { close(); controller.open(Screen.SETTINGS) }
@@ -243,8 +256,9 @@ internal fun MenuPane(drag: MenuDrag, fromTop: Boolean, width: androidx.compose.
                 val r = light.value
                 val row = r.width > 100.dp.toPx()
                 val inset = if (row) 6.dp.toPx() else 3.dp.toPx()
-                val s = Size((r.width - inset * 2).coerceAtLeast(0f), (r.height - (if (row) 2.dp.toPx() else inset * 2)).coerceAtLeast(0f))
-                val round = if (row) 18.dp.toPx() else s.minDimension / 2f
+                val tile = !row && r.height > r.width * 1.12f
+                val s = Size((r.width - inset * 2).coerceAtLeast(0f), (r.height - (if (row || tile) 2.dp.toPx() else inset * 2)).coerceAtLeast(0f))
+                val round = if (row || tile) 18.dp.toPx() else s.minDimension / 2f
                 drawRoundRect(mark, Offset(r.left + inset, r.center.y - s.height / 2f), s, CornerRadius(round, round), alpha = glow)
             }
             .padding(vertical = 10.dp),
@@ -265,6 +279,23 @@ private fun QuickAction(icon: ImageVector, label: String, enabled: Boolean, acti
             icon, label, modifier = Modifier.size(22.dp).popUnderFinger(target),
             tint = when { active -> c.accentStrong; enabled -> c.text; else -> c.textTertiary.copy(alpha = 0.5f) },
         )
+    }
+}
+
+/** One of the page's tools: its icon in a circle, its name below. [on]: it's in use now. */
+@Composable
+private fun MenuTile(icon: ImageVector, label: String, modifier: Modifier, on: Boolean = false, onClick: () -> Unit) {
+    val c = Cookies.colors
+    val target = rememberMenuTarget(true, onClick)
+    Column(
+        modifier.menuTarget(target).appearIn().clip(RoundedCornerShape(20.dp)).tap(scaleTo = 0.94f, onClick = onClick).padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.popUnderFinger(target).size(44.dp).then(if (on) Modifier.filled(RoundedCornerShape(50), c.mark) else Modifier.clip(RoundedCornerShape(50)).background(c.fill)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, null, tint = if (on) c.onMark else c.text, modifier = Modifier.size(21.dp)) }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
     }
 }
 

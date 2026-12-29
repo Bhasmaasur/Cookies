@@ -21,28 +21,25 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.ui.theme.Cookies
 import kotlinx.coroutines.delay
 
-/** What you can choose yourself about security. What's always on isn't listed: there's nothing to do about it here. */
+/** What you can choose yourself about security, on the page "Privacy & security". What's always on isn't listed: there's nothing to do about it there. */
 @Composable
-fun SecurityScreen(controller: BrowserController) {
+internal fun SecurityGroups(controller: BrowserController) {
     val c = Cookies.colors
     val s = controller.settings
-
-    Page("Security", onBack = { controller.closeScreen() }) {
-        // Sites you added with the shield, or took off because Cookies was mistaken about them.
-        val chosen = s.siteProtection.filterKeys { !controller.safety.sites.isCertain(it) }.toSortedMap()
-        if (chosen.isNotEmpty()) Group("Your choices") {
-            chosen.forEach { (site, on) ->
-                RowFrame(site, subtitle = if (on) "protected too" else "not a bank", icon = if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen) {
-                    RoundIconButton(Icons.Rounded.Close, "Forget this choice", { s.setSiteProtection(site, null); controller.updateSecureWindow() }, tint = c.textTertiary, size = 40.dp, iconSize = 18.dp)
-                }
+    Group(
+        "Security",
+        note = "What no browser can do: help against an app on this phone that can read the screen, or if you give someone a code yourself. " +
+            "Your bank never asks for a password, PIN or code by phone or message.",
+    ) {
+        SwitchRow("Lock Cookies", "Ask for your fingerprint, face or screen lock when you open it, or come back after a minute", s.appLock, { controller.safety.setAppLock(it) }, Icons.Rounded.Fingerprint)
+    }
+    // Sites you added with the shield, or took off because Cookies was mistaken about them.
+    val chosen = s.siteProtection.filterKeys { !controller.safety.sites.isCertain(it) }.toSortedMap()
+    if (chosen.isNotEmpty()) Group("Your choices") {
+        chosen.forEach { (site, on) ->
+            RowFrame(site, subtitle = if (on) "protected too" else "not a bank", icon = if (on) Icons.Rounded.Lock else Icons.Rounded.LockOpen) {
+                RoundIconButton(Icons.Rounded.Close, "Forget this choice", { s.setSiteProtection(site, null); controller.updateSecureWindow() }, tint = c.textTertiary, size = 40.dp, iconSize = 18.dp)
             }
-        }
-        Group(
-            "Cookies itself",
-            note = "What no browser can do: help against an app on this phone that can read the screen, or if you give someone a code yourself. " +
-                "Your bank never asks for a password, PIN or code by phone or message.",
-        ) {
-            SwitchRow("Lock Cookies", "Ask for your fingerprint, face or screen lock when you open it, or come back after a minute", s.appLock, { controller.safety.setAppLock(it) }, Icons.Rounded.Fingerprint)
         }
     }
 }

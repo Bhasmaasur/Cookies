@@ -50,8 +50,7 @@ private val folders = listOf(
         SettingsFolder(Screen.ACCOUNT_SETTINGS, "Accounts & passwords", Icons.Rounded.Key),
     ),
     listOf(
-        SettingsFolder(Screen.SECURITY, "Security", Icons.Rounded.VerifiedUser),
-        SettingsFolder(Screen.PRIVACY_SETTINGS, "Privacy & Tor", Icons.Rounded.PrivacyTip),
+        SettingsFolder(Screen.PRIVACY_SETTINGS, "Privacy & security", Icons.Rounded.VerifiedUser),
         SettingsFolder(Screen.SHIELD_SETTINGS, "Shields", Icons.Rounded.Security),
     ),
     listOf(
@@ -70,7 +69,7 @@ private fun SettingsFolders(controller: BrowserController) {
 
 @Composable
 fun SettingsScreen(controller: BrowserController, screen: Screen) {
-    val title = folders.flatten().firstOrNull { it.screen == screen }?.label ?: "Settings"
+    val title = folders.flatten().firstOrNull { it.screen == screen }?.label ?: ShieldFolder.of(screen)?.title ?: "Settings"
     val c = Cookies.colors
     val s = controller.settings
     val context = LocalContext.current
@@ -108,28 +107,9 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     )
                     }
                 }
-                Screen.SHIELD_SETTINGS -> Group {
-                    SwitchRow("Block ads & trackers", "uBlock Origin's filter lists, EasyList and EasyPrivacy", s.blockAds, { s.blockAds = it; changed() }, Icons.Rounded.Block)
-                    SwitchRow("Hide ad leftovers", "Clears the empty boxes ads leave behind", s.hideAdLeftovers, { s.hideAdLeftovers = it; changed() }, Icons.Rounded.VisibilityOff, enabled = s.blockAds)
-                    SwitchRow(
-                        "Hide cookie notices & pop-ups", "uBlock Origin's Cookie Notices and Annoyances lists",
-                        s.blockAnnoyances, { s.blockAnnoyances = it; controller.shields.reload() }, Icons.Rounded.Cookie, enabled = s.blockAds,
-                    )
-                    SwitchRow(
-                        "Get past ad-blocker walls", "Closes requests to turn off your ad blocker, and hides it from sites that check",
-                        s.passAdWalls, { s.passAdWalls = it; changed() }, Icons.Rounded.LockOpen, enabled = s.blockAds,
-                    )
-                    SwitchRow("Upgrade to HTTPS", "Opens the encrypted address, and asks before opening a site that has none", s.httpsUpgrade, { s.httpsUpgrade = it; changed() }, Icons.Rounded.Https)
-                    SwitchRow("Block third-party cookies", "Stops cookies that follow you across sites", s.blockThirdPartyCookies, { s.blockThirdPartyCookies = it; changed() }, Icons.Rounded.Cookie)
-                    SwitchRow("Fingerprint guard", "Adds noise to canvas and audio, hides hardware details", s.fingerprintGuard, { s.fingerprintGuard = it; changed() }, Icons.Rounded.Fingerprint, enabled = s.blockAds)
-                    SwitchRow("Block pop-ups", "Only windows you tap to open are allowed", s.blockPopups, { s.blockPopups = it }, Icons.Rounded.WebAsset)
-                    SwitchRow("Global Privacy Control", "Tells sites not to sell or share your data", s.globalPrivacyControl, { s.globalPrivacyControl = it; changed() }, Icons.Rounded.Policy)
-                    if (s.shieldsOffHosts.isNotEmpty()) {
-                        LinkRow(Icons.Rounded.RemoveModerator, "Sites with Shields down", "${s.shieldsOffHosts.size}") { dialog = "sites" }
-                    }
-                    FilterListsRow(controller)
-                }
+                Screen.SHIELD_SETTINGS -> ShieldFolders(controller)
                 Screen.PRIVACY_SETTINGS -> {
+                    SecurityGroups(controller)
                     Group("Privacy") {
                         SwitchRow("Clear data when closing", "Cookies, cache, site data, history and tabs", s.clearOnExit, { s.clearOnExit = it }, Icons.Rounded.AutoDelete)
                         LinkRow(Icons.Rounded.DeleteOutline, "Clear browsing data now", null) { dialog = "clear" }
@@ -145,6 +125,8 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     Group {
                     SliderRow(Icons.Rounded.Speed, "Connections per file", "Some servers limit simultaneous connections. Lower this if a download stalls.", s.connectionsPerDownload, 1..32) { s.connectionsPerDownload = it }
                     SliderRow(Icons.Rounded.Layers, "Downloads at the same time", null, s.parallelDownloads, 1..5) { s.parallelDownloads = it }
+                    SwitchRow("Only on Wi-Fi", "Downloads wait while you\u2019re on mobile data", s.downloadsOnWifi, { s.downloadsOnWifi = it; controller.downloads.wake() }, Icons.Rounded.Wifi)
+                    LinkRow(Icons.Rounded.Gauge, "Speed limit", app.cookies.browser.downloads.Pace.label(s.downloadSpeedLimit)) { dialog = "speed" }
                     SwitchRow("Confirm before downloading", "Lets you rename a file before it starts", s.askBeforeDownload, { s.askBeforeDownload = it }, Icons.Rounded.TaskAlt)
                     }
                     EngineSettings(controller)
@@ -187,18 +169,32 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     LinkRow(Icons.Rounded.Description, "Licences", null) { dialog = "licences" }
                     }
                 }
-                else -> Unit // Customize and Security have their own screens.
+                // Customize has a screen of its own.
+                else -> ShieldFolder.of(screen)?.let { ShieldFolderRows(controller, it) { dialog = "sites" } }
             }
     }
 
     when (dialog) {
+        "speed" -> AlertDialog(
+            onDismissRequest = { dialog = null }, title = { Text("Speed limit") },
+            text = {
+                Column {
+                    app.cookies.browser.downloads.Pace.CHOICES.forEach { kb ->
+                        RowFrame(app.cookies.browser.downloads.Pace.label(kb), Modifier.tap(buzz = Buzz.TICK, scaleTo = 1f) { s.downloadSpeedLimit = kb; controller.downloads.wake(); dialog = null }) {
+                            if (kb == s.downloadSpeedLimit) Icon(Icons.Rounded.Check, "Chosen", tint = Cookies.colors.accentStrong, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = tapped { dialog = null }) { Text("Cancel") } },
+        )
         "licences" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text("Licences") },
             text = {
                 Text("Cookies is free software under the GNU GPL, version 3, with no warranty.\n\n" +
-                    "EasyList and EasyPrivacy (CC BY-SA 3.0), uBlock filters and HaGeZi’s lists (GPL-3.0), " +
-                    "Peter Lowe’s blocklist (McRae GPL, non-commercial).\n\n" +
+                    "EasyList, EasyPrivacy and Fanboy’s lists (CC BY-SA 3.0), uBlock Origin’s filters and scriptlets and HaGeZi’s lists (GPL-3.0), " +
+                    "Peter Lowe’s blocklist (McRae GPL, non-commercial), Brave’s lists (MPL-2.0). The reading view uses Mozilla Readability (Apache-2.0).\n\n" +
                     "Downloads use yt-dlp (Unlicense, with Meriyah under ISC and astring under MIT), youtubedl-android and FFmpeg (GPL-3.0), " +
                     "Python (PSF License) and QuickJS (MIT). Tor (BSD).\n\n" +
                     "Inter and Source Serif 4 (SIL Open Font License). Icons drawn from Lucide (ISC License).",

@@ -15,6 +15,8 @@ import java.io.IOException
 /** Sites that look for ad blockers: what blocked requests answer, the stand-ins, and the lists' own rules. */
 @RunWith(RobolectricTestRunner::class)
 class AdWallTest {
+    @org.junit.Before fun library() = app.cookies.browser.shields.Scriptlets.readFrom { File("src/main/assets/scriptlets/ubo.json").readText() }
+
     private fun request(url: String, headers: Map<String, String> = emptyMap()) = object : WebResourceRequest {
         override fun getUrl(): Uri = Uri.parse(url)
         override fun isForMainFrame() = false
@@ -68,11 +70,9 @@ class AdWallTest {
 
     @Test fun nearlyAllOfTheListsScriptletsRun() {
         val calls = LISTS.flatMap { f -> Regex("##\\+js\\((.+)\\)\\s*$", RegexOption.MULTILINE).findAll(File("src/main/assets/filters/$f").readText()).map { it.groupValues[1] } }
-        // trusted-click-element presses buttons in cookie notices: not part of getting past walls.
-        val known = calls.filterNot { it.startsWith("trusted-click-element") }
-        val runs = known.count { Scriptlets.build(listOf(it)).isNotEmpty() }
-        println("scriptlets supported: $runs of ${known.size}")
-        assertTrue("$runs of ${known.size}", runs > known.size * 0.97)
+        val unknown = calls.filterNot { Scriptlets.knows(it) }
+        println("scriptlets supported: ${calls.size - unknown.size} of ${calls.size}")
+        assertTrue("$unknown", unknown.size < 5)
         listOf("prevent-fetch, ads", "set-constant, a, 1", "remove-node-text.js, script, x", "abort-current-script, a").forEach { assertTrue(it, Scriptlets.build(listOf(it)).isNotEmpty()) }
         File("build/cookies-scriptlets-adwall.js").writeText(Scriptlets.build(listOf(
             "aost, document.getElementById, adsBlocked", "nofab", "alert-buster", "norafif, exoframe",

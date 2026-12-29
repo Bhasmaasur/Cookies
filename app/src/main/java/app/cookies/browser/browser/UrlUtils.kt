@@ -95,21 +95,27 @@ object SearchSuggest {
         return out.take(limit)
     }
 
+    private val bareAddress = Regex("^([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(:\\d+)?(/.*)?$")
+    private val longNumber = Regex("(\\d[ -]?){8,}")
+    private val mailAddress = Regex("\\S+@\\S+")
+
     /** True when the text is worth sending as a search, not an address or something private-looking. */
     fun worthAsking(text: String): Boolean {
         val t = text.trim()
         if (t.isEmpty() || t.length > 120) return false
         if (t.contains("://") || t.startsWith("about:", true)) return false
-        if (!t.contains(' ') && Regex("^([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(:\\d+)?(/.*)?$").matches(t)) return false
+        if (!t.contains(' ') && bareAddress.matches(t)) return false
         // Pasted or typed in the wrong place: a card, account or phone number, an email address, something
         // that looks like a password. What you search for goes to the search engine; this doesn't, as you type.
-        if (Regex("(\\d[ -]?){8,}").containsMatchIn(t) || Regex("\\S+@\\S+").containsMatchIn(t)) return false
+        if (longNumber.containsMatchIn(t) || mailAddress.containsMatchIn(t)) return false
         if (!t.contains(' ') && t.length >= 8 && t.any { it.isDigit() } && t.any { it.isLetter() } && t.any { !it.isLetterOrDigit() && it !in "-'._+#&" }) return false
         return true
     }
 }
 
 object UrlUtils {
+    private val spaces = Regex("\\s+")
+    private val bareIp = Regex("^(\\d{1,3}\\.){3}\\d{1,3}$")
     private val schemeRe = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")
     private val hostLike = Regex("^(localhost|\\[[0-9a-fA-F:]+]|(\\d{1,3}\\.){3}\\d{1,3}|([a-zA-Z0-9-]+\\.)+[a-zA-Z][a-zA-Z0-9-]{1,62})(:\\d{1,5})?([/?#].*)?$")
 
@@ -127,7 +133,7 @@ object UrlUtils {
             // Home routers, phones on the same Wi-Fi and dev servers rarely have HTTPS: like Chrome,
             // local names and bare IP addresses open over http.
             val local = host.equals("localhost", true) || text.startsWith("[") ||
-                Regex("^(\\d{1,3}\\.){3}\\d{1,3}$").matches(host) ||
+                bareIp.matches(host) ||
                 listOf(".local", ".lan", ".home.arpa", ".internal", ".localhost").any { host.endsWith(it, true) }
             return if (isOnion(host) || local) "http://$text" else "https://$text"
         }
@@ -145,7 +151,7 @@ object UrlUtils {
         val text = input.trim()
         if (text.isEmpty() || text.startsWith("http://", true) || text.startsWith("https://", true) || text.startsWith("about:", true)) return null
         if (!text.contains(' ') && (text.contains("://") || (text.any { it in "/?#" } && hostLike.matches(text)))) return null
-        return text.replace(Regex("\\s+"), " ")
+        return text.replace(spaces, " ")
     }
 
     fun host(url: String): String = url.toHttpUrlOrNull()?.host ?: ""
@@ -269,10 +275,13 @@ object UrlUtils {
         if (isOnion(h)) return false
         if (h == "localhost" || h.endsWith(".local") || h.endsWith(".lan") || h.endsWith(".home.arpa") || h.endsWith(".internal")) return false
         if (h.startsWith("[")) return false
-        if (Regex("^(\\d{1,3}\\.){3}\\d{1,3}$").matches(h)) return false
+        if (bareIp.matches(h)) return false
         if (u.port != 80) return false
         return true
     }
+
+    /** A site's front page: what's there leads to articles, but isn't one. */
+    fun isFrontPage(url: String): Boolean = url.toHttpUrlOrNull()?.let { u -> u.encodedPath.length <= 1 && u.encodedQuery == null } ?: true
 
     fun isOnion(host: String): Boolean = host.lowercase().trimEnd('.').endsWith(".onion")
 

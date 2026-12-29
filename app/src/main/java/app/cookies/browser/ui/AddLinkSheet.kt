@@ -58,6 +58,7 @@ import app.cookies.browser.downloads.LinkFilter
 import app.cookies.browser.downloads.LinkFormats
 import app.cookies.browser.downloads.LinkKind
 import app.cookies.browser.downloads.LinkInspector
+import app.cookies.browser.downloads.ManyLinks
 import app.cookies.browser.downloads.PageFile
 import app.cookies.browser.downloads.SiteException
 import app.cookies.browser.downloads.SiteInfo
@@ -76,6 +77,12 @@ internal sealed interface LinkView {
     data object Compose : LinkView
     data object Files : LinkView
     data object Statuses : LinkView
+}
+
+/** The site and the file's name: what's in between rarely tells two links apart. */
+internal fun shortLink(link: String): String = link.substringAfter("://").removePrefix("www.").let { l ->
+    val name = l.substringBefore('?').trimEnd('/').substringAfterLast('/', "")
+    if (l.length < 42 || name.isEmpty()) l else l.substringBefore('/') + "/\u2026/" + name
 }
 
 fun isPlainFileLink(url: String) = LinkFormats.direct(url)
@@ -123,7 +130,9 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var complaint by remember { mutableStateOf<String?>(null) }
 
-    val link = url.trim()
+    // Several at once: a list from a message or a note.
+    var many by remember { mutableStateOf<List<String>>(emptyList()) }
+    val link = if (many.isEmpty()) url.trim() else ""
     val magnet = link.startsWith("magnet:?", ignoreCase = true)
     val parsed = link.toHttpUrlOrNull()
     val valid = magnet || (parsed != null && parsed.username.isEmpty() && parsed.password.isEmpty() && '.' in parsed.host)
@@ -135,6 +144,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
 
     fun change(text: String) {
         url = text
+        many = ManyLinks.read(text)
         view = LinkView.Compose
         complaint = null
     }
@@ -229,6 +239,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         if (view == LinkView.Compose) LinkAddress(url, ::change) {
             val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
             val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+            if (ManyLinks.read(text).isNotEmpty()) { change(text); return@LinkAddress }
             val exact = text.takeIf { !it.any(Char::isWhitespace) && it.toHttpUrlOrNull() != null }
             pasted = exact ?: Regex("""magnet:\?\S+""", RegexOption.IGNORE_CASE).find(text)?.value ?: UrlUtils.firstUrlIn(text) ?: text
             change(pasted)
@@ -237,6 +248,20 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         when {
             view == LinkView.Statuses -> Plain {
                 StatusPicker(controller)
+            }
+            many.isNotEmpty() -> {
+                Text("${many.size} links", style = MaterialTheme.typography.titleMedium, color = c.text, modifier = Modifier.padding(horizontal = 6.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.fill).heightIn(max = 260.dp).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    many.forEach { l -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(shortLink(l), style = MaterialTheme.typography.bodyMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        RoundIconButton(Icons.Rounded.Close, "Leave this one out", { many = many - l; if (many.size == 1) change(many[0]) }, size = 38.dp, iconSize = 17.dp, tint = c.textSecondary)
+                    } }
+                }
+                WideButton("Download ${many.size} files", true) {
+                    focus.clearFocus()
+                    form.problem(controller.settings.useTor)?.let { complaint = it } ?: controller.downloadMany(many, form.spec, form.options)
+                }
+                complaint?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(horizontal = 6.dp)) }
             }
             magnet -> {
                 Text("Open this magnet link in a torrent app to download it.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))

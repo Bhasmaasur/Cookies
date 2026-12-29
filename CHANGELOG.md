@@ -2,6 +2,70 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.4.2
+
+**Stronger blocking.**
+
+- **uBlock Origin's own scripts.** Rules that switch off a site's ads and "turn off your ad blocker" walls now run uBlock Origin's own code. Before, Cookies had its own version of the most common ones.
+- **Players from other sites** in a page get the same protection as the page. That's where streaming sites like to put their pop-ups.
+- **Kinds of rules that were passed over now count:** fake shops and banks named by how their address begins, rules that must win over exceptions, rules about what a page may load, and link shorteners that say where they lead.
+- **Cookie notices:** EasyList's list joins uBlock Origin's, 28,000 rules more.
+- **"Open in app" banners** are hidden from the start. So are ads on sites in your phone's languages.
+- **Hide distractions** under **Settings → Shields** takes away YouTube Shorts, YouTube suggestions, AI suggestions or share buttons. **Pop-up & banner blocking** can hide chat bubbles and newsletter pop-ups too.
+- **Who was blocked** shows the names behind the number on the shield.
+
+**Hide a part of a page.**
+
+- **Tap anything on a page** and it stays away on that site. One small bar has all you need. It keeps off what you've picked, and you can drag it out of the way.
+- **Preview** shows the page without it before you decide.
+- **From where you are:** hold a link or a picture and choose **Hide on this site**, or mark some text and choose **Hide**.
+- **Hidden by you** lists what you hid on each site, with a switch for each part. The list can be saved to a file and added from one. In a private tab, what you hide is forgotten with the tab.
+
+**New for pages.**
+
+- **Reading view:** the article and nothing else, in type and on paper you choose. **Listen** reads it aloud.
+- **Translate** puts a page into any of 60 languages, with Google Translate.
+- **The ⋮ menu** has a grid for what you do with a page, so it fits on the screen without scrolling.
+- **Slide along the address bar** to get to the next tab. **Closed tabs** brings back what you closed.
+- **Add to phone** puts a page on your home screen.
+- **Pages run to the edge of the screen.** A page with a row of buttons of its own, such as YouTube's lists, stops above the bar at the bottom so you can reach them. It stayed that way on the next screens too, with a plain strip where the page should be. Now the strip goes when the buttons do, and small things that float over a page, such as a chat bubble, move up above the bar.
+
+**Downloads.**
+
+- **They wait for you:** for Wi-Fi, for an hour or for the night.
+- **They go on by themselves** when the connection comes back, also if Cookies was closed meanwhile.
+- **Speed limit,** so that others in the house can go on watching.
+- **Several links at once** in Download from a link.
+
+**Settings, tidied up.** Shields and Filters are one page now, with six folders that each open a page of their own. Security and Privacy & Tor are one folder: **Privacy & security**.
+
+**Cookie Roll.** No internet? Play while you wait: your own cookie, in black and white squares, rolls along a line and jumps over what stands there. Tap to jump, hold to jump higher.
+
+**Faster and smoother.**
+
+- **Quick from the first start.** Android used to run a new version slowly until the phone had spent a night on the charger. On Android 15 and newer, Cookies is now made ready while it's installed.
+- **The home page comes to rest.** The glow behind the cookie redrew the whole screen for as long as the page was open. Now it breathes twice and stays, which saves battery.
+- **Less to do at every start.** The filter lists are read with much less work, and the web engine starts after the first screen is there, not before.
+- **Menus, tabs, the address bar and long lists** react sooner, and so does the Grabber on pages with hundreds of pictures.
+
+**Fixed:**
+
+- **Leaving Cookies in its first second or two** could end in a crash.
+- **The number on the shield and the videos in the Grabber** start again with every page. After opening another site from the address bar, the last page's were still there.
+- **Leaving Wi-Fi in the middle of a download** no longer ends it when the site can't resume files. Cookies fetches such a file again by itself.
+- **A tab that came back after a rest** had some of a site's ads again until the page was reloaded.
+- **A phone without free space** no longer closes Cookies in the middle of a large download.
+- **Google Play services updating itself** no longer closes Cookies. Cookies asked it for an emoji font at every start, and it doesn't any more.
+- **Pausing a download and resuming it at once** no longer ends in an error.
+- **Undo after closing a tab** brings back its Back history too. A tab that was in the background returns there.
+- **Closing a group or several tabs** no longer loads each of the others for a moment.
+- **Links and searches from other apps** show up even when Settings, the menu or the address bar was open.
+- **A video in full screen** ends when you change to another tab.
+- **Download image** also saves pictures that are part of the page itself. Before, it said that it couldn't.
+- **Bringing in thousands of bookmarks** takes a moment, and the Bookmarks page opens afterwards in every case.
+- **Bookmarks, passwords and history** stay whole if the phone switches off while they're being saved.
+- **Night** colours the edge of the screen black from the first moment.
+
 ## 2.3.0
 
 **Search with another engine, just this once.** While you type in the address bar, Brave, Google, YouTube and DuckDuckGo wait above the keyboard. Tap one and it searches there. Your usual search engine stays as it is.

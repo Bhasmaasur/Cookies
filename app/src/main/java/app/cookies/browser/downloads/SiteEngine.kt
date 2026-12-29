@@ -203,6 +203,8 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
      */
     suspend fun download(
         id: Long, url: String, spec: String, connections: Int, options: SiteOptions = SiteOptions(), ownName: Boolean = false,
+        /** The most KB in a second; 0 for as fast as it goes. */
+        speedLimit: Int = 0,
         onLine: (String) -> Unit,
     ): SiteResult {
         ensureReady()
@@ -217,13 +219,13 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             currentCoroutineContext().ensureActive()
             suspend fun fetch(options: SiteOptions) {
                 if (known != null) try {
-                    return fetch(id, url, spec, connections, options, ownName, onLine, known)
+                    return fetch(id, url, spec, connections, options, ownName, speedLimit, onLine, known)
                 } catch (e: YoutubeDLException) {
                     currentCoroutineContext().ensureActive()
                     if (e.message.orEmpty().contains("subtitle", true)) throw e
                     android.util.Log.w("CookiesSite", "What the sheet read doesn't work any more, reading it again", e)
                 }
-                fetch(id, url, spec, connections, options, ownName, onLine)
+                fetch(id, url, spec, connections, options, ownName, speedLimit, onLine)
             }
             try {
                 fetch(options)
@@ -253,7 +255,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     }
 
     /** One run of the engine. Throws its own exception, so the caller can see what went wrong. */
-    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, onLine: (String) -> Unit, known: String? = null) {
+    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, speedLimit: Int, onLine: (String) -> Unit, known: String? = null) {
         val dir = dirFor(id).apply { mkdirs() }
         var cookies: File? = null
         val answer = known?.let { File(dir, "known.json").apply { writeText(it) } }
@@ -269,7 +271,9 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
             addOption("--playlist-items", "1")
             addOption("--windows-filenames")
             // Many short pieces at once is where HLS and DASH speed comes from.
-            addOption("--concurrent-fragments", connections.coerceIn(1, 16))
+            // (The limit counts for each piece that's fetched at the same time, so there's one.)
+            addOption("--concurrent-fragments", if (speedLimit > 0) 1 else connections.coerceIn(1, 16))
+            if (speedLimit > 0) addOption("--limit-rate", "${speedLimit}K")
             // Sites like YouTube slow down long single requests; asking in 10 MB slices avoids that.
             addOption("--http-chunk-size", "10M")
             addOption("--retries", 10)

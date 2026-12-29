@@ -17,6 +17,8 @@ object DownloadLinks {
         RegexOption.IGNORE_CASE,
     )
     private val DOWNLOAD_WORD = Regex("""download|скачать|descargar|télécharger|herunterladen|baixar|scarica""", RegexOption.IGNORE_CASE)
+    private val SPACES = Regex("\\s+")
+    private val NOT_IN_NAMES = Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]")
     private val SIZE = Regex("""(\d+(?:[.,]\d+)?)\s?([kmgt]?)i?b(?![a-z])""", RegexOption.IGNORE_CASE)
 
     /**
@@ -24,7 +26,7 @@ object DownloadLinks {
      * or the address ([pathAndQuery]) looks like a download. Null for ordinary links ("PDF guide").
      */
     fun formatNamed(text: String, pathAndQuery: String, className: String = ""): String? {
-        val label = text.replace(Regex("\\s+"), " ").trim()
+        val label = text.replace(SPACES, " ").trim()
         if (label.isEmpty() || label.length > 80) return null
         val format = FORMAT.find(label)?.groupValues?.get(2)?.lowercase() ?: return null
         val looksLikeDownload = SIZE_WORDS.containsMatchIn(label) || DOWNLOAD_ADDRESS.containsMatchIn(pathAndQuery) ||
@@ -42,14 +44,14 @@ object DownloadLinks {
 
     /** "Yesteryear | Some Author | Site name" → "Yesteryear": the part of a page title that names the thing. */
     fun titleForFile(pageTitle: String): String {
-        val t = pageTitle.replace(Regex("\\s+"), " ").trim()
+        val t = pageTitle.replace(SPACES, " ").trim()
         val first = t.split(" | ", " – ", " — ", " - ", " :: ", " · ", " « ", " » ").firstOrNull { it.trim().length >= 2 }?.trim()
         return (first ?: t).take(80)
     }
 
     /** A name until the server sends its own: the page's title (else the button's text) with the format. */
     fun fileNameFor(pageTitle: String?, label: String, format: String, index: Int = 0): String {
-        fun clean(s: String) = s.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), " ").replace(Regex("\\s+"), " ").trim().take(60)
+        fun clean(s: String) = s.replace(NOT_IN_NAMES, " ").replace(SPACES, " ").trim().take(60)
         val base = clean(titleForFile(pageTitle.orEmpty())).ifBlank { clean(label) }.ifBlank { "file" }
         return base + (if (index > 0) " $index" else "") + "." + format
     }

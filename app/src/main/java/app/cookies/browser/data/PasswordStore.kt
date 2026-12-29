@@ -249,9 +249,7 @@ class PasswordStore(
             writeLock.withLock {
                 runCatching {
                     val bytes = box.seal(encode(snapshot.first, snapshot.second).toByteArray(Charsets.UTF_8))
-                    val tmp = File(file.parentFile, file.name + ".tmp")
-                    tmp.writeBytes(bytes)
-                    if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                    check(file.replaceWith(bytes)) { "The phone's storage didn't take them" }
                 }.onFailure { android.util.Log.e("CookiesPasswords", "Couldn't save passwords", it) }
             }
         }

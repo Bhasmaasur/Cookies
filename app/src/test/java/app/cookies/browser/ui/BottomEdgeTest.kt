@@ -28,7 +28,8 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class BottomEdgeTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     private fun idle(ms: Long = 1000) {
         compose.mainClock.autoAdvance = false

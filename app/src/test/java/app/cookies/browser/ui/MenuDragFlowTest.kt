@@ -35,7 +35,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h880dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MenuDragFlowTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
     private val felt = mutableListOf<Buzz>()
@@ -60,6 +61,8 @@ class MenuDragFlowTest {
     // The finger, in the window's coordinates.
     private val menuAt get() = compose.onNodeWithContentDescription("Menu").fetchSemanticsNode().boundsInRoot.center
     private fun at(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.center
+    /** On the home page there's nothing to share. */
+    private fun grey() = compose.onNodeWithContentDescription("Share").fetchSemanticsNode().boundsInRoot.center
     private fun down(p: Offset) { compose.onRoot().performTouchInput { down(p) } }
     private fun to(p: Offset) { compose.onRoot().performTouchInput { moveTo(p) }; idle(100) }
     private fun up() { compose.onRoot().performTouchInput { up() }; idle() }
@@ -155,7 +158,7 @@ class MenuDragFlowTest {
         idle(400)
         picture("menu-slide")
         assertEquals("a tick for each", listOf(Buzz.TICK, Buzz.TICK), felt)
-        to(at("Find in page")); assertFalse("greyed out on the home page", hovering)
+        to(grey()); assertFalse("greyed out on the home page", hovering)
         to(at("Settings")); assertTrue("the last one is reached without scrolling", hovering)
         to(at("History"))
         assertTrue("nothing happens until the finger lifts", ctl.screens.isEmpty())
@@ -181,7 +184,7 @@ class MenuDragFlowTest {
         start()
         val m = menuAt
         down(m); to(m + Offset(0f, 60f)); idle(500)
-        to(at("Grabber")); up()
+        to(grey()); up()
         assertEquals(Sheet.Menu, ctl.sheet)
         compose.onNodeWithText("Downloads").performClick(); idle()
         assertEquals("and works by tapping, as ever", listOf(Screen.DOWNLOADS), ctl.screens.toList())

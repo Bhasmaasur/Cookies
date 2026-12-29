@@ -55,13 +55,16 @@ object MediaDetector {
     @Synchronized fun isDash(url: String): Boolean =
         ResourceType.extensionOf(url) == "mpd" || dashSeen.containsKey(url)
 
+    private val notInNames = Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]")
+    private val spaces = Regex("\\s+")
+
     fun fileNameFor(url: String, kind: MediaKind, pageTitle: String): String {
         val ext = when (kind) {
             MediaKind.STREAM -> "mp4"
             else -> ResourceType.extensionOf(url).ifEmpty { if (kind == MediaKind.AUDIO) "mp3" else "mp4" }
         }
-        val fromPage = pageTitle.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), " ")
-            .replace(Regex("\\s+"), " ").trim().take(80)
+        val fromPage = pageTitle.replace(notInNames, " ")
+            .replace(spaces, " ").trim().take(80)
         val titled = fromPage.removeSuffix(".$ext").removeSuffix(".${ext.uppercase()}").trim()
         if (titled.isNotEmpty()) return "$titled.$ext"
         val last = url.substringBefore('?').substringBefore('#').trimEnd('/').substringAfterLast('/')

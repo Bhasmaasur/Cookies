@@ -20,7 +20,7 @@ class PageLightTest {
     }
 
     @Test fun aSlowPhoneTakesFewerPictures() {
-        assertEquals(50L, PageLight.pause(3f))
+        assertEquals(80L, PageLight.pause(3f))
         assertEquals(160L, PageLight.pause(40f))
         assertEquals("one now and then, at the least", 1_000L, PageLight.pause(4_000f))
     }

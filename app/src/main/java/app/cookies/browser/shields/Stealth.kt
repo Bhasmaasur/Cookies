@@ -56,6 +56,8 @@ object Stealth {
         }
     }
 
+    private val DETECTOR_FILE = Regex("(fuck|block|sniff)-?adblock(\\.min)?\\.js")
+
     /** The stand-in for a well-known ad script, by its address. */
     private fun surrogate(url: String): Stand? {
         val u = url.substringBefore('?').lowercase()
@@ -66,7 +68,7 @@ object Stealth {
             file == "analytics.js" || file == "ga.js" || u.contains("googletagmanager.com/gtag/js") || u.contains("googletagmanager.com/gtm.js") -> js(StandIns.ANALYTICS)
             u.contains("imasdk.googleapis.com/js/sdkloader/") -> js(StandIns.IMA)
             u.contains("amazon-adsystem.com/") && file == "apstag.js" -> js(StandIns.APSTAG)
-            Regex("(fuck|block|sniff)-?adblock(\\.min)?\\.js").matches(file) -> js(StandIns.NO_DETECTOR)
+            DETECTOR_FILE.matches(file) -> js(StandIns.NO_DETECTOR)
             BAIT_FILE.matches(file) -> js(StandIns.BAIT_FLAGS)
             else -> null
         }

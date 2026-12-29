@@ -14,7 +14,7 @@
 
 1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.3.0), select **Assets → Cookies-2.3.0.apk**.
 2. Open the APK from Downloads and tap **Install**. If Android asks, allow installation from this source. You can turn that permission off afterwards.
-3. Tap **Open** and look for the nine folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
+3. Tap **Open** and look for the eight folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
 ## Your privacy
 
@@ -28,9 +28,22 @@
 
 See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, crash reports, backups and permissions.
 
+## Read, listen, translate and hide
+
+- **Reading view:** on an article, tap the book in the address bar, or **⋮ → Reader**. You get the text and its pictures, and nothing else. **Text and paper** changes the size, the typeface and the colour of the page.
+- **Listen** reads the article aloud with your phone's voice. While it reads, tap a paragraph to go there.
+- **Translate:** choose **⋮ → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
+- **Hide a part of a page:** choose **⋮ → Hide a part** and tap what bothers you, or hold a link or a picture and choose **Hide on this site**. **+** and **−** pick more or less, the eye shows the page without it, and **Hide** keeps it that way on this site. Drag the small bar if it's in your way. To bring something back, tap the shield and then **Hidden by you here**.
+- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. There are lists for the ads of 31 languages and regions, and you can add a list by its address.
+
 ## Downloads
 
 Cookies saves files to **Downloads → Cookies** on your phone. Only save media you have permission to keep.
+
+- **Later:** when Cookies asks about a file, choose **On Wi-Fi**, **In an hour** or a time.
+- **Only on Wi-Fi** and **Speed limit** are under **Settings → Downloads**.
+- **Without a connection** a download waits and goes on by itself when there's one again.
+- **Several links at once:** paste them together into **Download from a link**. `https://example.com/part[01-12].zip` stands for twelve files.
 
 ### Grabber
 
@@ -93,6 +106,11 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
 | Search somewhere else just once | Type, then tap an icon above the keyboard: Brave, Google, YouTube or DuckDuckGo. Your usual search engine stays as it is. The gear next to them chooses which icons show. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
+| Go to the next tab | Slide along the address bar. |
+| Bring back a closed tab | Hold **Tabs** and choose **Closed tabs**. |
+| Put a page on your home screen | Choose **⋮ → Add to phone**. |
+| See who was blocked | Tap the shield, then **Who was blocked**. |
+| Play without the internet | On the "You're offline" page, tap **Play while you wait**. |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
 | Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on when you leave Cookies. |
 | Sign in with a passkey | Turn on **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |

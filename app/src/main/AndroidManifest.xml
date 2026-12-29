@@ -1145,6 +1145,18 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Compose would ask Google Play services for a font with the newest emoji at every start. The phone's own emoji do, and while
+             Play services updates itself, Android closes every app that is asking it for something. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+
         <provider
             android:name=".updates.UpdateFileProvider"
             android:authorities="${applicationId}.updates"
@@ -1159,6 +1171,12 @@
             android:name=".downloads.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Android starts it when a download that waits for Wi-Fi, a connection or its time can go on. -->
+        <service
+            android:name=".downloads.DownloadWaiter"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- With Cookies swiped away its pages are gone, and what they were sending with them. -->
         <service

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.layout.boundsInWindow
 import android.view.Window
 import android.view.PixelCopy
+import android.os.Build
 import android.os.Looper
 import android.os.Handler
 import android.graphics.Rect
@@ -56,7 +57,7 @@ import kotlin.math.roundToInt
  * the page's edges instead: a picture of a few dozen pixels, taken as it scrolls. Colours flow into the glass
  * as if it were the page beneath.
  *
- * The picture is copied from what the phone has just drawn ([PixelCopy]), away from the thread that scrolls,
+ * The picture is copied from what the phone has just drawn ([PixelCopy]), away from the thread that scrolls, a dozen times a second at most,
  * so WebView draws nothing twice and never waits. It's never kept or saved.
  */
 @Stable
@@ -99,8 +100,11 @@ class PageLight {
     /** The colours as they are on their way from the last picture's to the newest one's. */
     private var topNow: Pixels? = null
     private var bottomNow: Pixels? = null
-    /** Since when nothing has been drawn over the page. */
+    /** Since when nothing has been drawn over the page; 0 while something is. */
     internal var clearSince = 0L
+
+    /** Only the page is to be seen where the page is: no menu, sheet or other screen, nor one that's still fading away. */
+    val inSight: Boolean get() = clearSince != 0L && SystemClock.uptimeMillis() - clearSince > MENU_GONE_MS
 
     /** The page as it was last seen, or null: none open, or one that isn't pictured. */
     internal fun still(): PageStill? {
@@ -133,30 +137,45 @@ class PageLight {
         val began = SystemClock.uptimeMillis()
         val copy = copy(window, from) ?: return
         takes = takes * 0.7f + (SystemClock.uptimeMillis() - began) * 0.3f
+        val oldTop = topNow; val oldBottom = bottomNow
         val seen = withContext(Dispatchers.Default) {
             val px = IntArray(copy.width * copy.height).also { copy.getPixels(it, 0, copy.width, 0, 0, copy.width, copy.height) }
             val all = Pixels(px, copy.width, copy.height)
             val line = (8 * copy.height / from.height().coerceAtLeast(1)).coerceAtLeast(2)
             // The line that shows how far the page is lies over its first pixels, in a colour that isn't the page's.
             val below = (LOADING_LINE * copy.height / from.height().coerceAtLeast(1)) + 1
-            Triple(all.shrunk(below, below + line, TONES, 1).calmed(0.6f), all.shrunk(copy.height - (strip * copy.height / from.height()).coerceAtLeast(STRIP_H), copy.height, STRIP_W, STRIP_H), all.ground(copy.height - 2))
+            val first = all.shrunk(below, below + line, TONES, 1).calmed(0.6f)
+            val last = all.shrunk(copy.height - (strip * copy.height / from.height()).coerceAtLeast(STRIP_H), copy.height, STRIP_W, STRIP_H)
+            // The colours flow from one to the next instead of jumping: two or three pictures and they're there.
+            val firstNow = first.from(oldTop, 0.5f); val lastNow = last.from(oldBottom, 0.5f)
+            Seen(
+                firstNow, lastNow, Color(all.ground(copy.height - 2)), firstNow === first, lastNow === last, first.brightness(), last.brightness(),
+                if (firstNow.same(oldTop)) null else firstNow.picture(), if (lastNow.same(oldBottom)) null else lastNow.picture(),
+            )
         }
-        val (first, last, one) = seen
-        // The colours flow from one to the next instead of jumping: two or three pictures and they're there.
-        val firstNow = first.from(topNow, 0.5f); val lastNow = last.from(bottomNow, 0.5f)
-        if (firstNow !== first || lastNow !== last) owed = true
-        topNow = firstNow; bottomNow = lastNow
-        bottomTone = bottomTone?.takeIf { lastNow !== last }?.let { androidx.compose.ui.graphics.lerp(it, Color(one), 0.5f) } ?: Color(one)
+        if (!seen.topThere || !seen.bottomThere) owed = true
+        topNow = seen.top; bottomNow = seen.bottom
+        bottomTone = bottomTone?.takeIf { !seen.bottomThere }?.let { androidx.compose.ui.graphics.lerp(it, seen.ground, 0.5f) } ?: seen.ground
         wholeSize = IntSize(from.width(), from.height())
-        if (firstNow differs top) top = firstNow.picture()
-        if (lastNow differs bottom) bottom = lastNow.picture()
-        topIsLight = isLight(first.brightness(), topIsLight)
-        bottomIsLight = isLight(last.brightness(), bottomIsLight)
+        seen.topPicture?.let { top = it }
+        seen.bottomPicture?.let { bottom = it }
+        topIsLight = isLight(seen.topBrightness, topIsLight)
+        bottomIsLight = isLight(seen.bottomBrightness, bottomIsLight)
         whole = copy.asImageBitmap()
     }
 
+    /** What one picture of the page came to, worked out away from the thread that scrolls. */
+    private class Seen(
+        val top: Pixels, val bottom: Pixels, val ground: Color, val topThere: Boolean, val bottomThere: Boolean,
+        val topBrightness: Float, val bottomBrightness: Float, /** Null: as before. */ val topPicture: ImageBitmap?, val bottomPicture: ImageBitmap?,
+    )
+
     /** What's on the screen [from] here to there, small. Null where the phone doesn't allow it. */
-    private suspend fun copy(window: Window, from: Rect): Bitmap? = suspendCancellableCoroutine { waiting ->
+    private suspend fun copy(window: Window, from: Rect): Bitmap? =
+        // Before Android 14 asking for the picture waits for it, and for the frame being drawn: never on the thread that scrolls.
+        if (Build.VERSION.SDK_INT < 34) withContext(Dispatchers.Default) { asked(window, from) } else asked(window, from)
+
+    private suspend fun asked(window: Window, from: Rect): Bitmap? = suspendCancellableCoroutine { waiting ->
         runCatching {
             val small = Bitmap.createBitmap(from.width() / SMALLER, (from.height() / SMALLER).coerceAtLeast(1), Bitmap.Config.ARGB_8888)
             PixelCopy.request(window, from, small, { result -> if (waiting.isActive) waiting.resume(small.takeIf { result == PixelCopy.SUCCESS }) }, main)
@@ -184,7 +203,7 @@ class PageLight {
         }
 
         /** How long to wait after a picture that [took] so many ms: a slow phone takes fewer. */
-        internal fun pause(took: Float): Long = (took * 4f).roundToInt().toLong().coerceIn(50L, 1_000L)
+        internal fun pause(took: Float): Long = (took * 4f).roundToInt().toLong().coerceIn(80L, 1_000L)
     }
 }
 
@@ -237,10 +256,7 @@ internal class Pixels(val argb: IntArray, val width: Int, val height: Int) {
 
     fun picture(): ImageBitmap = Bitmap.createBitmap(argb, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
 
-    infix fun differs(old: ImageBitmap?): Boolean {
-        if (old == null || old.width != width || old.height != height) return true
-        return !argb.contentEquals(IntArray(argb.size).also { old.readPixels(it) })
-    }
+    fun same(old: Pixels?): Boolean = old != null && old.width == width && old.height == height && argb.contentEquals(old.argb)
 }
 
 /** How long a menu, sheet or the tab switcher takes to fade away, and a little. */
@@ -254,7 +270,7 @@ private const val MENU_GONE_MS = 220L
 internal fun FollowPage(light: PageLight, page: Any?, clear: Boolean, strip: Int) {
     val window = (LocalView.current.context as? Activity)?.window
     LaunchedEffect(page) { light.forget() }
-    LaunchedEffect(clear) { if (clear) light.clearSince = SystemClock.uptimeMillis() }
+    LaunchedEffect(clear) { light.clearSince = if (clear) SystemClock.uptimeMillis() else 0L }
     LaunchedEffect(page, clear, window) {
         if (page == null || !clear || window == null) return@LaunchedEffect
         // A menu that was over it is still fading away: a picture now would have the menu's colours.

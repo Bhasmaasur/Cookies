@@ -56,6 +56,7 @@ import app.cookies.browser.downloads.DownloadItem
 import app.cookies.browser.downloads.DownloadStatus
 import app.cookies.browser.downloads.DownloadRepository
 import app.cookies.browser.downloads.MediaStoreSaver
+import app.cookies.browser.downloads.Waits
 import app.cookies.browser.ui.theme.Cookies
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.graphics.Color
@@ -71,6 +72,8 @@ class DownloadActions(
     val remove: (Long, Boolean) -> Unit,
     /** Shown under a download that a newer engine may solve. */
     val help: (@Composable (DownloadItem) -> Unit)? = null,
+    /** Begins one that waits for Wi-Fi or its time. */
+    val startNow: (Long) -> Unit = {},
     /** A preview picture for the row, when one can be had. */
     val thumbnail: suspend (DownloadItem) -> Bitmap? = { null },
 )
@@ -81,7 +84,7 @@ fun DownloadsScreen(controller: BrowserController) {
     val context = LocalContext.current
     val actions = remember(controller) {
         DownloadActions(
-            pause = repo::pause, resume = repo::resume,
+            pause = repo::pause, resume = repo::resume, startNow = repo::startNow,
             open = { controller.openDownload(repo.openIntent(it)) },
             share = { controller.openDownload(repo.shareIntent(it)) },
             copyLink = controller::copy,
@@ -168,7 +171,8 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
             }
             when (item.status) {
                 DownloadStatus.RUNNING, DownloadStatus.QUEUED ->
-                    RoundIconButton(Icons.Rounded.Pause, "Pause", { actions.pause(item.id) }, tint = c.text)
+                    if (item.status == DownloadStatus.QUEUED && (item.waits == Waits.WIFI || item.waits == Waits.LATER)) RoundIconButton(Icons.Rounded.PlayArrow, "Download now", { actions.startNow(item.id) }, tint = c.accentStrong)
+                    else RoundIconButton(Icons.Rounded.Pause, "Pause", { actions.pause(item.id) }, tint = c.text)
                 DownloadStatus.PAUSED -> RoundIconButton(Icons.Rounded.PlayArrow, "Resume", { actions.resume(item.id) }, tint = c.accentStrong)
                 DownloadStatus.FAILED -> RoundIconButton(Icons.Rounded.Replay, "Try again", { actions.resume(item.id) }, tint = c.accentStrong)
                 DownloadStatus.COMPLETED, DownloadStatus.SAVING -> {}
@@ -209,10 +213,16 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
     }
 }
 
+/** "1:00" the way this phone shows times. */
+internal fun clockTime(at: Long): String = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).format(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()))
+
 private fun statusLine(item: DownloadItem): String {
     val sizes = if (item.totalBytes > 0) "${formatBytes(item.downloadedBytes)} of ${formatBytes(item.totalBytes)}" else formatBytes(item.downloadedBytes)
     return when (item.status) {
-        DownloadStatus.QUEUED -> if (item.site != null) "Waiting to start · ${app.cookies.browser.downloads.SiteEngine.labelFor(item.site!!)}" else "Waiting to start"
+        DownloadStatus.QUEUED -> if (item.waits != null) listOfNotNull(
+            when (item.waits!!) { Waits.NETWORK -> "Goes on when you\u2019re back online"; Waits.WIFI -> "Waiting for Wi-Fi"; Waits.LATER -> "Starts at " + clockTime(item.startAt) },
+            sizes.takeIf { item.downloadedBytes > 0 },
+        ).joinToString(" \u00b7 ") else if (item.site != null) "Waiting to start · ${app.cookies.browser.downloads.SiteEngine.labelFor(item.site!!)}" else "Waiting to start"
         DownloadStatus.RUNNING -> when {
             item.isStream && item.partsTotal > 0 -> buildString {
                 append("Part ${item.partsDone} of ${item.partsTotal}")
@@ -284,7 +294,7 @@ fun breakable(name: String): String {
     val dot = name.lastIndexOf('.')
     val base = if (dot > 0) name.substring(0, dot) else name
     val ext = if (dot > 0) name.substring(dot) else ""
-    return base.replace(Regex("([-_.])"), "$1\u200B") + ext
+    return buildString(name.length + 8) { for (ch in base) { append(ch); if (ch == '-' || ch == '_' || ch == '.') append('\u200B') }; append(ext) }
 }
 
 /** A file's kind, as a coloured tile: films violet, sound red, pictures pink, documents blue. */

@@ -72,7 +72,7 @@ fun greeting(hour: Int = LocalTime.now().hour) = when (hour) {
 fun HomePage(controller: BrowserController) {
     val st = controller.settings
     // Your own greeting name, or else your main account's first name.
-    val accountName = controller.accounts.store.main?.name?.trim()?.split(Regex("\\s+"))?.firstOrNull().orEmpty()
+    val accountName = controller.accounts.store.main?.name?.trim()?.substringBefore(' ').orEmpty()
     val private = controller.current?.isPrivate == true
     val showReading = st.showQuotes && !private && controller.front?.isPrivate == false && !controller.safety.locked && controller.resumed
     androidx.compose.runtime.LaunchedEffect(showReading) {

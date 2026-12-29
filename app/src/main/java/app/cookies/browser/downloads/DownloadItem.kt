@@ -41,6 +41,15 @@ class DownloadItem(
     var bars by mutableStateOf<List<SegmentBar>>(emptyList())
     var completedAt by mutableLongStateOf(0L)
 
+    /** Queued, and why it doesn't start yet; null when it's only waiting for its turn. */
+    var waits by mutableStateOf<Waits?>(null)
+    /** Not before this time (0: at once). */
+    var startAt by mutableLongStateOf(0L)
+    /** You said to go on with mobile data. */
+    var anyNetwork = false
+    /** This one waits for Wi-Fi, whatever the setting says. */
+    var onlyWifi = false
+
     /** For page links read by yt-dlp: the quality picked ("v:720", "a:mp3"…); null for plain file links. */
     var site: String? = null
     /** What else was chosen for it (Advanced options). */

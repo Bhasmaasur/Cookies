@@ -28,16 +28,26 @@ GPL-3.0) does. No VRKA source code was copied.
 | Lists | License | Source |
 |---|---|---|
 | uBlock filters, Badware risks, Privacy, Quick fixes, Unbreak, Cookie Notices, Annoyances (`app/src/main/assets/filters/ubo-*.txt`) | GPL-3.0 | https://github.com/uBlockOrigin/uAssets (prebuilt copies from https://github.com/uBlockOrigin/uAssetsCDN) |
-| EasyList, EasyPrivacy | CC BY-SA 3.0 / GPL-3.0 (dual) | https://easylist.to |
+| EasyList, EasyPrivacy, EasyList – Cookie Notices | CC BY-SA 3.0 / GPL-3.0 (dual) | https://easylist.to |
 | Threat Intelligence Feeds, mini (`app/src/main/assets/filters/threats.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | HaGeZi Multi PRO and native tracker lists (`app/src/main/assets/filters/hagezi-*.txt`) | GPL-3.0 | https://github.com/hagezi/dns-blocklists |
 | Peter Lowe’s blocklist (`app/src/main/assets/filters/peter-lowe.txt`) | [McRae General Public License 4.r53](https://pgl.yoyo.org/license/), non-commercial | https://pgl.yoyo.org/adservers/ |
 | Links without tracking codes, trackers' redirects, sites that may use the local network, and sites that need exact pictures (`app/src/main/assets/filters/brave-*`), from Brave's adblock-lists | [MPL-2.0](MPL-2.0.txt) | https://github.com/brave/adblock-lists |
 | Public Suffix List, the entries added since OkHttp's copy (`app/src/main/resources/cookies/suffixes.txt`) | [MPL-2.0](MPL-2.0.txt) | https://publicsuffix.org |
 
-The scriptlets and the procedural-filter runner in `shields/Scriptlets.kt` and
-`shields/PageScripts.kt` were written for Cookies from uBlock Origin's public documentation; no
-uBlock Origin source code was copied.
+| "Open in app" banners, AI suggestions, chat bubbles (`topic-app-banners.txt`, `topic-ai.txt`, `topic-chat.txt` in the same folder), from EasyList's sources | CC BY-SA 3.0 / GPL-3.0 (dual) | https://github.com/easylist/easylist |
+| YouTube Shorts and suggestions (`topic-yt-shorts.txt`, `topic-yt-suggestions.txt` in the same folder), from Brave's adblock-lists | [MPL-2.0](MPL-2.0.txt) | https://github.com/brave/adblock-lists |
+
+The other lists under **Settings → Shields → More filters** aren't part of the app. Cookies fetches one from its makers' address when it's on.
+
+## Parts that run on web pages
+
+| Part | License | Source |
+|---|---|---|
+| uBlock Origin's scriptlets (`app/src/main/assets/scriptlets/ubo.json`, packed by `tools/scriptlets/make.mjs`), Copyright (C) Raymond Hill | GPL-3.0-or-later | https://github.com/gorhill/uBlock/tree/72e9dff4a370fbc93f1499a1d88496dc02de7bbb/src/js/resources |
+| Mozilla Readability (`app/src/main/assets/reader/`, packed by `tools/reader-make.mjs`), Copyright (c) 2010 Arc90 Inc | [Apache-2.0](APACHE-2.0.txt) | https://github.com/mozilla/readability |
+
+The procedural-filter runner in `shields/PageScripts.kt` was written for Cookies from uBlock Origin's public documentation.
 
 ## Search engine logos
 

@@ -62,6 +62,10 @@ class BrowserTab(
     var canGoForward by mutableStateOf(false)
     var showingHome by mutableStateOf(initialUrl.isEmpty())
     var blocked by mutableIntStateOf(0)
+    /** Whose requests those were, and how many each: filled on the network thread. */
+    val blockedFrom = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    /** The page is an article: the address bar offers the reading view. */
+    var readable by mutableStateOf(false)
     var favicon by mutableStateOf<Bitmap?>(null)
     var desktopMode by mutableStateOf(false)
     var error by mutableStateOf<PageError?>(null)
@@ -94,6 +98,11 @@ class BrowserTab(
     @Volatile var pageHost: String = UrlUtils.host(initialUrl)
     @Volatile var shieldsActive: Boolean = true
 
+    /** Scripts for other sites' frames in this tab's page (see WebViewFactory.prepareFrame): whose page, for which, and to take them off again. */
+    internal var framesOf = ""
+    internal val framesReady: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    internal val frameScripts = ArrayList<ScriptHandler>()
+
     var webView by mutableStateOf<WebView?>(null)
     internal var predictionEnabled: Boolean? = null
     var pendingUrl: String? = initialUrl.ifEmpty { null }
@@ -107,6 +116,9 @@ class BrowserTab(
     /** When a finger last went down on and came up from the page (uptime ms): a page's own long-press report is only believed during a real touch and hold. */
     var touchDownAt = 0L
     var touchUpAt = 0L
+    /** Where on the page that was, in its pixels. */
+    var touchX = 0f
+    var touchY = 0f
     /** Opened by a page's script (window.open), like a sign-in pop-up: it may talk back to its opener. */
     var openedAsWindow = false
     /**

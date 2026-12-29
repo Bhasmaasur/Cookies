@@ -134,6 +134,8 @@ class HistoryStore(context: Context, private val scope: CoroutineScope) {
     /** Every entry, most recent first. */
     fun all(): List<Entry> = entries.values.sortedByDescending { it.lastVisit }
 
+    fun isEmpty() = entries.isEmpty()
+
     fun delete(url: String) {
         if (entries.remove(url) != null) { version++; scheduleSave() }
     }
@@ -180,13 +182,7 @@ class HistoryStore(context: Context, private val scope: CoroutineScope) {
                 withContext(Dispatchers.IO) {
                     val arr = JSONArray()
                     snapshot.forEach { arr.put(JSONObject().put("u", it.url).put("t", it.title).put("v", it.visits).put("l", it.lastVisit)) }
-                    val tmp = File(file.path + ".tmp")
-                    try {
-                        tmp.writeText(arr.toString())
-                        if (!tmp.renameTo(file)) tmp.delete()
-                    } catch (_: java.io.IOException) {
-                        tmp.delete()
-                    }
+                    file.replaceWith(arr.toString().toByteArray(), settled = false)
                 }
             }
         }

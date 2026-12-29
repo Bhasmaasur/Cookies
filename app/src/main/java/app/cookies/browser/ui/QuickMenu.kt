@@ -138,6 +138,7 @@ private fun QuickItems(controller: BrowserController, button: NavButton, close: 
         NavButton.TABS -> {
             MenuRow(Icons.Rounded.Add, "New tab") { close(); controller.openNewTab() }
             if (controller.privateTabsSupported) MenuRow(Icons.Rounded.VisibilityOff, "New private tab") { close(); controller.openPrivateTab() }
+            if (asLastOpen(open, controller.closedPages.isNotEmpty())) MenuRow(Icons.Rounded.Restore, "Closed tabs") { controller.sheet = Sheet.ClosedTabs }
             if (tab != null && (onPage || several)) MenuRow(Icons.Rounded.Close, "Close this tab", tint = Cookies.colors.danger) { close(); controller.closeTab(tab, undoable = true) }
         }
     }

@@ -2,6 +2,9 @@ package app.cookies.browser.browser
 
 import android.content.Context
 import android.os.SystemClock
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
 import android.webkit.WebView
 
 /**
@@ -10,6 +13,8 @@ import android.webkit.WebView
  * slider moved, no page that asked to keep it). Pull to refresh starts only then, as in Chrome.
  */
 class CookiesWebView(context: Context) : WebView(context) {
+    init { WebViewFactory.engineStarted = true }
+
     /** The keyboard must not learn from what's typed here (a protected site, a private tab). */
     var secret: () -> Boolean = { false }
     /** Touches that come through another app's window are dropped (a protected site). */
@@ -50,6 +55,34 @@ class CookiesWebView(context: Context) : WebView(context) {
             over.recycle()
         }
         return slid || super.dispatchTouchEvent(ev)
+    }
+
+    /** "Hide" beside "Copy", when text is marked on a page: whether it's offered here, and what it does (then the marking goes). */
+    var offersHide: () -> Boolean = { false }
+    var onHide: (then: () -> Unit) -> Unit = { it() }
+
+    override fun startActionMode(callback: ActionMode.Callback, type: Int): ActionMode? = super.startActionMode(WithHide(callback), type)
+
+    private inner class WithHide(private val own: ActionMode.Callback) : ActionMode.Callback2() {
+        /** Only beside Copy, and not in a box you write in. WebView fills the menu anew each time. */
+        private fun add(menu: Menu): Boolean {
+            if (menu.findItem(HIDE) != null || !offersHide()) return false
+            val names = (0 until menu.size()).map { menu.getItem(it).title?.toString() }
+            if (context.getString(android.R.string.copy) !in names || context.getString(android.R.string.cut) in names) return false
+            menu.add(Menu.NONE, HIDE, Menu.CATEGORY_SECONDARY, "Hide").setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            return true
+        }
+
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = own.onCreateActionMode(mode, menu).also { if (it) add(menu) }
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean { val changed = own.onPrepareActionMode(mode, menu); return add(menu) || changed }
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            if (item.itemId != HIDE) return own.onActionItemClicked(mode, item)
+            onHide { mode.finish() }
+            return true
+        }
+        override fun onDestroyActionMode(mode: ActionMode) = own.onDestroyActionMode(mode)
+        override fun onGetContentRect(mode: ActionMode, view: android.view.View, outRect: android.graphics.Rect) =
+            (own as? ActionMode.Callback2)?.onGetContentRect(mode, view, outRect) ?: super.onGetContentRect(mode, view, outRect)
     }
 
     /** When a finger last pulled the page past its top (uptime ms). */
@@ -110,6 +143,7 @@ class CookiesWebView(context: Context) : WebView(context) {
     }
 
     companion object {
+        private const val HIDE = 0x00c00c1e
         /**
          * Whether this phone's WebView reports pulls past the edge at all (set by the first one). Until
          * it has, pull to refresh goes by where the page is scrolled to, as before.

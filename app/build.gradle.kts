@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.zip.ZipFile
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
@@ -42,8 +43,8 @@ android {
         applicationId = "io.github.bhasmaasur.cookies.browser"
         minSdk = 29
         targetSdk = 35
-        versionCode = 104
-        versionName = "2.3.0"
+        versionCode = 108
+        versionName = "2.4.2"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
         buildConfigField("String", "COOKIES_CERTIFICATE", "\"$certificateId\"")
@@ -114,6 +115,38 @@ android {
             // the test: start over before they fill the memory.
             it.setForkEvery(8)
         }
+    }
+}
+
+/**
+ * What a phone should have ready compiled (app/src/main/baselineProfiles), put where Android 15 and newer look while
+ * they install an APK. The Android plugin only puts it where it waits for a night on the charger: until then a new
+ * version is slower than the one it replaced. A store gets the same list as a .dm file, which the plugin writes too.
+ */
+abstract class ReadyAtInstall : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val compiled: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val lists = compiled.asFileTree.files.filter { it.name.endsWith(".dm") }.map { dm ->
+            ZipFile(dm).use { zip -> zip.getInputStream(zip.getEntry("primary.prof")).readBytes() }
+        }
+        // "pro", a zero, and the format's number: 015 is the one of Android 12 and newer.
+        val list = lists.single { String(it, 4, 3, Charsets.US_ASCII) == "015" }
+        assets.file("art-profile/baseline.prof").get().asFile.apply { parentFile.mkdirs() }.writeBytes(list)
+        logger.lifecycle("Ready at install: ${list.size} bytes")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val ready = tasks.register<ReadyAtInstall>("ready${name}AtInstall") { compiled.from(tasks.named("compile${name}ArtProfile")) }
+        variant.sources.assets?.addGeneratedSourceDirectory(ready, ReadyAtInstall::assets)
     }
 }
 

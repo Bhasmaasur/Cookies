@@ -15,6 +15,7 @@ import app.cookies.browser.grabber.GrabNet
 import app.cookies.browser.shields.ShieldsManager
 import app.cookies.browser.tor.TorManager
 import app.cookies.browser.downloads.SiteEngine
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,7 +26,11 @@ class CookiesApp : Application() {
     internal val updater by lazy { app.cookies.browser.updates.AppUpdater(this) }
     /** Newer versions of the download engine alone. */
     internal val engineUpdater by lazy { app.cookies.browser.updates.EngineUpdater(appScope, http, site) }
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, e ->
+        // A full phone or a lost connection in the background is no reason to close the browser. Anything else is.
+        if (e is java.io.IOException) android.util.Log.w("Cookies", "In the background", e)
+        else Thread.currentThread().let { it.uncaughtExceptionHandler?.uncaughtException(it, e) }
+    })
 
     lateinit var settings: Settings; private set
     lateinit var shields: ShieldsManager; private set
@@ -58,7 +63,8 @@ class CookiesApp : Application() {
         super.onCreate()
         app.cookies.browser.data.CrashLog.install(this, BuildConfig.VERSION_NAME)
         instance = this
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        // Off is how it starts out. Saying so again in a published version started the whole web engine before the first screen.
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
         settings = Settings(this)
         tor = TorManager(this, settings, appScope)
         http = OkHttpClient.Builder()
@@ -89,6 +95,24 @@ class CookiesApp : Application() {
         Notifications.createChannels(this)
         shields.start()
         tor.restore()
+        // Needed in a moment, whatever this start is for: read from the phone's storage while the first screen is made.
+        app.cookies.browser.browser.WebViewFactory.loadAhead(this, fully = false)
+        Thread(::openFonts, "cookies-text").start()
+    }
+
+    /**
+     * The first text an app shows makes the phone open the fonts for it: ours, and for the home page's verses its own Indian ones.
+     * That's done here meanwhile, or the first screen waits for it.
+     */
+    private fun openFonts() {
+        runCatching {
+            val text = "Good morning कर्मण्येवाधिकारस्ते ।"
+            val paint = android.text.TextPaint().apply { textSize = 40f }
+            for (font in intArrayOf(R.font.inter_regular, R.font.inter_semibold)) {
+                paint.typeface = androidx.core.content.res.ResourcesCompat.getFont(this, font)
+                android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, 600).build()
+            }
+        }
     }
 
     companion object {

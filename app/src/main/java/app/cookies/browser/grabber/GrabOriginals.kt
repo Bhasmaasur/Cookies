@@ -33,7 +33,7 @@ object GrabOriginals {
             IMGPROXY.containsMatchIn(path) -> imgproxy(path)
             host == "external-content.duckduckgo.com" || host.endsWith("proxy.duckduckgo.com") -> param(uri, "u")
             host == "wsrv.nl" || host == "images.weserv.nl" -> param(uri, "url")?.let { if (it.startsWith("http")) it else "https://" + it.removePrefix("ssl:").removePrefix("//") }
-            host.matches(Regex("i[0-3]\\.wp\\.com")) -> path.trimStart('/').takeIf { '.' in it.substringBefore('/') && '/' in it }?.let { "https://$it" }
+            host.matches(WORDPRESS_PROXY) -> path.trimStart('/').takeIf { '.' in it.substringBefore('/') && '/' in it }?.let { "https://$it" }
             path.endsWith("/_next/image") || path.endsWith("/_vercel/image") || path == "/_image" -> (param(uri, "url") ?: param(uri, "href"))?.let { join(uri, it) }
             "/cdn-cgi/image/" in path -> path.substringAfter("/cdn-cgi/image/").substringAfter('/', "").takeIf { it.isNotEmpty() }?.let { join(uri, if (it.startsWith("http")) decode(it) else "/$it") }
             // Cloudinary and Substack: /image/fetch/w_600,c_limit/https%3A%2F%2F…
@@ -56,7 +56,7 @@ object GrabOriginals {
     private val IMGPROXY = Regex("^/[A-Za-z0-9_-]{6,}/(?:[a-z_]{1,24}:[^/]*/)+[A-Za-z0-9+/_=.%:@-]+$")
 
     private fun imgproxy(path: String): String? {
-        val rest = path.trimStart('/').split('/').drop(1).dropWhile { Regex("^[a-z_]{1,24}:.*").matches(it) && !it.startsWith("http") }
+        val rest = path.trimStart('/').split('/').drop(1).dropWhile { IMGPROXY_OPTION.matches(it) && !it.startsWith("http") }
         if (rest.isEmpty()) return null
         if (rest[0] == "plain") return decode(rest.drop(1).joinToString("/")).substringBeforeLast('@').takeIf { it.isNotEmpty() }
         // The address in base64, cut into pieces of sixteen.
@@ -106,7 +106,7 @@ object GrabOriginals {
         val names = query.mapTo(HashSet()) { it.substringBefore('=').lowercase(Locale.ROOT) }
         if (names.any { it in SIGNED }) return null
         val imageKit = host.endsWith("imagekit.io")
-        if (imageKit) path = path.replace(Regex("/tr:[^/]+"), "")
+        if (imageKit) path = path.replace(IMAGEKIT_SIZE, "")
         path = when {
             host == "cdn.shopify.com" || "/cdn/shop/" in path -> path.replace(SHOPIFY, "")
             host.endsWith("media-amazon.com") || host.endsWith("ssl-images-amazon.com") -> path.replace(AMAZON, "")
@@ -116,7 +116,7 @@ object GrabOriginals {
         }
         // Only where a size is asked for: "q" or "format" alone may well mean something else.
         val sized = query.any { it.substringBefore('=').lowercase(Locale.ROOT) in WIDTHS && it.substringAfter('=', "").toIntOrNull() != null } ||
-            query.any { it.startsWith("tr=") && Regex("(?:^|,|:)[wh]-\\d").containsMatchIn(it.substringAfter('=')) }
+            query.any { it.startsWith("tr=") && IMAGEKIT_ASKS.containsMatchIn(it.substringAfter('=')) }
         val left = if (sized) query.filterNot { it.substringBefore('=').lowercase(Locale.ROOT) in SIZING } else query
         return path + (if (left.isEmpty()) "" else "?" + left.joinToString("&"))
     }
@@ -151,4 +151,10 @@ object GrabOriginals {
         val there = items.mapNotNullTo(HashSet()) { i -> i.url.takeIf { i.original && it !in gone } }
         return items.filter { it.url !in gone && !(it.original && whole(it.url)?.let { w -> w in there } == true) }
     }
+
+    // Patterns, made once: these functions run for every address on a page.
+    private val WORDPRESS_PROXY = Regex("i[0-3]\\.wp\\.com")
+    private val IMGPROXY_OPTION = Regex("^[a-z_]{1,24}:.*")
+    private val IMAGEKIT_SIZE = Regex("/tr:[^/]+")
+    private val IMAGEKIT_ASKS = Regex("(?:^|,|:)[wh]-\\d")
 }

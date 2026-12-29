@@ -267,6 +267,28 @@ class Settings(context: Context) {
     var darkenWebsites by bool("darken_websites", false)
     /** uBO's Cookie Notices and Annoyances lists. */
     var blockAnnoyances by bool("block_annoyances", true)
+    /** The lists added or taken off, "id|1,id|0" (see shields/Topics); those not named do as they start. */
+    private var topicsSaid by string("filter_topics", "", maxLen = 2_000, valid = { v -> v.all { it in 'a'..'z' || it in '0'..'9' || it in "-|," } })
+    val topics: Map<String, Boolean> get() = topicsSaid.split(',').filter { '|' in it }.associate { it.substringBefore('|') to it.endsWith("|1") }
+    fun setTopic(id: String, on: Boolean) { topicsSaid = (topics + (id to on)).entries.joinToString(",") { "${it.key}|${if (it.value) 1 else 0}" } }
+    /** Lists added by their address, one to a line (see [app.cookies.browser.shields.OwnList]). */
+    var ownLists by string("own_lists", "", maxLen = 12_000)
+    /** Your own filter rules, and what you had hidden on pages, one to a line. */
+    var ownRules by string("own_rules", "", maxLen = 200_000)
+    /** What the parts you hid were or said, so the list of them can be read (see shields/OwnRules). */
+    var hiddenNames by string("hidden_names", "", maxLen = 100_000)
+    /** Downloads wait while the phone is on mobile data. */
+    var downloadsOnWifi by bool("downloads_wifi_only", false)
+    /** The most KB a second for all downloads together; 0 for as fast as it goes (see downloads/Pace). */
+    var downloadSpeedLimit by int("download_speed_limit", 0, 0..51_200)
+    /** The most points in the game for when there's no internet (see ui/GameScreen). */
+    var gameBest by int("game_best", 0, 0..10_000_000)
+    // The reading view: how large its words are, in which typeface and on what (see ui/ReaderScreen).
+    var readerSize by int("reader_size", 100, 80..180)
+    var readerSerif by bool("reader_serif", true)
+    var readerPaper by string("reader_paper", "APP", maxLen = 10)
+    /** The language pages were last translated into; empty until then. */
+    var translateTo by string("translate_to", "", maxLen = 10, valid = { v -> v.isEmpty() || v in app.cookies.browser.Translate.LANGUAGES })
     /** Night makes everything dark, websites included. */
     val darkenPages: Boolean get() = darkenWebsites || themeMode == ThemeMode.NIGHT
     var reduceMotion by bool("reduce_motion", false)

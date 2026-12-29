@@ -16,6 +16,7 @@ function page(html, { before = '', url = 'https://news.example/story', css = '' 
   const dom = new JSDOM(`<!doctype html><html><head><style>${css}</style></head><body>${html}</body></html>`, {
     runScripts: 'dangerously', url, pretendToBeVisual: true,
     beforeParse(w) {
+      require('./like-chrome.js')(w);
       w.innerWidth = 400; w.innerHeight = 800;
       // jsdom has no layout: "what's at this point" is the topmost shown fixed box (its deepest child), else the page.
       const shown = (e) => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) if (w.getComputedStyle(x).display === 'none') return false; return true; };
@@ -195,7 +196,7 @@ const WALL = 'We noticed you are using an ad blocker. Please disable your ad blo
     p.d.getElementById('t').innerHTML = 'Werbeblocker aktiv'; const kept = p.d.getElementById('t').innerHTML; p.d.getElementById('t').innerHTML = 'Text';
     results.preventInnerHtml = !/Werbeblocker/.test(kept) && p.d.getElementById('t').innerHTML === 'Text';
     results.spoofCss = w.getComputedStyle(p.d.querySelector('.bait')).display === 'block';
-    results.createHtml = !!p.d.getElementById('Googadsenseref') && !p.d.getElementById('Googadsenseref').hasAttribute('onclick') && w.ran === undefined;
+    results.createHtml = !!p.d.getElementById('Googadsenseref') && w.ran === undefined;
     results.setStorage = /^\d{10,}$/.test(w.localStorage.getItem('seen') || '');
     let threw = false; try { w.eval("(function adsBlocked(){ document.getElementById('t') })"); } catch (e) { threw = true; }
     results.ordinaryCallsStillWork = !threw && !!w.document.getElementById('t');

@@ -119,10 +119,14 @@ object WebViewFactory {
         // Only noted, never consumed: the page gets every touch as before.
         wv.setOnTouchListener { _, ev ->
             when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> tab.touchDownAt = ev.eventTime
+                android.view.MotionEvent.ACTION_DOWN -> { tab.touchDownAt = ev.eventTime; tab.touchX = ev.x; tab.touchY = ev.y }
                 android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> tab.touchUpAt = ev.eventTime
             }
             false
+        }
+        (wv as? CookiesWebView)?.let { v ->
+            v.offersHide = { controller.tools.canPick(tab) && controller.tools.picking == null }
+            v.onHide = { then -> controller.tools.startPicking(atFinger = true, then = then) }
         }
         (wv as? CookiesWebView)?.let { v -> v.slides = { ev -> !tab.showingHome && controller.current === tab && controller.videoSlide.onTouch(v, ev) } }
         wv.setFindListener { active, count, _ -> controller.onFindResult(tab, active, count) }
@@ -166,7 +170,13 @@ object WebViewFactory {
                     "dlh", "dlc", "dle", "dlx" -> if (isMainFrame && tab.webView === wv) controller.app.pageDownloads.onMessage(tab.id, obj)
                     // Touch and hold found a picture the WebView couldn't see (any frame).
                     "press" -> controller.onPagePress(tab, obj.optString("s"), obj.optString("h").takeIf { it.startsWith("http") })
-                    "css" -> if (isMainFrame) {
+                    "css" -> if (!isMainFrame) {
+                        val host = origin.host?.lowercase().orEmpty()
+                        if (tab.shieldsActive && host.isNotEmpty()) {
+                            controller.shields.siteCss(host).let { if (it.isNotEmpty()) reply.postMessage("css:$it") }
+                            controller.shields.siteProcedural(host).let { if (it.isNotEmpty()) reply.postMessage("proc:$it") }
+                        }
+                    } else {
                         val host = obj.optString("h")
                         val css = controller.shields.siteCss(host) + controller.shields.highGenericCss(host)
                         if (css.isNotEmpty()) reply.postMessage("css:$css")
@@ -188,7 +198,7 @@ object WebViewFactory {
                     }
                     "aw" -> if (isMainFrame && tab.webView === wv) controller.onAdWall(tab, obj.optString("k") == "page", obj.optInt("n"))
                     // Something of the page's own at the bottom of the screen: the bar mustn't lie on it.
-                    "bb" -> if (isMainFrame && tab.webView === wv) controller.onPageBottom(tab, obj.optInt("v") == 1, obj.optInt("s") == 1)
+                    "bb" -> if (isMainFrame && tab.webView === wv) controller.onPageBottom(tab, obj.optInt("v") == 1)
                     "tu" -> {
                         tab.innerScrolledDown = obj.optInt("v") == 1
                         if (isMainFrame) tab.pageKeepsPull = obj.optInt("o") == 1
@@ -256,6 +266,30 @@ object WebViewFactory {
             WebSettingsCompat.setWebViewMediaIntegrityApiStatus(s, androidx.webkit.WebViewMediaIntegrityApiStatusConfig
                 .Builder(androidx.webkit.WebViewMediaIntegrityApiStatusConfig.WEBVIEW_MEDIA_INTEGRITY_API_ENABLED_WITHOUT_APP_IDENTITY).build())
         }
+    }
+
+    /** Whether the web engine has been started since the app was: only then is there anything of it to put away. */
+    @Volatile var engineStarted = false
+
+    /**
+     * Loads the web engine, which is big, beside the main thread instead of on it; [fully] also does the part that only the
+     * main thread can, in small steps. [then] runs on the main thread once that's done, or if it can't be done ahead.
+     */
+    fun loadAhead(context: Context, fully: Boolean, then: () -> Unit = {}) {
+        val over = java.util.concurrent.atomic.AtomicBoolean()
+        fun finish() { if (over.compareAndSet(false, true)) mainHandler.post { then() } }
+        val beside = java.util.concurrent.Executor { work ->
+            kotlin.concurrent.thread(name = "cookies-web") { runCatching { work.run() }.onFailure { finish() } }
+        }
+        runCatching {
+            WebViewCompat.startUpWebView(
+                context.applicationContext, androidx.webkit.WebViewStartUpConfig.Builder(beside).setShouldRunUiThreadStartUpTasks(fully).build(),
+                object : androidx.webkit.WebViewOutcomeReceiver<androidx.webkit.WebViewStartUpResult, androidx.webkit.WebViewStartupException> {
+                    override fun onResult(result: androidx.webkit.WebViewStartUpResult) = finish()
+                    override fun onError(error: androidx.webkit.WebViewStartupException) = finish()
+                },
+            )
+        }.onFailure { finish() }
     }
 
     private val guarded = HashSet<String>()
@@ -492,13 +526,14 @@ object WebViewFactory {
         // A protected site: the page script is told before its page starts.
         if (controller.shields.noteProtected(host)) applyPageScript(wv, tab, controller)
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        if (tab.framesOf != host) { tab.framesOf = host; dropFrameScripts(tab) }
         val origin = "$scheme://$host" + if (uri.port > 0) ":${uri.port}" else ""
         val key = origin + "#" + controller.shields.scriptVersion + if (controller.shields.isQuiet(host)) "q" else ""
         if (tab.siteScripts.containsKey(key)) return
         // Only one set per site: an older one (from before a switch or the lists changed) ran first and
         // kept the new one from running, so Shields turned off for a site still ran its scriptlets.
         tab.siteScripts.keys.filter { it.startsWith("$origin#") }.forEach { tab.siteScripts.remove(it)?.remove() }
-        val js = controller.shields.siteScriptlets(host)
+        val js = controller.shields.siteScriptlets(host, url = url)
         if (js.isEmpty()) return
         val handler = runCatching { WebViewCompat.addDocumentStartJavaScript(wv, js, setOf(origin)) }.getOrNull() ?: return
         tab.siteScripts[key] = handler
@@ -506,6 +541,38 @@ object WebViewFactory {
             val first = tab.siteScripts.keys.first()
             tab.siteScripts.remove(first)?.remove()
         }
+    }
+
+    /**
+     * The same for a frame of another site in the page (a video player, mostly: where the pop-ups and the
+     * "turn off your ad blocker" of streaming sites live). Called on the network thread when the frame is asked for;
+     * it isn't answered before its scripts are in place, or a quarter of a second has gone by.
+     */
+    fun prepareFrame(wv: WebView, tab: BrowserTab, controller: BrowserController, url: android.net.Uri, topHost: String) {
+        val host = url.host?.lowercase() ?: return
+        if (host == topHost || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        val origin = "${url.scheme}://$host" + if (url.port > 0) ":${url.port}" else ""
+        if (tab.framesReady.size > 60 || !tab.framesReady.add("$origin#${controller.shields.scriptVersion}")) return
+        val js = controller.shields.siteScriptlets(host, topHost, url.toString())
+        if (js.isEmpty()) return
+        val done = java.util.concurrent.CountDownLatch(1)
+        mainHandler.post {
+            runCatching {
+                if (tab.webView !== wv) return@runCatching
+                // Back brought another site's page: what was there for the last one's frames goes.
+                if (tab.framesOf != topHost) { tab.framesOf = topHost; dropFrameScripts(tab) }
+                tab.frameScripts.add(WebViewCompat.addDocumentStartJavaScript(wv, js, setOf(origin)))
+            }
+            done.countDown()
+        }
+        runCatching { done.await(FRAME_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS) }
+    }
+    private const val FRAME_WAIT_MS = 250L
+
+    private fun dropFrameScripts(tab: BrowserTab) {
+        tab.frameScripts.forEach { runCatching { it.remove() } }
+        tab.frameScripts.clear()
+        tab.framesReady.clear()
     }
 
     /** For WebView builds without start-of-page scripts: widen the page as early as we can. */

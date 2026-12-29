@@ -76,7 +76,26 @@ function page(url, html = '<p>x</p>', before = () => {}) {
     tall = 850; p.w.document.body.appendChild(p.w.document.createElement('p')); await wait(900);
     assert.deepEqual(said(), [1], 'hardly longer than the screen');
     tall = 5000; p.w.document.body.appendChild(p.w.document.createElement('p')); await wait(900);
+    assert.deepEqual(said(), [1], 'not before it stays that way');
+    await wait(1400);
     assert.deepEqual(said(), [1, 0]);
+    p.w.close();
+  }
+  // YouTube: its lists have a row of buttons at the bottom, its videos don't. The page doesn't load anew in between.
+  {
+    const p = page('https://m.youtube.com/', '<div id="x" style="position:fixed;height:52px"><a href="/">Home</a></div><div id="y">text</div>', (w) => {
+      Object.defineProperty(w.Element.prototype, 'scrollHeight', { get() { return 5000; }, configurable: true });
+      w.Document.prototype.elementFromPoint = function () { return this.getElementById('x') || this.getElementById('y'); };
+      w.Element.prototype.getBoundingClientRect = function () { return { height: 52, width: w.innerWidth, top: w.innerHeight - 52, bottom: w.innerHeight, left: 0, right: w.innerWidth }; };
+    });
+    Object.defineProperty(p.w.document, 'scrollingElement', { value: p.w.document.documentElement });
+    const said = () => p.posted.filter((m) => m.t === 'bb').map((m) => m.v);
+    await wait(1200);
+    assert.deepEqual(said(), [1]);
+    p.w.history.pushState({}, '', '/watch?v=1'); const row = p.w.document.getElementById('x'); row.remove(); await wait(2300);
+    assert.deepEqual(said(), [1, 0], 'the video runs to the edge of the screen');
+    p.w.history.pushState({}, '', '/'); p.w.document.body.appendChild(row); await wait(1100);
+    assert.deepEqual(said(), [1, 0, 1], 'and the buttons can be reached');
     p.w.close();
   }
   console.log('PASS theBottomOfThePage');

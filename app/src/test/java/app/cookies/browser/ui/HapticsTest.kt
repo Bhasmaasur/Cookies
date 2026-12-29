@@ -24,7 +24,8 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class HapticsTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private val heard = java.util.Collections.synchronizedList(ArrayList<Buzz>())
 
     @Before fun listen() { Buzzer.heard = { heard += it } }

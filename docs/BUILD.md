@@ -31,6 +31,10 @@ bash gradlew --max-workers=2 :app:assembleRelease :app:lintRelease :signing:kit
 
 The Android tests download Robolectric runtimes unless ROBOLECTRIC_DEPENDENCY_DIR is set to an existing offline directory. A local release build is unsigned by default. For local signing, a private keystore.properties may specify storeFile and storePassword for the Cookies PKCS12, alias cookies. Keep the keystore outside your working tree. Local builds validate the release certificate before using the key. Prefer the offline kit to storing passwords in text files.
 
+## Ready at the first start
+
+Android runs an app's code slowly until it has compiled it, which it does on a night on the charger. The lists in [baselineProfiles](../app/src/main/baselineProfiles) name the code to compile while the app is installed. Android 15 and newer read them from the APK, where `readyReleaseAtInstall` in [the build file](../app/build.gradle.kts) puts them. Older versions get them at the first start. After larger changes, make new lists with [tools/profile](../tools/profile/make.py).
+
 ## F-Droid build
 
 Pass `-Pfdroid` to build the version meant for F-Droid. It has every feature of the GitHub version. The only difference is that update checks start off and ask first. The [F-Droid guide](FDROID.md) has the full steps.

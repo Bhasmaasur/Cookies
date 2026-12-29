@@ -43,7 +43,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h880dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SettingsScrollTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
 
@@ -84,8 +85,8 @@ class SettingsScrollTest {
         scenario.saveScreen("settings-folders")
         val folders = mapOf(
             "Search" to "Search suggestions", "Customize" to "Quotes",
-            "Accounts & passwords" to "Passwords", "Security" to "Lock Cookies",
-            "Privacy & Tor" to "Browse through Tor", "Shields" to "Block ads & trackers",
+            "Accounts & passwords" to "Passwords", "Privacy & security" to "Lock Cookies",
+            "Shields" to "Ad & tracker blocking",
             "Downloads" to "Confirm before downloading", "Library & backup" to "Export settings & bookmarks",
             "About Cookies" to "Check for updates",
         )
@@ -96,7 +97,7 @@ class SettingsScrollTest {
             compose.onNodeWithText("Background play").assertDoesNotExist()
             if (label == "Search") compose.onNodeWithText("Connect to sites early").assertExists()
             if (label == "Search") compose.onNodeWithText("Show history in search").assertExists()
-            if (label == "Privacy & Tor") compose.onNodeWithText("Clear browsing data now").assertExists()
+            if (label == "Privacy & security") for (t in listOf("Clear browsing data now", "Browse through Tor")) compose.onNodeWithText(t).assertExists()
             scenario.onActivity { assertTrue(ctl.handleBack()) }
             repeat(60) { frame() }
             assertEquals(Screen.SETTINGS, ctl.topScreen)

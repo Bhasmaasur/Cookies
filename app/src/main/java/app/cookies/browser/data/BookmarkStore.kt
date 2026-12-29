@@ -18,10 +18,14 @@ class BookmarkStore(context: Context, private val scope: CoroutineScope) {
     private val file = File(context.filesDir, "bookmarks.json")
     val items = mutableStateListOf<Bookmark>()
     private var saveJob: Job? = null
-    private var seq = 0L
+    private var last = 0L
 
     init {
-        runCatching { BookmarkCodec.fromJson(JSONArray(file.readText())) }.getOrNull()?.let { items.addAll(it) }
+        runCatching { BookmarkCodec.fromJson(JSONArray(file.readText())) }.getOrNull()?.let { saved ->
+            // Two with one number, from an import that gave the same twice: the list can't be shown with both.
+            val seen = HashSet<Long>()
+            items.addAll(saved.map { if (seen.add(it.id)) it else it.copy(id = newId()) })
+        }
     }
 
     fun isBookmarked(url: String) = items.any { same(it.url, url) }
@@ -52,28 +56,32 @@ class BookmarkStore(context: Context, private val scope: CoroutineScope) {
 
     /** Adds bookmarks that aren't here yet. Returns how many were new. */
     fun merge(incoming: List<Bookmark>): Int {
-        var added = 0
-        for (b in incoming.sortedBy { it.createdAt }) {
-            if (!b.url.startsWith("http") || isBookmarked(b.url)) continue
-            items.add(0, b.copy(id = newId()))
-            added++
-        }
-        if (added > 0) save()
-        return added
+        // One look at what's here, not one for each of the thousands an export can hold.
+        val here = items.mapTo(HashSet()) { it.url.trimEnd('/') }
+        val new = incoming.sortedBy { it.createdAt }.filter { it.url.startsWith("http") && here.add(it.url.trimEnd('/')) }
+        if (new.isEmpty()) return 0
+        items.addAll(0, new.map { it.copy(id = newId()) }.asReversed())
+        save()
+        return new.size
     }
 
-    private fun newId() = System.currentTimeMillis() * 100 + (seq++ % 100)
+    /** Never the same twice, however many are made at once. */
+    private fun newId() = (System.currentTimeMillis() * 100).coerceAtLeast(last + 1).also { last = it }
 
-    private fun same(a: String, b: String) = a.trimEnd('/') == b.trimEnd('/')
+    /** The same address, with or without a slash at its end. Asked for every bookmark each time the bar is drawn. */
+    private fun same(a: String, b: String): Boolean {
+        var n = a.length; while (n > 0 && a[n - 1] == '/') n--
+        var m = b.length; while (m > 0 && b[m - 1] == '/') m--
+        return n == m && a.regionMatches(0, b, 0, n)
+    }
 
     private fun save() {
         saveJob?.cancel()
-        val text = BookmarkCodec.toJson(items.toList()).toString()
+        val now = items.toList()
         saveJob = scope.launch(Dispatchers.IO) {
             delay(300)
-            val tmp = File(file.path + ".tmp")
-            tmp.writeText(text)
-            tmp.renameTo(file)
+            // One at a time: a save that has begun is finished before a newer one follows.
+            synchronized(file) { file.replaceWith(BookmarkCodec.toJson(now).toString().toByteArray()) }
         }
     }
 }

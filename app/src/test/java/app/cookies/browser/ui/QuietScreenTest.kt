@@ -9,6 +9,7 @@ import app.cookies.browser.MainActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +25,8 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class QuietScreenTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     private fun advance(ms: Long) {
         compose.mainClock.autoAdvance = false
@@ -53,5 +55,17 @@ class QuietScreenTest {
         advance(12_000)
         assertEquals(0, framesWanted())
         s.close()
+    }
+
+    /** The glow behind the cookie went on for as long as the home page was open, and the whole screen was drawn again for it, all the time. */
+    @Test fun theCookiesGlowComesToRest() {
+        val seen = generateSequence(0L) { it + 8 }.map(::glowAt).takeWhile { it != null }.map { it!! }.toList()
+        assertTrue("it breathes for a few seconds", seen.size * 8 in 8_000..15_000)
+        assertTrue(seen.all { it in 0.19f..0.43f })
+        // A screen that shows 120 pictures a second has far fewer to draw.
+        val drawn = seen.zipWithNext().count { (a, b) -> a != b }
+        assertTrue("$drawn", drawn < seen.size / 5)
+        assertTrue("without a jump", seen.zipWithNext().all { (a, b) -> kotlin.math.abs(a - b) < 0.011f })
+        assertEquals("where it stays", 0.30f, seen.last(), 0.011f)
     }
 }

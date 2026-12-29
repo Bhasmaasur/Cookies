@@ -3,12 +3,8 @@ package app.cookies.browser.ui
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -100,16 +96,15 @@ fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = fal
     }
     val art = style.cookie
     if (art == null) { CookieTile(style, size, modifier); return }
-    val glow = if (breathing && !Cookies.reduceMotion) {
-        val t = rememberInfiniteTransition(label = "cookie")
-        t.animateFloat(0.20f, 0.42f, infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "glow").value
-    } else if (breathing) 0.30f else 0f
+    val glow = breath(breathing)
     val warm = Cookies.colors.accent
     val picture = androidx.compose.ui.graphics.ImageBitmap.imageResource(art)
     Canvas(modifier.size(size)) {
         val s = this.size.minDimension
         val middle = Offset(s / 2, s / 2)
-        if (glow > 0f) drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = glow), Color.Transparent), center = middle, radius = s * 0.95f), radius = s * 0.95f, center = middle)
+        // Read here, not above: the glow only has this drawn again.
+        val g = glow.floatValue
+        if (g > 0f) drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = g), Color.Transparent), center = middle, radius = s * 0.95f), radius = s * 0.95f, center = middle)
         // The cookie is 752 of its drawing's 1536 across; its shadow lies around it.
         val whole = (s * 1536f / 752f).toInt()
         drawImage(
@@ -118,6 +113,45 @@ fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = fal
         )
     }
 }
+
+/**
+ * How strong the glow behind the cookie is: it swells and settles [BREATHS] times and then rests. (It went on for as long
+ * as the home page was open, and had the whole screen drawn again at every frame, its glass too: that kept the phone busy
+ * and warm while nobody touched it.) It changes in steps no eye can tell apart, so a fast screen isn't drawn more often.
+ */
+@Composable
+private fun breath(on: Boolean): androidx.compose.runtime.FloatState {
+    val still = Cookies.reduceMotion
+    val strength = remember { androidx.compose.runtime.mutableFloatStateOf(if (!on) 0f else if (still) RESTING_GLOW else GLOW_LOW) }
+    androidx.compose.runtime.LaunchedEffect(on, still) {
+        if (!on) { strength.floatValue = 0f; return@LaunchedEffect }
+        if (!still && coroutineContext[androidx.compose.ui.MotionDurationScale]?.scaleFactor != 0f) {
+            val began = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { it }
+            while (true) strength.floatValue = androidx.compose.animation.core.withInfiniteAnimationFrameMillis { glowAt(it - began) } ?: break
+        }
+        strength.floatValue = RESTING_GLOW
+    }
+    return strength
+}
+
+/** The glow [ms] after it began: up and down, and then to where it rests. Null once it's there. */
+internal fun glowAt(ms: Long): Float? {
+    val part = (ms / HALF_A_BREATH).toInt()
+    val (from, to) = when {
+        part == BREATHS * 2 -> GLOW_LOW to RESTING_GLOW
+        part > BREATHS * 2 -> return null
+        part % 2 == 0 -> GLOW_LOW to GLOW_HIGH
+        else -> GLOW_HIGH to GLOW_LOW
+    }
+    val way = FastOutSlowInEasing.transform((ms % HALF_A_BREATH) / HALF_A_BREATH.toFloat())
+    return kotlin.math.round((from + (to - from) * way) * 200f) / 200f
+}
+
+private const val BREATHS = 2
+private const val HALF_A_BREATH = 2600L
+private const val GLOW_LOW = 0.20f
+private const val GLOW_HIGH = 0.42f
+private const val RESTING_GLOW = 0.30f
 
 /** The first icon: a black tile with a white cookie. */
 @Composable

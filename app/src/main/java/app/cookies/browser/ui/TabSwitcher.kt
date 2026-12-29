@@ -251,6 +251,7 @@ private fun SwitcherContent(controller: BrowserController) {
                             controller.switcherGroupId = g.id
                         },
                     )
+                    if (controller.closedPages.isNotEmpty()) DropdownMenuItem({ Text("Closed tabs") }, onClick = tapped { more = false; controller.sheet = Sheet.ClosedTabs })
                     DropdownMenuItem(
                         { Text("Close all tabs", color = c.danger) },
                         onClick = tapped { more = false; confirmCloseAll = true },

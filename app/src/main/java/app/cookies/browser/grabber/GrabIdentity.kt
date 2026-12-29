@@ -23,6 +23,10 @@ internal object GrabIdentity {
     private val sharded = Regex("""^(cdn|img|images|media|video|static)[-]?[0-9]{1,3}\.(.+\..+)$""")
     private val byteRange = Regex("""[?&](?:bytestart|byteend|range)=""", RegexOption.IGNORE_CASE)
 
+    private val googlePhotos = Regex("""lh[3-6]\.googleusercontent\.com""")
+    private val pictureOnly = Regex("/pl/(?:avc1|hevc|hvc1|vp0?9|av01)/")
+    private val naming = setOf("id", "v", "video_id", "file", "fileid", "src", "media", "url", "photo", "key")
+
     fun partial(item: GrabItem) = byteRange.containsMatchIn(item.url)
 
     fun host(uri: URI): String {
@@ -30,7 +34,7 @@ internal object GrabIdentity {
         val common = when {
             h.endsWith(".cdninstagram.com") -> "cdninstagram.com"
             h.endsWith(".fbcdn.net") -> "fbcdn.net"
-            h.matches(Regex("""lh[3-6]\.googleusercontent\.com""")) -> "lh.googleusercontent.com"
+            googlePhotos.matches(h) -> "lh.googleusercontent.com"
             else -> sharded.matchEntire(h)?.let { it.groupValues[1] + "." + it.groupValues[2] } ?: h
         }
         return common + if (uri.port > 0) ":" + uri.port else ""
@@ -41,7 +45,7 @@ internal object GrabIdentity {
         val path = uri.rawPath.orEmpty().trimEnd('/').substringAfterLast('/').substringBefore('.').lowercase(Locale.ROOT)
         // Opaque download routes can use a token as the only identifier. Never collapse those.
         val named = path.isNotBlank() && path !in generic || params.any {
-            it.substringBefore('=').lowercase(Locale.ROOT) in setOf("id","v","video_id","file","fileid","src","media","url","photo","key")
+            it.substringBefore('=').lowercase(Locale.ROOT) in naming
         }
         val keep = params.filter { part ->
             val n = part.substringBefore('=').lowercase(Locale.ROOT)
@@ -64,10 +68,12 @@ internal object GrabIdentity {
     fun withoutFormat(query: String): String = query.replace(formatParam, "").trimEnd('?', '&')
 
     /** URLs for the same rendition can carry different expiries, byte offsets and tracking tags. */
-    fun copyKey(item: GrabItem): String {
-        val uri = runCatching { URI(item.url) }.getOrNull() ?: return Grabber.key(item.url)
-        return item.kind.name + "|" + host(uri) + uri.rawPath + query(uri, item.kind, false)
-    }
+    fun copyKey(item: GrabItem): String = copies[item.kind.ordinal].of(item.url) { url ->
+        val uri = runCatching { URI(url) }.getOrNull() ?: return@of Grabber.key(url)
+        item.kind.name + "|" + host(uri) + uri.rawPath + query(uri, item.kind, false)
+    }!!
+
+    private val copies = GrabKind.entries.map { Memo<String>() }
 
     fun preferred(old: GrabItem, next: GrabItem): GrabItem {
         val a = partial(old)
@@ -99,17 +105,9 @@ internal object GrabIdentity {
     private val metaTag = Regex("\"vencode_tag\"\\s*:\\s*\"([^\"]*)")
     private val tagLines = Regex("[._-](\\d{3,4})p?(?=[._-]|$)")
 
-    // The Grabber groups again with every size it learns, so what an address says is worked out once.
-    private val memo = object : LinkedHashMap<String, java.util.Optional<Known>>(256, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, java.util.Optional<Known>>?) = size > 2000
-    }
+    private val memo = Memo<Known>(2_000)
 
-    fun known(url: String): Known? {
-        synchronized(memo) { memo[url]?.let { return it.orElse(null) } }
-        val k = read(url)
-        synchronized(memo) { memo[url] = java.util.Optional.ofNullable(k) }
-        return k
-    }
+    fun known(url: String): Known? = memo.of(url, ::read)
 
     private fun read(url: String): Known? {
         val uri = runCatching { URI(url) }.getOrNull() ?: return null
@@ -119,7 +117,7 @@ internal object GrabIdentity {
             host == "video.twimg.com" -> xVideo.find(path)?.let {
                 // Each quality of a stream has a random name, but the post's number is in all of them.
                 Known("x/" + it.groupValues[1], soundOnly = "/pl/mp4a/" in path || "/aud/" in path,
-                    silent = Regex("/pl/(?:avc1|hevc|hvc1|vp0?9|av01)/").containsMatchIn(path))
+                    silent = pictureOnly.containsMatchIn(path))
             }
             host == "v.redd.it" || host == "packaged-media.redd.it" -> redditId.find(path)?.let {
                 val name = path.substringAfterLast('/').lowercase(Locale.ROOT)

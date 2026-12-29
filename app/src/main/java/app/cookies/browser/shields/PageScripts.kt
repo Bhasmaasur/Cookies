@@ -239,44 +239,149 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     } catch (e) {}
   }, {capture: true, passive: true});
 
-  // The app's bar floats over the end of the page. Where the page keeps something of its own at the bottom of the
-  // screen (its buttons, a box to write in, a cookie banner), or doesn't scroll at all, the app is told, and the page
-  // stops above the bar instead.
+  // The app's bar floats over the end of the page, which runs on to the edge of the screen. A bar of the page's own there
+  // (its buttons, a box to write in), an open window, or a page that can't scroll: the app is told, and the page stops
+  // above the app's bar for as long as that's there. Small things that float there (a chat bubble, a card about cookies,
+  // "back to top") are moved up instead, above the bar, and down again when it slides away.
   if (bridge && isTop) (function () {
-    // 0: nothing there, 1: something of the page's own, 2: (still) too short to scroll, or held still by a window over it.
-    var told = -1, turns = 0, timer = 0;
+    // What the app was told last. 1: the page stops above the bar; 0: it runs on under it; -1: nothing yet.
+    var told = -1, why = 0, turns = 0, timer = 0, since = 0, addr = '', fingers = 0;
+    // How much of the page's height the app's bar lies on, and what was moved out of its way.
+    var part = 0, raised = [], plain = new WeakMap();
+    var animate = Element.prototype.animate, can = false;
+    try { can = !!animate && CSS.supports('translate', '0 1px'); } catch (e) {}
+    var THINGS = 'a,button,input,select,textarea,iframe,canvas,video,img,svg,[role="button"]';
     function up(el) { return el.parentElement || (el.getRootNode && el.getRootNode().host) || null; }
     function held(el) { return /hidden|clip/.test(getComputedStyle(el).overflowY); }
+    function at(x, y) {
+      var el = document.elementFromPoint(x, y);
+      for (var n = 0; n < 4 && el && el.shadowRoot && el.shadowRoot.elementFromPoint; n++) {
+        var in_ = el.shadowRoot.elementFromPoint(x, y);
+        if (!in_ || in_ === el) break;
+        el = in_;
+      }
+      return el;
+    }
+    function solid(c) {
+      var b = c.backgroundColor || '', m = /^rgba\([^)]*,\s*([\d.]+)\)/.exec(b);
+      return (b && b !== 'transparent' && (m ? +m[1] > 0.5 : !/\/ 0\)/.test(b))) || /url|gradient/.test(c.backgroundImage || '') || /blur/.test(c.backdropFilter || '');
+    }
+    // From edge to edge and down to the last line, with a colour of its own: a bar, not something small in a wide box.
+    function isBar(path, W, H) {
+      return path.some(function (el) {
+        var r = el.getBoundingClientRect();
+        return r.left <= 2 && r.right >= W - 2 && r.bottom >= H - 2 && solid(getComputedStyle(el));
+      });
+    }
+    // Moved, it would take what's fixed inside it along to another place.
+    function movable(el) {
+      if (!can) return false;
+      if (!plain.has(el)) {
+        var all = el.getElementsByTagName('*'), ok = all.length <= 400;
+        for (var i = 0; ok && i < all.length; i++) if (getComputedStyle(all[i]).position === 'fixed') ok = false;
+        plain.set(el, ok);
+      }
+      return plain.get(el);
+    }
+    // A page that can't scroll, with nothing where the bar is: no words, pictures or anything to press.
+    function nothingThere(W, H) {
+      var ys = [H - 4, H * 0.97, H * 0.94, H * 0.91], i, j;
+      for (i = 0; i < ys.length; i++) for (j = 1; j < 10; j++) {
+        var el = at(W * j / 10, ys[i]);
+        if (!el || el === document.body || el === document.documentElement) continue;
+        if (el.closest && el.closest(THINGS)) return false;
+        for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) return false;
+      }
+      var all = document.querySelectorAll(THINGS);
+      if (all.length > 600) return false;
+      for (i = 0; i < all.length; i++) {
+        var r = all[i].getBoundingClientRect();
+        if (r.width && r.height && r.bottom > H * 0.89 && r.top < H) return false;
+      }
+      return true;
+    }
+    // {stop: 0 | 1 (a bar or a window) | 2 (doesn't scroll), small: what can be moved out of the way}
     function finds() {
-      var b = document.body, e = document.scrollingElement || document.documentElement, W = innerWidth, H = innerHeight;
-      if (!b || !e || !H) return -1;
-      // The page is a bar's height shorter while it stops above the bar: it has to be clearly longer to go back under it.
-      var still = e.scrollHeight - H < H * (told === 2 ? 0.45 : 0.2) || held(b) || held(document.documentElement);
+      var b = document.body, root = document.documentElement, e = document.scrollingElement || root, W = innerWidth, H = innerHeight, small = [];
+      if (!b || !e || !H) return null;
       var ys = [H - 5, H * 0.955, H * 0.91], xs = [0.07, 0.3, 0.5, 0.7, 0.93];
       for (var i = 0; i < ys.length; i++) for (var j = 0; j < xs.length; j++) {
-        for (var el = document.elementFromPoint(W * xs[j], ys[i]); el && el !== b && el !== document.documentElement; el = up(el)) {
+        var path = [];
+        for (var el = at(W * xs[j], ys[i]); el && el !== b && el !== root; el = up(el)) {
+          path.push(el);
           var c = getComputedStyle(el);
           if (c.position !== 'fixed' && c.position !== 'sticky') continue;
+          if (small.indexOf(el) >= 0) break;
           var r = el.getBoundingClientRect();
           // A background the size of the screen isn't something you'd tap.
           if (r.height > H * 0.9 && !el.querySelector('a,button,input,textarea,[role="button"]')) break;
           if (c.position === 'sticky' && (!c.bottom || c.bottom === 'auto' || r.bottom < H - 2)) break;
-          return still ? 2 : 1;
+          if (c.opacity !== '' && +c.opacity < 0.05) break;
+          if (r.height > H * 0.5 || isBar(path, W, H) || !movable(el)) return {stop: 1};
+          small.push(el);
+          break;
         }
       }
-      return still ? 2 : 0;
+      // The page is a bar's height shorter while it stops above the bar: it has to be clearly longer to go back under it.
+      var locked = held(b) || held(root), short_ = e.scrollHeight - H < H * (told === 1 && why === 2 ? 0.45 : 0.2);
+      if (locked || (short_ && (small.length || !nothingThere(W, H)))) return {stop: 2};
+      return {stop: 0, small: small};
+    }
+    function move(x, by) {
+      if (Math.abs(x.by - by) < 1) return;
+      var before = x.run, from = x.by;
+      x.by = by;
+      x.run = animate.call(x.el, {translate: ['0 ' + -from + 'px', '0 ' + -by + 'px']}, {duration: 180, easing: 'ease-out', fill: 'forwards', composite: 'add'});
+      if (before) before.cancel();
+      if (!by) { var run = x.run; run.onfinish = function () { run.cancel(); }; }
+    }
+    // Everything small goes up by the same: the lowest of it ends just above the bar.
+    function raise(found) {
+      var H = innerHeight, room = part * H, low = 0;
+      raised = raised.filter(function (x) { return x.el.isConnected && /fixed|sticky/.test(getComputedStyle(x.el).position); });
+      (found || []).forEach(function (el) { if (!raised.some(function (x) { return x.el === el; })) raised.push({el: el, by: 0, run: null, gap: 0}); });
+      raised.forEach(function (x) {
+        if (!x.run || x.run.playState !== 'running') { var r = x.el.getBoundingClientRect(); x.gap = r.height ? H - r.bottom - x.by : room; }
+        low = Math.max(low, room - x.gap + 4);
+      });
+      low = room ? Math.min(low, room) : 0;
+      // What floats where they're going makes room too.
+      for (var i = 0; low && i < raised.length && i < 8; i++) {
+        var b = raised[i].el.getBoundingClientRect(), up_ = low - raised[i].by, x = Math.min(innerWidth - 2, Math.max(1, b.left + b.width / 2));
+        for (var y = b.bottom - up_ - 4; b.height && y > Math.max(0, b.top - up_ - 8); y -= 20) document.elementsFromPoint(x, y).forEach(function (el) {
+          var s = getComputedStyle(el), r = el.getBoundingClientRect();
+          if (s.position !== 'fixed' || r.height > H * 0.3 || raised.some(function (o) { return o.el === el || o.el.contains(el) || el.contains(o.el); }) || !movable(el)) return;
+          raised.push({el: el, by: 0, run: null, gap: H - r.bottom});
+        });
+      }
+      raised.forEach(function (x) { move(x, low); });
+    }
+    function tell(v) {
+      if (v) { raised.forEach(function (x) { if (x.run) x.run.cancel(); }); raised = []; }
+      if (told !== v) { told = v; bridge.postMessage(JSON.stringify({t: 'bb', v: v})); }
     }
     function look(first) {
       timer = 0;
       try {
-        var k = finds(), back = told === 2 && k === 0;
-        // Pages that load as an app are short until their first content is there: those go back under the bar, twice at most.
-        if (k < 0 || k === told || (told === 1 && !first) || (k === 0 && !first && !back) || (back && ++turns > 2)) return;
-        told = k;
-        bridge.postMessage(JSON.stringify({t: 'bb', v: k ? 1 : 0, s: first || back ? 1 : 0}));
+        // Pages that are apps go to another screen without loading: each is looked at anew.
+        var u = location.href.split('#')[0];
+        if (u !== addr) { addr = u; turns = 0; since = 0; }
+        var f = finds();
+        if (!f) return;
+        if (f.stop) { why = f.stop; since = 0; tell(1); return; }
+        if (told === 1) {
+          // Gone, and it stays away: the page runs on again. Not while a finger is on it, nor over and over.
+          if (!since) since = Date.now();
+          if (turns >= 6) return;
+          if (Date.now() - since < 700 || fingers) { soon(400); return; }
+          turns++;
+        } else if (told < 0 && first !== true) return;
+        since = 0;
+        tell(0);
+        raise(f.small);
       } catch (e) {}
     }
-    function soon(ms) { if (told !== 1 && !timer) timer = setTimeout(look, ms); }
+    function soon(ms) { if (!timer) timer = setTimeout(look, ms); }
     function start() {
       setTimeout(look, 250);
       setTimeout(function () { look(true); }, document.readyState === 'complete' ? 900 : 2200);
@@ -285,6 +390,16 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
     window.addEventListener('scroll', function () { soon(300); }, {passive: true, capture: true});
     window.addEventListener('pointerup', function () { soon(400); }, {passive: true, capture: true});
+    ['touchstart', 'touchend', 'touchcancel'].forEach(function (k) {
+      window.addEventListener(k, function (e) { fingers = e.touches ? e.touches.length : 0; }, {passive: true, capture: true});
+    });
+    window.addEventListener('popstate', function () { soon(400); });
+    bridge.addEventListener('message', function (ev) {
+      var d = ev.data;
+      if (typeof d !== 'string' || d.indexOf('bar:') !== 0) return;
+      try { part = Math.min(0.5, parseFloat(d.slice(4)) || 0); if (told === 0) raise(); } catch (e) {}
+      if (part) soon(200);
+    });
     // Back brought this page back as it was: the app has forgotten what it knew.
     window.addEventListener('pageshow', function (e) { if (e.persisted) { told = -1; turns = 0; look(true); } });
   })();
@@ -729,7 +844,8 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
 
   var LEGACY_CSS = $css;
   if (shields && ${o.cosmetic} && isTop && !under(host, NOGEN) && LEGACY_CSS) addSheet(LEGACY_CSS);
-  if (shields && isTop && bridge) {
+  // (A player from another site in the page has rules of its own, too: its frame asks for them itself.)
+  if (shields && bridge) {
     bridge.addEventListener('message', function (ev) {
       var d = ev.data;
       if (typeof d !== 'string') return;
@@ -737,7 +853,7 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
       else if (d.indexOf('proc:') === 0) { try { procedural(JSON.parse(d.slice(5))); } catch (e) {} }
     });
     try { bridge.postMessage(JSON.stringify({t: 'css', h: location.hostname})); } catch (e) {}
-    if (${o.cosmetic} && !under(host, NOGEN)) survey();
+    if (${o.cosmetic} && isTop && !under(host, NOGEN)) survey();
   }
 
   // Generic hiding, as uBlock Origin does it: report the page's classes and ids (each once) and get

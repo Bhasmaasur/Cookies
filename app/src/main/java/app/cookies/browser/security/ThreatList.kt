@@ -1,9 +1,8 @@
 package app.cookies.browser.security
 
 import java.io.BufferedReader
-import java.io.DataInputStream
-import java.io.DataOutputStream
 import java.io.File
+import java.nio.ByteBuffer
 
 /**
  * Phishing, scam and malware sites (HaGeZi's Threat Intelligence Feeds, the size made for phones): about
@@ -25,10 +24,9 @@ class ThreatList(private val hashes: LongArray) {
 
     fun save(file: File, signature: Long) {
         val tmp = File(file.parentFile, file.name + ".tmp")
-        DataOutputStream(tmp.outputStream().buffered(1 shl 16)).use { o ->
-            o.writeInt(MAGIC); o.writeLong(signature); o.writeInt(hashes.size)
-            for (v in hashes) o.writeLong(v)
-        }
+        val out = ByteBuffer.allocate(16 + hashes.size * 8).putInt(MAGIC).putLong(signature).putInt(hashes.size)
+        out.asLongBuffer().put(hashes)
+        tmp.writeBytes(out.array())
         if (!tmp.renameTo(file)) tmp.delete()
     }
 
@@ -53,16 +51,18 @@ class ThreatList(private val hashes: LongArray) {
         /** The list as [save] left it, if it was made from the same file ([signature]). */
         fun load(file: File, signature: Long): ThreatList? = runCatching {
             if (!file.exists()) return null
-            DataInputStream(file.inputStream().buffered(1 shl 16)).use { i ->
-                if (i.readInt() != MAGIC || i.readLong() != signature) return null
-                val n = i.readInt()
-                if (n !in 1..2_000_000) return null
-                // Reject incomplete and unsorted cache files so the original list is used instead.
-                if (file.length() != 16L + n * 8L) return null
-                val entries = LongArray(n) { i.readLong() }
-                for (index in 1 until n) if (entries[index] < entries[index - 1]) return null
-                ThreatList(entries)
-            }
+            // All at once: the first page waits for this, and number by number through a stream took ten times as long.
+            val bytes = file.readBytes()
+            if (bytes.size < 16) return null
+            val i = ByteBuffer.wrap(bytes)
+            if (i.getInt() != MAGIC || i.getLong() != signature) return null
+            val n = i.getInt()
+            if (n !in 1..2_000_000) return null
+            // Reject incomplete and unsorted cache files so the original list is used instead.
+            if (bytes.size != 16 + n * 8) return null
+            val entries = LongArray(n).also { i.asLongBuffer().get(it) }
+            for (index in 1 until n) if (entries[index] < entries[index - 1]) return null
+            ThreatList(entries)
         }.getOrNull()
 
         /** FNV-1a, 64 bits. */

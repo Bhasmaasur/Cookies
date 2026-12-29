@@ -5,11 +5,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
 import app.cookies.browser.data.Settings
+import app.cookies.browser.data.replaceWith
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -33,8 +35,10 @@ class DownloadRepository(
     private val scope: CoroutineScope,
     client: OkHttpClient,
     private val site: SiteEngine,
+    private val network: NetworkWatch = PhoneNetwork(context),
 ) {
     val items = mutableStateListOf<DownloadItem>()
+    private val pace = Pace()
 
     // One TCP connection per range is the whole point, so no HTTP/2 multiplexing here.
     private val engine = DownloadEngine(
@@ -48,6 +52,9 @@ class DownloadRepository(
             .build(),
         // A download made with one request goes as the browser's would: HTTP/2 where the site has it.
         client.newBuilder().readTimeout(30, TimeUnit.SECONDS).addNetworkInterceptor(BrowserHeaders.SiteInterceptor).build(),
+        pace,
+        // On mobile data, much that would have to come a second time is for you to decide.
+        startOver = { got -> !network.metered || got < 50L * 1024 * 1024 },
     )
 
     /** The brands the browser's pages report (client hints), so downloads report the same. */
@@ -68,9 +75,13 @@ class DownloadRepository(
     private var lastPersist = 0L
     private var persistVersion = 0L
     @Volatile private var writtenVersion = 0L
-    private var idSeq = 0L
+    private var lastId = 0L
+    private var persistAsked = false
 
-    init { load() }
+    init {
+        load()
+        network.onChange { scope.launch(Dispatchers.Main) { wake() } }
+    }
 
     fun hasActive() = running.isNotEmpty()
 
@@ -87,13 +98,14 @@ class DownloadRepository(
         singleRequest: Boolean = false,
         /** The tab whose page made the file (a blob: address): only that page can read it. */
         pageTabId: Long? = null,
+        start: Start = Start.NOW,
     ): DownloadItem {
         // The same file again: no second copy in the list (and no second notification).
         items.firstOrNull { it.url == url && it.site == null && it.status != DownloadStatus.COMPLETED }?.let { existing ->
             if (existing.status == DownloadStatus.FAILED || existing.status == DownloadStatus.PAUSED) resume(existing.id)
             return existing
         }
-        val id = System.currentTimeMillis() * 10 + (idSeq++ % 10)
+        val id = newId()
         val item = DownloadItem(id, url, ContentDisposition.sanitize(fileName) ?: "download", isStream,
             System.currentTimeMillis(), referer, userAgent, nameLocked)
         item.mime = mime
@@ -102,6 +114,8 @@ class DownloadRepository(
         item.singleRequest = singleRequest
         item.viaPage = url.startsWith("blob:")
         item.pageTabId = pageTabId
+        item.startAt = start.at
+        item.onlyWifi = start.onWifi
         items.add(0, item)
         schedule()
         persist(force = true)
@@ -114,20 +128,22 @@ class DownloadRepository(
      */
     fun enqueueSite(
         url: String, title: String, spec: String, thumbUrl: String?, estimate: Long,
-        options: SiteOptions? = null, ownName: Boolean = false,
+        options: SiteOptions? = null, ownName: Boolean = false, start: Start = Start.NOW,
     ): DownloadItem {
         // Asked for twice in the same quality: the one that's there goes on.
         items.firstOrNull { it.url == url && it.site == spec && it.siteOptions == options && it.status != DownloadStatus.COMPLETED }?.let { existing ->
             if (existing.status == DownloadStatus.FAILED || existing.status == DownloadStatus.PAUSED) resume(existing.id)
             return existing
         }
-        val id = System.currentTimeMillis() * 10 + (idSeq++ % 10)
+        val id = newId()
         val item = DownloadItem(id, url, ContentDisposition.sanitize(title) ?: "video", false,
             System.currentTimeMillis(), null, null, true)
         item.site = spec
         item.siteOptions = options
         item.ownName = ownName
         item.thumbUrl = thumbUrl
+        item.startAt = start.at
+        item.onlyWifi = start.onWifi
         if (estimate > 0) item.totalBytes = estimate
         items.add(0, item)
         schedule()
@@ -154,6 +170,58 @@ class DownloadRepository(
             item.error = null
             schedule()
         }
+    }
+
+    /** Doesn't wait any longer: with mobile data too, and before its time. */
+    fun startNow(id: Long) {
+        val item = find(id) ?: return
+        item.startAt = 0
+        item.anyNetwork = true
+        if (item.status == DownloadStatus.QUEUED) schedule() else resume(id)
+        persist(force = true)
+    }
+
+    /** What keeps [item] from starting, when it isn't the others before it. */
+    private fun waitsFor(item: DownloadItem): Waits? = when {
+        item.startAt > System.currentTimeMillis() -> Waits.LATER
+        // It comes out of a page that's open: nothing to do with the network.
+        item.url.startsWith("blob:") -> null
+        !network.online -> Waits.NETWORK
+        (settings.downloadsOnWifi || item.onlyWifi) && network.metered && !item.anyNetwork -> Waits.WIFI
+        else -> null
+    }
+
+    /** The network changed, a time has come, or a setting did: what may go on does, and what may not any more waits. */
+    fun wake() {
+        pace.most = settings.downloadSpeedLimit * 1024L
+        if (network.online) for (item in items.toList()) if (item.id in running && item.status == DownloadStatus.RUNNING && waitsFor(item) == Waits.WIFI) hold(item)
+        schedule()
+    }
+
+    /** Stops a running download and puts it back in the queue; what it has stays. */
+    private fun hold(item: DownloadItem) {
+        if (item.site != null) site.pause(item.id)
+        item.status = DownloadStatus.QUEUED
+        item.waits = waitsFor(item)
+        item.speed = 0
+        running[item.id]?.cancel()
+        jobs[item.id]?.abortConnections()
+    }
+
+    /** The connection was lost, not the file: true when [item] goes on by itself once there's a network again. */
+    private suspend fun waitsOut(item: DownloadItem, e: Throwable): Boolean {
+        val lost = e is SiteException || e is IOException && e !is HttpStatusException && e !is NotAFileException && e !is UnsupportedStreamException && e !is PageFetchException
+        if (!lost || item.viaPage) return false
+        // The connection breaks a moment before Android says that the network is gone.
+        var patience = 10
+        while (network.online && patience-- > 0) delay(300)
+        if (network.online) return false
+        item.status = DownloadStatus.QUEUED
+        item.waits = Waits.NETWORK
+        item.processing = false
+        item.error = null
+        item.speed = 0
+        return true
     }
 
     /** Resumes downloads that were running when the app last closed. */
@@ -201,14 +269,30 @@ class DownloadRepository(
 
     private fun schedule() {
         val limit = settings.parallelDownloads.coerceIn(1, 6)
+        pace.most = settings.downloadSpeedLimit * 1024L
         for (item in items.asReversed()) {
-            if (running.size >= limit) break
-            if (item.status == DownloadStatus.QUEUED && item.id !in running) start(item)
+            if (item.status != DownloadStatus.QUEUED || item.id in running) continue
+            item.waits = waitsFor(item)
+            if (item.waits == null && running.size < limit) start(item)
         }
+        planAhead()
         if (running.isNotEmpty()) {
             DownloadService.ensureRunning(context)
             startTicker()
         }
+    }
+
+    private var planned = false
+    private var timer: Job? = null
+
+    /** For those that wait: a clock while Cookies is open, and word to Android for when it isn't. */
+    private fun planAhead() {
+        val waiting = items.filter { it.status == DownloadStatus.QUEUED && it.waits != null }
+        timer?.cancel()
+        timer = waiting.filter { it.waits == Waits.LATER }.minOfOrNull { it.startAt }?.let { at ->
+            scope.launch(Dispatchers.Main) { delay((at - System.currentTimeMillis()).coerceAtLeast(0) + 200); schedule() }
+        }
+        if (waiting.isNotEmpty() || planned) { planned = waiting.isNotEmpty(); DownloadWaiter.plan(context, waiting) }
     }
 
     private fun start(item: DownloadItem) {
@@ -248,7 +332,7 @@ class DownloadRepository(
                     } catch (e: IOException) {
                         // The site refused the app but shows the file to its page: the page fetches it.
                         if (pageFetcher == null || item.isStream || !pageCanHelp(e)) throw e
-                        if (item.status == DownloadStatus.PAUSED || find(item.id) == null) throw e
+                        if (!isActive || item.status == DownloadStatus.PAUSED || find(item.id) == null) throw e
                         item.error = null
                         throughPage(item, job, item.fallbackUrl ?: item.url, e)
                     }
@@ -276,7 +360,7 @@ class DownloadRepository(
                 // Paused or removed.
             } catch (e: SeparateSoundException) {
                 // Saved piece by piece this would be a silent video. The media engine fetches both and joins them.
-                if (item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                if (!isActive || item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
                 item.site = "v:best"
                 item.siteOptions = SiteOptions(referer = item.referer.orEmpty(), userAgent = item.userAgent.orEmpty())
                 item.ownName = true
@@ -285,7 +369,9 @@ class DownloadRepository(
                 item.status = DownloadStatus.QUEUED
             } catch (e: Exception) {
                 // Pausing or removing can make the connection fail before the cancel arrives: that's not a failure.
-                if (item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                // It may wait again by then (paused and resumed at once): it starts over from "finally" below.
+                if (!isActive || item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                if (waitsOut(item, e)) return@launch
                 item.status = DownloadStatus.FAILED
                 item.error = friendly(e)
                 item.speed = 0
@@ -347,7 +433,7 @@ class DownloadRepository(
                 var speed = 0L
                 var processing = false
                 var lastPost = 0L
-                val result = site.download(item.id, item.url, spec, settings.connectionsPerDownload, item.siteOptions ?: SiteOptions(), item.ownName) { line ->
+                val result = site.download(item.id, item.url, spec, settings.connectionsPerDownload, item.siteOptions ?: SiteOptions(), item.ownName, settings.downloadSpeedLimit) { line ->
                     when {
                         SiteEngine.isNewFile(line) -> {
                             doneBefore += partTotal; partTotal = 0; partDone = 0
@@ -416,7 +502,9 @@ class DownloadRepository(
                 // Paused or removed.
             } catch (e: Exception) {
                 // Pausing or removing can make the connection fail before the cancel arrives: that's not a failure.
-                if (item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                // It may wait again by then (paused and resumed at once): it starts over from "finally" below.
+                if (!isActive || item.status == DownloadStatus.PAUSED || find(item.id) == null) return@launch
+                if (waitsOut(item, e)) return@launch
                 item.status = DownloadStatus.FAILED
                 item.processing = false
                 item.error = friendly(e)
@@ -512,12 +600,22 @@ class DownloadRepository(
         else -> e.message ?: "Something went wrong"
     }
 
+    /** Never the same twice: thirty pictures chosen in the Grabber are added in a moment, and each has its own file by its number. */
+    private fun newId() = maxOf(System.currentTimeMillis() * 10, lastId + 1, (items.maxOfOrNull { it.id } ?: 0) + 1).also { lastId = it }
+
     private fun find(id: Long) = items.firstOrNull { it.id == id }
 
     // ------------------------------------------------------------ persistence
 
     private fun persist(force: Boolean = false) {
-        if (!force && System.currentTimeMillis() - lastPersist < 2000) return
+        if (!force) { if (System.currentTimeMillis() - lastPersist >= 2000) write(); return }
+        // Asked for by each of many at once: written down once, after the last.
+        if (persistAsked) return
+        persistAsked = true
+        scope.launch(Dispatchers.Main) { persistAsked = false; write() }
+    }
+
+    private fun write() {
         lastPersist = System.currentTimeMillis()
         val arr = JSONArray()
         for (it in items) {
@@ -536,6 +634,9 @@ class DownloadRepository(
             it.site?.let { v -> o.put("site", v) }
             it.siteOptions?.let { v -> o.put("opts", v.toJson()) }
             if (it.ownName) o.put("own", true)
+            if (it.startAt > 0) o.put("startAt", it.startAt)
+            if (it.anyNetwork) o.put("anyNet", true)
+            if (it.onlyWifi) o.put("onlyWifi", true)
             it.thumbUrl?.let { v -> o.put("thumb", v) }
             if (it.completedAt > 0) o.put("completed", it.completedAt)
             jobs[it.id]?.let { j ->
@@ -556,9 +657,8 @@ class DownloadRepository(
                 // Writes can run out of order; an older list must never replace a newer one.
                 if (version < writtenVersion) return@synchronized
                 writtenVersion = version
-                val tmp = File(stateFile.path + ".tmp")
-                tmp.writeText(text)
-                tmp.renameTo(stateFile)
+                // A download that fills the phone gets here too: the list then stays as it was.
+                stateFile.replaceWith(text.toByteArray(), settled = false)
             }
         }
     }
@@ -588,6 +688,9 @@ class DownloadRepository(
             item.site = o.optString("site").ifEmpty { null }
             item.siteOptions = o.optJSONObject("opts")?.let { runCatching { SiteOptions.fromJson(it) }.getOrNull() }
             item.ownName = o.optBoolean("own")
+            item.startAt = o.optLong("startAt")
+            item.anyNetwork = o.optBoolean("anyNet")
+            item.onlyWifi = o.optBoolean("onlyWifi")
             item.thumbUrl = o.optString("thumb").ifEmpty { null }
             if (item.totalBytes > 0) item.fraction = (item.downloadedBytes.toDouble() / item.totalBytes).toFloat()
             item.status = when (status) {

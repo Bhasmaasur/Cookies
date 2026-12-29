@@ -38,7 +38,8 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class LoadingRecoveryTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     private lateinit var s: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
@@ -81,6 +82,17 @@ class LoadingRecoveryTest {
     private fun lastLoaded(wv: WebView): String? = shadowOf(wv).lastLoadedUrl
 
     private companion object { const val MARK = "about:blank" }
+
+    /** The address bar sets the tab's address before the page is there: the numbers must start again all the same. */
+    @Test fun everyPageIsCountedFromTheStart() {
+        val (tab, wv) = open("https://news.example/a")
+        s.onActivity { client(wv).onPageStarted(wv, "https://news.example/a", null); tab.blocked = 40; tab.blockedFrom["ads.example"] = 40; tab.readable = true; ctl.submit("https://other.example/") }
+        idle()
+        s.onActivity { client(tab.webView!!).onPageStarted(tab.webView!!, "https://other.example/", null) }
+        assertEquals(0, tab.blocked)
+        assertTrue(tab.blockedFrom.isEmpty())
+        assertFalse(tab.readable)
+    }
 
     @Test fun aDroppedConnectionIsTriedAgainByItself() {
         val (tab, wv) = open("https://news.example/a")

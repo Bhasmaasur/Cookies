@@ -63,7 +63,8 @@ manifest = ET.parse(main / "AndroidManifest.xml").getroot()
 application = manifest.find("application")
 check(application.get(android+"allowBackup") == "false", "system backups")
 check(ET.parse(main/"res/values/strings.xml").find("string[@name='app_name']").text == "Cookies", "app label")
-providers = application.findall("provider")
+# (The other one only says what not to start with the app.)
+providers = [p for p in application.findall("provider") if p.get(android+"name") != "androidx.startup.InitializationProvider"]
 check(len(providers) == 1 and providers[0].get(android+"exported") == "false" and
       providers[0].get(android+"authorities") == "${applicationId}.updates" and
       providers[0].get(android+"grantUriPermissions") == "true", "update provider")

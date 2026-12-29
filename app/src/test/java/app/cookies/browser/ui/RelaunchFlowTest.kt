@@ -28,7 +28,8 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class RelaunchFlowTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     private fun controllerOf(s: ActivityScenario<MainActivity>): BrowserController {
         var c: BrowserController? = null

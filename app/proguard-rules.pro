@@ -33,3 +33,10 @@
 
 # Icon names are launcher component names in the manifest.
 -keep enum app.cookies.browser.ui.CookieIcon { *; }
+
+# Kotlin checks at every call that nothing empty was handed over where it may not be. The compiler has checked that already; in
+# the small functions that run a million times (reading the filter lists, drawing) the asking took longer than the work.
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+    public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+}

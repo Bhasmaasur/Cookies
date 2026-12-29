@@ -13,6 +13,8 @@ import java.io.File
 
 /** uBlock Origin syntax: preprocessor, badfilter, regex rules, to=/denyallow=, $doc, procedural and scriptlets. */
 class UboSyntaxTest {
+    @org.junit.Before fun library() = app.cookies.browser.shields.Scriptlets.readFrom { File("src/main/assets/scriptlets/ubo.json").readText() }
+
 
     private fun lists(vararg texts: String) = FilterEngine().apply { addLists(texts.toList()) }
 
@@ -108,7 +110,8 @@ class UboSyntaxTest {
                 "nobab", "popads-dummy",
             ),
         )
-        assertTrue(js.contains("S['set-constant']"))
+        assertTrue(js.contains("function setConstantFn("))
+        assertTrue(js.contains("[setConstant,[\"a.b\",\"false\"]]"))
         // Written out so the build can check it with Node.
         File("build/js-check").mkdirs()
         File("build/js-check/scriptlets.js").writeText(js)

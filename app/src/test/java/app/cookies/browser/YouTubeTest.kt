@@ -17,6 +17,8 @@ import java.io.File
  * tools/page-script-tests/youtube-test.js, which runs them in a simulated watch page.
  */
 class YouTubeTest {
+    @org.junit.Before fun library() = app.cookies.browser.shields.Scriptlets.readFrom { File("src/main/assets/scriptlets/ubo.json").readText() }
+
     companion object {
         @BeforeClass @JvmStatic fun load() = SignInTest.load()
     }

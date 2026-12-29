@@ -51,7 +51,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,6 +69,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -136,15 +139,17 @@ fun PageFrame(
         CompositionLocalProvider(LocalGlassBackdrop provides if (glass) behind else null) {
             Box(Modifier.fillMaxWidth().statusBarsPadding().height(HeadHeight).padding(horizontal = 12.dp)) {
                 GlassCircle(Icons.AutoMirrored.Rounded.ArrowBack, "Back", onBack, Modifier.align(Alignment.CenterStart))
+                // In the middle of the screen, as far as the wider side leaves room.
+                var beside by remember { mutableIntStateOf(0) }
                 Text(
                     title, style = MaterialTheme.typography.titleMedium, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     // Read out once, from the large title.
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 62.dp).clearAndSetSemantics { }.graphicsLayer {
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = maxOf(62.dp, with(LocalDensity.current) { beside.toDp() } + 12.dp)).clearAndSetSemantics { }.graphicsLayer {
                         val a = ((gone() - 0.7f) / 0.3f).coerceIn(0f, 1f)
                         alpha = a; translationY = (1f - a) * 8.dp.toPx()
                     },
                 )
-                if (actions != null) GlassGroup(Modifier.align(Alignment.CenterEnd), content = actions)
+                if (actions != null) GlassGroup(Modifier.align(Alignment.CenterEnd).onSizeChanged { beside = it.width }, content = actions)
             }
             footer?.invoke(this)
         }

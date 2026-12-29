@@ -59,13 +59,15 @@ class ShieldsManager(
 
     private val dir = File(context.filesDir, "filters").apply { mkdirs() }
 
+    init { Scriptlets.readFrom { context.assets.open("scriptlets/ubo.json").bufferedReader().use { it.readText() } } }
+
     /** Banking and other important sites: nothing of Shields runs in their pages (see [siteScriptlets]). */
     val protectedSites = app.cookies.browser.security.ProtectedSites(settings)
     /** The protected hosts opened since Cookies started: the page script is told these, and stays out of them. */
     private val safeHosts = LinkedHashSet<String>()
 
     /** Takes trackers' codes off links, and skips their stops on the way. */
-    val links by lazy { LinkGuard.open(context) }
+    val links by lazy { LinkGuard.open(context).also { it.rules = { url, host -> if (settings.blockAds) engine?.skipsFor(url, host).orEmpty() else emptyList() } } }
     private fun asset(name: String) = runCatching { context.assets.open("filters/$name").bufferedReader().use { it.readText() } }.getOrDefault("")
     /** Sites that may talk to this phone and the network at home: their service needs it. */
     val trustedAtHome: Set<String> by lazy { app.cookies.browser.security.HomeNet.trusted(asset("brave-localhost.txt")) }
@@ -247,15 +249,16 @@ class ShieldsManager(
     private fun loadQuickStart(): Boolean {
         val f = quickStartFile()
         if (!f.exists() || engine != null) return false
-        val (hashes, exceptions) = java.io.DataInputStream(java.io.BufferedInputStream(f.inputStream(), 1 shl 16)).use { input ->
-            if (input.readInt() != QUICK_MAGIC || input.readLong() != quickStartSignature()) return false
-            val n = input.readInt()
-            if (n <= 0 || n > 5_000_000) return false
-            val block = LongArray(n) { input.readLong() }
-            val m = input.readInt()
-            if (m < 0 || m > 1_000_000) return false
-            block to LongArray(m) { input.readLong() }
+        // All at once: number by number through a stream took ten times as long, with the first page waiting for it.
+        val input = java.nio.ByteBuffer.wrap(f.readBytes())
+        if (input.getInt() != QUICK_MAGIC || input.getLong() != quickStartSignature()) return false
+        fun numbers(most: Int): LongArray? {
+            val n = input.getInt()
+            if (n !in 0..most || n * 8L > input.remaining()) return null
+            return LongArray(n).also { input.asLongBuffer().get(it); input.position(input.position() + n * 8) }
         }
+        val hashes = numbers(5_000_000)?.takeIf { it.isNotEmpty() } ?: return false
+        val exceptions = numbers(1_000_000) ?: return false
         val e = FilterEngine()
         e.loadPlainHostHashes(hashes, exceptions)
         if (engine != null) return false
@@ -268,40 +271,57 @@ class ShieldsManager(
         runCatching {
             val hashes = e.plainHostHashes()
             val exceptions = e.exceptionHostHashes()
-            val tmp = File(dir, "hosts.bin.tmp")
-            java.io.DataOutputStream(java.io.BufferedOutputStream(tmp.outputStream(), 1 shl 16)).use { out ->
-                out.writeInt(QUICK_MAGIC)
-                out.writeLong(quickStartSignature())
-                out.writeInt(hashes.size)
-                for (v in hashes) out.writeLong(v)
-                out.writeInt(exceptions.size)
-                for (v in exceptions) out.writeLong(v)
+            val out = java.nio.ByteBuffer.allocate(20 + (hashes.size + exceptions.size) * 8)
+            out.putInt(QUICK_MAGIC).putLong(quickStartSignature())
+            for (numbers in listOf(hashes, exceptions)) {
+                out.putInt(numbers.size)
+                out.asLongBuffer().put(numbers)
+                out.position(out.position() + numbers.size * 8)
             }
+            val tmp = File(dir, "hosts.bin.tmp")
+            tmp.writeBytes(out.array())
             if (!tmp.renameTo(quickStartFile())) tmp.delete()
         }
+    }
+
+    /** A list that came with the app. How long it is is known, so it's read into its place, without copies on the way. */
+    private fun inApp(name: String): String = context.assets.open("filters/$name").use { from ->
+        var all = ByteArray(from.available().coerceAtLeast(1 shl 12))
+        var n = 0
+        while (true) {
+            if (n == all.size) { val more = from.read(); if (more < 0) break; all = all.copyOf(n * 2); all[n++] = more.toByte() }
+            val got = from.read(all, n, all.size - n)
+            if (got < 0) break
+            n += got
+        }
+        String(all, 0, n)
     }
 
     private suspend fun loadEngine() {
         val e = FilterEngine()
         val (big, small) = activeLists().partition { isDomainList(it.first) }
-        val texts = small.mapNotNull { (name, _) ->
+        fun read(lists: List<Pair<String, String>>) = lists.mapNotNull { (name, _) ->
             runCatching {
                 val cached = File(dir, name)
-                if (cached.exists() && cached.length() > MIN_LIST_BYTES) cached.readText()
-                else context.assets.open("filters/$name").bufferedReader().use { it.readText() }
+                if (cached.exists() && cached.length() > leastBytes(name)) String(cached.readBytes()) else inApp(name)
             }.getOrNull()
         }
-        val extra = runCatching { context.assets.open("filters/cookies-extra.txt").bufferedReader().use { it.readText() } }.getOrNull()
-        e.addLists(if (extra != null) texts + extra else texts)
-        // The big domain lists are read straight from the file, a line at a time.
-        for ((name, _) in big) {
-            runCatching {
+        val (ubo, others) = small.partition { it.first.startsWith("ubo-") }
+        val extra = runCatching { inApp("cookies-extra.txt") }.getOrNull()
+        e.addLists(read(ubo) + listOfNotNull(extra), read(others) + OwnRules.beyondHiding(settings.ownRules))
+        // The big domain lists, as they were read the last time they changed, or straight from their files.
+        val quick = File(dir, "domains.bin")
+        val made = quickStartSignature()
+        e.addDomains(DomainLists.load(quick, made) ?: DomainLists.Reading().let { reading ->
+            var all = true
+            for ((name, _) in big) runCatching {
                 val cached = File(dir, name)
                 val stream = if (cached.exists() && cached.length() > MIN_LIST_BYTES) cached.inputStream()
                 else context.assets.open("filters/$name")
-                stream.bufferedReader().use { e.addDomainList(it) }
-            }
-        }
+                stream.bufferedReader().use { reading.read(it) }
+            }.onFailure { all = false }
+            reading.done().also { if (all) it.save(quick, made) }
+        })
         e.freeze()
         engine = e
         scriptletCache.clear()
@@ -314,17 +334,106 @@ class ShieldsManager(
         }
     }
 
-    /** The lists in use: uBlock Origin's defaults, plus its annoyance lists when that switch is on. */
-    private fun activeLists() = if (settings.blockAnnoyances) LISTS + ANNOYANCE_LISTS else LISTS
+    /** The lists in use: uBlock Origin's defaults, its annoyance lists when that switch is on, and those you added. */
+    private fun activeLists(): List<Pair<String, String>> =
+        (if (settings.blockAnnoyances) LISTS + ANNOYANCE_LISTS else LISTS) + topics().flatMap { it.files } + ownLists().filter { it.on }.map { it.file to it.url }
+
+    private fun locales(): List<java.util.Locale> = context.resources.configuration.locales.let { l -> (0 until l.size()).map { l[it] } }
+
+    /** The added lists that are on (see [Topic]). */
+    fun topics(): List<Topic> = Topic.on(settings.topics, locales())
+    fun ownLists(): List<OwnList> = OwnList.read(settings.ownLists)
+
+    fun setTopic(topic: Topic, on: Boolean) {
+        settings.setTopic(topic.id, on)
+        reload()
+    }
+
+    /** Adds the list at [url]: null when it's in use, or what's wrong. */
+    suspend fun addOwnList(url: String): String? {
+        val address = url.trim().let { if ("://" in it) it else "https://$it" }
+        if (!OwnList.isAddress(address)) return if (address.startsWith("http://")) "The list has to be on an encrypted address (https)" else "That isn\u2019t an address of a list"
+        val list = OwnList(address)
+        if (ownLists().any { it.url == address }) return "That list is already there"
+        val got = withContext(Dispatchers.IO) { runCatching { fetchList(list.file, address, 1) } }
+        if (got.isFailure) return "There\u2019s no filter list at that address"
+        settings.ownLists = OwnList.write(ownLists() + list)
+        withContext(listThread) { loadEngine() }
+        return null
+    }
+
+    fun setOwnList(list: OwnList, on: Boolean) { settings.ownLists = OwnList.write(ownLists().map { if (it.url == list.url) OwnList(it.url, on) else it }); reload() }
+
+    fun removeOwnList(list: OwnList) {
+        settings.ownLists = OwnList.write(ownLists().filter { it.url != list.url })
+        listOf(list.file, list.file + ".meta").forEach { File(dir, it).delete() }
+        reload()
+    }
+
+    // ---- your own rules, and what you hid on pages
+
+    /** Only your own rules: they count at once, while the rules of all lists are put together anew. */
+    @Volatile private var mine: FilterEngine? = readMine(settings.ownRules)
+
+    private fun readMine(text: String): FilterEngine? = if (text.isBlank()) null else FilterEngine().apply { addLists(emptyList(), listOf(text)) }
+
+    /** Your rules are now [text]. */
+    fun setOwnRules(text: String) {
+        settings.ownRules = text.trim().take(200_000)
+        mine = readMine(settings.ownRules)
+        scriptletCache.clear()
+        scriptVersion++
+        reload()
+    }
+
+    /** Hides [selector] on [host] from now on. [name]: what it is, for the list of what's hidden. */
+    fun hideOn(host: String, selector: String, name: String = "") {
+        val part = HiddenPart(OwnRules.bare(host), selector, true)
+        if (name.isNotBlank()) settings.hiddenNames = OwnRules.namesText(OwnRules.names(settings.hiddenNames) + (part.rule to name.take(80)), OwnRules.put(settings.ownRules, part))
+        change(part, OwnRules.put(settings.ownRules, part))
+    }
+
+    /** Switches a hidden part's rule on or off; it stays on the list. */
+    fun setHidden(part: HiddenPart, on: Boolean) = change(part, OwnRules.put(settings.ownRules, part.copy(on = on)))
+
+    /** Takes back what [hideOn] did. */
+    fun showAgainOn(host: String, selector: String) = dropHidden(HiddenPart(OwnRules.bare(host), selector, true))
+
+    fun dropHidden(part: HiddenPart) {
+        change(part, OwnRules.drop(settings.ownRules, part))
+        settings.hiddenNames = OwnRules.namesText(OwnRules.names(settings.hiddenNames), settings.ownRules)
+    }
+
+    private fun change(part: HiddenPart, text: String) {
+        settings.ownRules = text
+        mine = readMine(text)
+        // Only hiding: that's all in [mine]. The rest is read together with the lists.
+        if (!OwnRules.isPlain(part)) reload()
+    }
+
+    /** Everything you hid on pages. */
+    fun hiddenParts(): List<HiddenPart> = OwnRules.parts(settings.ownRules, OwnRules.names(settings.hiddenNames))
+
+    /** What you hid on [host]'s pages. */
+    fun hiddenOn(host: String): List<HiddenPart> = OwnRules.bare(host).let { h -> hiddenParts().filter { it.host == h } }
+
+    /** Adds the rules of a file; how many were new. */
+    fun addOwnRules(file: String): Int {
+        val (text, n) = OwnRules.merge(settings.ownRules, file)
+        if (n > 0) setOwnRules(text)
+        return n
+    }
 
     /** Reloads the rules, after the annoyances switch changes. */
     fun reload() {
         scope.launch(Dispatchers.Default) {
             runCatching { loadEngine() }
-            val missing = activeLists().any { !File(dir, it.first).exists() }
-            if (missing) runCatching { update() }
+            val missing = activeLists().filter { !File(dir, it.first).exists() && it.first !in cameWithApp }
+            if (missing.isNotEmpty()) runCatching { update(only = missing.map { it.first }.toSet()) }
         }
     }
+
+    private val cameWithApp: Set<String> by lazy { runCatching { context.assets.list("filters")?.toSet() }.getOrNull().orEmpty() }
 
     private fun isDomainList(name: String) = name.startsWith("hagezi-") || name == "peter-lowe.txt"
 
@@ -334,20 +443,22 @@ class ShieldsManager(
      * [quietly]: wait before each list while pages are loading (automatic updates; a tap on "Update
      * now" doesn't wait).
      */
-    suspend fun update(quietly: Boolean = false): Boolean {
+    suspend fun update(quietly: Boolean = false, only: Set<String>? = null): Boolean {
         withContext(Dispatchers.Main) { updating = true }
         var ok = true
         var changed = 0
         try {
             withContext(listThread) {
                 for ((name, url) in activeLists()) {
+                    if (only != null && name !in only) continue
                     if (quietly) waitForQuiet()
-                    val result = runCatching { fetchList(name, url, MIN_LIST_BYTES) }
+                    val result = runCatching { fetchList(name, url, leastBytes(name)) }
                     if (result.getOrNull() == true) changed++
-                    if (result.isFailure) ok = false
+                    // A list you added can be out of reach without the others counting as old.
+                    if (result.isFailure && !isAdded(name)) ok = false
                 }
                 if (ok) {
-                    withContext(Dispatchers.Main) { settings.filtersUpdatedAt = System.currentTimeMillis() }
+                    if (only == null) withContext(Dispatchers.Main) { settings.filtersUpdatedAt = System.currentTimeMillis() }
                     // Nothing new: the rules in use are already these.
                     if (changed > 0 || engine == null) loadEngine()
                 }
@@ -375,13 +486,18 @@ class ShieldsManager(
             val tmp = File(dir, "$name.tmp")
             resp.body!!.byteStream().use { input -> tmp.outputStream().use { input.copyTo(it) } }
             val head = tmp.bufferedReader().use { r -> CharArray(800).let { b -> String(b, 0, maxOf(0, r.read(b))) } }
-            val looksRight = head.startsWith("[Adblock") || head.contains("! Title:") || head.contains("pgl.yoyo.org")
+            val looksRight = head.trimStart('\uFEFF').startsWith("[Adblock") || head.contains("! Title:") || head.contains("pgl.yoyo.org") ||
+                isAdded(name) && head.trimStart().let { it.startsWith("!") || it.startsWith("||") || it.startsWith("##") }
             if (!looksRight || tmp.length() < minBytes) { tmp.delete(); error("Not a filter list") }
             if (!tmp.renameTo(saved)) error("Couldn't save list")
             runCatching { meta.writeText("${resp.header("ETag").orEmpty()}\n${resp.header("Last-Modified").orEmpty()}\n") }
             return true
         }
     }
+
+    /** One of the lists you can add: some of those are only a few lines. */
+    private fun isAdded(name: String) = name.startsWith("topic-") || name.startsWith("own-")
+    private fun leastBytes(name: String) = if (isAdded(name)) 20 else MIN_LIST_BYTES
 
     /** Waits (up to two minutes) until no page is loading, so a list download never slows one down. */
     private suspend fun waitForQuiet(maxMs: Long = 120_000, stepMs: Long = 1_000) {
@@ -396,7 +512,10 @@ class ShieldsManager(
     fun isOn(host: String) = settings.shieldsOn(host)
 
     /** Called on WebView's network thread for every subresource. */
-    fun shouldBlock(url: String, host: String, pageHost: String, accept: String?, wait: Boolean = true): Boolean {
+    fun shouldBlock(url: String, host: String, pageHost: String, accept: String?, wait: Boolean = true, method: String = "GET"): Boolean {
+        val request = FilterRequest(url, host, pageHost, ResourceType.infer(url, accept), method.lowercase())
+        // Your own rules come first, and needn't wait for the lists.
+        when (mine?.match(request)) { Verdict.BLOCK -> return true; Verdict.ALLOW -> return false; else -> {} }
         // Right after launch the rules may still be loading: hold the request briefly rather than let
         // ads through, but never past a shared deadline (see [waitUntil]), and never on the main thread.
         val e = engine ?: (if (wait && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
@@ -404,7 +523,7 @@ class ShieldsManager(
             if (left > 0) runCatching { firstLoad.await(left, TimeUnit.MILLISECONDS) }
             engine
         } else null) ?: return false
-        return e.shouldBlock(FilterRequest(url, host, pageHost, ResourceType.infer(url, accept)))
+        return e.shouldBlock(request)
     }
 
     // ---- sites that check for ad blockers
@@ -451,21 +570,26 @@ class ShieldsManager(
     /** uBO procedural filters for this site, as JSON for the page script. */
     fun siteProcedural(pageHost: String): String {
         if (!settings.hideAdLeftovers || !isOn(pageHost)) return ""
-        val list = engine?.proceduralFor(pageHost.lowercase()).orEmpty()
+        val list = engine?.proceduralFor(pageHost.lowercase()).orEmpty() + mine?.proceduralFor(pageHost.lowercase()).orEmpty()
         return if (list.isEmpty()) "" else org.json.JSONArray(list).toString()
     }
 
     /** The scriptlets uBO's lists set for this site, as one script; empty when there are none. */
-    fun siteScriptlets(pageHost: String): String {
-        if (!settings.blockAds || !isOn(pageHost)) return ""
+    fun siteScriptlets(pageHost: String, topHost: String = pageHost, url: String = "https://$pageHost/"): String {
+        if (!settings.blockAds || !isOn(topHost)) return ""
         val h = pageHost.lowercase()
+        val top = topHost.lowercase()
+        if (protectedSites.isProtected(top)) return ""
         // The lists come from outside and change every few days: none of their scripts run on your bank's pages.
         if (protectedSites.isProtected(h)) return ""
         // These change the page's functions, which a site that checks the browser takes for tampering.
         if (app.cookies.browser.browser.UrlUtils.CHECKING_HOSTS.any { h == it || h.endsWith(".$it") }) return ""
-        val js = scriptletCache[h] ?: Scriptlets.build(engine?.scriptletsFor(h).orEmpty()).replace("__cookiesSL", bridgeName + "_s").also {
+        val key = if (top == h) h else "$h>$top"
+        val js = scriptletCache[key] ?: Scriptlets.build(
+            engine?.scriptletsFor(h, top).orEmpty() + mine?.scriptletsFor(h, top).orEmpty(), bridgeName + "_s", engine?.policiesFor(url, h).orEmpty(),
+        ).also {
             if (scriptletCache.size > 200) scriptletCache.clear()
-            scriptletCache[h] = it
+            scriptletCache[key] = it
         }
         return if (isQuiet(h)) PageScripts.quiet(bridgeName + "_q") + "\n" + js else js
     }
@@ -496,8 +620,9 @@ class ShieldsManager(
     }
 
     fun siteCss(pageHost: String): String {
-        if (!settings.hideAdLeftovers || !isOn(pageHost)) return ""
-        return engine?.siteCss(pageHost.lowercase()) ?: ""
+        if (!isOn(pageHost)) return ""
+        // What you hid yourself stays hidden, whatever is chosen for ads.
+        return (if (settings.hideAdLeftovers) engine?.siteCss(pageHost.lowercase()).orEmpty() else "") + mine?.siteCss(pageHost.lowercase()).orEmpty()
     }
 
     private fun cosmeticOn(pageHost: String) = settings.blockAds && settings.hideAdLeftovers && isOn(pageHost)
@@ -604,8 +729,12 @@ class ShieldsManager(
         /** Phishing, scam and malware sites, in the size HaGeZi makes for phones. */
         val THREATS = "threats.txt" to HAGEZI + "tif.mini.txt"
 
-        /** uBlock filters – Cookie Notices and – Annoyances: off unless chosen in Settings. */
+        /**
+         * EasyList – Cookie Notices, with uBlock Origin's additions to it, and uBlock filters – Annoyances: what uBlock
+         * Origin has under "Cookie notices" and "Annoyances".
+         */
         val ANNOYANCE_LISTS = listOf(
+            "easylist-cookies.txt" to "https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/thirdparties/easylist-cookies.txt",
             "ubo-annoyances-cookies.txt" to UBO + "annoyances-cookies.txt",
             "ubo-annoyances-others.txt" to UBO + "annoyances-others.txt",
         )

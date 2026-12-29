@@ -34,7 +34,9 @@ class CookiesWebViewClient(
         val n = pendingBlocked.getAndSet(0)
         if (n > 0) { tab.blocked += n; shields.onBlocked(n) }
     }
-    private fun noteBlocked() {
+    private fun noteBlocked(host: String) {
+        // (A page that makes up a new name for every request doesn't fill the phone with them.)
+        if (tab.blockedFrom.size < 400) tab.blockedFrom.merge(app.cookies.browser.shields.Domains.registrable(host.lowercase()), 1, Int::plus)
         if (pendingBlocked.getAndIncrement() == 0) main.postDelayed(flushBlocked, 250)
     }
     private val shields get() = controller.shields
@@ -109,15 +111,17 @@ class CookiesWebViewClient(
             main.post { if (tab.webView === view) view.reload() }
         }
         val cameFrom = tab.pageHost
-        if (host != tab.pageHost || tab.url != url) {
-            tab.blocked = 0
-            tab.media.clear()
-            tab.innerScrolledDown = false
-            tab.pageKeepsPull = false
-            tab.sniffedImages.clear()
-            tab.onScreen = null
-            tab.onScreenInFrame = null
-        }
+        // Counted and collected anew for every page. Its address says nothing about that: one opened from the
+        // address bar or a bookmark was already set as the tab's, and kept the last page's numbers and videos.
+        tab.blocked = 0
+        tab.blockedFrom.clear()
+        tab.readable = false
+        tab.media.clear()
+        tab.innerScrolledDown = false
+        tab.pageKeepsPull = false
+        tab.sniffedImages.clear()
+        tab.onScreen = null
+        tab.onScreenInFrame = null
         // A new page: whatever the last one played has stopped with it.
         controller.mediaGone(tab)
         // WebView starts a page once the site has answered (it reports the address after redirects):
@@ -153,6 +157,7 @@ class CookiesWebViewClient(
         }
         if (tab.webView === view && tab.error == null && url.startsWith("http")) {
             controller.onPageLoaded(tab, url)
+            controller.tools.look(tab)
             controller.accounts.onPage(tab, view, url)
             if (settings.blockAnnoyances && PublicInstagram.applies(url) && shields.isOn(UrlUtils.host(url))) {
                 view.evaluateJavascript(PublicInstagram.SCRIPT, null)
@@ -183,6 +188,8 @@ class CookiesWebViewClient(
         tab.url = url
         tab.canGoBack = view.canGoBack()
         tab.canGoForward = view.canGoForward()
+        // (An app of a site that shows another article without loading a page: asked again.)
+        if (moved) { tab.readable = false; if (!tab.loading) main.postDelayed({ if (tab.url == url && tab.webView === view) controller.tools.look(tab) }, 1_500) }
         // Web apps (Proton, Tuta) move from their sign-in to the inbox without loading a new page.
         if (moved && !tab.loading && tab.webView === view && tab.error == null) controller.accounts.onPage(tab, view, url)
     }
@@ -285,7 +292,7 @@ class CookiesWebViewClient(
             }
             // Known scam, phishing and malware pages don't open at all.
             if (shields.blocksPage(u.toString(), h)) {
-                noteBlocked()
+                noteBlocked(h)
                 return WebResourceResponse("text/html", "utf-8", ByteArrayInputStream(blockedPage(h,
                     "is on a list of known phishing, scam and malware sites. Pages like this steal passwords, cards and codes, or install harmful apps.",
                     "If you\u2019re certain it\u2019s a mistake: go back, tap the shield and turn Shields off for this site.").toByteArray()))
@@ -303,16 +310,17 @@ class CookiesWebViewClient(
         }
 
         if (tab.shieldsActive && shields.blocksHome(host, pageHost)) {
-            noteBlocked()
+            noteBlocked(host)
             return app.cookies.browser.shields.Stealth.response(request, url)
         }
-        if (tab.shieldsActive && (shields.isThreat(host) || shields.shouldBlock(url, host, pageHost, request.requestHeaders["Accept"]))) {
-            noteBlocked()
+        if (tab.shieldsActive && (shields.isThreat(host) || shields.shouldBlock(url, host, pageHost, request.requestHeaders["Accept"], method = request.method))) {
+            noteBlocked(host)
             val redirect = shields.redirectFor(url, host, pageHost, request.requestHeaders["Accept"])
             return app.cookies.browser.shields.Stealth.response(request, url, redirect, quiet = shields.isQuiet(pageHost))
         }
         // What a bank's page shows is no business of the Grabber's.
         if (controller.safety.isProtected(pageHost)) return null
+        if (tab.shieldsActive && request.requestHeaders["Accept"]?.startsWith("text/html") == true) WebViewFactory.prepareFrame(view, tab, controller, request.url, pageHost)
         val kind = MediaDetector.classify(url)
         if (kind != null) {
             val ref = request.requestHeaders.entries.firstOrNull { it.key.equals("Referer", true) }?.value

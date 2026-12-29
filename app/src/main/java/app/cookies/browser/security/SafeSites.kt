@@ -232,7 +232,8 @@ object SafeSites {
     private val shapes = HashMap<String, String>()
     private val Brand.shape: String get() = synchronized(shapes) { shapes.getOrPut(label) { shape(label) } }
 
-    private fun isGovernment(h: String) = Regex("(^|\\.)(gov|mil)(\\.[a-z]{2})?$|\\.(gob|gouv|govt)\\.[a-z]{2}$|\\.gc\\.ca$").containsMatchIn(h)
+    private val government = Regex("(^|\\.)(gov|mil)(\\.[a-z]{2})?$|\\.(gob|gouv|govt)\\.[a-z]{2}$|\\.gc\\.ca$")
+    private fun isGovernment(h: String) = government.containsMatchIn(h)
 
     private fun clean(host: String) = host.lowercase().trimEnd('.').removePrefix("www.")
 

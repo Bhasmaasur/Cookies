@@ -102,6 +102,7 @@ import app.cookies.browser.ui.theme.Cookies
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.buildAnnotatedString
@@ -140,7 +141,8 @@ fun BrowserScreen(controller: BrowserController) {
     // Scrolling down a page slides the address bar away; scrolling up brings it back.
     // In the floating window (picture in picture) only the page's video shows.
     val pip = controller.inPip
-    val barGoes = tab != null && !onHome && tab.barHidden && !controller.editingAddress
+    // While you pick something to hide, the whole screen is the page's: what you want to be rid of may be under a bar.
+    val barGoes = tab != null && !onHome && (tab.barHidden || controller.tools.picking === tab) && !controller.editingAddress
     // First the page gets its new height, out of sight below the screen, and then the bar slides away: a page takes a
     // moment to fill the new part, and that moment showed as an empty strip at the end of the screen.
     var barAway by remember(tab?.id, onHome, top) { mutableStateOf(barGoes) }
@@ -173,9 +175,14 @@ fun BrowserScreen(controller: BrowserController) {
         steadyTappableElement().getBottom(density),
     )
     // The page runs on under the bar at the bottom, which floats over it with nothing behind. Scrolling down slides the
-    // bar away, so the page's last lines can always be read. Only a page with buttons of its own down there, or
-    // one that doesn't scroll, stops above the bar (see BrowserTab.barFloats): nothing you can tap is ever under it.
+    // bar away, so the page's last lines can always be read. Only a page with a bar of its own down there, or one that
+    // doesn't scroll, stops above it while that's so (see BrowserTab.barFloats): nothing you can tap is ever under it.
     val floats = docked && !pip && tab?.barFloats == true && tab.error == null
+    // (How high the page is comes from its place on the screen: a new tab's page isn't there yet when its bar is.)
+    var pageHigh by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(tab?.id, floats) {
+        androidx.compose.runtime.snapshotFlow { if (floats && pageHigh > 0) light.covered.toFloat() / pageHigh else 0f }.collect { controller.barPart = it }
+    }
     Column(
         // One padding modifier, always in the same place (see barsPadding): adding and removing
         // separate ones here crashed the app when a restored web page gave way to the home page.
@@ -195,7 +202,7 @@ fun BrowserScreen(controller: BrowserController) {
         }
         val passwordBar = passwordBarShowing(controller) && !pip && !behind
         Box(
-            Modifier.weight(1f).fillMaxWidth()
+            Modifier.weight(1f).fillMaxWidth().onSizeChanged { pageHigh = it.height }
                 // Out of a sliding bar's way without drawing over what's below (the navigation buttons).
                 .then(if ((barSlides || stripSlides) && !toEdge) Modifier.clipToBounds() else Modifier)
                 .layout { m, cons ->
@@ -224,7 +231,7 @@ fun BrowserScreen(controller: BrowserController) {
                     ) {
                         tab.error?.let {
                             val torProgress = if (it.waitingForTor && controller.tor.state == TorState.STARTING) controller.tor.progress else null
-                            ErrorPage(it, torProgress, retrying = tab.retrying, onInstead = { controller.openInstead(tab) },
+                            ErrorPage(it, torProgress, retrying = tab.retrying, onPlay = { controller.open(app.cookies.browser.Screen.GAME) }, onInstead = { controller.openInstead(tab) },
                                 onWarning = { a -> controller.safety.answer(tab, a) }, onRetry = { controller.retry(tab) })
                         }
                     }
@@ -313,7 +320,8 @@ fun BrowserScreen(controller: BrowserController) {
     val clear = !comes && (tab?.painted == true || tab?.loading != true && tab?.settingOff != true) && controller.resumed && controller.topScreen == null && !controller.editingAddress && !controller.findOpen && !behind &&
         controller.sheet != Sheet.Menu && controller.sheet !is Sheet.Quick && controller.sheet != Sheet.Tabs && !videoSlides
     FollowPage(light, seen?.webView, clear, with(density) { 96.dp.roundToPx() })
-    LaunchedEffect(tab?.id, tab?.progress, tab?.loading, tab?.painted, videoSlides) { light.stir() }
+    // (Watched beside the drawing: every step of a page's progress had this whole screen worked out again.)
+    LaunchedEffect(tab, videoSlides) { androidx.compose.runtime.snapshotFlow { Triple(tab?.progress, tab?.loading, tab?.painted) }.collect { light.stir() } }
 }
 
 /**
@@ -549,6 +557,8 @@ data class BarState(
     val insecure: Boolean = false,
     /** The address is known for certain to be the bank's (or other important site's) own. */
     val genuine: Boolean = false,
+    /** The page is an article: there's a button for the reading view. */
+    val readable: Boolean = false,
 )
 
 @Composable
@@ -574,7 +584,10 @@ private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Bo
             private = tab?.isPrivate == true,
             engine = if (home) controller.settings.searchEngine else null,
             bookmarked = if (home || tab == null) null else controller.bookmarks.isBookmarked(tab.url),
+            readable = tab != null && !home && tab.error == null && tab.readable,
         ),
+        onReader = { controller.tools.openReader() },
+        onNeighbour = if (controller.tabs.size > 1) controller::toNeighbour else null,
         onBookmark = { controller.toggleBookmark(feedback = false) },
         onBookmarkHold = { controller.editBookmarkHere() },
         onEngine = { controller.settings.searchEngine = it; controller.showMessage("Searching with ${it.label}") },
@@ -617,6 +630,9 @@ fun BottomBarContent(
     /** What the tabs button does when it's held. */
     tabsHold: Modifier = Modifier,
     split: Boolean = false,
+    onReader: () -> Unit = {},
+    /** Sliding along the address goes to the next tab (true) or the one before; it says whether there was one. */
+    onNeighbour: ((Boolean) -> Boolean)? = null,
 ) {
     val c = Cookies.colors
     // Three pieces of glass side by side: where you've been, where you are, and everything else.
@@ -632,6 +648,7 @@ fun BottomBarContent(
             Modifier
                 .weight(1f)
                 .height(BarHeight)
+                .slidesToTabs(onNeighbour)
                 .glass(RoundedCornerShape(50), fallback = c.raised, fallbackShadow = 8.dp)
                 .tap(scaleTo = 0.985f, onClick = onAddress)
                 .padding(start = 5.dp, end = 4.dp),
@@ -670,6 +687,9 @@ fun BottomBarContent(
                     }
                     HostText(state.host, MaterialTheme.typography.bodyLarge, Modifier.weight(1f, fill = false))
                 }
+                AnimatedVisibility(state.readable, enter = fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.5f), exit = fadeOut(tween(90))) {
+                    RoundIconButton(Icons.Rounded.Reader, "Reading view", onReader, tint = c.accentStrong, size = 38.dp, iconSize = 20.dp)
+                }
                 if (!state.home && state.bookmarked != null) BookmarkStar(state.bookmarked, onBookmark, onBookmarkHold)
                 if (!state.home) {
                     // Reload turns its arrow once as it starts; stop and reload swap with a quarter turn.
@@ -706,6 +726,39 @@ fun BottomBarContent(
             Box(Modifier.opensMenuByDragging(menuDrag, open = onMenu)) { RoundIconButton(Icons.Rounded.MoreVert, "Menu", onMenu, size = 42.dp, iconSize = 23.dp) }
         } else accountSlot?.let { slot -> GlassGroup(height = BarHeight) { slot() } }
     }
+}
+
+/**
+ * A finger that slides along the address goes to the tab beside this one, as sliding along the bottom of the phone goes to
+ * the app beside. The bar follows the finger a little, and comes back.
+ */
+@Composable
+private fun Modifier.slidesToTabs(go: ((Boolean) -> Boolean)?): Modifier {
+    if (go == null) return this
+    val scope = rememberCoroutineScope()
+    val buzzer = LocalBuzzer.current
+    val at = remember { androidx.compose.animation.core.Animatable(0f) }
+    val now by androidx.compose.runtime.rememberUpdatedState(go)
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    return this.pointerInput(Unit) {
+        var moved = 0f
+        val far = 56.dp.toPx()
+        fun back() { scope.launch { at.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 480f)) } }
+        detectHorizontalDragGestures(
+            onDragStart = { moved = 0f },
+            onDragCancel = { back() },
+            onDragEnd = {
+                val forward = (moved < 0) != rtl
+                if (kotlin.math.abs(moved) > far) {
+                    if (now(forward)) { buzzer.buzz(Buzz.SEGMENT); scope.launch { at.snapTo(if (moved < 0) far * 0.8f else -far * 0.8f); at.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 420f)) } } else back()
+                } else back()
+            },
+        ) { change, by ->
+            change.consume()
+            moved += by
+            scope.launch { at.snapTo((moved * 0.4f).coerceIn(-far, far)) }
+        }
+    }.graphicsLayer { translationX = at.value }
 }
 
 /** How tall the bar's pieces of glass are. */
@@ -913,7 +966,7 @@ fun MediaPill(label: String, visible: Boolean, onClick: () -> Unit, modifier: Mo
 @Composable
 internal fun ErrorPage(
     error: PageError, torProgress: Int?, retrying: Boolean = false, onInstead: () -> Unit = {},
-    onWarning: (app.cookies.browser.security.SafetyGuard.Answer) -> Unit = {}, onRetry: () -> Unit,
+    onWarning: (app.cookies.browser.security.SafetyGuard.Answer) -> Unit = {}, onPlay: (() -> Unit)? = null, onRetry: () -> Unit,
 ) {
     if (error.warning != null) { WarningPage(error, error.warning, onWarning); return }
     val c = Cookies.colors
@@ -980,6 +1033,10 @@ internal fun ErrorPage(
         } else if (error.canRetry) {
             Spacer(Modifier.height(24.dp))
             AccentPill(error.actionLabel, onRetry, icon = if (error.waitingForTor) OnionIcon else Icons.Rounded.Refresh)
+        }
+        if (error.offline && onPlay != null) {
+            Spacer(Modifier.height(12.dp))
+            QuietPill("Play while you wait", onPlay, icon = Icons.Rounded.Game)
         }
     }
 }
@@ -1119,7 +1176,6 @@ private fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
         if (!heavy || still) { breath.snapTo(0f); return@LaunchedEffect }
         repeat(3) { breath.animateTo(1f, tween(1400)); breath.animateTo(0f, tween(1400)) }
     }
-    val pulse = breath.value
     // The liquid's surface waves only while it is rising.
     val wave = remember { androidx.compose.animation.core.Animatable(0f) }
     androidx.compose.runtime.LaunchedEffect(to) {
@@ -1128,7 +1184,7 @@ private fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
     val glowColor = to
     Box(
         Modifier.size(30.dp).drawBehind {
-            val g = glow.value + if (tier >= 3) 0.12f * pulse else 0f
+            val g = glow.value + if (tier >= 3) 0.12f * breath.value else 0f
             if (g > 0.01f) {
                 drawCircle(
                     androidx.compose.ui.graphics.Brush.radialGradient(

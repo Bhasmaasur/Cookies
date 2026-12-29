@@ -104,14 +104,58 @@ class LinkGuard(queryFilter: String, debounce: String) {
      */
     fun instead(url: String, from: String): String {
         val host = UrlUtils.host(url)
-        if (host.isEmpty() || from.isNotEmpty() && UrlUtils.sameSite(from, host) || UrlUtils.isSignInUrl(url)) return url
-        var now = url
+        if (host.isEmpty() || UrlUtils.isSignInUrl(url)) return url
+        // The filter lists' own rules name the very pages that only pass you on, so these count within a site too.
+        val passed = passOn(url)
+        if (from.isNotEmpty() && UrlUtils.sameSite(from, UrlUtils.host(passed))) return passed
+        var now = passed
         // A tracker can lead to another one.
         for (i in 0 until 4) now = skip(now) ?: break
         return clean(now)
     }
 
+    /** The filter lists' `$urlskip` rules for an address (see [FilterEngine.skipsFor]). */
+    var rules: (url: String, host: String) -> List<String> = { _, _ -> emptyList() }
+
+    /** Follows the `$urlskip` rules from [url]: link shorteners and "you're leaving this site" pages that say where they lead. */
+    private fun passOn(url: String): String {
+        if (url.length > MAX) return url
+        var now = url
+        for (i in 0 until 4) {
+            val to = rules(now, UrlUtils.host(now)).firstNotNullOfOrNull { follow(it, now) } ?: break
+            if (to == now) break
+            now = to
+        }
+        return now
+    }
+
     companion object {
+        /**
+         * Where [steps] lead from [url], uBlock Origin's way: "?to" is that part of the address, "&1" the first part's name, "#"
+         * what's behind it, "/…/" what the expression's first group finds; "-base64" and the like read what was found so far.
+         * Null when a step finds nothing, or what's found isn't an address.
+         */
+        fun follow(steps: String, url: String): String? = runCatching {
+            var now = url
+            for (step in steps.split(' ').filter { it.isNotEmpty() }) now = when {
+                step == "#" -> now.substringAfter('#', "")
+                step[0] == '&' -> now.toHttpUrlOrNull()?.let { u -> u.queryParameterName(step.drop(1).toInt() - 1) } ?: return null
+                step[0] == '?' -> now.toHttpUrlOrNull()?.queryParameter(step.drop(1))?.replace(" ", "%20") ?: return null
+                step == "+https" -> "https://" + now.replaceFirst(Regex("^https?://"), "")
+                step == "-base64" || step == "-safebase64" -> unpacked(now)
+                step == "-uricomponent" -> URLDecoder.decode(now.replace("+", "%2B"), "UTF-8")
+                step == "-blocked" -> now
+                step[0] == '/' && step.length > 2 -> Regex(step.substring(1, step.length - 1)).find(now)?.groupValues?.getOrNull(1) ?: return null
+                else -> return null
+            }
+            val there = now.toHttpUrlOrNull() ?: return null
+            now.takeIf { there.username.isEmpty() && there.password.isEmpty() }
+        }.getOrNull()
+
+        private fun unpacked(text: String): String =
+            String(java.util.Base64.getDecoder().decode(text.replace('-', '+').replace('_', '/').trimEnd('=').let { it + "=".repeat((4 - it.length % 4) % 4) }))
+
+
         private const val MAX = 16_384
 
         private fun <T : Any> read(text: String, one: (JSONObject) -> T?): List<T> = runCatching {

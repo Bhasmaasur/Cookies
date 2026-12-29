@@ -1,0 +1,7 @@
+Stronger ad blocking with uBlock Origin's own scripts.
+New: reading view, Translate, Hide a part of a page, and sliding along the address bar to change tabs.
+Downloads wait for Wi-Fi or a time you choose, go on when the connection returns, and take several links at once.
+Shields and Filters are one page with clear folders.
+No strip behind the bar at the bottom of a page.
+Faster start, less battery, many fixes.
+No internet? Play Cookie Roll.

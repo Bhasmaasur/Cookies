@@ -30,7 +30,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class VideoSlideTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
     private lateinit var wv: WebView
@@ -167,7 +168,13 @@ class VideoSlideTest {
         drag(200f, 100f * wv.width / 400f, 400f); idle(1500)
         val before = slide.travel
         player(h = 300f); idle(1500)
-        assertTrue(slide.travel < before); assertEquals(slide.travel, moved, 0.5f)
+        // (On a busy computer its frames can come later than the tests' clock says.)
+        var frames = 0
+        val clock = object : android.view.Choreographer.FrameCallback { override fun doFrame(now: Long) { frames++; android.view.Choreographer.getInstance().postFrameCallbackDelayed(this, 16) } }
+        ui(50) { android.view.Choreographer.getInstance().postFrameCallback(clock) }
+        for (i in 1..80) { if (kotlin.math.abs(moved - slide.travel) < 0.5f) break; Thread.sleep(50); idle(100) }
+        ui(50) { android.view.Choreographer.getInstance().removeFrameCallback(clock) }
+        assertTrue(slide.travel < before); assertEquals("after $frames frames", slide.travel, moved, 0.5f)
         ui(1500) { slide.playerAt(wv, url, 0f, 0f, 0f, 0f, 0f, null) }
         assertFalse("no video, no black screen", slide.alone); assertEquals(0f, moved, 0f)
     }

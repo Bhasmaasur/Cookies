@@ -74,8 +74,14 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
     val view = LocalView.current
     val besidePage = controller.settings.liquidGlass && glassSupported() && controller.topScreen == null && !controller.editingAddress &&
         controller.sheet != Sheet.Tabs && controller.front?.let { !it.showingHome && it.error == null } == true
-    val clockOnLight = (if (besidePage) controller.pageLight.topIsLight else null) ?: !c.isDark
-    val buttonsOnLight = (if (besidePage && !controller.settings.actionsAtTop && controller.current?.barHidden != true) controller.pageLight.bottomIsLight else null) ?: !c.isDark
+    // The reading view has a paper of its own, and the game its own day and night.
+    val paperIsLight = when (controller.topScreen) {
+        app.cookies.browser.Screen.READER -> !Paper.of(controller.settings.readerPaper).wear(c).isDark
+        app.cookies.browser.Screen.GAME -> controller.gameIsLight
+        else -> null
+    }
+    val clockOnLight = paperIsLight ?: (if (besidePage) controller.pageLight.topIsLight else null) ?: !c.isDark
+    val buttonsOnLight = paperIsLight ?: (if (besidePage && !controller.settings.actionsAtTop && controller.current?.barHidden != true && controller.tools.picking == null) controller.pageLight.bottomIsLight else null) ?: !c.isDark
     // Over the black around a video that's slid down, light icons.
     val dark by remember(controller) { androidx.compose.runtime.derivedStateOf { controller.videoSlide.part > 0.3f } }
     LaunchedEffect(clockOnLight, buttonsOnLight, dark) {
@@ -143,7 +149,8 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
                 null -> Box(Modifier)
                 Screen.DOWNLOADS -> DownloadsScreen(controller)
                 Screen.SETTINGS, Screen.SEARCH_SETTINGS, Screen.ACCOUNT_SETTINGS, Screen.PRIVACY_SETTINGS,
-                Screen.SHIELD_SETTINGS, Screen.DOWNLOAD_SETTINGS, Screen.LIBRARY_SETTINGS, Screen.ABOUT ->
+                Screen.SHIELD_SETTINGS, Screen.DOWNLOAD_SETTINGS, Screen.LIBRARY_SETTINGS, Screen.ABOUT,
+                Screen.SHIELD_ADS, Screen.SHIELD_BOXES, Screen.SHIELD_DISTRACTIONS, Screen.SHIELD_PRIVACY, Screen.SHIELD_LANGUAGES, Screen.SHIELD_OWN ->
                     SettingsScreen(controller, screen)
                 Screen.HISTORY -> HistoryScreen(controller)
                 Screen.BOOKMARKS -> BookmarksScreen(controller)
@@ -152,7 +159,9 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
                 Screen.ACCENT_MIXER, Screen.BACKGROUND_MIXER ->
                     ColourMixerScreen(controller, background = screen == Screen.BACKGROUND_MIXER)
                 Screen.PASSWORDS -> PasswordsScreen(controller)
-                Screen.SECURITY -> SecurityScreen(controller)
+                Screen.READER -> ReaderScreen(controller)
+                Screen.HIDDEN -> HiddenScreen(controller)
+                Screen.GAME -> GameScreen(controller)
                 Screen.GRABBER -> controller.grab?.let { GrabberScreen(controller, it) } ?: Box(Modifier)
             } }
         }
@@ -163,6 +172,7 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
       ) {
         SiteWindow(controller)
         FindBar(controller)
+        PickBar(controller)
         PasswordBar(controller)
         AddressEditor(controller)
         SheetHost(controller)

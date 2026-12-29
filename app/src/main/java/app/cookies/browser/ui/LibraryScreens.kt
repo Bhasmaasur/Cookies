@@ -95,14 +95,14 @@ private fun PageRow(title: String, subtitle: String, first: Boolean, last: Boole
 
 // ---------------------------------------------------------------- history
 
-fun dayLabel(millis: Long, today: LocalDate = LocalDate.now()): String {
-    val d = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
-    return when {
-        d == today -> "Today"
-        d == today.minusDays(1) -> "Yesterday"
-        d.year == today.year -> d.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
-        else -> d.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault()))
-    }
+fun dayLabel(millis: Long, today: LocalDate = LocalDate.now()): String =
+    dayLabel(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate(), today)
+
+private fun dayLabel(d: LocalDate, today: LocalDate): String = when {
+    d == today -> "Today"
+    d == today.minusDays(1) -> "Yesterday"
+    d.year == today.year -> d.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()))
+    else -> d.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault()))
 }
 
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
@@ -113,11 +113,11 @@ fun HistoryScreen(controller: BrowserController) {
     var query by remember { mutableStateOf("") }
     val version = history.version
     val entries = remember(version, query) {
-        val q = query.trim().lowercase()
-        history.all().filter { q.isEmpty() || it.url.lowercase().contains(q) || it.title.lowercase().contains(q) }
+        val q = query.trim()
+        history.all().filter { q.isEmpty() || it.url.contains(q, true) || it.title.contains(q, true) }
     }
     HistoryContent(
-        entries = entries, query = query, onQuery = { query = it }, hasAny = history.all().isNotEmpty(),
+        entries = entries, query = query, onQuery = { query = it }, hasAny = remember(version) { !history.isEmpty() },
         onBack = { controller.closeScreen() }, onClear = { history.clear() },
         onOpen = { controller.openUrl(it) }, onDelete = { history.delete(it) },
     )
@@ -137,7 +137,11 @@ fun HistoryContent(
 ) {
     val c = Cookies.colors
     var confirm by remember { mutableStateOf(false) }
-    val groups = remember(entries) { entries.groupBy { dayLabel(it.lastVisit) } }
+    // Newest first, so a day's pages stand together: its name is made once, not for every page.
+    val groups = remember(entries) {
+        val today = LocalDate.now(); val zone = ZoneId.systemDefault()
+        entries.groupBy { Instant.ofEpochMilli(it.lastVisit).atZone(zone).toLocalDate() }.mapKeys { (d, _) -> dayLabel(d, today) }
+    }
     val state = rememberLazyListState()
     val px = with(LocalDensity.current) { 46.dp.toPx() }
     PageFrame(

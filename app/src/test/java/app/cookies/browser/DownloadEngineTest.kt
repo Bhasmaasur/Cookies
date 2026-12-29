@@ -40,6 +40,8 @@ class DownloadEngineTest {
     private var throttle = false
     /** Range requests (after the probe) that get "503 too busy", to mimic a server limiting connections. */
     private val refuseNext = java.util.concurrent.atomic.AtomicInteger(0)
+    /** Whole files that break off in the middle. */
+    private val breakNext = java.util.concurrent.atomic.AtomicInteger(0)
     private val files = HashMap<String, ByteArray>()
     /** A file big enough for many connections, from a server that turns away more than four at a time. */
     private val big by lazy { Random(11).nextBytes(24 * 1024 * 1024 + 321) }
@@ -78,7 +80,9 @@ class DownloadEngineTest {
                             .setHeader("Content-Disposition", "attachment; filename=\"report final.bin\"")
                             .setBody(Buffer().write(data.copyOfRange(s.toInt(), end.toInt() + 1)))
                     } else {
-                        MockResponse().setBody(Buffer().write(data))
+                        MockResponse().setBody(Buffer().write(data)).apply {
+                            if (range == null && breakNext.getAndUpdate { maxOf(0, it - 1) } > 0) setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+                        }
                     }
                     if (throttle) resp.throttleBody(8 * 1024, 20, TimeUnit.MILLISECONDS)
                     return resp
@@ -103,6 +107,21 @@ class DownloadEngineTest {
         assertEquals("report final.bin", j.suggestedName)
         assertTrue("used several connections, saw ${rangeRequests.size} range requests", rangeRequests.size >= 8)
         assertEquals(1f, j.fraction(), 0.0001f)
+    }
+
+    /** From Wi-Fi to mobile data, say: the connection breaks, and this server can't go on in the middle. */
+    @Test fun aBrokenConnectionStartsAFileOverThatCantBeResumed() = runBlocking {
+        supportRanges = false
+        breakNext.set(2)
+        val j = job("/file")
+        kotlinx.coroutines.withTimeout(30_000) { engine.run(j) }
+        assertArrayEquals(data, j.partFile.readBytes())
+        assertEquals(0, breakNext.get())
+        // Unless it's too much to fetch again unasked.
+        breakNext.set(1)
+        val again = job("/file")
+        val e = runCatching { DownloadEngine(client, startOver = { it < 1_000 }).run(again) }.exceptionOrNull()
+        assertTrue("$e", e is java.io.IOException)
     }
 
     @Test fun backsOffWhenServerLimitsConnections() = runBlocking {

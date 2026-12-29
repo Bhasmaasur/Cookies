@@ -44,7 +44,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h800dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BankingFlowTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var ctl: BrowserController
 
@@ -385,7 +386,7 @@ class BankingFlowTest {
         picture("bank-page")
         ui { ctl.sheet = Sheet.Shields }
         compose.onNodeWithText("This is HDFC Bank\u2019s own address").assertExists()
-        ui { ctl.sheet = null; ctl.open(Screen.SECURITY) }
+        ui { ctl.sheet = null; ctl.open(Screen.PRIVACY_SETTINGS) }
         compose.onNodeWithText("Device checks passed").assertDoesNotExist()
         compose.onNodeWithText("Device settings only.", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Phishing and scam sites are blocked").assertDoesNotExist()

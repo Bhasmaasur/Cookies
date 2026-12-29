@@ -83,7 +83,7 @@ object GrabStreams {
 
     /** Reads the qualities out of a DASH playlist (.mpd). The engine does the rest, so nothing more is needed. */
     fun dash(text: String): StreamInfo {
-        val live = Regex("""\btype\s*=\s*"dynamic"""").containsMatchIn(text)
+        val live = DYNAMIC.containsMatchIn(text)
         val seconds = DURATION.find(text)?.groupValues?.let { g ->
             (g[1].toDoubleOrNull() ?: 0.0) * 3600 + (g[2].toDoubleOrNull() ?: 0.0) * 60 + (g[3].toDoubleOrNull() ?: 0.0)
         } ?: 0.0
@@ -101,7 +101,7 @@ object GrabStreams {
                 separateAudio = true, audioOnly = type.startsWith("audio") || (h == 0 && w == 0))
         }.toList()
         return StreamInfo(qualities = found, seconds = seconds, live = live,
-            protectedStream = Regex("""<(?:\w+:)?ContentProtection\b""").containsMatchIn(text))
+            protectedStream = PROTECTED.containsMatchIn(text))
     }
 
     // ------------------------------------------------------------------ pieces
@@ -127,4 +127,8 @@ object GrabStreams {
     /** Beside a stream, a file this small is one of its pieces. */
     const val PIECE_BYTES = 48L * 1024
     private const val MAX_PIECES = 6_000
+
+    // Patterns, made once: these functions run for every address on a page.
+    private val DYNAMIC = Regex("""\btype\s*=\s*"dynamic"""")
+    private val PROTECTED = Regex("""<(?:\w+:)?ContentProtection\b""")
 }

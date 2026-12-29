@@ -166,18 +166,9 @@ object GrabGroups {
 
     // ------------------------------------------------------------------ family key
 
-    /** Keys already worked out: the Grabber groups again each time it learns a size, so this stays quick. */
-    private val keys = object : LinkedHashMap<String, String>(256, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 4000
-    }
+    private val keys = GrabKind.entries.map { Memo<String>() }
 
-    private fun keyOf(item: GrabItem): String {
-        val memo = item.kind.name + "|" + item.url
-        synchronized(keys) { keys[memo]?.let { return it } }
-        val k = familyKey(item)
-        synchronized(keys) { keys[memo] = k }
-        return k
-    }
+    private fun keyOf(item: GrabItem): String = keys[item.kind.ordinal].of(item.url) { familyKey(item) }!!
 
     private val cloudinaryParam = "(?:w|h|c|f|q|g|x|y|z|e|r|a|o|b|t|l|dpr|ar|fl|bo|co)_[a-z0-9.:-]+"
     private val cloudinary = Regex("^$cloudinaryParam(?:,$cloudinaryParam)*$")
@@ -223,15 +214,15 @@ object GrabGroups {
         var segs = raw.split('/').filter { it.isNotEmpty() }
         // Wikimedia: /thumb/a/ab/File.jpg/220px-File.jpg is /a/ab/File.jpg.
         val thumb = segs.indexOf("thumb")
-        if (thumb >= 0 && segs.size >= thumb + 4 && Regex("^\\d+px-").containsMatchIn(segs.last())) segs = segs.subList(0, thumb) + segs.subList(thumb + 1, segs.size - 1)
+        if (thumb >= 0 && segs.size >= thumb + 4 && WIKI_SIZE.containsMatchIn(segs.last())) segs = segs.subList(0, thumb) + segs.subList(thumb + 1, segs.size - 1)
         segs = segs.filterNot { s ->
             val l = s.lowercase(Locale.ROOT)
             // Cloudinary transformations (w_600,h_400,c_fill / f_auto / q_80) and versions (v1712345678),
             // Thumbor and imgix sizes (fit-in, 800x600, filters:…), Blogger's /s1600/ and /w800-h600/.
-            cloudinary.matches(l) || Regex("^v\\d{6,}$").matches(l) ||
+            cloudinary.matches(l) || VERSION_PART.matches(l) ||
                 l == "fit-in" || l == "smart" || l == "trim" || l.startsWith("filters:") ||
-                Regex("^\\d{2,5}x\\d{0,5}$").matches(l) || Regex("^[swh]\\d{2,4}(-[a-z0-9-]+)?$").matches(l) ||
-                Regex("^($qualityWord)$").matches(l)
+                SIZE_PART.matches(l) || BLOGGER_SIZE.matches(l) ||
+                QUALITY_PART.matches(l)
         }
         if (segs.isEmpty()) return "/"
         val last = stem(segs.last())
@@ -242,19 +233,19 @@ object GrabGroups {
     private fun stem(name: String): String {
         var s = name.substringBefore('=').lowercase(Locale.ROOT)
         // photo.jpg.webp, photo.webp: the format isn't the thing.
-        repeat(2) { s = s.replace(Regex("\\.(jpe?g|png|gif|webp|avif|bmp|heic|heif|jfif|svg)$"), "") }
-        s = s.replace(Regex("@\\dx$"), "")
-            .replace(Regex("[-_]\\d{2,5}x\\d{2,5}$"), "")
-            .replace(Regex("[-_](scaled|e\\d{10,})$"), "")
-            .replace(Regex("[-_]($qualityWord)$"), "")
+        repeat(2) { s = s.replace(IMAGE_ENDING, "") }
+        s = s.replace(DENSITY, "")
+            .replace(SIZE_TAIL, "")
+            .replace(SCALED_TAIL, "")
+            .replace(QUALITY_TAIL, "")
             // "hero-1600" and "card_800w", but never a camera's "IMG_1234".
-            .replace(Regex("(-($widths)w?|_($widths)w)$"), "")
+            .replace(WIDTH_TAIL, "")
         return s
     }
 
     private fun mediaPath(raw: String, stream: Boolean): String {
         val segs = raw.split('/').filter { it.isNotEmpty() }.filterNot { s ->
-            Regex("^(($heights)p?|$qualityWord|\\d{3,5}k|[0-9]+x[0-9]+)$").matches(s.lowercase(Locale.ROOT))
+            MEDIA_PART.matches(s.lowercase(Locale.ROOT))
         }
         if (segs.isEmpty()) return "/"
         if (stream) {
@@ -262,14 +253,14 @@ object GrabGroups {
             // names like index_720.m3u8 or chunklist_b2000000.m3u8: one thing. Named playlists
             // (clip1.m3u8, clip2.m3u8) are things of their own.
             val name = segs.last().lowercase(Locale.ROOT).removeSuffix(".m3u8").removeSuffix(".mpd")
-                .replace(Regex("[-_.](($heights)p?|$qualityWord|\\d{3,5}k|b\\d{4,})$"), "")
+                .replace(PLAYLIST_TAIL, "")
             val dir = "/" + segs.dropLast(1).joinToString("/")
             return if (genericPlaylist.matches(name)) "$dir/*.stream" else "$dir/$name.stream"
         }
         var name = segs.last().lowercase(Locale.ROOT)
-            .replace(Regex("\\.(mp4|m4v|webm|mkv|mov|3gp|ogv|mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$"), "")
+            .replace(MEDIA_ENDING, "")
         repeat(4) {
-            name = name.replace(Regex("""[-_.](?:($heights)p?(?:30|60)?|$qualityWord|[0-9]{2,5}k(?:bps)?|[0-9]{2,5}x[0-9]{2,5}|h26[45]|avc|hevc|vp9|av1|[0-9]{2}fps)$"""), "")
+            name = name.replace(MEDIA_TAIL, "")
         }
         return "/" + (segs.dropLast(1) + name).joinToString("/")
     }
@@ -277,25 +268,27 @@ object GrabGroups {
     // ------------------------------------------------------------------ best first
 
     /** How tall a video copy says it is ("720p", "_1080.", "/480/"), or 0. */
-    fun heightOf(url: String): Int {
+    fun heightOf(url: String): Int = heightsSeen.of(url, ::readHeight)!!
+
+    private fun readHeight(url: String): Int {
         val lower = url.lowercase(Locale.ROOT)
-        val query = Regex("""[?&](?:height|h|quality|res|resolution|size)=(?:[0-9]{2,5}x)?([0-9]{2,4})p?(?:&|#|$)""")
+        val query = HEIGHT_ASKED
             .find(lower)?.groupValues?.get(1)?.toIntOrNull()
         if (query != null && query in 90..8640) return query
         val path = lower.substringBefore('?')
         // The short side: an upright 1080×1920 video is "1080p" as much as a wide one.
-        Regex("""(?:^|[/_.-])([0-9]{3,5})x([0-9]{2,5})(?=$|[/_.-])""").find(path)?.let { return linesOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
-        val m = Regex("""(?:^|[/_.-])($heights)p?(?:30|60)?(?=$|[/_.-])""").findAll(path).lastOrNull()
+        FRAME_NAMED.find(path)?.let { return linesOf(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }
+        val m = HEIGHT_NAMED.findAll(path).lastOrNull()
         if (m != null) return m.groupValues[1].toInt()
-        val word = Regex("""(?:[?&]quality=|^|[/_.-])(4k|uhd|2k|fhd|hd|sd)(?=$|[/_.&-])""").find(lower)?.groupValues?.get(1)
+        val word = QUALITY_NAMED.find(lower)?.groupValues?.get(1)
         return when (word) { "4k", "uhd" -> 2160; "2k" -> 1440; "fhd" -> 1080; "hd" -> 720; "sd" -> 480; else -> 0 }
     }
 
     fun bitrateOf(url: String): Int {
         val lower = url.lowercase(Locale.ROOT)
-        val kb = Regex("""(?:[/_.-])([0-9]{2,5})k(?:bps)?(?=[/_.-]|$)""").find(lower)?.groupValues?.get(1)?.toIntOrNull()
+        val kb = RATE_NAMED.find(lower)?.groupValues?.get(1)?.toIntOrNull()
         if (kb != null) return kb
-        val rate = Regex("""[?&](?:br|bitrate)=([0-9]{2,9})(?:k|kbps)?(?:&|$)""").find(lower)?.groupValues?.get(1)?.toIntOrNull() ?: return 0
+        val rate = RATE_ASKED.find(lower)?.groupValues?.get(1)?.toIntOrNull() ?: return 0
         return if (rate > 50_000) rate / 1000 else rate
     }
 
@@ -305,20 +298,22 @@ object GrabGroups {
         else -> 0
     }
     fun master(item: GrabItem) = item.kind == GrabKind.STREAM &&
-        resolution(item) == 0 && Regex("""(?:^|/)(?:master|playlist|manifest)\.(?:m3u8|mpd)$""",
-            RegexOption.IGNORE_CASE).containsMatchIn(item.url.substringBefore('?').substringBefore('#'))
+        resolution(item) == 0 && MAIN_PLAYLIST.containsMatchIn(item.url.substringBefore('?').substringBefore('#'))
 
     /** The width an image address asks for (w=800, -800x600, =s1600, 800px-, _1600w), or 0. [sure]: no guessing. */
-    fun widthHint(url: String, sure: Boolean = false): Int {
+    fun widthHint(url: String, sure: Boolean = false): Int =
+        if (sure) sureWidthsSeen.of(url) { readWidth(it, true) }!! else widthsSeen.of(url) { readWidth(it, false) }!!
+
+    private fun readWidth(url: String, sure: Boolean): Int {
         val u = url.lowercase(Locale.ROOT)
         val found = listOfNotNull(
-            Regex("[?&](?:w|width|imwidth|maxwidth|max-w|sz|size|s)=(\\d{2,5})").find(u)?.groupValues?.get(1),
-            Regex("[-_/](\\d{2,5})x\\d{2,5}").find(u)?.groupValues?.get(1),
-            Regex("=[sw](\\d{2,5})").find(u)?.groupValues?.get(1),
-            Regex("/(\\d{2,5})px-").find(u)?.groupValues?.get(1),
+            WIDTH_ASKED.find(u)?.groupValues?.get(1),
+            SIZE_INSIDE.find(u)?.groupValues?.get(1),
+            GOOGLE_WIDTH.find(u)?.groupValues?.get(1),
+            WIKI_WIDTH.find(u)?.groupValues?.get(1),
             // A number at the end can as well be the article's.
-            if (sure) null else Regex("[-_](\\d{3,4})w?\\.(?:jpe?g|png|webp|avif|gif)").find(u)?.groupValues?.get(1),
-            Regex("/w_(\\d{2,5})").find(u)?.groupValues?.get(1),
+            if (sure) null else WIDTH_AT_END.find(u)?.groupValues?.get(1),
+            CLOUDINARY_WIDTH.find(u)?.groupValues?.get(1),
         )
         return found.mapNotNull { it.toIntOrNull() }.maxOrNull() ?: 0
     }
@@ -434,4 +429,39 @@ object GrabGroups {
             GrabKind.FILE -> if (n == 1) "1 format" else "$n formats"
         }
     }
+
+    private val heightsSeen = Memo<Int>()
+    private val widthsSeen = Memo<Int>()
+    private val sureWidthsSeen = Memo<Int>()
+
+    // Patterns, made once: these functions run for every address on a page.
+    private val WIKI_SIZE = Regex("^\\d+px-")
+    private val VERSION_PART = Regex("^v\\d{6,}$")
+    private val SIZE_PART = Regex("^\\d{2,5}x\\d{0,5}$")
+    private val BLOGGER_SIZE = Regex("^[swh]\\d{2,4}(-[a-z0-9-]+)?$")
+    private val QUALITY_PART = Regex("^($qualityWord)$")
+    private val IMAGE_ENDING = Regex("\\.(jpe?g|png|gif|webp|avif|bmp|heic|heif|jfif|svg)$")
+    private val DENSITY = Regex("@\\dx$")
+    private val SIZE_TAIL = Regex("[-_]\\d{2,5}x\\d{2,5}$")
+    private val SCALED_TAIL = Regex("[-_](scaled|e\\d{10,})$")
+    private val QUALITY_TAIL = Regex("[-_]($qualityWord)$")
+    private val WIDTH_TAIL = Regex("(-($widths)w?|_($widths)w)$")
+    private val MEDIA_PART = Regex("^(($heights)p?|$qualityWord|\\d{3,5}k|[0-9]+x[0-9]+)$")
+    private val PLAYLIST_TAIL = Regex("[-_.](($heights)p?|$qualityWord|\\d{3,5}k|b\\d{4,})$")
+    private val MEDIA_ENDING = Regex("\\.(mp4|m4v|webm|mkv|mov|3gp|ogv|mp3|m4a|aac|ogg|oga|opus|wav|flac|weba)$")
+    private val MEDIA_TAIL = Regex("""[-_.](?:($heights)p?(?:30|60)?|$qualityWord|[0-9]{2,5}k(?:bps)?|[0-9]{2,5}x[0-9]{2,5}|h26[45]|avc|hevc|vp9|av1|[0-9]{2}fps)$""")
+    private val HEIGHT_ASKED = Regex("""[?&](?:height|h|quality|res|resolution|size)=(?:[0-9]{2,5}x)?([0-9]{2,4})p?(?:&|#|$)""")
+    private val FRAME_NAMED = Regex("""(?:^|[/_.-])([0-9]{3,5})x([0-9]{2,5})(?=$|[/_.-])""")
+    private val HEIGHT_NAMED = Regex("""(?:^|[/_.-])($heights)p?(?:30|60)?(?=$|[/_.-])""")
+    private val QUALITY_NAMED = Regex("""(?:[?&]quality=|^|[/_.-])(4k|uhd|2k|fhd|hd|sd)(?=$|[/_.&-])""")
+    private val RATE_NAMED = Regex("""(?:[/_.-])([0-9]{2,5})k(?:bps)?(?=[/_.-]|$)""")
+    private val RATE_ASKED = Regex("""[?&](?:br|bitrate)=([0-9]{2,9})(?:k|kbps)?(?:&|$)""")
+    private val MAIN_PLAYLIST = Regex("""(?:^|/)(?:master|playlist|manifest)\.(?:m3u8|mpd)$""",
+            RegexOption.IGNORE_CASE)
+    private val WIDTH_ASKED = Regex("[?&](?:w|width|imwidth|maxwidth|max-w|sz|size|s)=(\\d{2,5})")
+    private val SIZE_INSIDE = Regex("[-_/](\\d{2,5})x\\d{2,5}")
+    private val GOOGLE_WIDTH = Regex("=[sw](\\d{2,5})")
+    private val WIKI_WIDTH = Regex("/(\\d{2,5})px-")
+    private val WIDTH_AT_END = Regex("[-_](\\d{3,4})w?\\.(?:jpe?g|png|webp|avif|gif)")
+    private val CLOUDINARY_WIDTH = Regex("/w_(\\d{2,5})")
 }

@@ -36,8 +36,8 @@ class SpeedAndStabilityTest {
             PageScripts.Options("_abcdefghij", listOf("example.org"), emptyList(), "", true, true, true, 42),
         )
         // 1.11 put 565 KB of generic rules into every page; the script itself stays small (passwords,
-        // downloads through the page, autoplay and touch and hold included).
-        assertTrue("script is ${js.length / 1024} KB", js.length < 59_000)
+        // downloads through the page, autoplay, touch and hold and room for the bar at the bottom included).
+        assertTrue("script is ${js.length / 1024} KB", js.length < 64_000)
         assertTrue(js.contains("function survey()"))
         File("build").mkdirs()
         File("build/cookies-page-script.js").writeText(js)
@@ -47,7 +47,7 @@ class SpeedAndStabilityTest {
         )
         assertTrue(withPasswords.contains("pwfill:"))
         assertTrue(!js.contains("pwfill:") || js.contains("&& false"))
-        assertTrue("script is ${withPasswords.length / 1024} KB", withPasswords.length < 59_500)
+        assertTrue("script is ${withPasswords.length / 1024} KB", withPasswords.length < 64_500)
         File("build/cookies-page-script-passwords.js").writeText(withPasswords)
         // The standard script includes playback support for audible media.
         assertTrue(js.contains("function sounding()"))

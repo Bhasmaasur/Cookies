@@ -85,7 +85,14 @@ import app.cookies.browser.grabber.LookAlikes
 import app.cookies.browser.grabber.PictureLook
 import app.cookies.browser.grabber.StreamInfo
 import app.cookies.browser.downloads.MediaStoreSaver
+import app.cookies.browser.downloads.DownloadRepository
+import app.cookies.browser.downloads.LinkFormats
 import app.cookies.browser.downloads.LinkInspector
+import app.cookies.browser.downloads.LinkKind
+import app.cookies.browser.downloads.PageFile
+import app.cookies.browser.downloads.Start
+import app.cookies.browser.ui.isPlainFileLink
+import app.cookies.browser.ui.linkPrompt
 import app.cookies.browser.media.MediaCandidate
 import app.cookies.browser.media.NowPlaying
 import app.cookies.browser.browser.CookiesWebView
@@ -116,9 +123,11 @@ import app.cookies.browser.ui.PageLight
 import java.io.File
 
 enum class Screen {
-    DOWNLOADS, SETTINGS, HISTORY, BOOKMARKS, GRABBER, CUSTOMIZE, PASSWORDS, SECURITY,
+    DOWNLOADS, SETTINGS, HISTORY, BOOKMARKS, GRABBER, CUSTOMIZE, PASSWORDS,
     SEARCH_SETTINGS, ACCOUNT_SETTINGS, PRIVACY_SETTINGS, SHIELD_SETTINGS, DOWNLOAD_SETTINGS, LIBRARY_SETTINGS, ABOUT,
-    ACCENT_MIXER, BACKGROUND_MIXER, APP_ICONS,
+    ACCENT_MIXER, BACKGROUND_MIXER, APP_ICONS, READER, HIDDEN, GAME,
+    /** The folders of Shields (see ui/ShieldFolders). */
+    SHIELD_ADS, SHIELD_BOXES, SHIELD_DISTRACTIONS, SHIELD_PRIVACY, SHIELD_LANGUAGES, SHIELD_OWN,
 }
 
 /** The buttons at the bottom that offer more when they're held. (The menu's own opens the menu.) */
@@ -131,6 +140,9 @@ sealed interface Sheet {
     /** What one of the buttons at the bottom offers when it's held (see ui/QuickMenu). */
     data class Quick(val button: NavButton) : Sheet
     data object AddDownload : Sheet
+    data object Translate : Sheet
+    /** The tabs you closed since Cookies started. */
+    data object ClosedTabs : Sheet
     data class Link(val linkUrl: String?, val imageUrl: String?, val tabId: Long) : Sheet
     data class DownloadPrompt(
         val url: String,
@@ -218,8 +230,14 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
 
     /** An original is asked for plainly: its site has nothing to do with the page that showed a copy of it. */
     fun refererOf(url: String): String? =
-        if (items.any { it.original && it.url == url }) null else (referers[url] ?: pageUrl).takeIf { it.startsWith("http") }
+        if (url in originals.value) null else (referers[url] ?: pageUrl).takeIf { it.startsWith("http") }
     fun noteReferer(url: String, referer: String) { referers[url] = referer }
+
+    // Asked for with every picture that comes into view: looked up, not searched for.
+    private val originals = androidx.compose.runtime.derivedStateOf { items.filter { it.original }.mapTo(HashSet()) { it.url } }
+    private val shownSizes = androidx.compose.runtime.derivedStateOf {
+        HashMap<String, Pair<Int, Int>>().also { m -> items.forEach { if (it.width > 0 && it.height > 0) m.putIfAbsent(it.url, it.width to it.height) } }
+    }
 
     // ---- what the pictures look like (see LookAlikes)
 
@@ -246,7 +264,7 @@ class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
     /** Pixels of [item], or of the copy it's shown by while it hasn't been measured. */
     fun sizeOf(item: GrabItem): Pair<Int, Int>? =
         (if (item.original) dims[item.url] else null) ?: (if (item.width > 0 && item.height > 0) item.width to item.height else dims[item.url])
-            ?: if (item.original) dims[item.poster] ?: items.firstOrNull { it.url == item.poster && it.width > 0 && it.height > 0 }?.let { it.width to it.height } else null
+            ?: if (item.original) dims[item.poster] ?: shownSizes.value[item.poster] else null
 
     private fun isSmall(g: GrabGroup): Boolean {
         // The copy on the page says whether it's an icon; an original's size isn't known.
@@ -510,8 +528,12 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     /** Screens stacked over the browser; empty means the browser itself is showing. */
+    /** What can be done with the page: reading it, translating it, hiding something on it. */
+    val tools by lazy { PageTools(this) }
     val screens = mutableStateListOf<Screen>()
     val topScreen: Screen? get() = screens.lastOrNull()
+    /** Whether it's day in the offline game: the phone's own clock has to be readable over it. Null while it isn't open. */
+    var gameIsLight by mutableStateOf<Boolean?>(null)
     var navForward by mutableStateOf(true)
         private set
     var grab by mutableStateOf<GrabSession?>(null)
@@ -686,6 +708,13 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
     private val exportHtmlLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { uri ->
         writeExport(uri, "Bookmarks exported")
+    }
+    private val rulesOut = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri -> writeExport(uri, "Saved") }
+    private val rulesIn = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) readText(uri) { text ->
+            val n = shields.addOwnRules(text)
+            showMessage(when (n) { 0 -> "Nothing new in that file"; 1 -> "1 rule added"; else -> "$n rules added" })
+        }
     }
     private val importLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) readText(uri) { text ->
@@ -892,12 +921,13 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun closeScreen() {
         if (screens.isEmpty()) return
         navForward = false
-        screens.removeAt(screens.lastIndex)
+        if (screens.removeAt(screens.lastIndex) == Screen.READER) tools.leaveReader()
         updateSecureWindow()
     }
 
     fun closeAllScreens() {
         navForward = false
+        if (screens.remove(Screen.READER)) tools.leaveReader()
         screens.clear()
         updateSecureWindow()
     }
@@ -1053,6 +1083,9 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     fun selectTab(tab: BrowserTab) {
         if (currentId != tab.id) {
+            // A link from another app while a video fills the screen: the video stayed on top of the page it opened.
+            if (fullscreenView != null) exitFullscreen(fromPage = false)
+            videoSlide.end()
             closeFind()
             passwords.dismissOffer()
             current?.let {
@@ -1191,6 +1224,11 @@ class BrowserController(internal val activity: ComponentActivity) {
      */
     fun warmUp() {
         warmAddress(settings.searchEngine.searchUrl("a"))
+        WebViewFactory.loadAhead(activity, fully = true) { if (!activity.isDestroyed) engineLoaded() }
+    }
+
+    private fun engineLoaded() {
+        WebViewFactory.engineStarted = true
         profileFor(false) // its QUIC hints, before the first page
 
         // A private tab left over from a crash or a closed app: its data goes before anything else.
@@ -1399,21 +1437,17 @@ class BrowserController(internal val activity: ComponentActivity) {
     /** [byPage]: the page closed itself (a sign-in window that's done), not you. */
     fun closeTab(tab: BrowserTab, undoable: Boolean = false, byPage: Boolean = false) {
         // A window you close half way isn't a sign-in that worked.
-        val done = byPage || tab !in windows
-        autoReload.forget(tab.id)
-        upgradeAnswered(tab)
-        app.pageDownloads.pageGone(tab.id)
-        tab.pageReply = null
-        accounts.onTabClosed(tab, done) // before the passwords: it reads what was typed in the tab
-        passwords.onTabClosed(tab, done, wasWindow = tab in windows)
+        leave(tab, done = byPage || tab !in windows)
         if (tab.popupCheck != null) { tab.popupCheck = null; dropPopupView(tab); return }
         if (tab in windows) { dropWindow(tab); return }
         windows.filter { tabUnder(it) == tab.id }.forEach { dropWindow(it) }
         val idx = tabs.indexOf(tab)
         if (idx < 0) return
         val wasCurrent = tab.id == currentId
-        val reopenUrl = if (tab.showingHome) null else tab.url
+        // A private tab can't be brought back: that would be a record of it.
+        val closed = if (undoable && !tab.showingHome && !tab.isPrivate) Closed(tab, idx) else null
         val reopenGroup = group(tab.groupId)
+        if (!byPage) noteClosed(listOf(tab))
         signOutOf(tab)
         tabs.removeAt(idx)
         destroyWebView(tab)
@@ -1433,26 +1467,96 @@ class BrowserController(internal val activity: ComponentActivity) {
             selectTab(inGroup ?: opener ?: tabs[minOf(idx, tabs.lastIndex)])
         }
         updateSecureWindow()
-        // A private tab can't be brought back: that would be a record of it.
-        if (undoable && reopenUrl != null && !tab.isPrivate) showMessage("Tab closed", "Undo") {
+        if (closed != null) showMessage("Tab closed", "Undo") {
             // Back where it was, in its group (which comes back too if this was its last tab).
-            val t = newTab(reopenUrl)
-            tabs.remove(t)
-            tabs.add(idx.coerceAtMost(tabs.size), t)
-            if (reopenGroup != null) {
-                if (groups.none { it.id == reopenGroup.id }) groups.add(reopenGroup)
-                t.groupId = reopenGroup.id
-            }
+            if (reopenGroup != null && groups.none { it.id == reopenGroup.id }) groups.add(reopenGroup)
+            val t = reopen(closed)
+            closedPages.removeAll { it.url == closed.url }
+            // The tab you're on stays in front when the closed one was behind it.
+            if (wasCurrent || current == null) selectTab(t)
         }
         else afterTabsClosed()
     }
 
+    /** A tab you closed: its address and title, to open it again. Kept until Cookies closes, never for a private tab. */
+    data class ClosedPage(val url: String, val title: String, val at: Long)
+    val closedPages = mutableStateListOf<ClosedPage>()
+
+    private fun noteClosed(members: List<BrowserTab>) {
+        for (t in members) {
+            if (t.isPrivate || t.showingHome || !t.url.startsWith("http") || t.error?.warning != null || safety.isProtected(t.pageHost) || settings.forgetsOnClose(UrlUtils.site(t.pageHost))) continue
+            closedPages.removeAll { it.url == t.url }
+            closedPages.add(0, ClosedPage(t.url, t.title.ifBlank { UrlUtils.displayHost(t.url) }, System.currentTimeMillis()))
+        }
+        while (closedPages.size > 30) closedPages.removeAt(closedPages.lastIndex)
+    }
+
+    fun reopenClosed(page: ClosedPage) {
+        closedPages.remove(page)
+        sheet = null
+        closeAllScreens()
+        openInNewTab(page.url, select = true)
+    }
+
+    /** To the tab beside the one you're on: a finger that slides along the address bar. False at either end. */
+    fun toNeighbour(forward: Boolean): Boolean {
+        val i = tabs.indexOfFirst { it.id == currentId }
+        val to = tabs.getOrNull(if (forward) i + 1 else i - 1)
+        if (i < 0 || to == null) return false
+        selectTab(to)
+        return true
+    }
+
+    /** What [tab] was in the middle of ends with it, however it's closed. */
+    private fun leave(tab: BrowserTab, done: Boolean) {
+        autoReload.forget(tab.id)
+        upgradeAnswered(tab)
+        app.pageDownloads.pageGone(tab.id)
+        tab.pageReply = null
+        accounts.onTabClosed(tab, done) // before the passwords: it reads what was typed in the tab
+        passwords.onTabClosed(tab, done, wasWindow = tab in windows)
+    }
+
+    /**
+     * Closes several tabs at once, with the windows over them. One by one, each next one was selected, and started
+     * loading, just before it was closed too. What follows (which tab is next) is up to the caller.
+     */
+    private fun closeTogether(members: List<BrowserTab>) {
+        noteClosed(members)
+        members.forEach { leave(it, done = false) }
+        windows.filter { w -> members.any { it.id == tabUnder(w) } }.forEach { dropWindow(it) }
+        tabs.removeAll(members.toSet())
+        members.forEach { signOutOf(it); destroyWebView(it); forgetClosed(it) }
+    }
+
+    /** A closed tab as it was, for Undo: its title and picture, and the pages Back leads to. */
+    private inner class Closed(tab: BrowserTab, val at: Int) {
+        val url = if (tab.showingHome) "" else tab.url
+        val title = tab.title
+        val group = tab.groupId
+        val desktop = tab.desktopMode
+        val picture = tab.thumbnail
+        /** Nothing of a site you're signed out of, or that's forgotten, when its tab closes. */
+        private val keeps = !tab.showingHome && tab.error == null && !safety.isProtected(tab.pageHost) && !settings.forgetsOnClose(UrlUtils.site(tab.pageHost))
+        val pages: android.os.Bundle? = if (!keeps) null else tab.savedState ?: tab.webView?.let { wv ->
+            android.os.Bundle().takeIf { b -> runCatching { wv.saveState(b) != null }.getOrDefault(false) && !b.isEmpty }
+        }
+    }
+
+    /** Puts a closed tab back where it was. It sleeps until you go to it: ten tabs brought back don't all load at once. */
+    private fun reopen(c: Closed): BrowserTab {
+        val t = BrowserTab(nextTabId++, c.url, c.title).apply {
+            desktopMode = c.desktop; thumbnail = c.picture; savedState = c.pages; lastUsed = SystemClock.uptimeMillis()
+            groupId = c.group?.takeIf { id -> groups.any { it.id == id } }
+        }
+        tabs.add(c.at.coerceAtMost(tabs.size), t)
+        return t
+    }
+
     fun closeAllTabs() {
         closeFind()
+        closeTogether(tabs.toList())
         windows.toList().forEach { dropWindow(it) }
-        val open = tabs.toList()
-        tabs.clear()
-        open.forEach { signOutOf(it); destroyWebView(it); forgetClosed(it) }
         groups.clear()
         newTab()
         sheet = null
@@ -1471,6 +1575,10 @@ class BrowserController(internal val activity: ComponentActivity) {
         tab.webView = null
         tab.scriptHandler = null
         tab.scriptVersion = -1
+        // They belonged to that view: the next one gets its sites' scripts anew.
+        tab.siteScripts.clear()
+        tab.frameScripts.clear()
+        tab.framesReady.clear()
     }
 
     fun showHome(target: BrowserTab? = current) {
@@ -1491,6 +1599,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (safety.locked) return false
         if (fullscreenView != null) { exitFullscreen(fromPage = false); return true }
         if (videoSlide.alone) { videoSlide.up(); return true }
+        if (tools.picking != null) { tools.stopPicking(); return true }
         if (findOpen) { closeFind(); return true }
         if (editingAddress) { editingAddress = false; return true }
         if (sheet != null) { sheet = null; return true }
@@ -1861,24 +1970,34 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
     }
 
-    /** Sites whose pages keep something at the bottom, as last seen: the next page starts out that way. */
+    /** Pages that keep something at the bottom, as last seen, by site and kind of page: the next one starts out that way. */
     private val bottoms = object : LinkedHashMap<String, Boolean>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>) = size > 200
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>) = size > 400
     }
+
+    /** "m.youtube.com/watch": a site's lists can have a bar of their own where its videos have none. */
+    private fun kindOf(tab: BrowserTab) = tab.pageHost + "/" + (runCatching { Uri.parse(tab.url).pathSegments.firstOrNull() }.getOrNull() ?: "")
 
     /**
-     * What the page script found at the bottom of the screen: [keeps] is something of the page's own that stays there (its
-     * buttons, a box to write in, a banner), or that the page doesn't scroll. Then the page stops above the bar, so it can
-     * be reached, and stays that way: a page that shows and hides such things mustn't jump. [first]: the look once it has loaded.
+     * What the page script found at the bottom of the screen: [keeps] is a bar of the page's own or an open window, or that
+     * the page doesn't scroll. Then the page stops above the app's bar, so all of it can be reached; once that's gone, it
+     * runs on to the edge of the screen again.
      */
-    fun onPageBottom(tab: BrowserTab, keeps: Boolean, first: Boolean) {
-        if (!keeps && !first) return
+    fun onPageBottom(tab: BrowserTab, keeps: Boolean) {
         tab.barFloats = !keeps
-        if (!tab.isPrivate && tab.pageHost.isNotEmpty()) bottoms[tab.pageHost] = keeps
+        if (!tab.isPrivate && tab.pageHost.isNotEmpty()) { bottoms[tab.pageHost] = keeps; bottoms[kindOf(tab)] = keeps }
+        if (!keeps) tellBar(tab)
     }
 
+    /** How much of the page's height the bar at the bottom lies on: the page moves its small floating things out of the way. */
+    var barPart = 0f
+        set(value) { if (field != value) { field = value; current?.let(::tellBar) } }
+
+    private fun tellBar(tab: BrowserTab) { runCatching { tab.pageReply?.postMessage("bar:" + String.format(java.util.Locale.ROOT, "%.4f", if (tab === current) barPart else 0f)) } }
+
     fun onPageStarted(tab: BrowserTab, cameFrom: String = "") {
-        if (cameFrom != tab.pageHost) tab.barFloats = bottoms[tab.pageHost] != true
+        val kept = bottoms[kindOf(tab)] ?: if (cameFrom != tab.pageHost) bottoms[tab.pageHost] ?: false else null
+        if (kept != null) tab.barFloats = !kept
         // Left the site that asked to turn off the ad blocker: a next visit may open it again once more.
         if (tab.wallReloadedFor != null && tab.wallReloadedFor != UrlUtils.site(tab.pageHost)) tab.wallReloadedFor = null
         passwords.onPageStarted(tab)
@@ -1891,7 +2010,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         updateSecureWindow()
         if (tab.id == front?.id && !settings.protectionExplained && safety.isProtected(tab.pageHost)) {
             settings.protectionExplained = true
-            showMessage("Extra protection is on for this site", "About it") { open(Screen.SECURITY) }
+            showMessage("Extra protection is on for this site", "About it") { open(Screen.PRIVACY_SETTINGS) }
         }
         if (tab.id == currentId && findOpen) { findIndex = 0; findCount = 0 }
         tab.webView?.let { WebViewFactory.injectLate(it, this); WebViewFactory.injectDesktopLate(it, tab) }
@@ -2371,11 +2490,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (url.startsWith("data:")) {
             // The whole file is in the address. It used to be saved without a word, so any page could put files
             // on the phone by itself, an app to install among them.
-            val type = url.substring(5).substringBefore(',').substringBefore(';').ifBlank { mime ?: "application/octet-stream" }.lowercase()
-            val ending = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: "bin"
-            requestDownload(Sheet.DownloadPrompt(url, ContentDisposition.fileName(contentDisposition) ?: "download.$ending",
-                if (";base64," in url.take(200)) (url.length - url.indexOf(',') - 1) * 3L / 4 else -1, type,
-                tab.url.takeIf { it.startsWith("http") }, null, false))
+            requestDownload(inAddress(url, ContentDisposition.fileName(contentDisposition), "download", mime, tab.url))
             return
         }
         if (url.startsWith("blob:")) {
@@ -2405,6 +2520,20 @@ class BrowserController(internal val activity: ComponentActivity) {
         requestDownload(prompt)
     }
 
+    /** What to ask about a file that's wholly in its address (data:), as small pictures often are. Without a [name] it's called [plainly]. */
+    private fun inAddress(url: String, name: String?, plainly: String, mime: String?, page: String?): Sheet.DownloadPrompt {
+        val type = url.substring(5).substringBefore(',').substringBefore(';').ifBlank { mime ?: "application/octet-stream" }.lowercase()
+        val ending = android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(type) ?: "bin"
+        return Sheet.DownloadPrompt(url, name ?: "$plainly.$ending",
+            if (";base64," in url.take(200)) (url.length - url.indexOf(',') - 1) * 3L / 4 else -1, type, page?.takeIf { it.startsWith("http") }, null, false)
+    }
+
+    /** "Download image", from touching and holding one on [page]. */
+    fun downloadImage(image: String, page: String?) = requestDownload(
+        if (image.startsWith("data:")) inAddress(image, null, "image", null, page)
+        else Sheet.DownloadPrompt(image, URLUtil.guessFileName(image, null, null), -1, null, page, null, false),
+    )
+
     /**
      * Every download a person starts comes through here: with "Confirm before downloading" on, it
      * opens the confirm sheet (where the file can be renamed); with it off, it starts straight away.
@@ -2419,6 +2548,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun startDownload(
         url: String, fileName: String, isStream: Boolean, referer: String?, userAgent: String?, mime: String?, nameLocked: Boolean,
         postBody: String? = null, fallbackUrl: String? = null, singleRequest: Boolean = false, pageTabId: Long? = null,
+        start: Start = Start.NOW,
     ) {
         if (url.startsWith("data:")) {
             saveDataUrl(url, mime, fileName)
@@ -2432,14 +2562,45 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (isStream && MediaDetector.isDash(url)) {
             // A DASH stream: the download engine fetches its pieces and joins the picture and the sound.
             downloads.enqueueSite(url, fileName.substringBeforeLast('.').ifBlank { "video" }, "v:best", null, -1,
-                SiteOptions(referer = referer.orEmpty(), userAgent = ua), ownName = true)
+                SiteOptions(referer = referer.orEmpty(), userAgent = ua), ownName = true, start = start)
             buzz(Buzz.CONFIRM)
             sheet = null
             return
         }
-        val item = downloads.enqueue(url, fileName, isStream, referer, ua, mime, nameLocked, postBody, fallbackUrl, singleRequest, pageTabId)
+        val item = downloads.enqueue(url, fileName, isStream, referer, ua, mime, nameLocked, postBody, fallbackUrl, singleRequest, pageTabId, start)
         buzz(Buzz.CONFIRM)
         sheet = null
+    }
+
+    /**
+     * Queues [links], each for what it turns out to be: a file as it is, a page as the video on it, in the quality [spec].
+     * Apps aren't among them: those are asked about one by one.
+     */
+    fun downloadMany(links: List<String>, spec: String, options: SiteOptions) {
+        askNotificationPermission()
+        prepareDownloads()
+        buzz(Buzz.CONFIRM)
+        sheet = null
+        showMessage("Adding ${links.size} downloads")
+        app.appScope.launch(Dispatchers.Main) {
+            var apps = 0
+            for (link in links) {
+                val address = link.toHttpUrlOrNull() ?: continue
+                val file = if (isPlainFileLink(link)) LinkFormats.name(address).let { PageFile(link, it, LinkFormats.kind(it)) }
+                    else when (val kind = runCatching { linkInspector.inspect(link, DownloadRepository.DEFAULT_UA) }.getOrNull()) {
+                        is LinkKind.File -> kind.file
+                        else -> null
+                    }
+                if (file == null) {
+                    downloads.enqueueSite(link, UrlUtils.displayHost(link).ifEmpty { "video" }, spec, null, -1, options)
+                    continue
+                }
+                val p = linkPrompt(file)
+                if (p.isApp) { apps++; continue }
+                downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent ?: WebViewFactory.userAgent(activity, false), p.mime, false, null, p.fallbackUrl, p.singleRequest)
+            }
+            if (apps > 0) showMessage(if (apps == 1) "One of them is an app: add that link by itself" else "$apps of them are apps: add those one by one")
+        }
     }
 
     fun saveAsGif(url: String, title: String) {
@@ -2875,6 +3036,16 @@ class BrowserController(internal val activity: ComponentActivity) {
         runCatching { exportLauncher.launch("cookies-backup-${stamp()}.json") }.onFailure { showMessage("No file picker available") }
     }
 
+    /** What you hid and your own rules, as text that uBlock Origin reads too. */
+    fun saveOwnRules() {
+        pendingExport = "! Hidden with Cookies, ${stamp()}\n" + settings.ownRules + "\n"
+        runCatching { rulesOut.launch("cookies-hidden-${stamp()}.txt") }.onFailure { showMessage("No file picker available") }
+    }
+
+    fun addOwnRules() {
+        runCatching { rulesIn.launch(arrayOf("text/plain", "text/*", "application/octet-stream")) }.onFailure { showMessage("No file picker available") }
+    }
+
     fun importBackup() {
         runCatching { importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
             .onFailure { showMessage("No file picker available") }
@@ -3024,22 +3195,23 @@ class BrowserController(internal val activity: ComponentActivity) {
             tabs.firstOrNull { it.id == playingTab }?.let { t -> closeAllScreens(); sheet = null; selectTab(t) }
             return
         }
+        // Whatever was open over the browser, half-typed words included, makes way for what another app asked for.
+        fun makeWay() { closeAllScreens(); sheet = null; editingAddress = false }
         when (intent.action) {
             Intent.ACTION_VIEW -> intent.dataString?.let { url ->
                 if (url.startsWith("http://", true) || url.startsWith("https://", true)) {
-                    closeAllScreens()
-                    sheet = null
+                    makeWay()
                     reuseBlankOrNewTab(url, fromApp = true)
                 }
             }
             Intent.ACTION_WEB_SEARCH -> intent.getStringExtra(SearchManager.QUERY)?.let { q ->
-                closeAllScreens()
+                makeWay()
                 reuseBlankOrNewTab(UrlUtils.fromInput(q, settings.searchEngine), fromApp = true)
             }
             Intent.ACTION_SEND -> {
                 val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
                 val url = UrlUtils.firstUrlIn(text)
-                closeAllScreens()
+                makeWay()
                 when {
                     url == null -> reuseBlankOrNewTab(settings.searchEngine.searchUrl(text.take(500)), fromApp = true)
                     // Another app asked: never without your say, whatever "Confirm before downloading" is set to.
@@ -3122,28 +3294,22 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun closeGroup(group: TabGroup, undoable: Boolean = false) {
         val members = tabsIn(group)
         val at = members.minOfOrNull { tabs.indexOf(it) }?.coerceAtLeast(0) ?: 0
-        val urls = members.map { if (it.showingHome) null else it.url }
+        val closed = if (undoable && members.none { it.isPrivate }) members.mapIndexed { i, t -> Closed(t, at + i) } else emptyList()
         val wasCurrent = members.any { it.id == currentId }
         groups.remove(group)
-        // All of the group's tabs go at once. Closing them one by one switched to (and started
-        // loading) each next tab of the group just before closing it too.
-        members.forEach { if (it.popupCheck != null) { it.popupCheck = null; dropPopupView(it) } }
-        tabs.removeAll(members)
-        members.forEach { destroyWebView(it) }
+        closeTogether(members)
         dropEmptyGroups()
         if (tabs.isEmpty()) { if (sheet == Sheet.Tabs) currentId = -1L else newTab() }
         else if (wasCurrent) selectTab(tabs[minOf(at, tabs.lastIndex)])
         updateSecureWindow()
         afterTabsClosed()
-        if (undoable && members.isNotEmpty() && members.none { it.isPrivate }) {
+        if (closed.isNotEmpty()) {
             val n = members.size
             showMessage(if (n == 1) "Group closed" else "Group of $n tabs closed", "Undo") {
                 // The whole group comes back, with its name and colour, where it was.
                 val g = TabGroup(nextGroupId++, group.name, group.color)
                 groups.add(g)
-                val restored = urls.map { url -> newTab(url, select = false).also { it.groupId = g.id } }
-                tabs.removeAll(restored)
-                tabs.addAll(at.coerceAtMost(tabs.size), restored)
+                val restored = closed.map { c -> reopen(c).also { it.groupId = g.id } }
                 if (current == null) selectTab(restored.first())
             }
         }
@@ -3220,21 +3386,23 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun closeTabs(members: List<BrowserTab>) {
         if (members.isEmpty()) return
         if (members.size == 1) { closeTab(members.first(), undoable = true); return }
-        val gone = tabs.withIndex().filter { it.value in members }
-            .map { (i, t) -> Triple(i, if (t.showingHome || t.isPrivate) null else t.url, t.groupId) }
-        val keptGroups = groups.filter { g -> members.any { it.groupId == g.id } }
-        members.toList().forEach { closeTab(it) }
-        val back = gone.filter { it.second != null }
+        val going = tabs.filter { it in members }
+        val back = tabs.withIndex().filter { it.value in going && !it.value.showingHome && !it.value.isPrivate }.map { (i, t) -> Closed(t, i) }
+        val keptGroups = groups.filter { g -> going.any { it.groupId == g.id } }
+        val at = tabs.indexOfFirst { it.id == currentId }
+        val wasCurrent = going.any { it.id == currentId }
+        closeTogether(going)
+        dropEmptyGroups()
+        if (tabs.isEmpty()) { if (sheet == Sheet.Tabs) currentId = -1L else newTab() }
+        else if (wasCurrent) selectTab(tabs[at.coerceIn(0, tabs.lastIndex)])
+        updateSecureWindow()
+        afterTabsClosed()
         if (back.isEmpty()) return
-        showMessage("${members.size} tabs closed", "Undo") {
+        showMessage("${going.size} tabs closed", "Undo") {
             keptGroups.forEach { g -> if (groups.none { it.id == g.id }) groups.add(g) }
-            back.forEach { (i, url, gid) ->
-                val t = newTab(url, select = false)
-                t.groupId = gid?.takeIf { id -> groups.any { it.id == id } }
-                tabs.remove(t)
-                tabs.add(i.coerceAtMost(tabs.size), t)
-            }
+            val restored = back.map(::reopen)
             dropEmptyGroups()
+            if (current == null) selectTab(restored.first())
         }
     }
 
@@ -3253,11 +3421,14 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun captureThumbnail(tab: BrowserTab) {
         // A protected page isn't pictured, not even for the tab switcher.
         if (tab.isPrivate || tab.showingHome || safety.isProtected(tab.pageHost)) { tab.thumbnail = null; return }
+        // Leaving the tab switcher: this page was pictured as that opened, and hasn't been in sight since.
+        if (sheet == Sheet.Tabs && tab.thumbnail != null) return
         val wv = tab.webView ?: return
         if (wv.width <= 0 || wv.height <= 0 || !wv.isAttachedToWindow) return
+        val h = minOf(wv.height, (wv.width * 1.25f).toInt())
+        if (tab.id == currentId && resumed && pageLight.inSight && copyFromScreen(tab, wv, h)) return
         runCatching {
             val scale = 360f / wv.width
-            val h = minOf(wv.height, (wv.width * 1.25f).toInt())
             val bmp = android.graphics.Bitmap.createBitmap((wv.width * scale).toInt().coerceAtLeast(1), (h * scale).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.RGB_565)
             val canvas = android.graphics.Canvas(bmp)
             canvas.scale(scale, scale)
@@ -3266,6 +3437,18 @@ class BrowserController(internal val activity: ComponentActivity) {
             tab.thumbnail = bmp
         }
     }
+
+    /**
+     * The page as it is on the screen, copied by the graphics chip. Having the page draw itself once more, without that chip,
+     * took a heavy one a tenth of a second, in which the button for the tabs seemed to do nothing.
+     */
+    private fun copyFromScreen(tab: BrowserTab, wv: WebView, h: Int): Boolean = runCatching {
+        val at = IntArray(2).also(wv::getLocationInWindow)
+        val picture = android.graphics.Bitmap.createBitmap(wv.width / 2, h / 2, android.graphics.Bitmap.Config.RGB_565)
+        android.view.PixelCopy.request(activity.window, android.graphics.Rect(at[0], at[1], at[0] + wv.width, at[1] + h), picture, { got ->
+            if (got == android.view.PixelCopy.SUCCESS && tab.webView === wv) tab.thumbnail = picture
+        }, mainHandler)
+    }.isSuccess
 
     /** The group bar is at the bottom of the screen: the open tab is in a group (see GroupStrip). */
     val groupBarShowing: Boolean
@@ -3500,7 +3683,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         keepWhileAway(true)
         saveSession()
         shields.flush()
-        CookieManager.getInstance().flush()
+        // Not yet started, the engine would be started here, all at once, while you're leaving (and on some phones it can't be).
+        if (WebViewFactory.engineStarted) CookieManager.getInstance().flush()
     }
 
     private val accountPhotos = Runnable { if (resumed && activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) accounts.findPictures() }

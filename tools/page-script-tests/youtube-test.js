@@ -13,6 +13,7 @@ function page(url, { prepare } = {}) {
   const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>',
     { runScripts: 'outside-only', pretendToBeVisual: true, url });
   const w = dom.window;
+  require('./like-chrome.js')(w);
   if (prepare) prepare(w);
   return w;
 }

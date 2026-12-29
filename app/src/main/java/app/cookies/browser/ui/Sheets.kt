@@ -40,6 +40,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import app.cookies.browser.downloads.Start
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -117,6 +120,8 @@ fun SheetHost(controller: BrowserController) {
                 Sheet.Shields -> ShieldsSheet(controller)
                 Sheet.Menu, is Sheet.Quick -> {}
                 Sheet.AddDownload -> AddLinkSheet(controller, close)
+                Sheet.Translate -> TranslateSheet(controller, close)
+                Sheet.ClosedTabs -> ClosedTabsSheet(controller)
                 is Sheet.Link -> LinkSheet(controller, sheet, close)
                 is Sheet.DownloadPrompt -> DownloadPromptSheet(controller, sheet, close)
                 is Sheet.SavePassword -> SavePasswordSheet(controller, sheet, close)
@@ -163,6 +168,19 @@ private fun ShieldsSheet(controller: BrowserController) {
             "Hide the ad blocker from this site", "For sites that ask you to turn it off. Ads stay blocked but look loaded",
             controller.shields.isQuiet(tab.pageHost), { controller.setQuietForCurrentSite(it) }, Icons.Rounded.VisibilityOff,
         ) }
+        if (on && tab.pageHost.isNotEmpty()) {
+            var showing by remember { mutableStateOf<String?>(null) }
+            val names = remember(tab.blocked) { tab.blockedFrom.entries.sortedByDescending { it.value }.map { it.key to it.value } }
+            val hidden = remember(s.ownRules, tab.pageHost) { controller.shields.hiddenOn(tab.pageHost).size }
+            Group {
+                if (names.isNotEmpty()) LinkRow(Icons.Rounded.Block, "Who was blocked", "${names.size}") { showing = "blocked" }
+                if (!controller.safety.isProtected(tab.pageHost)) RowFrame("Hide something on this page", Modifier.tap(scaleTo = 1f) { controller.sheet = null; controller.tools.startPicking() }, icon = Icons.Rounded.Pick)
+                if (hidden > 0) LinkRow(Icons.Rounded.VisibilityOff, "Hidden by you here", "$hidden") { controller.sheet = null; controller.open(app.cookies.browser.Screen.HIDDEN) }
+            }
+            when (showing) {
+                "blocked" -> BlockedDialog(names) { showing = null }
+            }
+        }
         ThisSite(controller, tab)
         val changed = { controller.onSettingsChanged() }
         Group("Protection everywhere") {
@@ -172,11 +190,44 @@ private fun ShieldsSheet(controller: BrowserController) {
         SwitchRow("Block third-party cookies", "Stops cross-site tracking cookies", s.blockThirdPartyCookies, { s.blockThirdPartyCookies = it; changed() }, Icons.Rounded.Cookie)
         SwitchRow("Fingerprint guard", "Blurs canvas, audio and hardware details", s.fingerprintGuard, { s.fingerprintGuard = it; changed() }, Icons.Rounded.Fingerprint, enabled = s.blockAds)
         SwitchRow("Block pop-ups", "Only windows you tap to open are allowed", s.blockPopups, { s.blockPopups = it }, Icons.Rounded.WebAsset)
+        LinkRow(Icons.Rounded.Filter, "All of Shields", null) { controller.open(app.cookies.browser.Screen.SHIELD_SETTINGS) }
         FilterListsRow(controller)
         }
     }
 }
 
+
+/** The companies whose requests were stopped on this page, the most insistent first. */
+@Composable
+private fun BlockedDialog(names: List<Pair<String, Int>>, close: () -> Unit) {
+    val c = Cookies.colors
+    AlertDialog(
+        onDismissRequest = close, title = { Text("Who was blocked") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                names.take(80).forEach { (name, n) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text("$n", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = tapped(action = close)) { Text("Done") } },
+    )
+}
+
+/** The tabs closed since Cookies started, the last one first. */
+@Composable
+private fun ClosedTabsSheet(controller: BrowserController) {
+    val c = Cookies.colors
+    val pages = remember { controller.closedPages.toList() }
+    SheetTitle("Closed tabs", if (pages.isEmpty()) null else "Kept until you close Cookies")
+    Column(Modifier.elastic(atStart = false).verticalScroll(rememberScrollState())) {
+        if (pages.isEmpty()) Text("Tabs you close show up here.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 26.dp))
+        else Group(inset = 16.dp) { pages.forEach { p -> RowFrame(p.title.take(120), Modifier.tap(scaleTo = 1f) { controller.reopenClosed(p) }, subtitle = UrlUtils.displayHost(p.url) + " \u00b7 " + formatAgo(p.at)) } }
+    }
+}
 
 /** Whose site this is, as far as that's certain, its certificate, and the extra protection. */
 @Composable
@@ -278,7 +329,7 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
     val c = Cookies.colors
     val link = s.linkUrl?.takeIf { it.startsWith("http") }
     val image = s.imageUrl?.takeIf { it.startsWith("http") || it.startsWith("data:") }
-    val referer = controller.tabs.firstOrNull { it.id == s.tabId }?.url
+    val referer = (controller.tabs + controller.windows).firstOrNull { it.id == s.tabId }?.url
     SheetTitle(
         if (link != null) UrlUtils.displayHost(link).ifEmpty { "Link" } else "Image",
         link ?: image?.take(200),
@@ -299,14 +350,15 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
         ActionRow(Icons.Rounded.Share, "Share link", { controller.share(link); close() })
     }
     if (image != null) Group {
-        ActionRow(Icons.Rounded.Image, "Download image", {
-            if (image.startsWith("data:")) { close(); controller.showMessage("Long-press the image after it loads fully") }
-            else controller.requestDownload(Sheet.DownloadPrompt(image, android.webkit.URLUtil.guessFileName(image, null, null), -1, null, referer, null, false))
-        }, tint = c.accentStrong)
+        ActionRow(Icons.Rounded.Image, "Download image", { controller.downloadImage(image, referer) }, tint = c.accentStrong)
         if (image.startsWith("http")) {
             ActionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open image in new tab", { controller.openInNewTab(image, select = true); close() })
             ActionRow(Icons.Rounded.Link, "Copy image address", { controller.copy(image); close() })
         }
+    }
+    val tab = controller.current
+    if (tab != null && tab.id == s.tabId && controller.tools.canPick(tab)) Group {
+        ActionRow(Icons.Rounded.Pick, "Hide on this site", { close(); controller.tools.startPicking(atFinger = true) }, detail = "See it framed first, then hide it")
     }
     }
 }
@@ -363,14 +415,27 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
         Spacer(Modifier.height(16.dp))
         Text("File name", style = MaterialTheme.typography.titleSmall, color = c.textSecondary, modifier = Modifier.padding(start = 14.dp, bottom = 7.dp))
         FieldBox(name, { name = it }, "File name")
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
+        // What a page made itself is only there now.
+        val canWait = p.url.startsWith("http")
+        val times = remember { listOf("Now" to Start.NOW, "On Wi-Fi" to Start(onWifi = true), "In an hour" to Start(System.currentTimeMillis() + 3_600_000L)) + listOf(1, 7).map { h -> Start.nextAt(h).let { clockTime(it.at) to it } } }
+        var time by remember { mutableIntStateOf(0) }
+        if (canWait) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            times.forEachIndexed { i, (label, _) ->
+                Text(
+                    label, style = MaterialTheme.typography.titleSmall, color = if (i == time) c.onMark else c.text,
+                    modifier = Modifier.clip(CircleShape).background(if (i == time) c.mark else c.fill).tap(buzz = Buzz.TICK) { time = i }.padding(horizontal = 14.dp, vertical = 9.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.weight(1f).height(52.dp).clip(CircleShape).background(c.fill).tap { close() }, contentAlignment = Alignment.Center,
             ) { Text("Cancel", style = MaterialTheme.typography.titleMedium, color = c.text) }
-            MainButton("Download", {
+            MainButton(if (time == 0) "Download" else "Download later", {
                 controller.startDownload(p.url, name.ifBlank { p.fileName }, p.isStream, p.referer, p.userAgent, p.mime, nameLocked = name != p.fileName,
-                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, singleRequest = p.singleRequest, pageTabId = p.pageTabId)
+                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, singleRequest = p.singleRequest, pageTabId = p.pageTabId, start = times[time].second)
             }, Modifier.weight(1.4f), icon = Icons.Rounded.Download)
         }
         Spacer(Modifier.height(12.dp))

@@ -35,7 +35,8 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h800dp")
 class PasswordFlowTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     /** For each test here, whichever runs first. */
     @org.junit.Before fun noShaders() { com.kyant.backdrop.runtimeShadersDisabledForTests = true }

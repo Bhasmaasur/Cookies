@@ -31,7 +31,8 @@ import java.time.Duration
 @Config(sdk = [34], qualifiers = "w400dp-h880dp-xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EngineScreensTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule(order = 0) val noticed = Noticed()
+    @get:Rule(order = 1) val compose = createEmptyComposeRule()
     private var scenario: ActivityScenario<MainActivity>? = null
     private lateinit var ctl: BrowserController
     private val app get() = RuntimeEnvironment.getApplication() as CookiesApp
