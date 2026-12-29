@@ -226,6 +226,8 @@ class DownloadRepository(
 
     /** Resumes downloads that were running when the app last closed. */
     fun resumeInterrupted() {
+        // Android refuses the service while Cookies is out of sight. Now that it's back, downloads get it, for when you leave again.
+        if (running.isNotEmpty() && !DownloadService.up) DownloadService.ensureRunning(context)
         if (interrupted.isEmpty()) return
         interrupted.toList().forEach { resume(it) }
         interrupted.clear()
@@ -286,13 +288,13 @@ class DownloadRepository(
     private var timer: Job? = null
 
     /** For those that wait: a clock while Cookies is open, and word to Android for when it isn't. */
-    private fun planAhead() {
+    internal fun planAhead(soonest: Long = 1_000L) {
         val waiting = items.filter { it.status == DownloadStatus.QUEUED && it.waits != null }
         timer?.cancel()
         timer = waiting.filter { it.waits == Waits.LATER }.minOfOrNull { it.startAt }?.let { at ->
             scope.launch(Dispatchers.Main) { delay((at - System.currentTimeMillis()).coerceAtLeast(0) + 200); schedule() }
         }
-        if (waiting.isNotEmpty() || planned) { planned = waiting.isNotEmpty(); DownloadWaiter.plan(context, waiting) }
+        if (waiting.isNotEmpty() || planned) { planned = waiting.isNotEmpty(); DownloadWaiter.plan(context, waiting, soonest = soonest) }
     }
 
     private fun start(item: DownloadItem) {

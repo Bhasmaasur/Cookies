@@ -48,4 +48,35 @@ class GrabNetTest {
         site.enqueue(MockResponse().setBody("<html>Sign in</html>"))
         assertNull(net.stream(at(site, "/x.m3u8"), null, "UA"))
     }
+
+    /** Without a connection for a moment: nothing was learnt about the files, and they're asked for again. */
+    @Test fun aLostConnectionIsNotTheLastWord() = runBlocking {
+        val gone = MockWebServer().apply { start() }
+        val port = gone.port
+        gone.shutdown()
+        val film = "http://127.0.0.1:$port/film.mp4"
+        val live = "http://127.0.0.1:$port/film.m3u8"
+        assertNull(net.size(film, null, "UA"))
+        assertNull(net.cachedSize(film))
+        assertNull(net.stream(live, null, "UA"))
+        val back = MockWebServer().apply { start(port) }
+        try {
+            assertNull("not at once: a page can have hundreds", net.size(film, null, "UA"))
+            assertEquals(0, back.requestCount)
+            Thread.sleep(GrabNet.LOST_MS + 100)
+            back.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-0/4096").setBody("x"))
+            assertEquals(4096L, net.size(film, null, "UA"))
+            back.enqueue(MockResponse().setBody("#EXTM3U\n#EXTINF:6,\n1.ts\n#EXTINF:4,\n2.ts\n#EXT-X-ENDLIST\n"))
+            back.enqueue(MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 0-0/1000").setBody("x"))
+            assertEquals(10.0, net.stream(live, null, "UA")!!.seconds, 0.0)
+            // What the site itself says no to stays so.
+            back.enqueue(MockResponse().setResponseCode(404)); back.enqueue(MockResponse().setResponseCode(404))
+            val no = "http://127.0.0.1:$port/none.mp4"
+            assertNull(net.size(no, null, "UA"))
+            val asked = back.requestCount
+            Thread.sleep(50)
+            assertNull(net.size(no, null, "UA"))
+            assertEquals(asked, back.requestCount)
+        } finally { back.shutdown() }
+    }
 }

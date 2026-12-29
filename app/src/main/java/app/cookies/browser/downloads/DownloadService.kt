@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 class DownloadService : Service() {
     private val scope = MainScope()
     private var loop: Job? = null
+    private val awake by lazy { StayAwake(this, "cookies:download") }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -39,11 +40,14 @@ class DownloadService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        up = true
         if (loop?.isActive != true) {
             loop = scope.launch {
                 while (true) {
+                    awake.hold()
                     delay(1000)
                     if (!repo.hasActive()) {
+                        awake.letGo()
                         ServiceCompat.stopForeground(this@DownloadService, ServiceCompat.STOP_FOREGROUND_REMOVE)
                         stopSelf()
                         loop = null
@@ -64,11 +68,17 @@ class DownloadService : Service() {
     }
 
     override fun onDestroy() {
+        up = false
         scope.cancel()
+        awake.letGo()
         super.onDestroy()
     }
 
     companion object {
+        /** It's running, with its notification. */
+        @Volatile var up = false
+            private set
+
         fun ensureRunning(context: Context) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java)) }
         }

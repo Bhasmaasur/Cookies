@@ -103,7 +103,7 @@ class CookiesWebView(context: Context) : WebView(context.also { EngineFiles.give
      * is told its window is still on screen when you leave Cookies, lock the phone or open the floating
      * window. Told the truth, WebView's engine suspends a page's video (frozen picture, no sound) the
      * moment its window goes, whatever the page's own script thinks; the page-level visibility in the
-     * page script couldn't help with that. Set by BrowserController.keepForMedia.
+     * page script couldn't help with that. The same while the page is sending files. Set by BrowserController.keepAwake.
      */
     var keepPlaying = false
         set(v) {

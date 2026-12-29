@@ -58,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.pointer.pointerInput
 import app.cookies.browser.BrowserController
 import app.cookies.browser.Sheet
 import app.cookies.browser.browser.UrlUtils
@@ -71,7 +72,7 @@ private val SheetShape = RoundedCornerShape(38.dp)
 /** The app's bottom sheet: a pane of glass that floats just off the edges of the screen, with its handle. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: () -> Unit, ownBack: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: () -> Unit, ownBack: Boolean = false, leaving: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val c = Cookies.colors
     ModalBottomSheet(
         onDismissRequest = dismiss,
@@ -92,6 +93,8 @@ internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: (
         val up = { if (tall == 0) 0f else runCatching { (screen.rootView.height - state.requireOffset()) / tall * 2f }.getOrDefault(0f) }
         Column(
             Modifier.blurBehind(there = up).onSizeChanged { tall = it.height }.navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                // On its way out nothing in it answers any more: a second tap would do the same thing again.
+                .pointerInput(leaving) { if (leaving) awaitPointerEventScope { while (true) awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.forEach { it.consume() } } }
                 .clip(SheetShape).background(glassPopupColor(c.sheet)).glassEdge(SheetShape),
         ) {
             Box(
@@ -106,15 +109,31 @@ internal fun GlassSheet(state: androidx.compose.material3.SheetState, dismiss: (
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SheetHost(controller: BrowserController) {
-    val sheet = controller.sheet ?: return
-    if (sheet == Sheet.Menu || sheet is Sheet.Quick || sheet == Sheet.Tabs) return // drawn by MenuPopup, QuickMenu and TabSwitcher
+    // (The others are drawn by MenuPopup, QuickMenu and TabSwitcher.)
+    val wanted = controller.sheet?.takeUnless { it == Sheet.Menu || it is Sheet.Quick || it == Sheet.Tabs }
+    // Something done in a sheet, a download begun or a page opened, takes it away. It slides down then too: it used to be gone
+    // from one picture to the next, and the blur behind it with it.
+    var shown by remember { mutableStateOf<Sheet?>(null) }
+    if (wanted != null) shown = wanted
+    val sheet = shown ?: return
+    val leaving = wanted == null
     key(sheet) {
         val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
+        val left = remember { booleanArrayOf(false) }
+        androidx.compose.runtime.LaunchedEffect(leaving) {
+            if (leaving) {
+                left[0] = true
+                // However its way out ends (a tap beside it takes over from here), it's gone afterwards, unless it's wanted again.
+                try { state.hide() } finally { if (controller.sheet.let { it == null || it == Sheet.Menu || it is Sheet.Quick || it == Sheet.Tabs }) shown = null }
+            }
+            // Asked for again on its way out: back up.
+            else if (left[0]) { left[0] = false; state.show() }
+        }
         val close: () -> Unit = {
             scope.launch { state.hide() }.invokeOnCompletion { if (controller.sheet == sheet) controller.sheet = null }
         }
-        GlassSheet(state, { if (controller.sheet == sheet) controller.sheet = null }, ownBack = sheet == Sheet.AddDownload) {
+        GlassSheet(state, { if (controller.sheet == sheet) controller.sheet = null }, ownBack = sheet == Sheet.AddDownload, leaving = leaving) {
             StaggerScope(sheet) { when (sheet) {
                 Sheet.Tabs -> {}
                 Sheet.Shields -> ShieldsSheet(controller)

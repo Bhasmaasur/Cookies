@@ -12,7 +12,11 @@ function page(fetchImpl) {
   const w = dom.window;
   const posted = [], listeners = [], fetches = [];
   w['_abcdefghij'] = {
-    postMessage: (m) => posted.push(JSON.parse(m)),
+    // A piece of a file comes bare, "dlc:<id>:<base64>": as JSON it was copied and read through a few times more.
+    postMessage: (m) => {
+      const at = m.startsWith('dlc:') ? m.indexOf(':', 4) : 0;
+      posted.push(at ? { t: 'dlc', id: m.slice(4, at), d: m.slice(at + 1) } : JSON.parse(m));
+    },
     addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); },
   };
   w.Blob = Blob;
@@ -51,13 +55,54 @@ const results = {};
   }));
   results.saysHello = p.posted.some((m) => m.t === 'hi');
   p.tell('dlget:' + JSON.stringify({ id: 'a1', u: 'https://books.example/dl/abc' }));
-  await wait(30);
-  results.waitsForEachAck = p.posted.filter((m) => m.t === 'dlc').length === 1;
   let got = await receive(p, 'a1');
   results.fileArrivesWhole = Buffer.compare(got.data, Buffer.from(book)) === 0 && got.end.t === 'dle';
   results.headerSaysWhatItIs = got.head.ty === 'application/epub+zip' && got.head.l === book.length && /Yesteryear\.epub/.test(got.head.cd);
   results.inLargePieces = got.pieces === 3;
   results.withTheBrowsersCookies = p.fetches[0].opts.credentials === 'include' && p.fetches[0].opts.redirect === 'follow';
+
+  // A few pieces are on their way at once, so the page needn't stand still for each answer; never more than that, or a file
+  // that comes in faster than it's saved would fill the memory.
+  const film = new Uint8Array(4000000).map((_, i) => (i * 13 + 5) & 255);
+  const sentPieces = () => p.posted.filter((m) => m.t === 'dlc').length;
+  /** Until nothing more has come for a while (jsdom takes its time over base64). */
+  const quiet = async () => { for (let n = -1; n !== p.posted.length;) { n = p.posted.length; await wait(250); } };
+  p = page(async () => new Response(streamOf(film, 100000)));
+  p.tell('dlget:' + JSON.stringify({ id: 'a2', u: 'https://books.example/dl/film' }));
+  await quiet();
+  results.fourPiecesAhead = sentPieces() === 4;
+  p.tell('dlack:a2');
+  await quiet();
+  results.oneMoreForEachAnswer = sentPieces() === 5;
+  const early = p.posted.length;
+  p.tell('dlack:other'); await quiet();
+  results.anothersAnswerDoesntCount = p.posted.length === early;
+  got = await receive(p, 'a2');
+  results.longFileArrivesWhole = Buffer.compare(got.data, Buffer.from(film)) === 0 && got.end.t === 'dle';
+
+  // Given up half way: the page stops fetching it, and what's fetched next isn't touched by it.
+  let closed = 0;
+  const endless = () => new ReadableStream({ pull(c) { c.enqueue(new Uint8Array(100000)); }, cancel() { closed++; } });
+  p = page(async (u) => new Response(/film/.test(u) ? endless() : streamOf(book, 100000)));
+  p.tell('dlget:' + JSON.stringify({ id: 'a3', u: 'https://books.example/dl/film' }));
+  await quiet();
+  p.tell('dlstop:a3');
+  await quiet();
+  results.stopClosesTheConnection = closed === 1;
+  const after = sentPieces();
+  p.tell('dlack:a3'); await quiet();
+  results.stoppedMeansNoMorePieces = sentPieces() === after;
+  p.tell('dlget:' + JSON.stringify({ id: 'a4', u: 'https://books.example/dl/abc' }));
+  got = await receive(p, 'a4');
+  results.nextOneStillWorks = Buffer.compare(got.data, Buffer.from(book)) === 0;
+  // Before the site has even answered.
+  let answer;
+  p = page(() => new Promise((r) => { answer = r; }));
+  p.tell('dlget:' + JSON.stringify({ id: 'a5', u: 'https://books.example/dl/film' }));
+  p.tell('dlstop:a5');
+  answer(new Response(endless()));
+  await quiet();
+  results.stoppedBeforeTheAnswer = closed === 2 && sentPieces() === 0;
 
   p = page(async () => new Response('limit', { status: 517 }));
   p.tell('dlget:' + JSON.stringify({ id: 'b1', u: 'https://books.example/dl/abc' }));

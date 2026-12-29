@@ -139,6 +139,33 @@ class DownloadWaitsTest {
         q.remove(a.id, false)
     }
 
+    /**
+     * One job for all that waits asked for any network as soon as one download waited for its time. On mobile data Android then
+     * started it for the one that waits for Wi-Fi, it had nothing to do, asked again, and so on, every second.
+     */
+    @Test fun waitingForWiFiAndForTheirTimeAreAskedForApart() {
+        val app = RuntimeEnvironment.getApplication() as CookiesApp
+        val jobs = app.getSystemService(android.app.job.JobScheduler::class.java)
+        fun waiting(id: Long, w: Waits, at: Long = 0) = DownloadItem(id, "https://a.example/$id.zip", "$id.zip", false, 0L, null, null, false).apply { waits = w; startAt = at }
+        val now = 1_000_000L
+        val wifi = waiting(1, Waits.WIFI)
+        val later = waiting(2, Waits.LATER, now + 3_600_000)
+        DownloadWaiter.plan(app, listOf(wifi, later), now)
+        @Suppress("DEPRECATION") fun net(id: Int) = jobs.getPendingJob(id)?.networkType
+        assertEquals(android.app.job.JobInfo.NETWORK_TYPE_UNMETERED, net(DownloadWaiter.WIFI_ID))
+        assertEquals(android.app.job.JobInfo.NETWORK_TYPE_ANY, net(DownloadWaiter.ID))
+        assertEquals(3_600_000L, jobs.getPendingJob(DownloadWaiter.ID)!!.minLatencyMillis)
+        // A job that's running isn't planned again, nor called off: Android would stop it, and the download with it.
+        DownloadWaiter.atWork += DownloadWaiter.ID
+        try {
+            DownloadWaiter.plan(app, emptyList(), now)
+            assertNull(jobs.getPendingJob(DownloadWaiter.WIFI_ID))
+            assertTrue(jobs.getPendingJob(DownloadWaiter.ID) != null)
+        } finally { DownloadWaiter.atWork -= DownloadWaiter.ID }
+        DownloadWaiter.plan(app, emptyList(), now)
+        assertNull(jobs.getPendingJob(DownloadWaiter.ID))
+    }
+
     @Test fun theNextTimeTheClockShowsIt() {
         val noon = ZonedDateTime.parse("2026-12-29T12:00:00+05:30[Asia/Kolkata]")
         fun at(hour: Int) = java.time.Instant.ofEpochMilli(Start.nextAt(hour, noon).at).atZone(noon.zone).toLocalDateTime().toString()

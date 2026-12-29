@@ -43,8 +43,8 @@ android {
         applicationId = "io.github.bhasmaasur.cookies.browser"
         minSdk = 29
         targetSdk = 35
-        versionCode = 111
-        versionName = "2.4.5"
+        versionCode = 112
+        versionName = "2.4.6"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
         buildConfigField("String", "COOKIES_CERTIFICATE", "\"$certificateId\"")

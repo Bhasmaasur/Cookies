@@ -89,6 +89,10 @@ class BrowserTab(
     internal var wallReloadedFor: String? = null
     /** Its page process is kept important while it plays with sound (see onMediaReport). */
     internal var keptForMedia = false
+    /** The same while it's sending files, or fetching one for a download (see BrowserController.keepForFiles). */
+    internal var keptForFiles = false
+    /** Its page isn't put to rest when it's out of sight. */
+    internal val staysAwake: Boolean get() = keptForMedia || keptForFiles
     /** Lets go of background play a few minutes after a pause (see onMediaReport). */
     internal var mediaExpiry: Runnable? = null
     var onScreen by mutableStateOf<OnScreen?>(null)

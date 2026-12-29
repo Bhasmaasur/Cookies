@@ -20,6 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.io.RandomAccessFile
 import java.nio.channels.FileChannel
 import java.util.concurrent.ConcurrentHashMap
@@ -243,15 +244,7 @@ class DownloadEngine(
                 val s = Segment(0, if (length > 0) length - 1 else Long.MAX_VALUE / 4)
                 seg = s
                 job.segments.add(s)
-                val input = source.inputStream()
-                val buf = ByteArray(BUFFER)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    if (!s.write(channel, buf, n)) break
-                    pace.took(n)
-                }
+                pump(source.inputStream(), ByteArray(BUFFER)) { buf, n -> s.write(channel, buf, n) }
             }
         } finally {
             job.activeConnections.decrementAndGet()
@@ -380,15 +373,7 @@ class DownloadEngine(
                         if ((resp.code == 429 || resp.code == 503) && job.activeConnections.get() > 1) throw ThrottledException()
                         throw HttpStatusException(resp.code, retryAfterMs(resp.header("Retry-After")))
                     }
-                    val input = resp.body!!.byteStream()
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        failures = 0
-                        if (!seg.write(channel, buf, n)) break
-                        pace.took(n)
-                    }
+                    pump(resp.body!!.byteStream(), buf) { b, n -> failures = 0; seg.write(channel, b, n) }
                 }
             } catch (e: ThrottledException) {
                 // Not retried here: runSegments takes the range back and runs fewer connections.
@@ -437,16 +422,8 @@ class DownloadEngine(
         job.activeConnections.incrementAndGet()
         try {
             call.execute().use { resp ->
-                if (!resp.isSuccessful) throw HttpStatusException(resp.code)
-                val input = resp.body!!.byteStream()
-                val buf = ByteArray(BUFFER)
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    if (!seg.write(channel, buf, n)) break
-                    pace.took(n)
-                }
+                if (!resp.isSuccessful) throw HttpStatusException(resp.code, retryAfterMs(resp.header("Retry-After")))
+                pump(resp.body!!.byteStream(), ByteArray(BUFFER)) { buf, n -> seg.write(channel, buf, n) }
             }
         } finally {
             job.activeConnections.decrementAndGet()
@@ -522,17 +499,13 @@ class DownloadEngine(
             job.calls.add(call)
             try {
                 call.execute().use { resp ->
-                    if (!resp.isSuccessful) throw HttpStatusException(resp.code)
+                    if (!resp.isSuccessful) throw HttpStatusException(resp.code, retryAfterMs(resp.header("Retry-After")))
                     FileOutputStream(tmp).use { fos ->
-                        val input = resp.body!!.byteStream()
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            fos.write(buf, 0, n)
+                        pump(resp.body!!.byteStream(), buf) { b, n ->
+                            fos.write(b, 0, n)
                             counted += n
                             job.streamBytes.addAndGet(n.toLong())
-                            pace.took(n)
+                            true
                         }
                     }
                 }
@@ -543,7 +516,7 @@ class DownloadEngine(
                 tmp.delete()
                 currentCoroutineContext().ensureActive()
                 if (!retryable(e) || ++failures > MAX_RETRIES) throw e
-                delay(backoff(failures))
+                delay(maxOf(backoff(failures), (e as? HttpStatusException)?.retryAfterMs ?: 0))
             } catch (e: CancellationException) {
                 job.streamBytes.addAndGet(-counted)
                 tmp.delete()
@@ -568,6 +541,39 @@ class DownloadEngine(
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /**
+     * Reads [input] to its end, or until [write] has had enough (false). A connection gives a few kilobytes at a time, however
+     * big [buf] is; saved one by one, that's a hundred thousand little writes for a film, which kept a phone's processor from
+     * fetching. They're gathered until [buf] is full, or for a moment when they come in slowly. Whatever ends it, what
+     * came in is kept.
+     */
+    private suspend fun pump(input: InputStream, buf: ByteArray, write: (ByteArray, Int) -> Boolean) {
+        var have = 0
+        var since = 0L
+        try {
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                val n = input.read(buf, have, buf.size - have)
+                if (n < 0) break
+                val now = System.nanoTime()
+                if (have == 0) since = now
+                have += n
+                if (have == buf.size || now - since >= GATHER_NS) {
+                    val all = have
+                    have = 0
+                    if (!write(buf, all)) return
+                }
+                pace.took(n)
+            }
+        } catch (e: Throwable) {
+            val left = have
+            have = 0
+            if (left > 0) runCatching { write(buf, left) }
+            throw e
+        }
+        if (have > 0) write(buf, have)
+    }
 
     private fun request(url: String, headers: Map<String, String>, identity: Boolean = true): Request.Builder {
         val b = Request.Builder().url(url)
@@ -605,6 +611,8 @@ class DownloadEngine(
         const val BUFFER = 256 * 1024
         /** For one of many connections: they add up. */
         private const val RANGE_BUFFER = 64 * 1024
+        /** The longest that bytes wait for more before they're saved. */
+        private const val GATHER_NS = 150_000_000L
         const val MAX_RETRIES = 6
         /** How often a file that can't be resumed is begun again by itself. */
         const val MAX_FRESH = 3

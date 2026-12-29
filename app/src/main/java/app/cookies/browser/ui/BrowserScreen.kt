@@ -41,6 +41,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.tappableElement
@@ -66,6 +67,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.FastOutSlowInEasing
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
@@ -517,23 +519,31 @@ internal object PipZoom {
  * moves forward meanwhile, so that reads as one trip instead of blinking at every hop.
  */
 @Composable
-internal fun ProgressLine(tab: BrowserTab, modifier: Modifier) {
+internal fun ProgressLine(tab: BrowserTab, modifier: Modifier) = androidx.compose.runtime.key(tab) {
     val c = Cookies.colors
-    var trip by remember(tab) { mutableStateOf(false) }
-    var most by remember(tab) { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var trip by remember { mutableStateOf(false) }
+    var most by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val under = tab.loading || tab.settingOff
-    androidx.compose.runtime.LaunchedEffect(tab, under) {
+    androidx.compose.runtime.LaunchedEffect(under) {
         if (under) { if (!trip) most = 0f; trip = true }
         else if (trip) { kotlinx.coroutines.delay(450); trip = false }
     }
     // Past 90% only once it's really over: another page may follow.
-    androidx.compose.runtime.LaunchedEffect(tab.progress, tab.loading) { if (tab.loading) most = maxOf(most, (tab.progress * 0.9f).coerceAtLeast(0.08f)) }
-    val p by animateFloatAsState(if (trip) most.coerceAtLeast(0.08f) else 1f, tween(280), label = "progress")
-    val alpha by animateFloatAsState(if (trip && !tab.showingHome) 1f else 0f, tween(if (trip) 120 else 450), label = "progressAlpha")
-    Box(modifier.fillMaxWidth().height(2.5.dp).graphicsLayer { this.alpha = alpha }) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(p).clip(RoundedCornerShape(50)).background(c.mark))
+    androidx.compose.runtime.LaunchedEffect(tab.progress, tab.loading) { if (tab.loading) most = maxOf(most, (tab.progress * 0.9f).coerceAtLeast(LINE_START)) }
+    val end = remember { androidx.compose.animation.core.Animatable(1f) }
+    androidx.compose.runtime.LaunchedEffect(trip) {
+        if (!trip) { end.animateTo(1f, tween(280)); return@LaunchedEffect }
+        // It sets off from the start. (Left at the end of the last trip, it ran backwards across the screen first.)
+        end.snapTo(LINE_START)
+        androidx.compose.runtime.snapshotFlow { most }.collectLatest { end.animateTo(maxOf(it, LINE_START), tween(280)) }
     }
+    val alpha by animateFloatAsState(if (trip && !tab.showingHome) 1f else 0f, tween(if (trip) 120 else 450), label = "progressAlpha")
+    Box(modifier.fillMaxWidth().height(2.5.dp).graphicsLayer { this.alpha = alpha }.drawBehind {
+        drawRoundRect(c.mark, size = androidx.compose.ui.geometry.Size(size.width * end.value, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+    })
 }
+
+private const val LINE_START = 0.08f
 
 /** Everything the toolbar shows, so it can be drawn without a live browser. */
 data class BarState(
@@ -1137,7 +1147,7 @@ val PrivateSlate = Color(0xFF4A4F63)
  * in a small tinted glass bubble.
  */
 @Composable
-private fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
+internal fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
     val glass = LocalGlassOn.current
     val icon = if (on) Icons.Rounded.Shield else Icons.Rounded.RemoveModerator
     var from by remember { mutableStateOf(target) }
@@ -1213,11 +1223,9 @@ private fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
             Icon(
                 icon, null, tint = to,
                 modifier = Modifier.matchParentSize()
-                    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                     .drawWithContent {
-                        drawContent()
                         val f = fill.value.coerceIn(0f, 1f)
-                        if (f >= 1f) return@drawWithContent
+                        if (f >= 1f) { drawContent(); return@drawWithContent }
                         val level = size.height * (1f - f)
                         val amp = size.height * 0.08f * (1f - f) * f * 4f
                         val path = androidx.compose.ui.graphics.Path().apply {
@@ -1230,8 +1238,8 @@ private fun ShieldIcon(on: Boolean, tier: Int, target: Color) {
                             }
                             lineTo(size.width, size.height); lineTo(0f, size.height); close()
                         }
-                        // Keep only what's under the surface.
-                        drawPath(path, Color.Black, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+                        // Only what's under the surface. (Drawn whole first and cut afterwards, it was all there at once: the cut never reached what's above.)
+                        clipPath(path) { this@drawWithContent.drawContent() }
                     },
             )
             if (glass) {

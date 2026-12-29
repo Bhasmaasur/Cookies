@@ -95,6 +95,36 @@ class BackgroundPlayFlowTest {
         s.close()
     }
 
+    /** Most sites send a big file in pieces and the page asks for each next one: rested in the background, it all but stopped. */
+    @Test fun aPageThatUploadsStaysAwakeBehindAnotherTab() {
+        val (s, ctl, wv) = start()
+        val tab = ctl.current!!
+        s.onActivity { ctl.app.uploads.picked(tab.id) }
+        assertTrue(wv.keepPlaying)
+        s.onActivity { ctl.openNewTab() }
+        idle()
+        assertTrue("another tab is in front", ctl.current !== tab)
+        assertFalse("paused", shadowOf(wv).wasOnPauseCalled())
+        // Leaving the app doesn't rest it either.
+        s.onActivity { ctl.onPause() }
+        assertFalse(shadowOf(wv).wasOnPauseCalled())
+        s.onActivity { ctl.onResume() }
+        // Nothing was sent: after a while it rests, as every tab behind another does.
+        idle(app.cookies.browser.downloads.UploadKeeper.READY_MS + 3_000)
+        assertFalse(tab.keptForFiles)
+        assertFalse(wv.keepPlaying)
+        assertTrue(shadowOf(wv).wasOnPauseCalled())
+        s.close()
+    }
+
+    @Test fun aTabWithNothingToSendRests() {
+        val (s, ctl, wv) = start()
+        s.onActivity { ctl.openNewTab() }
+        idle()
+        assertTrue(shadowOf(wv).wasOnPauseCalled())
+        s.close()
+    }
+
     @Test fun onlyAudibleMediaIsKeptUntilThePageCloses() {
         val (s, ctl, wv) = start()
         s.onActivity { play(ctl, wv, 1, audible = 0) }

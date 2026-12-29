@@ -128,8 +128,10 @@ fun HttpAuthSheet(controller: BrowserController, s: Sheet.HttpAuth, close: () ->
             QuietPill("Cancel", close)
             AccentPill("Sign in", {
                 answered[0] = true
+                // Gone before the site answers: a wrong password is answered at once by a router at home, and with this sheet still
+                // on its way out it wasn't asked for again.
+                controller.sheet = null
                 controller.passwords.answerHttpAuth(s, user.trim(), pass, keep)
-                close()
             }, enabled = user.isNotBlank() || pass.isNotEmpty())
         }
         Spacer(Modifier.height(16.dp))

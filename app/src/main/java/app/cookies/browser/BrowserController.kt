@@ -1091,7 +1091,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             current?.let {
                 captureThumbnail(it)
                 // Audible media can continue while you look at another tab.
-                if (!it.keptForMedia) it.webView?.onPause()
+                // So can an upload: paused, its page wouldn't send the next piece of the file.
+                if (!it.staysAwake) it.webView?.onPause()
                 windows.forEach { w -> if (tabUnder(w) == it.id) w.webView?.onPause() }
             }
         }
@@ -1118,7 +1119,7 @@ class BrowserController(internal val activity: ComponentActivity) {
      * A tab playing audio or video keeps its page, even in the background; so does one with a
      * pop-up open (a sign-in window reports back to the page that opened it, which must still be there).
      */
-    private fun isBusy(t: BrowserTab) = app.uploads.active && app.uploads.tabId == t.id || t.onScreen?.playing == true || t.onScreenInFrame?.playing == true ||
+    private fun isBusy(t: BrowserTab) = app.uploads.holds(t.id) || app.pageDownloads.holds(t.id) || t.onScreen?.playing == true || t.onScreenInFrame?.playing == true ||
         tabs.any { it.openedAsWindow && it.openerId == t.id && it.webView != null } || windows.any { tabUnder(it) == t.id }
 
     private fun enforceLiveLimit() {
@@ -3532,11 +3533,35 @@ class BrowserController(internal val activity: ComponentActivity) {
      * Android doesn't stop it once you've left.
      */
     private fun keepForMedia(tab: BrowserTab, keep: Boolean) {
-        if (keep == tab.keptForMedia && (tab.webView as? CookiesWebView)?.keepPlaying == keep) return
+        if (keep == tab.keptForMedia && (tab.webView as? CookiesWebView)?.keepPlaying == tab.staysAwake) return
         tab.keptForMedia = keep
+        keepAwake(tab)
+    }
+
+    private fun keepAwake(tab: BrowserTab) {
         val wv = tab.webView ?: return
-        (wv as? CookiesWebView)?.keepPlaying = keep
-        runCatching { wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !keep) }
+        (wv as? CookiesWebView)?.keepPlaying = tab.staysAwake
+        runCatching { wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !tab.staysAwake) }
+    }
+
+    /**
+     * The same for pages that are sending your files (see UploadKeeper), or fetching one for you (see PageDownloads). A big file goes in pieces, and the page itself asks
+     * for each next one: rested, as pages out of sight are, it did so once a second or once a minute, and with its process
+     * put to sleep by Android not at all. That made an upload crawl as soon as you looked at another tab or another app.
+     */
+    private fun keepForFiles() {
+        for (tab in tabs + windows) {
+            val keep = app.uploads.holds(tab.id) || app.pageDownloads.holds(tab.id)
+            if (keep == tab.keptForFiles) continue
+            tab.keptForFiles = keep
+            if (keep) { keepAwake(tab); continue }
+            if (tab.keptForMedia) continue
+            (tab.webView as? CookiesWebView)?.keepPlaying = false
+            // Just left, the page in front is held on to a while longer (see keepWhileAway); the others rest now, as they would have.
+            if (!resumed && (tab.id == currentId || tab === window)) continue
+            runCatching { tab.webView?.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true) }
+            if (tab.id != currentId && tab in tabs) tab.webView?.onPause()
+        }
     }
 
     private val letGoOfPage: Runnable = Runnable { if (app.uploads.active) keepWhileAway(true) else setKept(false) }
@@ -3555,7 +3580,7 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     private fun setKept(keep: Boolean) {
         // Letting go: every page, as you may have come back to another tab.
-        for (t in if (keep) listOfNotNull(current, window) else tabs + windows) if (!t.keptForMedia)
+        for (t in if (keep) listOfNotNull(current, window) else tabs + windows) if (!t.staysAwake)
             runCatching { t.webView?.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !keep) }
     }
 
@@ -3678,8 +3703,9 @@ class BrowserController(internal val activity: ComponentActivity) {
         // Saved passwords stay behind the screen lock: leaving the app closes them.
         screens.remove(Screen.PASSWORDS)
         updateSecureWindow()
-        // A tab in the background that's playing (background play) keeps playing.
-        tabs.forEach { if (it.id != currentId && !it.keptForMedia) it.webView?.onPause() }
+        app.uploads.leaving()
+        // A tab in the background that's playing (background play) keeps playing, and one that's uploading goes on with that.
+        tabs.forEach { if (it.id != currentId && !it.staysAwake) it.webView?.onPause() }
         keepWhileAway(true)
         saveSession()
         shields.flush()
@@ -3715,6 +3741,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             androidx.compose.runtime.snapshotFlow { Triple(app.media.now, currentId, current?.showingHome) }.collect { updatePipParams() }
         }
         tor.onChange = ::onTorChanged
+        app.uploads.onChange = ::keepForFiles
+        app.pageDownloads.onChange = ::keepForFiles
         loadHomePhoto()
         // List updates wait while pages load.
         shields.pagesBusy = { runCatching { tabs.any { it.loading } }.getOrDefault(false) }
@@ -3783,6 +3811,8 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     fun onDestroy(finishing: Boolean) {
         if (tor.onChange == ::onTorChanged) tor.onChange = null
+        if (app.uploads.onChange == ::keepForFiles) app.uploads.onChange = {}
+        if (app.pageDownloads.onChange == ::keepForFiles) app.pageDownloads.onChange = {}
         if (watchingNetwork) runCatching { activity.getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(networkWatch) }
         upgradeWatch.values.forEach(main::removeCallbacks); upgradeWatch.clear()
         shields.pagesBusy = { false }

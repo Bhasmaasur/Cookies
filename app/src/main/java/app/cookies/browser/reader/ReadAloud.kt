@@ -33,6 +33,8 @@ class ReadAloud(private val context: Context) {
     private var next = 0
     private var locale: Locale? = null
     private var tts: TextToSpeech? = null
+    /** Android has set [tts] up: it can be spoken with. */
+    private var ready = false
     /** Counts the times it was started over: a sentence that ends from before doesn't move the place. */
     private var round = 0
     private val main = Handler(Looper.getMainLooper())
@@ -49,18 +51,29 @@ class ReadAloud(private val context: Context) {
         locale = language.replace('_', '-').takeIf { it.isNotBlank() }?.let { Locale.forLanguageTag(it) }?.takeIf { it.language.isNotEmpty() }
         next = parts.indexOfFirst { it.first >= from }.coerceAtLeast(0)
         at = parts[next].first
-        val engine = tts
-        if (engine != null) { speak(); return }
+        if (ready) { speak(); return }
         state = State.STARTING
-        tts = TextToSpeech(context.applicationContext) { status ->
+        // Stopped while it was being set up, and started again: it reads as soon as it's there. (Spoken with before that, it
+        // told nothing of how far it was, and the reading view stood at "reading" for good.)
+        if (tts != null) return
+        lateinit var mine: TextToSpeech
+        mine = TextToSpeech(context.applicationContext) { status ->
             main.post {
-                if (state != State.STARTING) return@post
-                if (status != TextToSpeech.SUCCESS) { stop(); problem("Your phone has no voice to read with. Android\u2019s settings have one under \u201cText-to-speech\u201d"); return@post }
-                tts?.setAudioAttributes(attributes)
-                tts?.setOnUtteranceProgressListener(listener)
-                speak()
+                if (tts !== mine) return@post
+                if (status != TextToSpeech.SUCCESS) {
+                    // Let go of: once there's a voice on the phone, the next try finds it.
+                    tts = null
+                    mine.shutdown()
+                    if (state == State.STARTING) { stop(); problem("Your phone has no voice to read with. Android\u2019s settings have one under \u201cText-to-speech\u201d") }
+                    return@post
+                }
+                mine.setAudioAttributes(attributes)
+                mine.setOnUtteranceProgressListener(listener)
+                ready = true
+                if (state == State.STARTING) speak()
             }
         }
+        tts = mine
     }
 
     private val listener = object : UtteranceProgressListener() {
@@ -122,6 +135,7 @@ class ReadAloud(private val context: Context) {
         stop()
         tts?.shutdown()
         tts = null
+        ready = false
         parts = emptyList()
     }
 

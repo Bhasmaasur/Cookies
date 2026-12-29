@@ -395,7 +395,9 @@ private fun TabGrid(
     overlaid: Boolean = false,
 ) {
     val haptics = rememberHaptics(controller)
-    val gridState = rememberLazyGridState()
+    // It opens where you are: with many tabs, the one you came from was somewhere far below.
+    val here = remember { entries.indexOfFirst { e -> when (e) { is Entry.One -> e.tab.id == controller.currentId; is Entry.Group -> controller.current?.groupId == e.group.id } } }
+    val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = if (here < 4) 0 else here - 2 + if (header != null) 1 else 0)
     // Long-press a tab card, then drag it: over the edge of another card it moves there; held over the
     // middle of another tab or a group for a moment, that card lights up and letting go groups them.
     // A long-press without moving opens the tab's options.
@@ -695,7 +697,11 @@ private fun GroupDetail(
     if (controller.namingGroupId == group.id) controller.namingGroupId = null
     var confirmClose by remember(group.id) { mutableStateOf(false) }
     var adding by remember(group.id) { mutableStateOf(false) }
-    val members = controller.tabsIn(group)
+    val now = controller.tabsIn(group)
+    // Closed or taken apart, the group goes away as it was, not as an empty one with "0 tabs".
+    val before = remember(group.id) { arrayOf(now) }
+    if (controller.group(group.id) != null) before[0] = now
+    val members = before[0]
     Box(Modifier.fillMaxSize().ground()) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {

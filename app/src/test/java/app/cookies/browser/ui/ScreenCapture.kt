@@ -1,9 +1,11 @@
 package app.cookies.browser.ui
 
+import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
 
-internal fun <A : android.app.Activity> ActivityScenario<A>.saveScreen(name: String) = onActivity { a ->
-    val v = a.window.decorView
+/** The window as a phone's graphics draw it (Robolectric's, in "native" mode). */
+internal fun android.app.Activity.picture(): Bitmap {
+    val v = window.decorView
     val node = android.graphics.RenderNode("p").apply { setPosition(0, 0, v.width, v.height) }
     v.draw(node.beginRecording()); node.endRecording()
     val reader = android.media.ImageReader.newInstance(v.width, v.height, android.graphics.PixelFormat.RGBA_8888, 1,
@@ -11,12 +13,16 @@ internal fun <A : android.app.Activity> ActivityScenario<A>.saveScreen(name: Str
     val r = android.graphics.HardwareRenderer()
     r.setSurface(reader.surface); r.setContentRoot(node)
     r.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-    reader.acquireNextImage()?.use { image ->
+    val bmp = reader.acquireNextImage().use { image ->
         val p = image.planes[0]
-        val bmp = android.graphics.Bitmap.createBitmap(p.rowStride / p.pixelStride, v.height, android.graphics.Bitmap.Config.ARGB_8888)
-        bmp.copyPixelsFromBuffer(p.buffer)
-        java.io.File("build/pictures").mkdirs()
-        java.io.FileOutputStream("build/pictures/$name.png").use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        Bitmap.createBitmap(p.rowStride / p.pixelStride, v.height, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(p.buffer) }
     }
     r.destroy(); reader.close()
+    return bmp
+}
+
+internal fun <A : android.app.Activity> ActivityScenario<A>.saveScreen(name: String) = onActivity { a ->
+    val bmp = a.picture()
+    java.io.File("build/pictures").mkdirs()
+    java.io.FileOutputStream("build/pictures/$name.png").use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }

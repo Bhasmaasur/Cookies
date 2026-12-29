@@ -169,11 +169,13 @@ class PullRefreshLayout(context: Context) : FrameLayout(context) {
         armed = false
         pullStartY = fromY
         animator?.cancel()
+        // The last one may still be fading away: it took this one with it, in the middle of the pull.
+        indicator.animate().cancel()
         ring.stop()
         ring.arrowEnabled = true
         ring.alpha = 255
         indicator.visibility = View.VISIBLE
-        indicator.scaleX = 1f; indicator.scaleY = 1f
+        indicator.scaleX = 1f; indicator.scaleY = 1f; indicator.alpha = 1f
     }
 
     override fun onTouchEvent(ev: MotionEvent): Boolean {
@@ -287,6 +289,8 @@ class PullRefreshLayout(context: Context) : FrameLayout(context) {
         indicator.animate().scaleX(0f).scaleY(0f).alpha(0f).setDuration(if (reduceMotion) 90 else 200)
             .setInterpolator(DecelerateInterpolator())
             .withEndAction {
+                // On a busy phone it may still be on its way down to its place: it came back there, and stayed on the page for good.
+                animator?.cancel()
                 ring.stop()
                 indicator.visibility = View.INVISIBLE
                 indicator.scaleX = 1f; indicator.scaleY = 1f; indicator.alpha = 1f
@@ -316,12 +320,17 @@ class PullRefreshLayout(context: Context) : FrameLayout(context) {
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         animator?.cancel()
+        indicator.animate().cancel()
+        indicator.scaleX = 1f; indicator.scaleY = 1f; indicator.alpha = 1f
         removeCallbacks(failSafe)
         removeCallbacks(finishLater)
         removeCallbacks(noStart)
         ring.stop()
-        if (refreshing) { refreshing = false; indicator.visibility = View.INVISIBLE; setOffset(0f) }
+        // Off the screen for a moment (another tab): it isn't found half way down, or half faded, afterwards.
+        refreshing = false
         pulling = false
+        armed = false
+        setOffset(0f)
     }
 
     /** The circle: a raised disc with the arrow or the spinner in it. */

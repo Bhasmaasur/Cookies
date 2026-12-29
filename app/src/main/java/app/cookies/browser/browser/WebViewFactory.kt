@@ -152,6 +152,10 @@ object WebViewFactory {
                     }
                     return@addWebMessageListener
                 }
+                if (data.startsWith(app.cookies.browser.downloads.PageDownloads.PIECE)) {
+                    if (isMainFrame && tab.webView === wv) controller.app.pageDownloads.onPiece(tab.id, data)
+                    return@addWebMessageListener
+                }
                 val obj = runCatching { JSONObject(data) }.getOrNull() ?: return@addWebMessageListener
                 when (obj.optString("t")) {
                     // The password manager's messages (any frame; the origin is WebView's, not the page's).

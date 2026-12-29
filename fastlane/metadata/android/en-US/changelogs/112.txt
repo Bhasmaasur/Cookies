@@ -1,0 +1,4 @@
+Uploads no longer slow down or stop behind another tab, in another app or with the screen off.
+Downloads: lighter on the phone, and they go on with the screen dark.
+Fixed: the loading line ran backwards, the refresh circle could stay on the page, sheets vanished without sliding away, and tabs opened at the top of a long list.
+Fixed: Listen could get stuck, and Grabber previews could stay blank after a dropped connection.

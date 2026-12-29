@@ -2,6 +2,32 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.4.6
+
+**Uploads and downloads.**
+
+- **An upload goes on behind another tab,** in another app and with the screen off. Most sites send a big file in pieces, and the page itself asks for each next one. Cookies put that page to rest as soon as you looked elsewhere, so an upload crawled or stood still. Now it stays awake until the file is sent.
+- **If Android refuses to keep an upload or download going in the background,** Cookies asks again. Before, it asked once.
+- **The phone no longer dozes off** in the middle of a download when its screen goes dark.
+- **Files that only a page can fetch** arrive faster: the page sends several pieces at a time, where it used to wait for an answer after each one. They also go on when you open another tab.
+- **Downloads are lighter on the phone,** with far fewer small writes to its storage. That shows most on a fast connection.
+- **A download waiting for Wi-Fi** no longer wakes the phone again and again while another one waits for its time.
+
+**A steadier screen.**
+
+- **The line that shows a page loading** no longer runs backwards across the screen at the start of each page.
+- **Pull to refresh:** the circle could stay on the page after it had reloaded, or fade away in the middle of the next pull.
+- **Sheets slide away** when you tap a button in them. They used to be gone from one moment to the next.
+- **The shield in the address bar** fills with its new colour from the bottom up, as it was meant to.
+- **The tabs open at the one you're on,** not at the top of a long list.
+- **Closing a group** no longer shows it with "0 tabs" for a moment.
+
+**Also fixed.**
+
+- **A wrong password** for a router or another site that asks in a window of its own: Cookies asks again now, also when the answer comes at once.
+- **Listen** in the reading view got stuck if you stopped it and started it again while the voice was still getting ready.
+- **Grabber** left previews and sizes blank until you restarted Cookies if the connection had dropped for a moment.
+
 ## 2.4.5
 
 - **One clear icon for each folder in Shields.** It shows what the folder's name says, in place of four tiny ones.

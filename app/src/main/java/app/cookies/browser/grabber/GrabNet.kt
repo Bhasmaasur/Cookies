@@ -46,6 +46,13 @@ class GrabNet(
     private val sizes = ConcurrentHashMap<String, Long>() // -1 = unknown
     private val streams = ConcurrentHashMap<String, StreamInfo>()
     private val unreadable = ConcurrentHashMap.newKeySet<String>()
+    /**
+     * What couldn't be fetched because the connection was gone, and when. That says nothing about the file: it's tried again
+     * after a moment. (Kept with what the site itself refused, one lift ride left the pictures blank until Cookies was closed.)
+     */
+    private val lost = ConcurrentHashMap<String, Long>()
+    private fun justLost(url: String, forMs: Long = LOST_MS) = lost[url]?.let { System.nanoTime() - it < forMs * 1_000_000 } == true
+    private fun <T> Result<T>.noteLost(url: String): Result<T> = onFailure { if (it is java.io.IOException) lost[url] = System.nanoTime() }.onSuccess { lost.remove(url) }
     private val streamGate = Semaphore(6)
     private val sizeGate = Semaphore(4)
     private val thumbGate = Semaphore(4)
@@ -53,7 +60,7 @@ class GrabNet(
     private val lookGate = Semaphore(4)
     private val mediaGate = Semaphore(2)
     private val retrieverScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val failedMediaThumbs = ConcurrentHashMap.newKeySet<String>()
+    private val failedMediaThumbs = ConcurrentHashMap<String, Long>()
     /** Previews that show the video itself or its own poster, not the page's general picture. */
     private val ownThumbs = ConcurrentHashMap.newKeySet<String>()
     private val lengths = ConcurrentHashMap<String, Double>()
@@ -84,6 +91,7 @@ class GrabNet(
      */
     suspend fun size(url: String, referer: String?, userAgent: String): Long? {
         sizes[url]?.let { return it.takeIf { s -> s >= 0 } }
+        if (justLost(url)) return null
         return sizeGate.withPermit {
             withContext(Dispatchers.IO) {
                 val ranged = runCatching {
@@ -95,14 +103,14 @@ class GrabNet(
                             else -> null
                         }
                     }
-                }.getOrNull()
+                }.noteLost(url).getOrNull()
                 val result = ranged ?: runCatching {
                     val req = request(url, referer, userAgent).head().header("Accept-Encoding", "identity").build()
                     client.newCall(req).execute().use { resp ->
                         if (resp.isSuccessful) resp.header("Content-Length")?.toLongOrNull()?.takeIf { it > 0 } else null
                     }
-                }.getOrNull()
-                sizes[url] = result ?: -1
+                }.noteLost(url).getOrNull()
+                if (result != null || !justLost(url)) sizes[url] = result ?: -1
                 result
             }
         }
@@ -115,11 +123,11 @@ class GrabNet(
      */
     suspend fun stream(url: String, referer: String?, userAgent: String): StreamInfo? {
         streams[url]?.let { return it }
-        if (url in unreadable) return null
+        if (url in unreadable || justLost(url)) return null
         return streamGate.withPermit {
             withContext(Dispatchers.IO) {
-                val info = runCatching { readStream(url, referer, userAgent) }.getOrNull()
-                if (info != null) streams[url] = info else unreadable.add(url)
+                val info = runCatching { readStream(url, referer, userAgent) }.noteLost(url).getOrNull()
+                if (info != null) streams[url] = info else if (!justLost(url)) unreadable.add(url)
                 info
             }
         }
@@ -173,7 +181,8 @@ class GrabNet(
      */
     suspend fun mediaThumbnail(item: GrabItem, poster: String?, referer: String?, userAgent: String, targetPx: Int): Bitmap? {
         mediaThumbs.get(item.url)?.let { return it }
-        if (item.url in failedMediaThumbs) return null
+        // (Android's reader doesn't say what went wrong: after a while it's tried once more.)
+        failedMediaThumbs[item.url]?.let { if (System.nanoTime() - it < MEDIA_AGAIN_MS * 1_000_000) return null }
         val fromPoster: suspend () -> Bitmap? = {
             poster?.takeIf { it.startsWith("http") }?.let { thumbnail(it, referer, userAgent, targetPx) }
         }
@@ -188,7 +197,7 @@ class GrabNet(
             }
         }
         if (bmp != null && item.poster.isNotEmpty() && poster == item.poster) ownThumbs.add(item.url)
-        if (bmp != null) mediaThumbs.put(item.url, bmp) else if (direct) failedMediaThumbs.add(item.url)
+        if (bmp != null) mediaThumbs.put(item.url, bmp) else if (direct) failedMediaThumbs[item.url] = System.nanoTime()
         return bmp
     }
 
@@ -330,7 +339,7 @@ class GrabNet(
      */
     suspend fun thumbnail(url: String, referer: String?, userAgent: String, targetPx: Int, waiting: Boolean = true): Bitmap? {
         thumbs.get(url)?.let { return it }
-        if (url in failedThumbs) return null
+        if (url in failedThumbs || justLost(url)) return null
         return (if (waiting) thumbGate else lookGate).withPermit {
             // Fetched for the other purpose in the meantime.
             thumbs.get(url)?.let { return@withPermit it }
@@ -354,8 +363,8 @@ class GrabNet(
                                 java.security.MessageDigest.getInstance("SHA-256").digest(bytes), android.util.Base64.NO_WRAP))
                         }
                     }
-                }.getOrNull()
-                if (bmp != null) thumbs.put(url, bmp) else failedThumbs.add(url)
+                }.noteLost(url).getOrNull()
+                if (bmp != null) thumbs.put(url, bmp) else if (!justLost(url)) failedThumbs.add(url)
                 bmp
             }
         }
@@ -380,5 +389,7 @@ class GrabNet(
         private const val HEAD_BYTES = 96L * 1024
         private const val MAX_PLAYLIST = 2L * 1024 * 1024
         private const val RETRIEVE_TIMEOUT_MS = 20_000L
+        internal const val LOST_MS = 3_000L
+        private const val MEDIA_AGAIN_MS = 120_000L
     }
 }

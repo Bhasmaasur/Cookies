@@ -148,7 +148,8 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
 
   // Downloads through the page (top frame): when a site refuses the app's own request, or the file
   // only exists in the page (a blob: address), the page fetches it, with the browser's own connection,
-  // cookies and headers, and hands it to the app in pieces, each one acknowledged before the next.
+  // cookies and headers, and hands it to the app in pieces. The app says when one has been saved; a few are on
+  // their way at once, so the page needn't wait for that word between two pieces.
   // Files a page builds are kept readable for a minute after it lets go of them, for the download
   // that its own "save" link starts.
   if (bridge && isTop) (function () {
@@ -172,6 +173,7 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
       for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
       return btoa(s);
     }
+    var AHEAD = 4, going = {}, readers = {}, stopped = {};
     function acked(id) { return new Promise(function (r) { acks[id] = r; }); }
     function join(parts, size) {
       var out = new Uint8Array(size), at = 0;
@@ -197,29 +199,34 @@ function flag(k, v){ var own; try{ Object.defineProperty(window,k,{configurable:
             cd: r.headers.get('content-disposition') || '', u: r.url});
           reader = r.body.getReader();
         }
+        readers[id] = reader;
+        if (stopped[id]) { reader.cancel(); return; }
         var parts = [], size = 0;
         function flush() {
           if (!size) return Promise.resolve();
           var data = join(parts, size); parts = []; size = 0;
-          var wait = acked(id);
-          send({t: 'dlc', id: id, d: b64(data)});
-          return wait;
+          going[id] = (going[id] || 0) + 1;
+          try { bridge.postMessage('dlc:' + id + ':' + b64(data)); } catch (e) {}
+          return going[id] < AHEAD ? Promise.resolve() : acked(id);
         }
         function pump() {
           return reader.read().then(function (x) {
-            if (x.done) return flush().then(function () { send({t: 'dle', id: id}); });
+            if (x.done) { flush(); send({t: 'dle', id: id}); return; }
             parts.push(x.value); size += x.value.length;
             return (size >= PIECE ? flush() : Promise.resolve()).then(pump);
           });
         }
         return pump();
-      }).catch(function (e) { send({t: 'dlx', id: id, e: String((e && e.message) || e)}); });
+      }).catch(function (e) { send({t: 'dlx', id: id, e: String((e && e.message) || e)}); })
+        .then(function () { delete readers[id]; delete going[id]; delete stopped[id]; delete acks[id]; });
     }
     bridge.addEventListener('message', function (ev) {
       var d = ev.data;
       if (typeof d !== 'string' || d.indexOf('dl') !== 0) return;
       if (d.indexOf('dlget:') === 0) { try { run(JSON.parse(d.slice(6))); } catch (e) {} }
-      else if (d.indexOf('dlack:') === 0) { var f = acks[d.slice(6)]; if (f) { delete acks[d.slice(6)]; f(); } }
+      else if (d.indexOf('dlack:') === 0) { var k = d.slice(6), f = acks[k]; if (going[k]) going[k]--; if (f) { delete acks[k]; f(); } }
+      // Given up half way: the connection needn't stay open for it.
+      else if (d.indexOf('dlstop:') === 0) { var z = d.slice(7); stopped[z] = true; if (readers[z]) try { readers[z].cancel(); } catch (e) {} if (acks[z]) acks[z](); }
     });
     send({t: 'hi', u: location.href});
     // Back brought this page back as it was (WebView kept it): say hello again, so the app talks to it.

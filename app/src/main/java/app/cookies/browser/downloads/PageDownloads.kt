@@ -41,7 +41,8 @@ class PageDownloads(
 
     private class Session(val owner: Long, val page: Page, val out: FileOutputStream, val progress: (Long, Long) -> Unit) {
         val done = CompletableDeferred<Result>()
-        val pieces = Channel<ByteArray>(Channel.UNLIMITED)
+        /** As they came, in base64: they're turned back into bytes by the writer, not on the thread the app is drawn on. */
+        val pieces = Channel<String>(Channel.UNLIMITED)
         @Volatile var lastHeard = System.currentTimeMillis()
         @Volatile var answered = false
         @Volatile var total = -1L
@@ -52,7 +53,13 @@ class PageDownloads(
     }
 
     private val sessions = ConcurrentHashMap<String, Session>()
-    private val END = ByteArray(0)
+    private val END = String(CharArray(0))
+
+    /** Told (on [onMain]'s thread) when another page is fetching a file, or no longer. */
+    var onChange: () -> Unit = {}
+
+    /** Tab [owner]'s page is fetching a file: it has to stay, and stay awake, until that's done. */
+    fun holds(owner: Long): Boolean = sessions.values.any { it.owner == owner }
 
     /**
      * Asks the page of tab [owner] to fetch [url] (with [postBody] as a form, if given) and writes
@@ -63,6 +70,7 @@ class PageDownloads(
         out.parentFile?.mkdirs()
         val s = Session(owner, page, FileOutputStream(out, false), progress)
         sessions[id] = s
+        onMain { onChange() }
         val writer = scope.launch(io) {
             try {
                 for (piece in s.pieces) {
@@ -71,8 +79,9 @@ class PageDownloads(
                         s.done.complete(Result(s.name, s.mime, s.finalUrl, s.bytes))
                         break
                     }
-                    s.out.write(piece)
-                    s.bytes += piece.size
+                    val bytes = runCatching { Base64.getDecoder().decode(piece) }.getOrElse { throw PageFetchException("The page sent a damaged piece of the file") }
+                    s.out.write(bytes)
+                    s.bytes += bytes.size
                     s.progress(s.bytes, s.total)
                     onMain { s.page.post("dlack:$id") }
                 }
@@ -80,6 +89,7 @@ class PageDownloads(
                 s.done.completeExceptionally(e)
             }
         }
+        var whole = false
         try {
             val req = JSONObject().put("id", id).put("u", url)
             if (postBody != null) req.put("m", "POST").put("b", postBody)
@@ -87,7 +97,7 @@ class PageDownloads(
             onMain { asked.complete(runCatching { page.post("dlget:$req") }.getOrDefault(false)) }
             if (!asked.await()) throw PageFetchException("The page is gone. Open it again in Cookies, then retry.")
             while (true) {
-                withTimeoutOrNull(1_000) { s.done.await() }?.let { return it }
+                withTimeoutOrNull(1_000) { s.done.await() }?.let { whole = true; return it }
                 val quiet = System.currentTimeMillis() - s.lastHeard
                 if (!s.answered && quiet > firstAnswerMs) throw PageFetchException("The page didn't answer. Open it again in Cookies, then retry.")
                 if (quiet > quietLimitMs) throw PageFetchException("The page stopped sending the file")
@@ -95,8 +105,20 @@ class PageDownloads(
         } finally {
             sessions.remove(id)
             writer.cancel()
+            // Stopped half way: the page lets go of its connection too.
+            onMain { if (!whole) runCatching { page.post("dlstop:$id") }; onChange() }
             runCatching { s.out.close() }
         }
+    }
+
+    /** A piece of a file from tab [owner]'s page: "dlc:id:base64". Hundreds of kilobytes each, so it's not wrapped in anything that has to be read first. */
+    fun onPiece(owner: Long, message: String) {
+        val at = message.indexOf(':', PIECE.length)
+        val s = sessions[if (at < 0) return else message.substring(PIECE.length, at)] ?: return
+        if (s.owner != owner) return
+        s.lastHeard = System.currentTimeMillis()
+        s.answered = true
+        s.pieces.trySend(message.substring(at + 1))
     }
 
     /** A message from the page's top frame in tab [owner]: "dlh" (what it is), "dlc" (a piece), "dle" (done), "dlx" (failed). */
@@ -113,11 +135,7 @@ class PageDownloads(
                 s.finalUrl = obj.optString("u").ifEmpty { null }
                 s.progress(0, s.total)
             }
-            "dlc" -> {
-                val piece = runCatching { Base64.getDecoder().decode(obj.optString("d")) }.getOrNull()
-                if (piece == null) s.done.completeExceptionally(PageFetchException("The page sent a damaged piece of the file"))
-                else s.pieces.trySend(piece)
-            }
+            "dlc" -> s.pieces.trySend(obj.optString("d"))
             "dle" -> s.pieces.trySend(END)
             "dlx" -> {
                 val status = obj.optInt("s")
@@ -134,5 +152,10 @@ class PageDownloads(
         sessions.values.filter { it.owner == owner }.forEach {
             it.done.completeExceptionally(PageFetchException("The page was closed before the file arrived. Open it again, then retry."))
         }
+    }
+
+    companion object {
+        /** How a piece of a file begins (see [onPiece]). */
+        const val PIECE = "dlc:"
     }
 }

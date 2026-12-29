@@ -17,6 +17,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowChoreographer
 import java.time.Duration
 
 /**
@@ -94,6 +95,57 @@ class PullRefreshTest {
         layout.onPageState(loading = true, progress = 0.7f)
         idle(PullRefreshLayout.MIN_SPIN_MS + 300)
         assertFalse(layout.refreshing)
+    }
+
+    /** Animations take their time, as on a phone. (Otherwise they're over at once here.) Every test starts without this. */
+    private fun slowly() { ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)) }
+    private fun frames(ms: Long) = repeat((ms / 16).toInt()) { idle(16) }
+    private fun circle() = (0 until layout.childCount).map(layout::getChildAt).first { it !== child }
+
+    /** The phone had its hands full with the page: not a frame drawn until the reload was nearly over. */
+    @Test fun theCircleDoesntComeBackOnABusyPhone() {
+        slowly()
+        overscrollAt = { downTime }
+        drag(0f, 130f)
+        layout.onPageState(loading = true, progress = 0.1f)
+        idle(PullRefreshLayout.MIN_SPIN_MS)
+        layout.onPageState(loading = false, progress = 1f)
+        frames(600)
+        assertEquals(View.INVISIBLE, circle().visibility)
+        assertEquals(0f, layout.offset)
+    }
+
+    /** Pulled again while the last circle was still shrinking away: it kept fading, and the pull was thrown back to the top half way. */
+    @Test fun aPullRightAfterAnotherIsWhole() {
+        slowly()
+        overscrollAt = { downTime }
+        val circle = circle()
+        drag(0f, 130f)
+        layout.onPageState(loading = true, progress = 0.1f)
+        frames(PullRefreshLayout.MIN_SPIN_MS + 50)
+        layout.onPageState(loading = false, progress = 1f)
+        assertFalse(layout.refreshing)
+        frames(60)
+        assertTrue("on its way out", circle.alpha < 1f)
+        t = SystemClock.uptimeMillis()
+        drag(0f, 50f, release = false)
+        val at = layout.offset
+        assertTrue(at > 0f)
+        frames(400)
+        assertEquals("the finger holds it there", at, layout.offset)
+        assertEquals(1f, circle.alpha)
+        assertEquals(1f, circle.scaleX)
+        assertEquals(View.VISIBLE, circle.visibility)
+    }
+
+    @Test fun anotherTabInTheMiddleOfAPullLeavesNothingBehind() {
+        overscrollAt = { downTime }
+        drag(0f, 80f, release = false)
+        val parent = layout.parent as ViewGroup
+        parent.removeView(layout); parent.addView(layout)
+        idle(50)
+        assertEquals(0f, layout.offset)
+        assertFalse(layout.pulling || layout.armed)
     }
 
     @Test fun aSensiblePullIsEnough() {

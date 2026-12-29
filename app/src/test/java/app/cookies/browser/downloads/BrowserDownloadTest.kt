@@ -3,6 +3,9 @@ package app.cookies.browser.downloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -176,6 +179,53 @@ class BrowserDownloadTest {
         assertEquals(book.size.toLong(), lastProgress)
         assertEquals(3, page.acks) // 700 000 bytes in pieces of 256 KB, each acknowledged
         assertEquals("https://books.example/dl/abc", page.asked.single().getString("u"))
+    }
+
+    /** What pages send since 2.4.6: bare pieces, a few at once, without waiting for each answer. */
+    @Test fun barePiecesSeveralAtOnceArriveInOrder() = runBlocking {
+        val pd = pages()
+        val said = Collections.synchronizedList(ArrayList<String>())
+        val held = ArrayList<Boolean>()
+        pd.onChange = { synchronized(held) { held += pd.holds(4) } }
+        val page = PageDownloads.Page { m ->
+            said += m.substringBefore(':')
+            if (m.startsWith("dlget:")) {
+                val id = JSONObject(m.removePrefix("dlget:")).getString("id")
+                pd.onMessage(4, JSONObject().put("t", "dlh").put("id", id).put("l", book.size))
+                for (at in book.indices step 90_000) pd.onPiece(4, "dlc:$id:" + Base64.getEncoder().encodeToString(book.copyOfRange(at, minOf(book.size, at + 90_000))))
+                // Not from this tab, not for a download there is, or not a piece at all.
+                pd.onPiece(5, "dlc:$id:AAAA"); pd.onPiece(4, "dlc:other:AAAA"); pd.onPiece(4, "dlc:")
+                pd.onMessage(4, JSONObject().put("t", "dle").put("id", id))
+            }
+            true
+        }
+        val out = File(dir, "bare.part")
+        val r = pd.fetch(page, 4, "https://books.example/dl/abc", null, out) { _, _ -> }
+        assertArrayEquals(book, out.readBytes())
+        assertEquals(book.size.toLong(), r.bytes)
+        assertEquals("one answer for each", 8, said.count { it == "dlack" })
+        assertFalse("nothing to stop", "dlstop" in said)
+        assertEquals("its tab is held on to while it goes on", listOf(true, false), synchronized(held) { held.toList() })
+    }
+
+    @Test fun aDamagedPieceOrAPauseStopsThePageToo() = runBlocking {
+        val pd = pages()
+        val said = Collections.synchronizedList(ArrayList<String>())
+        fun page(piece: String) = PageDownloads.Page { m ->
+            said += m.substringBefore(':')
+            if (m.startsWith("dlget:")) pd.onPiece(4, "dlc:" + JSONObject(m.removePrefix("dlget:")).getString("id") + ":" + piece)
+            true
+        }
+        try { pd.fetch(page("no base64!"), 4, "https://books.example/a", null, File(dir, "x")) { _, _ -> }; fail() }
+        catch (e: PageFetchException) { assertTrue(e.message!!, "damaged" in e.message!!) }
+        assertEquals("dlstop", said.last())
+        said.clear()
+        // Paused half way: the page lets go of the connection.
+        val going = launch(Dispatchers.IO) { pd.fetch(page("AAAA"), 4, "https://books.example/a", null, File(dir, "x")) { _, _ -> } }
+        while ("dlack" !in said) delay(5)
+        going.cancelAndJoin()
+        assertEquals("dlstop", said.last())
+        assertFalse(pd.holds(4))
     }
 
     @Test fun thePagesOwnRefusalAndAGonePageAreReported() = runBlocking {

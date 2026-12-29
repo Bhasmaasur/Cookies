@@ -112,17 +112,25 @@ class DownloadWaiter : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val downloads = CookiesApp.instance.downloads
+        atWork += params.jobId
         downloads.resumeInterrupted()
         downloads.wake()
-        if (!downloads.hasActive()) return false
+        if (!downloads.hasActive()) {
+            atWork -= params.jobId
+            // Once this job has ended (planned from here, it would be the same one, and stopped). There was nothing to do: not again at once.
+            scope.launch { downloads.planAhead(NOTHING_TO_DO_MS) }
+            return false
+        }
         scope.launch {
             while (downloads.hasActive()) delay(1_000)
+            atWork -= params.jobId
             jobFinished(params, false)
+            downloads.planAhead()
         }
         return true
     }
 
-    override fun onStopJob(params: JobParameters): Boolean = true
+    override fun onStopJob(params: JobParameters): Boolean { atWork -= params.jobId; return true }
 
     override fun onDestroy() {
         scope.cancel()
@@ -130,18 +138,34 @@ class DownloadWaiter : JobService() {
     }
 
     companion object {
-        private const val ID = 7301
+        /** For those that wait for a time or for any network, and for those that wait for Wi-Fi. */
+        internal const val ID = 7301
+        internal const val WIFI_ID = 7302
+        private const val NOTHING_TO_DO_MS = 60_000L
 
-        /** Asks to be started for [items], if any of them waits for something. */
-        fun plan(context: Context, items: List<DownloadItem>, now: Long = System.currentTimeMillis()) {
+        /**
+         * Which of the two is running. Android stops a running job when it's planned anew or called off: the downloads it had
+         * just begun stood still again.
+         */
+        internal val atWork = HashSet<Int>()
+
+        /** Asks to be started for [items], if any of them waits for something, but not within [soonest] ms. */
+        fun plan(context: Context, items: List<DownloadItem>, now: Long = System.currentTimeMillis(), soonest: Long = 1_000L) {
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-            val waiting = items.filter { it.status == DownloadStatus.QUEUED && it.waits != null }
+            val (wifi, others) = items.filter { it.status == DownloadStatus.QUEUED && it.waits != null }.partition { it.waits == Waits.WIFI }
+            // One for both was started on mobile data for a download that waits for Wi-Fi, had nothing to do, and was planned again,
+            // every second, for as long as another one waited for its time.
+            plan(context, scheduler, WIFI_ID, JobInfo.NETWORK_TYPE_UNMETERED, wifi, now, soonest)
+            plan(context, scheduler, ID, JobInfo.NETWORK_TYPE_ANY, others, now, soonest)
+        }
+
+        private fun plan(context: Context, scheduler: JobScheduler, id: Int, network: Int, waiting: List<DownloadItem>, now: Long, soonest: Long) {
+            if (id in atWork) return
             runCatching {
-                if (waiting.isEmpty()) { scheduler.cancel(ID); return }
-                val first = waiting.minBy { maxOf(it.startAt, 0L) }
-                val job = JobInfo.Builder(ID, ComponentName(context, DownloadWaiter::class.java))
-                    .setRequiredNetworkType(if (waiting.all { it.waits == Waits.WIFI }) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY)
-                    .setMinimumLatency((first.startAt - now).coerceAtLeast(1_000L))
+                if (waiting.isEmpty()) { scheduler.cancel(id); return }
+                val job = JobInfo.Builder(id, ComponentName(context, DownloadWaiter::class.java))
+                    .setRequiredNetworkType(network)
+                    .setMinimumLatency((waiting.minOf { it.startAt } - now).coerceAtLeast(soonest))
                 scheduler.schedule(job.build())
             }
         }
