@@ -16,8 +16,10 @@
 
 <p align="center">
   <a href="docs/GUIDE.md#your-privacy"><img src="docs/images/cards/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
+  <a href="docs/GUIDE.md#read-listen-translate-and-hide"><img src="docs/images/cards/hide.webp" width="374" alt="Hide a part — Tap what bothers you and it stays away on that site."></a>
   <a href="docs/GUIDE.md#grabber"><img src="docs/images/cards/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
   <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/images/cards/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
+  <a href="docs/GUIDE.md#read-listen-translate-and-hide"><img src="docs/images/cards/read.webp" width="374" alt="Read &amp; translate — Clean articles, read aloud. Pages in 60 languages."></a>
   <a href="docs/GUIDE.md#background-play"><img src="docs/images/cards/play.webp" width="374" alt="Background play — Keep listening when your screen turns off."></a>
   <a href="docs/GUIDE.md#mix-your-own-colours"><img src="docs/images/cards/customize.webp" width="374" alt="Customize — Mix colours, switch themes and choose from 80 icons."></a>
   <a href="docs/GUIDE.md#read-something-new"><img src="docs/images/cards/home.webp" width="374" alt="Home page — Read quotes, short lessons and Sanskrit verses."></a>

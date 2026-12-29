@@ -158,7 +158,7 @@ Cookies gets the photo of a Google account from Google by itself, a moment after
 
 ### Public Instagram pages
 
-With **Shields → Hide cookie notices & pop-ups** enabled, Cookies can hide the floating sign-up banner over visible Instagram posts. Private profiles, login screens and server limits still apply.
+With **Hide cookie notices & pop-ups** on under **Settings → Shields → Pop-up & banner blocking**, Cookies can hide the floating sign-up banner over visible Instagram posts. Private profiles, login screens and server limits still apply.
 
 ### Mix your own colours
 
@@ -174,7 +174,7 @@ System, Light and Dark share your mixed background. Night starts black and keeps
   <img src="images/screens/colour-mixer.png" width="290" alt="Live preview, colour gradient, rainbow hue control and hex input">
 </p>
 
-Screens from simulated Android tests. [View the Settings folders](images/screens/settings.png).
+Screens from an Android emulator and simulated tests. [View the Settings folders](images/screens/settings.png).
 
 </details>
 

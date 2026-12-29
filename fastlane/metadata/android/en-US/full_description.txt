@@ -5,6 +5,9 @@ Cookies is a web browser that blocks ads and trackers, saves media and keeps pla
 <li>Shields block ads and trackers with filter lists kept on your phone. Change them for any site.</li>
 <li>Private tabs use separate browser storage on supported devices.</li>
 <li>Turn on Tor to open .onion sites.</li>
+<li>Read articles in a clean view, or have them read aloud.</li>
+<li>Translate pages with Google Translate.</li>
+<li>Hide any part of a page, and it stays away on that site.</li>
 <li>Copy links without common campaign tags.</li>
 <li>Group tabs, find text in a page and save pages as PDF.</li>
 </ul>
@@ -14,6 +17,7 @@ Cookies is a web browser that blocks ads and trackers, saves media and keeps pla
 <li>Grabber finds the pictures, videos, audio and files on a page.</li>
 <li>Paste a link to download a file, or choose the video quality on supported sites.</li>
 <li>Pause and resume when the server allows it.</li>
+<li>Let downloads wait for Wi-Fi or a time you choose.</li>
 <li>Save WhatsApp statuses you have already viewed. You choose the folder Cookies can read.</li>
 </ul>
 
@@ -23,6 +27,7 @@ Cookies is a web browser that blocks ads and trackers, saves media and keeps pla
 <li>Passwords are kept with Android Keystore. You can ask for your screen lock before filling one.</li>
 <li>Back up bookmarks and settings to a file you keep.</li>
 <li>Mix your own accent and background colours, and move the address bar.</li>
+<li>Play a small game when there's no internet.</li>
 </ul>
 
 <b>Good to know</b>
