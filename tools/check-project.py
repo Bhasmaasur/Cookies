@@ -59,6 +59,9 @@ check(f'BUNDLED_VERSION = "{version}"' in (src / "downloads/SiteEngine.kt").read
 button = re.search(r'releases/download/v([0-9.]+)/Cookies-([0-9.]+)\.apk"><img src="(docs/images/download-apk-([0-9.]+)\.svg)"[^>]* alt="Download Cookies ([0-9.]+) APK"', (root / "README.md").read_text())
 check(button and len(set(button.group(1, 2, 4, 5))) == 1 and (root / button.group(3)).exists() and
       set(re.findall(r"[0-9]+\.[0-9]+\.[0-9]+", (root / button.group(3)).read_text())) == {button.group(1)}, "download button on the project page")
+for page in (root / "README.md", *(root / "docs").glob("*.md")):
+    for picture in re.findall(r'(?:src|srcset)="([^":]+)"|\]\(([^):]+\.(?:png|jpg|svg|webp))\)', page.read_text()):
+        check((page.parent / "".join(picture)).is_file(), f"picture {''.join(picture)} in {page.name}")
 with zipfile.ZipFile(root/"gradle/wrapper/gradle-wrapper.jar") as jar:
     check(jar.testzip() is None, "wrapper integrity")
 for xml in main.rglob("*.xml"):

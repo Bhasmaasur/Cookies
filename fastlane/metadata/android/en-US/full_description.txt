@@ -27,7 +27,7 @@ Cookies is a web browser that blocks ads and trackers, saves media and keeps pla
 <li>Passwords are kept with Android Keystore. You can ask for your screen lock before filling one.</li>
 <li>Back up bookmarks and settings to a file you keep.</li>
 <li>Mix your own accent and background colours, and move the address bar.</li>
-<li>Play a small game when there's no internet.</li>
+<li>Play Cookie Roll when there's no internet: jump over dinosaurs and stay down when birds fly high.</li>
 </ul>
 
 <b>Good to know</b>

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk"><img src="docs/images/download-apk-2.4.6.svg" width="310" alt="Download Cookies 2.4.6 APK"></a>
+  <a href="https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.7/Cookies-2.4.7.apk"><img src="docs/images/download-apk-2.4.7.svg" width="310" alt="Download Cookies 2.4.7 APK"></a>
   <br>
   Android 10+ · ARM 32/64-bit · 123 MB
 </p>
@@ -26,6 +26,13 @@
 </p>
 
 <p align="center">
+  <a href="docs/GUIDE.md#play-without-the-internet"><picture>
+    <source media="(max-width: 600px)" srcset="docs/images/cookie-roll-compact.webp">
+    <img src="docs/images/cookie-roll.webp" width="100%" alt="Cookie Roll — No internet? Play while you wait. Jump over dinosaurs. Stay down when birds fly high.">
+  </picture></a>
+</p>
+
+<p align="center">
   <a href="docs/GUIDE.md#choose-your-cookies-icon"><picture>
     <source media="(max-width: 600px)" srcset="docs/images/icons-compact.webp">
     <img src="docs/images/icons.webp" width="100%" alt="The Cookies app icons, from Sunflower and Golden to Aurora, Holi and Bhasmaasur">
@@ -38,5 +45,5 @@
 </p>
 
 <p align="center">
-  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">601 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
+  <sub>By <a href="https://github.com/Bhasmaasur">Bhasmaasur</a> · <a href="docs/RELEASE.md#verification">616 tests passed</a> · <a href="LICENSE">GPL v3</a> · <a href="licenses/THIRD_PARTY.md">Notices</a></sub>
 </p>

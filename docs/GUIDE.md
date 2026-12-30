@@ -1,18 +1,18 @@
 # Cookies user guide
 
-[Cookies home](../README.md) · [Install](#installing-cookies) · [Downloads](#downloads) · [Shortcuts](#quick-reference) · [Icons](#choose-your-cookies-icon) · [Updates](#updating-inside-the-app)
+[Cookies home](../README.md) · [Install](#installing-cookies) · [Downloads](#downloads) · [Shortcuts](#quick-reference) · [Icons](#choose-your-cookies-icon) · [Game](#play-without-the-internet) · [Updates](#updating-inside-the-app)
 
 ## Installing Cookies
 
-[**Download Cookies-2.4.6.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.6/Cookies-2.4.6.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
+[**Download Cookies-2.4.7.apk**](https://github.com/Bhasmaasur/Cookies/releases/download/v2.4.7/Cookies-2.4.7.apk) · [Release notes](RELEASE.md) · [Verify the APK](../SECURITY.md#checking-a-build)
 
-**Cookies 2.4.6 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 123 MB.
+**Cookies 2.4.7 is a stable release.** It runs on 32-bit and 64-bit ARM phones with Android 10 or newer. The download is about 123 MB.
 
 **Already on 1.30.0 or newer?** Open the APK and tap **Update**, or use the update prompt in the app. Your bookmarks and settings stay.
 
 **On 1.29 or older?** Android can't install the new version over your old Cookies, because its signing key was lost and replaced. The update prompt in the old app fails too. [Save your data and move](MIGRATION.md#from-129-or-older) first. Versions before 1.30.0 can no longer be downloaded, so save what you need before you remove the old app.
 
-1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.4.6), select **Assets → Cookies-2.4.6.apk**.
+1. On the [release page](https://github.com/Bhasmaasur/Cookies/releases/tag/v2.4.7), select **Assets → Cookies-2.4.7.apk**.
 2. Open the APK from Downloads and tap **Install**. If Android asks, allow installation from this source. You can turn that permission off afterwards.
 3. Tap **Open** and look for the eight folders in **Settings**. To open links in Cookies, choose **Settings → About Cookies → Make Cookies your default browser**.
 
@@ -110,7 +110,8 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Bring back a closed tab | Hold **Tabs** and choose **Closed tabs**. |
 | Put a page on your home screen | Choose **⋮ → Add to phone**. |
 | See who was blocked | Tap the shield, then **Who was blocked**. |
-| Play without the internet | On the "You're offline" page, tap **Play while you wait**. |
+| Play without the internet | On the "You're offline" page, tap **Play while you wait** ([how to play](#play-without-the-internet)). |
+| Keep many tabs open | Nothing to do. Pages you haven't looked at for a while go to sleep to save memory and load again when you go to them. |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
 | Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on in another tab, in another app and with the screen off. Some phones stop apps in the background to save battery. |
 | Sign in with a passkey | Turn on **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |
@@ -124,6 +125,20 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 ### Background play
 
 Start a video or song with sound, then switch apps or turn off the screen. Use the media controls to pause or resume. Some sites and phones limit background playback.
+
+### Play without the internet
+
+![Cookie Roll: a cookie jumps over a mug while raptors, a stegosaurus, T. rex, a bird and a pterodactyl come towards it](images/cookie-roll.webp)
+
+When a page can't load because you're offline, tap **Play while you wait**. Your cookie, the one from your app icon, rolls along and you help it past what's in the way. The game is in black and white and needs no internet.
+
+- **Tap** to jump. **Hold** for a higher jump.
+- **Birds** and the pterodactyl come low, high or diving. Jump over the low ones and stay down under the high ones.
+- **Dinosaurs** run towards you: raptors alone and in pairs, a stegosaurus and T. rex.
+- **A bird right above a mug or the butter** leaves room for a short tap only.
+- **Chocolate chips** give extra points. **Icing** saves you once when you bump into something.
+
+It gets faster the further you roll, and your best score is kept. When you're back online, tap **Back online. Open page**.
 
 ### Choose your Cookies icon
 
@@ -201,7 +216,7 @@ Cookies uses Android System WebView. Keep Android and WebView up to date. Some w
 
 [Android build](BUILD.md) · [F-Droid](FDROID.md) · [Testing](TESTING.md) · [Changelog](../CHANGELOG.md) · [Verification](RELEASE.md#verification)
 
-Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [2.4.6 build](https://github.com/Bhasmaasur/Cookies/actions/runs/52633375313) passed 601 automated Android tests. The F-Droid test ran separately.
+Cookies uses Kotlin, Jetpack Compose and Android System WebView. The [2.4.7 build](https://github.com/Bhasmaasur/Cookies/actions/runs/52708071527) passed 616 automated Android tests. The F-Droid test ran separately.
 
 [Original pencil sketch of Bhasmaasur and Cookies](images/sketch.webp)
 
