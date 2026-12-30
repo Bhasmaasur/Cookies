@@ -1,4 +1,4 @@
-"""The posters that show how Grabber and "Download from a link" work, from pictures of the app itself.
+"""The posters that show how Grabber, "Download from a link" and "Hide a part" work, from pictures of the app itself.
 
 First ./gradlew :app:testDebugUnitTest --tests '*HowItWorksTest', which takes the steps in the app and leaves a picture
 of each, with where the finger goes. Then python3 tools/icons/howto.py
@@ -10,7 +10,7 @@ from poster import GLOW, PINK, TOP, font, night, root, rounded, save
 pictures = root / "app/build/pictures"
 TAP = (255, 38, 158)
 # For each step: what to do, a word more, which part of the screen shows it on a computer and on a phone (from, to),
-# and how far the ring stands off what's tapped.
+# how far the ring stands off what's tapped, and where a finger touches the page. Last, a line for the bottom.
 POSTERS = {
     "grabber": ("Grab what’s on a page", "Videos, pictures, music and files, with Grabber.", [
         ("Open Grabber", "On a page: ••• → Grabber", (0, 1767), (650, 1104), 2),
@@ -22,11 +22,16 @@ POSTERS = {
         ("Paste your link", "Copy it first, then tap Paste", (478, 2257), (680, 1092), 6),
         ("Start the download", "Choose Video or Audio first", (478, 2257), (1100, 2010), 10),
     ]),
+    "hide": ("Hide what bothers you", "Clear pop-ups, banners and pictures off a site.", [
+        ("Open Hide a part", "On a page: ••• → Hide a part", (482, 2257), (650, 1108), 8),
+        ("Tap it, then Hide", "+ and − pick more or less", (482, 2257), (1410, 2247), 8, (850, 2060)),
+        ("It’s gone", "Tap Done. It stays off this site", (482, 2257), (1410, 2122), 8),
+    ], "Want it back? Tap the shield → Hidden by you here."),
 }
 
 
-def screen(name, step, part, wide, off):
-    """A part of the screen as a card, with a ring around what's tapped."""
+def screen(name, step, part, wide, off, finger=None):
+    """A part of the screen as a card, with a ring around what's tapped, and a spot where a [finger] touches the page."""
     im = Image.open(pictures / f"howto-{name}-{step}.png").convert("RGB")
     k = wide / im.width
     x0, y0, x1, y1 = json.loads((pictures / f"howto-{name}-{step}.json").read_text())[0]
@@ -42,6 +47,12 @@ def screen(name, step, part, wide, off):
     soft = ring.filter(ImageFilter.GaussianBlur(edge * 1.3)).point(lambda v: min(255, round(v * 1.5)))
     im.paste(TAP, mask=soft)
     im.paste(TAP, mask=ring)
+    if finger:
+        x, y, r = finger[0] * k, (finger[1] - part[0]) * k, 62 * k
+        for far, colour, much in ((1.0, TAP, 0.45), (0.62, (255, 255, 255), 1.0), (0.46, TAP, 1.0)):
+            spot = Image.new("L", (im.width * big, im.height * big))
+            ImageDraw.Draw(spot).ellipse([(x - r * far) * big, (y - r * far) * big, (x + r * far) * big, (y + r * far) * big], fill=round(255 * much))
+            im.paste(colour, mask=spot.resize(im.size, Image.LANCZOS))
     return im
 
 
@@ -68,9 +79,9 @@ def shaded(im, s, x, y, size):
     im.paste(colour, mask=mask)
 
 
-def words(im, s, x, y, size, name="inter_medium", much=0.86):
+def words(im, s, x, y, size, name="inter_medium", much=0.86, anchor="ls"):
     layer = Image.new("L", im.size)
-    ImageDraw.Draw(layer).text((x, y), s, font=font(name, size), fill=round(255 * much), anchor="ls")
+    ImageDraw.Draw(layer).text((x, y), s, font=font(name, size), fill=round(255 * much), anchor=anchor)
     im.paste(TOP, mask=layer)
 
 
@@ -92,12 +103,12 @@ def sparkle(im, x, y, r):
 
 
 def wide(name):
-    title, more, steps = POSTERS[name]
+    title, more, steps, *last = POSTERS[name]
     w, side, gap = 2025, 72, 48
     card = (w - 2 * side - 2 * gap) // 3
     top = 440
-    cards = [screen(name, i + 1, s[2], card, s[4]) for i, s in enumerate(steps)]
-    im = night(w, top + cards[0].height + 72, [(260, 1200, 560, 0.7), (1720, 520, 520, 0.6)])
+    cards = [screen(name, i + 1, s[2], card, *s[4:]) for i, s in enumerate(steps)]
+    im = night(w, top + cards[0].height + (132 if last else 72), [(260, 1200, 560, 0.7), (1720, 520, 520, 0.6)])
     shaded(im, title, side, 142, 92)
     words(im, more, side, 212, 44)
     for x, y, r in ((1560, 96, 26), (1838, 168, 17), (1690, 214, 11), (1920, 70, 12)):
@@ -108,15 +119,17 @@ def wide(name):
         words(im, s[0], x + 118, 330, 46, "inter_bold", 1)
         words(im, s[1], x + 118, 380, 32)
         put(im, c, x, top, 44)
+    for s in last:
+        words(im, s, w / 2, im.height - 46, 40, "inter_semibold", 1, "ms")
     save(im, f"how-{name}", 48)
 
 
 def compact(name):
-    title, more, steps = POSTERS[name]
+    title, more, steps, *last = POSTERS[name]
     w, side = 1200, 56
-    cards = [screen(name, i + 1, s[3], w - 2 * side, s[4]) for i, s in enumerate(steps)]
+    cards = [screen(name, i + 1, s[3], w - 2 * side, *s[4:]) for i, s in enumerate(steps)]
     head, before, after = 232, 160, 58
-    im = night(w, head + sum(c.height + before + after for c in cards), [(180, 620, 520, 0.7), (1050, 1700, 560, 0.6)])
+    im = night(w, head + sum(c.height + before + after for c in cards) + (70 if last else 0), [(180, 620, 520, 0.7), (1050, 1700, 560, 0.6)])
     shaded(im, title, side, 134, 86)
     words(im, more, side, 200, 43)
     y = head
@@ -126,6 +139,8 @@ def compact(name):
         words(im, s[1], side + 140, y + 130, 42)
         put(im, c, side, y + before, 44)
         y += before + c.height + after
+    for s in last:
+        words(im, s, w / 2, im.height - 50, 42, "inter_semibold", 1, "ms")
     save(im, f"how-{name}-compact", 48)
 
 

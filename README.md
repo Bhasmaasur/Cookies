@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="docs/GUIDE.md#your-privacy"><img src="docs/images/cards/shields.webp" width="374" alt="Shields — Block ads and trackers. Try private tabs or Tor."></a>
-  <a href="docs/GUIDE.md#read-listen-translate-and-hide"><img src="docs/images/cards/hide.webp" width="374" alt="Hide a part — Tap what bothers you and it stays away on that site."></a>
+  <a href="docs/GUIDE.md#hide-a-part-of-a-page"><img src="docs/images/cards/hide.webp" width="374" alt="Hide a part — Tap what bothers you and it stays away on that site."></a>
   <a href="docs/GUIDE.md#grabber"><img src="docs/images/cards/grabber.webp" width="374" alt="Grabber — Find media, group duplicates and pick the best quality."></a>
   <a href="docs/GUIDE.md#download-from-a-link"><img src="docs/images/cards/downloads.webp" width="374" alt="Downloads — Save photos, GIFs, PDFs and other files from a link or a WhatsApp Status you’ve seen."></a>
   <a href="docs/GUIDE.md#read-listen-translate-and-hide"><img src="docs/images/cards/read.webp" width="374" alt="Read &amp; translate — Clean articles, read aloud. Pages in 60 languages."></a>
@@ -36,6 +36,13 @@
   <a href="docs/GUIDE.md#download-from-a-link"><picture>
     <source media="(max-width: 600px)" srcset="docs/images/how-link-compact.webp">
     <img src="docs/images/how-link.webp" width="100%" alt="Download from a link in three steps. 1: open the ••• menu and tap Download from a link. 2: copy your link first, then tap Paste. 3: choose Video or Audio and a quality, then tap Start Downloading.">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="docs/GUIDE.md#hide-a-part-of-a-page"><picture>
+    <source media="(max-width: 600px)" srcset="docs/images/how-hide-compact.webp">
+    <img src="docs/images/how-hide.webp" width="100%" alt="Hide a part in three steps. 1: on a page, open the ••• menu and tap Hide a part. 2: tap what bothers you, such as a pop-up, then tap Hide; + and − pick more or less. 3: it’s gone and stays off this site; tap Done. Want it back? Tap the shield, then Hidden by you here.">
   </picture></a>
 </p>
 

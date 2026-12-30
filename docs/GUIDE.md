@@ -30,11 +30,29 @@ See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, 
 
 ## Read, listen, translate and hide
 
-- **Reading view:** on an article, tap the book in the address bar, or **⋮ → Reader**. You get the text and its pictures, and nothing else. **Text and paper** changes the size, the typeface and the colour of the page.
+- **Reading view:** on an article, tap the book in the address bar, or **••• → Reader**. You get the text and its pictures, and nothing else. **Text and paper** changes the size, the typeface and the colour of the page.
 - **Listen** reads the article aloud with your phone's voice. While it reads, tap a paragraph to go there.
-- **Translate:** choose **⋮ → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
-- **Hide a part of a page:** choose **⋮ → Hide a part** and tap what bothers you, or hold a link or a picture and choose **Hide on this site**. **+** and **−** pick more or less, the eye shows the page without it, and **Hide** keeps it that way on this site. Drag the small bar if it's in your way. To bring something back, tap the shield and then **Hidden by you here**.
+- **Translate:** choose **••• → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
 - **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions, and you can add a list by its address under **Your rules & lists**.
+
+### Hide a part of a page
+
+Open **••• → Hide a part** and tap what bothers you. It gets a red frame. Tap **Hide**, and it stays off this site.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="images/how-hide-compact.webp">
+    <img src="images/how-hide.webp" width="100%" alt="Hide a part in three steps. 1: on a page, open the ••• menu and tap Hide a part. 2: tap what bothers you, such as a pop-up, then tap Hide; + and − pick more or less. 3: it’s gone and stays off this site; tap Done. Want it back? Tap the shield, then Hidden by you here.">
+  </picture>
+</p>
+
+- **More or less:** if the frame is around only a piece of it, tap **+**. **−** goes back. When a page has several that look the same, tap **All** to take them together.
+- **Look first:** the eye shows the page without it, before you decide.
+- **From the page itself:** hold a link or a picture and choose **Hide on this site**.
+- **Bar in the way?** Drag it up or down.
+- **Bring it back:** tap the arrow on the bar right away, or later the shield and then **Hidden by you here**.
+
+Shields must be on for the site. In a private tab it's hidden only until the page loads again.
 
 ## Downloads
 
@@ -122,7 +140,7 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Go to the next tab | Slide along the address bar. |
 | Bring back a closed tab | Hold **Tabs** and choose **Closed tabs**. |
-| Put a page on your home screen | Choose **⋮ → Add to phone**. |
+| Put a page on your home screen | Choose **••• → Add to phone**. |
 | See who was blocked | Tap the shield, then **Who was blocked**. |
 | Play without the internet | On the "You're offline" page, tap **Play while you wait** ([how to play](#play-without-the-internet)). |
 | Keep many tabs open | Nothing to do. Pages you haven't looked at for a while go to sleep to save memory and load again when you go to them. |

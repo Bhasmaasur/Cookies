@@ -22,6 +22,7 @@ import app.cookies.browser.BrowserController
 import app.cookies.browser.CookiesApp
 import app.cookies.browser.MainActivity
 import app.cookies.browser.R
+import app.cookies.browser.Sheet
 import app.cookies.browser.browser.CookiesWebViewClient
 import app.cookies.browser.downloads.SiteEngine
 import app.cookies.browser.downloads.SiteInfo
@@ -54,7 +55,7 @@ import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * The steps in the guide for Grabber and for "Download from a link", taken in the real app on a page made up here. The
+ * The steps in the guide for Grabber, "Download from a link" and "Hide a part", taken in the real app on a page made up here. The
  * pictures of each step go to build/pictures, for the posters on the project page (tools/icons/howto.py).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -110,6 +111,7 @@ class HowItWorksTest {
         Thread.sleep(2)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
         compose.mainClock.advanceTimeBy(50)
+        answer()
     }
 
     private fun tap(node: SemanticsNodeInteraction) { node.performClick(); settle() }
@@ -139,15 +141,26 @@ class HowItWorksTest {
             val client = shadowOf(wv).webViewClient as CookiesWebViewClient
             shadowOf(wv).webChromeClient?.onReceivedTitle(wv, "The perfect cookie")
             client.onPageStarted(wv, page, null); client.onPageCommitVisible(wv, page); client.onPageFinished(wv, page)
-            // No web engine here: the page is painted, and shown where it would be.
-            (wv.parent as android.widget.FrameLayout).run { foreground = android.graphics.drawable.BitmapDrawable(app.resources, bakery(width, height)) }
+        }
+        show { }
+    }
+
+    /** No web engine here: the page is painted, and shown where it would be. [over]: what's on top of it. */
+    private fun show(over: Canvas.(Float) -> Unit) {
+        scenario.onActivity {
+            (ctl.current!!.webView!!.parent as android.widget.FrameLayout).run {
+                high = height / (width / 411f)
+                foreground = android.graphics.drawable.BitmapDrawable(app.resources, bakery(width, height).also { Canvas(it).over(width / 411f) })
+            }
         }
         settle()
     }
 
+    private fun font(id: Int, size: Float, colour: Int): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = app.resources.getFont(id); textSize = size; color = colour }
+
     private fun bakery(w: Int, h: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
         val c = Canvas(b); val k = w / 411f
-        fun font(id: Int, size: Float, colour: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = app.resources.getFont(id); textSize = size * k; color = colour }
+        fun font(id: Int, size: Float, colour: Int): Paint = this.font(id, size * k, colour)
         c.drawColor(Color.WHITE)
         // Below the address bar.
         c.translate(0f, -72 * k)
@@ -160,6 +173,39 @@ class HowItWorksTest {
             c.drawText(t, 22 * k, (540 + i * 26) * k, font(R.font.inter_regular, 16f, 0xFF332C3D.toInt()))
         }
         c.drawBitmap(still(R.drawable.glaze_donut_fg, 0xFF35C4B5.toInt(), 0xFF2E8FE0.toInt()), null, RectF(22 * k, 620 * k, 389 * k, 900 * k), Paint(Paint.FILTER_BITMAP_FLAG))
+    }
+
+    /** A box at the bottom of the screen that asks for your address, as they do: [popup] is its place, in the page's own pixels. */
+    private val popup get() = RectF(12f, high - 244, 399f, high - 12)
+    private var high = 0f
+
+    private fun Canvas.popup(k: Float) {
+        val at = popup.let { RectF(it.left * k, it.top * k, it.right * k, it.bottom * k) }
+        drawRoundRect(at, 22 * k, 22 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; setShadowLayer(20 * k, 0f, 8 * k, 0x66000000) })
+        drawText("Wait, don\u2019t go yet!", 34 * k, (popup.top + 44) * k, font(R.font.inter_bold, 23 * k, 0xFF1C1724.toInt()))
+        drawText("Get our newsletter every day,", 34 * k, (popup.top + 76) * k, font(R.font.inter_regular, 16 * k, 0xFF332C3D.toInt()))
+        drawText("and twice on Sundays.", 34 * k, (popup.top + 100) * k, font(R.font.inter_regular, 16 * k, 0xFF332C3D.toInt()))
+        drawRoundRect(RectF(34 * k, (popup.top + 140) * k, 194 * k, (popup.top + 192) * k), 26 * k, 26 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF7A3D.toInt() })
+        drawText("Sign me up", 66 * k, (popup.top + 172) * k, font(R.font.inter_semibold, 17 * k, Color.WHITE))
+    }
+
+    /** What the script in the page puts over it while you pick (see PickScript): a veil, and a red frame around what you tapped. */
+    private fun Canvas.veil() = drawColor(0x2E000000)
+    private fun Canvas.frame(k: Float) {
+        val at = popup.let { RectF((it.left - 3) * k, (it.top - 3) * k, (it.right + 3) * k, (it.bottom + 3) * k) }
+        drawRoundRect(at, 8 * k, 8 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x3DFF453A })
+        at.inset(1.25f * k, 1.25f * k)
+        drawRoundRect(at, 7 * k, 7 * k, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFF453A.toInt(); style = Paint.Style.STROKE; strokeWidth = 2.5f * k })
+    }
+
+    /** What that script says when the app asks how things stand. */
+    private var picked: (() -> String)? = null
+    private fun answer() {
+        val say = picked ?: return
+        val wv = ctl.current?.webView ?: return
+        // It has no size of its own here, and the bar goes by that.
+        (wv.parent as? android.view.View)?.let { wv.right = it.width; wv.bottom = it.height; high = it.height / (it.width / 411f) }
+        shadowOf(wv).run { if (lastEvaluatedJavascript?.endsWith(".state():''") == true) lastEvaluatedJavascriptCallback?.onReceiveValue(JSONObject.quote(say())) }
     }
 
     /** What the scan finds on it. */
@@ -234,5 +280,36 @@ class HowItWorksTest {
         picture("howto-link-3", text("Start Downloading"))
         tap(text("Start Downloading").assertIsEnabled())
         assertTrue(app.downloads.items.any { it.fileName.startsWith("Baking the perfect cookie") })
+    }
+
+    @Test fun hideAPart() {
+        openPage()
+        show { popup(it) }
+        tap(compose.onNode(androidx.compose.ui.test.hasContentDescription("Menu")))
+        picture("howto-hide-1", text("Hide a part"))
+        // As the script answers in a browser with this box on a page.
+        picked = { """{"t":0,"g0":0,"g1":${popup.top / high}}""" }
+        tap(text("Hide a part"))
+        show { popup(it); veil() }
+        text("Tap what to hide").assertExists()
+        // The box is tapped.
+        picked = {
+            """{"t":1,"g0":0,"g1":${popup.top / high},"y0":${popup.top / high},"y1":${popup.bottom / high},"peek":false,"k":"box","x":"Wait, don\u2019t go yet!","s":"div.signup","n":1,"a":0,"all":false,"up":false,"down":false}"""
+        }
+        show { popup(it); veil(); frame(it) }
+        picture("howto-hide-2", text("Hide"))
+        text("Hide").performClick()
+        picked = { """{"t":2,"g0":0,"g1":1}""" }
+        show { veil() }
+        text("1 hidden").assertExists()
+        picture("howto-hide-3", text("Done"))
+        tap(text("Done"))
+        show { }
+        text("Done").assertDoesNotExist()
+        assertTrue(app.shields.hiddenOn("bakery.example").toString(), app.shields.hiddenOn("bakery.example").any { "div.signup" in it.toString() })
+        // And back again: under the shield.
+        scenario.onActivity { ctl.sheet = Sheet.Shields }
+        settle()
+        text("Hidden by you here").assertExists()
     }
 }
