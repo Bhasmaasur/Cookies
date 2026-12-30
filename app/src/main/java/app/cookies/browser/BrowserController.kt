@@ -65,6 +65,7 @@ import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.browser.WebViewFactory
 import app.cookies.browser.browser.SearchSuggest
+import app.cookies.browser.data.CrashLog
 import app.cookies.browser.data.Backup
 import app.cookies.browser.data.BookmarkCodec
 import app.cookies.browser.data.ThemeMode
@@ -492,7 +493,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         windows.filter { it.openerId == w.id }.forEach { dropWindow(it) }
         if (!windows.remove(w)) return
         w.webView?.stopLoading()
-        main.postDelayed({ destroyWebView(w) }, 450)
+        // The page below it is one like the others again.
+        main.postDelayed({ destroyWebView(w); enforceLiveLimit() }, 450)
         front?.webView?.requestFocus()
     }
 
@@ -939,7 +941,9 @@ class BrowserController(internal val activity: ComponentActivity) {
         tab.openedByApp = fromApp
         tab.lastUsed = SystemClock.uptimeMillis()
         tabs.add(tab)
-        if (select) selectTab(tab) else if (url != null) ensureWebView(tab)
+        if (select) selectTab(tab)
+        // Out of sight it loads right away, if there's room for one more page; otherwise once you go to it.
+        else if (url != null && roomForOneMore()) ensureWebView(tab)
         return tab
     }
 
@@ -1097,6 +1101,7 @@ class BrowserController(internal val activity: ComponentActivity) {
             }
         }
         currentId = tab.id
+        tab.seen = true
         tab.lastUsed = SystemClock.uptimeMillis()
         if (resumed) autoReload.shownTab = tab.id
         editingAddress = false
@@ -1116,16 +1121,48 @@ class BrowserController(internal val activity: ComponentActivity) {
         private set
 
     /**
-     * A tab playing audio or video keeps its page, even in the background; so does one with a
-     * pop-up open (a sign-in window reports back to the page that opened it, which must still be there).
+     * A tab playing audio or video keeps its page, even in the background; so does one with a window over it, and
+     * the one that opened the tab you're on (a sign-in reports back to the page that opened it, which must still be there).
      */
     private fun isBusy(t: BrowserTab) = app.uploads.holds(t.id) || app.pageDownloads.holds(t.id) || t.onScreen?.playing == true || t.onScreenInFrame?.playing == true ||
-        tabs.any { it.openedAsWindow && it.openerId == t.id && it.webView != null } || windows.any { tabUnder(it) == t.id }
+        current?.takeIf { it.openedAsWindow }?.openerId == t.id || windows.any { tabUnder(it) == t.id }
 
-    private fun enforceLiveLimit() {
-        val live = tabs.filter { it.webView != null && it.id != currentId && !isBusy(it) }.sortedBy { it.lastUsed }
-        val excess = live.size - MAX_BACKGROUND_PAGES
-        if (excess > 0) live.take(excess).forEach { discard(it) }
+    /**
+     * The pages out of sight that may go to sleep, the longest unused first. Last come those that opened a tab which is still
+     * awake: it may have something to tell them. Once they never slept at all, and as many sites open every link in a
+     * new tab, each page you came by stayed awake, until the phone had no memory left and Android closed Cookies.
+     */
+    private fun canSleep(): List<BrowserTab> {
+        val openers = tabs.mapNotNullTo(HashSet()) { t -> t.openerId?.takeIf { t.openedAsWindow && t.webView != null } }
+        return tabs.filter { it.webView != null && it.id != currentId && !isBusy(it) }.sortedWith(compareBy({ it.id in openers }, { it.lastUsed }))
+    }
+
+    /** How many pages may stay awake out of sight now. Asked each time: since Android 14 an app in front isn't told that memory runs short. */
+    private fun roomForPages(): Int {
+        val m = activity.getSystemService(android.app.ActivityManager::class.java)
+        val now = android.app.ActivityManager.MemoryInfo()
+        if (m == null || runCatching { m.getMemoryInfo(now) }.isFailure) return MAX_BACKGROUND_PAGES
+        return pagesFor(now.availMem, now.threshold, now.totalMem, now.lowMemory, m.isLowRamDevice)
+    }
+
+    /** Before a page is opened out of sight: room is made by one you've looked at already, never by one you haven't. */
+    private fun roomForOneMore(): Boolean {
+        val room = roomForPages()
+        val out = canSleep()
+        if (out.size < room) return true
+        val seen = out.filter { it.seen }
+        if (out.size - seen.size >= room) return false
+        seen.take(out.size - room + 1).forEach { discard(it) }
+        return true
+    }
+
+    internal fun enforceLiveLimit() {
+        val out = canSleep()
+        if (out.isNotEmpty()) out.take((out.size - roomForPages()).coerceAtLeast(0)).forEach { discard(it) }
+        // A window over a tab you left long ago keeps two pages awake, its own and the one below.
+        windows.filter { tabUnder(it) != currentId && tabUnder(it) != null }.dropLast(MAX_WINDOWS_AWAY).forEach { dropWindow(it) }
+        tabs.filter { it.thumbnail != null && it.id != currentId }.sortedByDescending { it.lastUsed }.drop(MAX_PICTURES).forEach { it.thumbnail = null }
+        CrashLog.note(activity, tabs.size, (tabs + windows).count { it.webView != null })
     }
 
     /**
@@ -1154,8 +1191,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         // Gone to the background: the two most recent background pages stay; when memory is really
         // short, every background page sleeps (the tab you were on always stays).
         val keep = if (severe) 0 else 2
-        tabs.filter { it.webView != null && it.id != currentId && !isBusy(it) }
-            .sortedByDescending { it.lastUsed }.drop(keep).forEach { discard(it) }
+        canSleep().dropLast(keep).forEach { discard(it) }
         releaseSpare()
         if (severe) tabs.forEach { if (it.id != currentId) it.thumbnail = null }
     }
@@ -2014,6 +2050,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             showMessage("Extra protection is on for this site", "About it") { open(Screen.PRIVACY_SETTINGS) }
         }
         if (tab.id == currentId && findOpen) { findIndex = 0; findCount = 0 }
+        // Loaded, a page shows how much memory it takes.
+        main.post { enforceLiveLimit() }
         tab.webView?.let { WebViewFactory.injectLate(it, this); WebViewFactory.injectDesktopLate(it, tab) }
     }
 
@@ -2063,6 +2101,9 @@ class BrowserController(internal val activity: ComponentActivity) {
         }
     }
 
+    /** Windows whose address isn't known yet (see [checkPopup]). */
+    private val undecided = ArrayList<BrowserTab>()
+
     /** [dialog]: the page gave the window a size, so it's meant as a small window over the page, not a tab. */
     fun openWindow(opener: BrowserTab, userGesture: Boolean, msg: Message, dialog: Boolean = false): Boolean {
         if (!userGesture && settings.blockPopups) {
@@ -2077,8 +2118,12 @@ class BrowserController(internal val activity: ComponentActivity) {
             // window waits, unseen, until its address is known (checkPopup decides).
             val link = tappedLinkSite(opener, opener.webView)?.let { "https://$it/" }
             tab.popupCheck = PopupCheck(opener.id, opener.pageHost, link, dialog)
+            // Each one waiting has a page already: only a few at a time.
+            undecided.removeAll { it.popupCheck == null }
+            if (undecided.size >= MAX_UNDECIDED) rejectPopup(undecided.removeAt(0), null)
             val wv = WebViewFactory.create(activity, tab, this) ?: return false
             tab.webView = wv
+            undecided.add(tab)
             (msg.obj as WebView.WebViewTransport).webView = wv
             msg.sendToTarget()
             // A window that never goes anywhere (ad scripts write into a blank one) is dropped. A sign-in
@@ -3445,7 +3490,8 @@ class BrowserController(internal val activity: ComponentActivity) {
      */
     private fun copyFromScreen(tab: BrowserTab, wv: WebView, h: Int): Boolean = runCatching {
         val at = IntArray(2).also(wv::getLocationInWindow)
-        val picture = android.graphics.Bitmap.createBitmap(wv.width / 2, h / 2, android.graphics.Bitmap.Config.RGB_565)
+        val small = minOf(0.5f, PICTURE_WIDE / wv.width)
+        val picture = android.graphics.Bitmap.createBitmap((wv.width * small).toInt().coerceAtLeast(1), (h * small).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.RGB_565)
         android.view.PixelCopy.request(activity.window, android.graphics.Rect(at[0], at[1], at[0] + wv.width, at[1] + h), picture, { got ->
             if (got == android.view.PixelCopy.SUCCESS && tab.webView === wv) tab.thumbnail = picture
         }, mainHandler)
@@ -3839,6 +3885,25 @@ class BrowserController(internal val activity: ComponentActivity) {
 
         /** How many pages may stay loaded in background tabs before the longest-unused ones sleep. */
         const val MAX_BACKGROUND_PAGES = 5
+
+        /** Windows over tabs that aren't in front: the newest ones stay. */
+        private const val MAX_WINDOWS_AWAY = 2
+        private const val MAX_UNDECIDED = 3
+
+        /** Pictures of pages for the tab switcher: how many are kept, and how wide each is at most, in pixels. */
+        private const val MAX_PICTURES = 40
+        private const val PICTURE_WIDE = 540f
+
+        /**
+         * How many pages may stay awake out of sight on a phone with [free] of [all] its memory left (in bytes), which starts to
+         * close apps at [least].
+         */
+        internal fun pagesFor(free: Long, least: Long, all: Long, low: Boolean, small: Boolean): Int = when {
+            all <= 0L -> MAX_BACKGROUND_PAGES // it doesn't say
+            low || free - least < 100L shl 20 -> 0
+            small || free - least < 350L shl 20 -> 2
+            else -> MAX_BACKGROUND_PAGES
+        }
 
         /** How long an address moved to HTTPS may take to answer before the plain address is tried (Chrome: 3 s). */
         const val UPGRADE_WAIT_MS = 3_000L

@@ -152,6 +152,13 @@ class Stage(val wide: Int, val high: Int, val dot: Int, val tall: Boolean, priva
                 Thing.PIN -> stands(PixelArt.pin)
                 Thing.BUTTER -> stands(PixelArt.butter)
                 Thing.BOTTLE -> stands(PixelArt.bottle)
+                Thing.RAPTOR -> stands(PixelArt.raptor.moving(o, 2.2f))
+                Thing.RAPTORS -> { stands(PixelArt.raptor.moving(o, 2.2f)); stands(PixelArt.raptor.moving(o, 2.2f, 0.25f), (1.2f * unit).roundToInt()) }
+                Thing.STEGO -> stands(PixelArt.stego.moving(o, 1.1f))
+                Thing.REX -> stands(PixelArt.rex.moving(o, 1.1f))
+                Thing.BIRD, Thing.PTERO -> (if (o.thing == Thing.BIRD) PixelArt.bird.moving(o, 0.9f) else PixelArt.ptero.moving(o, 0.6f)).let {
+                    pen.picture(it, x, ground - (o.low * unit).roundToInt() - it.high * dot, dot)
+                }
                 Thing.WHISK -> {
                     val w = PixelArt.whisk
                     val y = ground - (Thing.WHISK.low * unit).roundToInt() - w.high * dot
@@ -166,6 +173,9 @@ class Stage(val wide: Int, val high: Int, val dot: Int, val tall: Boolean, priva
             if (x < wide && x + b.wide * dot > 0) pen.picture(b, x, (ground - t.y * unit).roundToInt() - b.high * dot / 2, dot)
         }
     }
+
+    /** Its feet or wings go as it comes: [often] times for each cookie's width; [behind] another one by so much of that. */
+    private fun List<Bits>.moving(o: CookieRoll.Obstacle, often: Float, behind: Float = 0f) = this[floor((o.x + behind) * often).toInt() and 1]
 
     private fun roller(pen: Pen, game: CookieRoll, cookie: RollingCookie, jolt: Int, fallen: Float) {
         val half = PixelArt.COOKIE * dot / 2

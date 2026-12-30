@@ -1,0 +1,3 @@
+Fixed: Cookies could close by itself with many tabs or windows open. Only a handful of pages stay awake now, fewer when the phone is short of memory.
+If the phone closes Cookies while you use it, the next start tells you why.
+The offline game is harder: birds that fly low, high or dive, raptors, a stegosaurus, a pterodactyl and T. rex.

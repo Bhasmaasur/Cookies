@@ -194,7 +194,7 @@ fun GameScreen(controller: BrowserController) {
         val words = remember(stage, state, paused, newBest) {
             when {
                 paused -> stage.words("Paused", "Tap to go on")
-                state == State.READY -> stage.words("Cookie Roll", "Tap to jump.", "Hold for a higher jump")
+                state == State.READY -> stage.words("Cookie Roll", "Tap to jump.", "Hold for a higher jump.", "Stay down when birds fly high")
                 state == State.OVER -> stage.words(if (newBest) "A new best!" else "Oh, crumbs!", "${game.points} points, ${game.chips} ${if (game.chips == 1) "chocolate chip" else "chocolate chips"}", "Tap to roll again")
                 else -> emptyList()
             }

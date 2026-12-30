@@ -125,6 +125,8 @@ class BrowserTab(
     var touchY = 0f
     /** Opened by a page's script (window.open), like a sign-in pop-up: it may talk back to its opener. */
     var openedAsWindow = false
+    /** You've looked at it: one opened in the background waits for you, and isn't put to sleep for the next one. */
+    internal var seen = false
     /**
      * For a window over a page (see BrowserController.windows): the screen it opened over, when Cookies
      * opened it from one (adding an account in Settings). It shows over that screen and no other.

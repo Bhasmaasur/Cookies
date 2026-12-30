@@ -7,7 +7,7 @@
 - **Identity and browsing.** Cookies doesn’t send the developer your name, email address, searches or browsing history. If you sign in to a website, that site can identify you.
 - **App use.** Cookies doesn’t report active user counts, how often you open the app or how long you browse. [GitHub shows download totals for release files](https://docs.github.com/en/rest/releases/releases). One person can download the same file several times without ever opening the app.
 - **Privacy stats.** Your phone [counts blocked requests, HTTPS upgrades and blocked pop-ups](app/src/main/java/app/cookies/browser/shields/ShieldsManager.kt). The developer doesn’t receive these totals. **Customize → Privacy stats** controls whether they appear on your home page.
-- **Crash reports.** Cookies [saves its own crash report locally](app/src/main/java/app/cookies/browser/data/CrashLog.kt). You decide whether to share it and with whom. Remove private details before sharing.
+- **Crash reports.** Cookies [saves its own crash report locally](app/src/main/java/app/cookies/browser/data/CrashLog.kt). If Android itself closed Cookies while you were using it, the report has the reason Android gives and how many tabs were open, never which ones. You decide whether to share it and with whom. Remove private details before sharing.
 
 **Is Cookies a zero-knowledge system?** The privacy promise here is specific to developer tracking. Cookies leaves out usage analytics and makes no claim of [cryptographic zero knowledge](https://csrc.nist.gov/glossary/term/zero_knowledge_proof) or complete anonymity online.
 

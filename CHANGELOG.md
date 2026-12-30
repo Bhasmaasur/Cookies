@@ -2,6 +2,22 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.4.7
+
+**Many tabs and windows at once.**
+
+- **Cookies could close by itself with many tabs or windows open.** Pages opened in the background, and pages that open their links in a new tab, all stayed awake at the same time, until the phone had no memory left. Now only a handful are awake, however you opened them. The others wait and load when you go to them, and a tab you've already used comes back with its history.
+- **It looks at how much memory the phone has left,** and keeps fewer pages awake when there's little. Newer Android versions no longer tell an app on the screen that memory runs short.
+- **The page that opened the tab you're on stays awake,** so a payment or a sign-in can still report back to it.
+- **If the phone itself closes Cookies while you're using it,** the next start tells you why, and you can copy or share that. Nothing is sent by itself.
+
+**The game for when there's no internet is harder.**
+
+- **Birds.** Some fly low, so jump. Some fly high, so stay down. Further on, some come in high and dive.
+- **Dinosaurs.** Raptors run at you, alone and in pairs. There's a stegosaurus, a pterodactyl, and T. rex.
+- **A bird right above a mug or the butter:** only a short tap gets you through between the two.
+- **It starts faster,** speeds up sooner and leaves less room between one thing and the next. There's always a way through.
+
 ## 2.4.6
 
 **Uploads and downloads.**

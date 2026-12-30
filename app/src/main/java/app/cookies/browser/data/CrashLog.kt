@@ -1,5 +1,7 @@
 package app.cookies.browser.data
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
 import java.io.File
@@ -30,10 +32,7 @@ object CrashLog {
                         .putBoolean("liquid_glass_v3", false).commit()
                 }
                 val text = buildString {
-                    append("Cookies ").append(versionName).append(" crashed on ")
-                    append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())).append('\n')
-                    append("Phone: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
-                    append(", Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n")
+                    append(head(versionName, "crashed", System.currentTimeMillis()))
                     append("Thread: ").append(thread.name).append('\n')
                     if (glassOff) append("Liquid glass was turned off because the crash came from it.\n")
                     append('\n').append(trace.take(16_000))
@@ -49,6 +48,58 @@ object CrashLog {
         val f = File(context.filesDir, FILE)
         if (!f.exists()) return null
         return runCatching { f.readText() }.getOrNull().also { f.delete() }?.takeIf { it.isNotBlank() }
+    }
+
+    private fun head(versionName: String, what: String, at: Long) =
+        "Cookies $versionName $what on ${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(at))}\n" +
+            "Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n"
+
+    private var noted = ""
+
+    /** How much is open, only as numbers. Android keeps it beside the reason, should it close Cookies (see [closedByPhone]). */
+    fun note(context: Context, tabs: Int, awake: Int) {
+        val now = "$tabs tabs, $awake pages awake"
+        if (Build.VERSION.SDK_INT < 30 || now == noted) return
+        noted = now
+        runCatching { context.getSystemService(ActivityManager::class.java).setProcessStateSummary(now.toByteArray()) }
+    }
+
+    /**
+     * Not every end is a crash that Cookies can note down itself: without memory left, Android closes an app from one moment to
+     * the next, and a fault in the web engine takes the app along. Android remembers why. Told once, and only if you
+     * were using Cookies when it happened.
+     */
+    fun closedByPhone(context: Context, versionName: String): String? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        return runCatching {
+            val last = context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(context.packageName, 0, 8)
+                .filter { it.processName == context.packageName }.maxByOrNull { it.timestamp } ?: return null
+            val told = context.getSharedPreferences("crash_log", Context.MODE_PRIVATE)
+            // Nothing from before this version was installed.
+            val since = maxOf(told.getLong("told", 0L), context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime)
+            if (last.timestamp <= since) return null
+            told.edit().putLong("told", last.timestamp).commit()
+            if (last.importance != ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return null
+            val why = when (last.reason) {
+                ApplicationExitInfo.REASON_LOW_MEMORY -> "The phone ran out of memory"
+                // How phones that don't tell the two apart report the same.
+                ApplicationExitInfo.REASON_SIGNALED -> if (last.status == 9 && !ActivityManager.isLowMemoryKillReportSupported()) "The phone stopped it, most likely for its memory" else return null
+                ApplicationExitInfo.REASON_CRASH_NATIVE -> "A fault in the web engine or another part below the app (signal ${last.status})"
+                ApplicationExitInfo.REASON_ANR -> "Cookies didn\u2019t answer in time"
+                else -> return null
+            }
+            buildString {
+                append(head(versionName, "was closed by the phone", last.timestamp))
+                append("Reason: ").append(why).append('\n')
+                last.processStateSummary?.let { append("Open: ").append(String(it).take(128)).append('\n') }
+                append("Memory in use: ").append(maxOf(last.rss, last.pss) / 1024).append(" MB\n")
+                last.description?.takeIf { it.isNotBlank() }?.let { append("Android says: ").append(it.take(300)).append('\n') }
+                // What the app's own threads were doing.
+                if (last.reason == ApplicationExitInfo.REASON_ANR) runCatching {
+                    last.traceInputStream?.bufferedReader()?.use { it.readText() }?.let { t -> append('\n').append(t.drop(t.indexOf("\"main\"").coerceAtLeast(0)).take(12_000)) }
+                }
+            }
+        }.getOrNull()
     }
 
     fun isGlassCrash(trace: String): Boolean =

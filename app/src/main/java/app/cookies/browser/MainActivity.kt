@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // If Cookies crashed last time, show the report first, in a screen of its own, before
         // anything here can crash again.
-        val report = app.cookies.browser.data.CrashLog.take(this)
+        val report = app.cookies.browser.data.CrashLog.take(this) ?: app.cookies.browser.data.CrashLog.closedByPhone(this, BuildConfig.VERSION_NAME)
         if (report != null) {
             startActivity(Intent(this, CrashReportActivity::class.java).putExtra(CrashReportActivity.EXTRA_TEXT, report))
             finish()

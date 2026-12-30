@@ -50,6 +50,12 @@ class StageTest {
         for ((thing, b) in listOf(Thing.MUG to PixelArt.mug, Thing.MILK to PixelArt.milk, Thing.PIN to PixelArt.pin, Thing.BUTTER to PixelArt.butter, Thing.BOTTLE to PixelArt.bottle)) {
             assertTrue("$thing", abs(b.wide / one - thing.wide) < 0.06f && abs(b.high / one - thing.high) < 0.06f)
         }
+        for ((thing, both) in listOf(Thing.BIRD to PixelArt.bird, Thing.PTERO to PixelArt.ptero, Thing.RAPTOR to PixelArt.raptor, Thing.STEGO to PixelArt.stego, Thing.REX to PixelArt.rex)) {
+            for (b in both) assertTrue("$thing", abs(b.wide / one - thing.wide) < 0.06f && abs(b.high / one - thing.high) < 0.06f)
+            assertTrue("$thing moves", !both[0].on.contentEquals(both[1].on))
+            // Something of it reaches each side: you never run into empty air far from it.
+            for (side in listOf<(Bits, Int) -> Byte>({ b, i -> b[0, i] }, { b, i -> b[b.wide - 1, i] })) assertTrue("$thing", both.all { b -> (0 until b.high).any { side(b, it) != Bits.NONE } })
+        }
         assertTrue(abs((PixelArt.ONE + PixelArt.mug.wide) / one - Thing.MUGS.wide) < 0.06f)
         assertTrue(abs(PixelArt.whisk.wide / one - Thing.WHISK.wide) < 0.06f)
     }
@@ -71,7 +77,7 @@ class StageTest {
             val stage = Stage(w, h, if (h > w) w / 206 else h / 119, h > w, false, top = 60)
             val game = CookieRoll(4)
             game.ahead = stage.ahead
-            val sheet = drawn(stage, game, stage.words("Cookie Roll", "Tap to jump.", "Hold for a higher jump"), back = true)
+            val sheet = drawn(stage, game, stage.words("Cookie Roll", "Tap to jump.", "Hold for a higher jump.", "Stay down when birds fly high"), back = true)
             assertTrue("every point is one or the other", sheet.points.all { it > 0 })
             assertTrue("mostly paper", sheet.points.count { it.toInt() == 1 } < sheet.points.size / 10)
         }
@@ -104,7 +110,7 @@ class StageTest {
     @Test fun wordsFitOnASmallPhone() {
         for ((w, dot) in listOf(640 to 3, 720 to 3, 1080 to 5, 1440 to 7)) {
             val stage = Stage(w, w * 2, dot, true, false)
-            for (l in stage.words("A new best!", "12345 points, 1234 chocolate chips", "Hold for a higher jump") + stage.open) assertTrue("${l.words} on $w", l.x >= 0 && l.x + l.wide <= w)
+            for (l in stage.words("A new best!", "12345 points, 1234 chocolate chips", "Hold for a higher jump.", "Stay down when birds fly high") + stage.open) assertTrue("${l.words} on $w", l.x >= 0 && l.x + l.wide <= w)
         }
         assertEquals("every sign can be written", "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.!".length, PixelArt.set("abcdefghijklmnopqrstuvwxyz0123456789,.!").size)
     }
