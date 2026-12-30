@@ -26,6 +26,20 @@
 </p>
 
 <p align="center">
+  <a href="docs/GUIDE.md#grabber"><picture>
+    <source media="(max-width: 600px)" srcset="docs/images/how-grabber-compact.webp">
+    <img src="docs/images/how-grabber.webp" width="100%" alt="Grabber in three steps. 1: on a page, open the ••• menu and tap Grabber. 2: tap the video, picture, song or file you want, or tap the circles for several. 3: choose a quality and tap Download.">
+  </picture></a>
+</p>
+
+<p align="center">
+  <a href="docs/GUIDE.md#download-from-a-link"><picture>
+    <source media="(max-width: 600px)" srcset="docs/images/how-link-compact.webp">
+    <img src="docs/images/how-link.webp" width="100%" alt="Download from a link in three steps. 1: open the ••• menu and tap Download from a link. 2: copy your link first, then tap Paste. 3: choose Video or Audio and a quality, then tap Start Downloading.">
+  </picture></a>
+</p>
+
+<p align="center">
   <a href="docs/GUIDE.md#play-without-the-internet"><picture>
     <source media="(max-width: 600px)" srcset="docs/images/cookie-roll-compact.webp">
     <img src="docs/images/cookie-roll.webp" width="100%" alt="Cookie Roll — No internet? Play while you wait. Jump over dinosaurs. Stay down when birds fly high.">

@@ -49,6 +49,13 @@ Cookies saves files to **Downloads → Cookies** on your phone. Only save media 
 
 Open **••• → Grabber** on a page to find videos, pictures, audio and files. If a video loads only when it plays, start it and tap **Scan again**.
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="images/how-grabber-compact.webp">
+    <img src="images/how-grabber.webp" width="100%" alt="Grabber in three steps. 1: on a page, open the ••• menu and tap Grabber. 2: tap the video, picture, song or file you want, or tap the circles for several. 3: choose a quality and tap Download.">
+  </picture>
+</p>
+
 1. **Tap what you want.** Each video, picture, song and document appears once, even when the page shows the same photo in several sizes, crops or background colours. A tap lists its versions with their file sizes. The best one is already chosen, so you can tap **Download** right away. A picture marked **Full size** has an original on another site, which is only contacted when you open or download it.
 2. **Or select several.** Tap the circle on each item, or **Select best** to mark the few that stand out. Tap **−** or **+** for fewer or more. Then tap **Download** at the bottom. Each item is saved in its best quality unless you picked another.
 3. **Narrow the list.** Search by name, site, format or quality such as **1080p**. **Filter and sort** narrows it by size, shape, colour, format and type, and changes the order. Each choice shows how many results it leaves. Press and hold an item to preview it.
@@ -67,6 +74,13 @@ Grabber reads each stream's playlist to find its qualities, and joins picture an
 ### Download from a link
 
 Open **••• → Download from a link** and tap **Paste**. Cookies reads the link and shows its title, picture and sizes.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="images/how-link-compact.webp">
+    <img src="images/how-link.webp" width="100%" alt="Download from a link in three steps. 1: open the ••• menu and tap Download from a link. 2: copy your link first, then tap Paste. 3: choose Video or Audio and a quality, then tap Start Downloading.">
+  </picture>
+</p>
 
 - **Video:** choose **Best available** or a resolution from 360p to 4K.
 - **Audio:** choose MP3 with a bitrate, M4A, Opus or WAV.

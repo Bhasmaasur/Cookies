@@ -4,8 +4,10 @@ import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
 
 /** The window as a phone's graphics draw it (Robolectric's, in "native" mode). */
-internal fun android.app.Activity.picture(): Bitmap {
-    val v = window.decorView
+internal fun android.app.Activity.picture(): Bitmap = window.decorView.picture()
+
+internal fun android.view.View.picture(): Bitmap {
+    val v = this
     val node = android.graphics.RenderNode("p").apply { setPosition(0, 0, v.width, v.height) }
     v.draw(node.beginRecording()); node.endRecording()
     val reader = android.media.ImageReader.newInstance(v.width, v.height, android.graphics.PixelFormat.RGBA_8888, 1,

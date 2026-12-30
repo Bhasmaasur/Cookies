@@ -1,11 +1,9 @@
 """The posters of Cookie Roll on the project page, from the game's own figures and letters: python3 tools/icons/game.py"""
-from pathlib import Path
 import re
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
+from poster import GLOW, NIGHT, PINK, TOP, font, night, res, root, save
 
-root = Path(__file__).resolve().parents[2]
-res = root / "app/src/main/res"
 code = (root / "app/src/main/java/app/cookies/browser/game/PixelArt.kt").read_text()
 blocks = lambda s: [b.split() for b in re.findall(r'"""\n(.*?)"""', s, re.S)]
 art = {n: blocks(body) for n, body in re.findall(r"^    val (\w+) = (?:Bits\.of|listOf)\(\n(.*?)\n    \)", code, re.S | re.M)}
@@ -13,8 +11,6 @@ letters = {}
 for names, rows in re.findall(r'row\(\s*"([^"]+)",\s*"""\n(.*?)"""', code, re.S):
     lines = [r.split() for r in rows.strip().splitlines()]
     letters |= {n: [r[i] for r in lines] for i, n in enumerate(names.split())}
-
-NIGHT, GLOW, TOP, PINK = (13, 6, 33), (176, 22, 190), (255, 246, 255), (249, 158, 246)
 
 
 def cookie(turn):
@@ -51,12 +47,7 @@ def cookie(turn):
 class Poster:
     def __init__(self, wide, high, dot, glows):
         self.wide, self.high, self.dot = wide, high, dot
-        back = Image.new("RGB", (wide // 8, high // 8), NIGHT)
-        for x, y, r, much in glows:
-            spot = Image.new("L", back.size)
-            ImageDraw.Draw(spot).ellipse([(x - r) / 8, (y - r) / 8, (x + r) / 8, (y + r) / 8], fill=round(255 * much))
-            back.paste(Image.new("RGB", back.size, GLOW), mask=spot.filter(ImageFilter.GaussianBlur(r / 16)))
-        self.back = back.resize((wide, high), Image.BICUBIC)
+        self.back = night(wide, high, glows)
         self.front = Image.new("RGBA", (wide, high))
 
     def figure(self, rows, x, y, k=None, much=1.0, colours=(TOP, PINK)):
@@ -81,9 +72,9 @@ class Poster:
             x += k * (len(letters[s][0]) + 1 if s in letters else 4)
         return x - k
 
-    def words(self, s, x, y, size, font="inter_semibold", much=1.0, anchor="lm"):
+    def words(self, s, x, y, size, name="inter_semibold", much=1.0, anchor="lm"):
         layer = Image.new("RGBA", self.front.size)
-        ImageDraw.Draw(layer).text((x, y), s, font=ImageFont.truetype(str(res / f"font/{font}.ttf"), size), fill=(*TOP, round(255 * much)), anchor=anchor)
+        ImageDraw.Draw(layer).text((x, y), s, font=font(name, size), fill=(*TOP, round(255 * much)), anchor=anchor)
         self.front.alpha_composite(layer)
 
     def star(self, x, y, large=False):
@@ -108,16 +99,7 @@ class Poster:
         im = self.back.convert("RGBA")
         im.alpha_composite(soft)
         im.alpha_composite(self.front)
-        # Round corners and a thin edge, like the cards above it.
-        big = Image.new("L", (self.wide * 2, self.high * 2))
-        ImageDraw.Draw(big).rounded_rectangle([0, 0, self.wide * 2 - 1, self.high * 2 - 1], round_by * 2, fill=255)
-        whole = big.resize(im.size, Image.LANCZOS)
-        big.paste(0, [0, 0, *big.size])
-        ImageDraw.Draw(big).rounded_rectangle([7, 7, self.wide * 2 - 8, self.high * 2 - 8], round_by * 2 - 7, fill=255)
-        im.paste((139, 62, 170, 255), mask=ImageChops.subtract(whole, big.resize(im.size, Image.LANCZOS)))
-        im.putalpha(whole)
-        im.save(root / f"docs/images/{name}.webp", quality=90, method=6)
-        print(name, im.size)
+        save(im, name, round_by)
 
     def leap(self, x, ground, high, reach):
         """The cookie at the top of its jump, with the way it came; a chocolate chip waits ahead."""
