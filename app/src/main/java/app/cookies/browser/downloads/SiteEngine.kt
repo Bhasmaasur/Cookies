@@ -141,8 +141,12 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
 
     /** Reads the page behind [url]: title, picture, and the qualities on offer. Right away if that was done a moment ago. */
     suspend fun probe(url: String): SiteInfo {
+        if (PlayLimits.blocks(url)) throw SiteException(PlayLimits.YOUTUBE_MESSAGE, unsupported = true)
         resting?.cancel()
-        return withContext(Dispatchers.IO) { reads.get(keyOf(url), url).info }
+        val info = withContext(Dispatchers.IO) { reads.get(keyOf(url), url).info }
+        // A link that only leads to YouTube (a short link, a page with a YouTube player in it).
+        if (PlayLimits.blocksReader(info.site)) throw SiteException(PlayLimits.YOUTUBE_MESSAGE, unsupported = true)
+        return info
     }
 
     private suspend fun read(url: String): Read {
@@ -207,6 +211,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         speedLimit: Int = 0,
         onLine: (String) -> Unit,
     ): SiteResult {
+        if (PlayLimits.blocks(url)) throw SiteException(PlayLimits.YOUTUBE_MESSAGE, unsupported = true)
         ensureReady()
         // Cutting is done by FFmpeg as it downloads, and FFmpeg can't go through Tor: it would connect directly.
         if (options.trims && torProxy() != null) throw SiteException("Trimming needs a direct connection. Turn Tor off, or download the whole video.")
@@ -400,6 +405,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     private fun common(req: YoutubeDLRequest, url: String): File? {
         req.addOption("--ignore-config")
         req.addOption("--no-warnings")
+        if (app.cookies.browser.BuildConfig.PLAY_BUILD) req.addOption("--match-filters", PlayLimits.YOUTUBE_FILTER)
         if (isWatchWithList(url)) req.addOption("--no-playlist")
         val proxy = torProxy()
         if (proxy != null) {

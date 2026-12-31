@@ -299,6 +299,13 @@ class DownloadRepository(
 
     private fun start(item: DownloadItem) {
         if (item.site != null) return startSite(item, item.site!!)
+        if (PlayLimits.blocks(item.url)) {
+            item.status = DownloadStatus.FAILED
+            item.error = PlayLimits.YOUTUBE_MESSAGE
+            item.speed = 0
+            persist(force = true)
+            return
+        }
         val headers = buildMap {
             val ua = item.userAgent ?: DEFAULT_UA
             put("User-Agent", ua)

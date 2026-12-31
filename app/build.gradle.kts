@@ -54,7 +54,8 @@ android {
         minSdk = 29
         targetSdk = if (playBuild) 36 else 35
         buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
-        versionCode = 114
+        // Each upload to Google Play needs a higher number than the one before.
+        versionCode = if (playBuild) 115 else 114
         versionName = "2.5.0"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
