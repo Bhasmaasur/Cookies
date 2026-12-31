@@ -21,6 +21,9 @@ jobs:
   bundle:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      # The upload key lives only in the repository's Actions secrets, added by the owner on GitHub's website.
+      HAS_UPLOAD_KEY: ${{ secrets.PLAY_UPLOAD_KEYSTORE != '' && secrets.PLAY_UPLOAD_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -55,6 +58,35 @@ jobs:
         with:
           name: Cookies-Play-unsigned
           path: out/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Sign with the Play upload key
+        if: env.HAS_UPLOAD_KEY == 'true' && github.event_name != 'pull_request'
+        env:
+          KEYSTORE_TEXT: ${{ secrets.PLAY_UPLOAD_KEYSTORE }}
+          STORE_PASS: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
+          KEY_PASS: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD || secrets.PLAY_UPLOAD_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ks="$RUNNER_TEMP/upload.keystore"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE_TEXT" | tr -d ' \r\n' | base64 -d > "$ks"
+          alias=$(keytool -list -keystore "$ks" -storepass:env STORE_PASS | awk -F', ' '/PrivateKeyEntry/ {print $1; exit}')
+          test -n "$alias" || { echo "No private key found in the upload keystore"; exit 1; }
+          mkdir -p signed
+          version=$(sed -n 's/^ *versionName = "\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
+          cp out/Cookies-play-unsigned.aab "signed/Cookies-Browser-$version-play.aab"
+          jarsigner -keystore "$ks" -storepass:env STORE_PASS -keypass:env KEY_PASS "signed/Cookies-Browser-$version-play.aab" "$alias"
+          jarsigner -verify "signed/Cookies-Browser-$version-play.aab"
+          # Compare this with the upload key's SHA-256 fingerprint in Play Console > App signing.
+          keytool -printcert -jarfile "signed/Cookies-Browser-$version-play.aab" | grep -E 'SHA256:' | tee signed/upload-certificate.txt
+          cp out/mapping.txt out/revision.txt signed/
+      - name: Save signed bundle
+        if: env.HAS_UPLOAD_KEY == 'true' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Cookies-Play-signed
+          path: signed/
           if-no-files-found: error
           retention-days: 14
       - name: Run Play release lint

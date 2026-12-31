@@ -20,7 +20,7 @@ For the first 2.5.0 candidate, the inputs are the [Android build](https://github
 
 The GitHub workflow checks the release target, package name, absence of the APK installer permission and update provider, and alignment of arm64 ELF load segments. Wait for lint to pass as well. The Play edition ignores the GitHub keystore and disables both external updaters. App and bundled media engine updates go through Google Play.
 
-Keep the upload key private and outside the repository and CI. Sign the checked bundle with the dedicated Play upload key using JDK jarsigner, verify the signature and compare its public certificate to your backup. Use a higher version code for every subsequent upload. Archive the source revision and R8 mapping for each release.
+Keep the upload key private and outside the repository. The Play workflow can sign for you: add the keystore as the Actions secret `PLAY_UPLOAD_KEYSTORE` (its base64 text), its password as `PLAY_UPLOAD_PASSWORD`, and `PLAY_UPLOAD_KEY_PASSWORD` only if the key has a different password. The signed bundle is then saved as the `Cookies-Play-signed` artifact. Otherwise, sign the checked bundle with the dedicated Play upload key using JDK jarsigner, verify the signature and compare its public certificate to your backup. Use a higher version code for every subsequent upload. Archive the source revision and R8 mapping for each release.
 
 ## Play Console preparation
 
