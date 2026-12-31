@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#e9fcff"/><stop offset=".55" stop-color="#a2dbff"/><stop offset="1" stop-color="#548eea"/></linearGradient>
+ <linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#369fff"/><stop offset="1" stop-color="#1743bc"/></linearGradient>
+ <linearGradient id="ice" x2=".1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcf4ff"/></linearGradient>
+ <filter id="drop" x="-.6" y="-.6" width="2.2" height="2.2"><feGaussianBlur stdDeviation="16"/></filter>
+ <path id="shine" d="M0 -16 Q2 -2 16 0 Q2 2 0 16 Q-2 2 -16 0 Q-2 -2 0 -16Z" fill="#fff"/>
+</defs>
+<rect width="1024" height="500" fill="url(#sky)"/>
+<g fill="none" stroke="#fff" stroke-width="1.5" opacity=".49">
+<circle cx="748" cy="254" r="312"/><circle cx="748" cy="254" r="370"/><circle cx="748" cy="254" r="236"/>
+</g>
+<g fill="#f5fbff" opacity=".48"><path d="M-10 469 Q94 389 235 446 T527 503 H-10Z"/><path d="M819 527 Q873 409 939 434 Q936 357 1040 377 V527Z"/></g>
+<g font-family="DM Sans" fill="#102f63">
+<text x="94" y="228" font-size="100" font-weight="bold" letter-spacing="-5">Cookies</text>
+<text x="99" y="300" font-size="61" font-weight="bold" letter-spacing="-2.7">Browser</text>
+<text x="102" y="357" font-size="25" fill="#1b487e">Private tabs. Fewer distractions.</text>
+</g>
+<g transform="translate(557 132) rotate(-8 174 115)">
+<rect x="4" y="28" width="350" height="232" rx="33" fill="#2051ac" opacity=".46" filter="url(#drop)"/>
+<rect width="350" height="232" rx="33" fill="url(#ice)" stroke="#fff" stroke-width="3"/>
+<g fill="#76b9f7"><circle cx="32" cy="31" r="6"/><circle cx="53" cy="31" r="6"/><circle cx="74" cy="31" r="6"/></g>
+<rect x="100" y="20" width="225" height="22" rx="11" fill="#d5edff"/>
+<rect x="21" y="60" width="308" height="151" rx="20" fill="#9cdcff"/>
+<circle cx="247" cy="109" r="27" fill="#fff4cb"/>
+<path d="M21 172Q85 95 146 137T329 138V190Q329 211 308 211H42Q21 211 21 190Z" fill="#4c9eee"/>
+<path d="M21 189Q78 160 153 180T329 165V190Q329 211 308 211H42Q21 211 21 190Z" fill="#2862cb"/>
+</g>
+<g transform="translate(650 247) rotate(9)">
+<path id="shield" d="M0 -10Q-44 17 -86 20V79Q-85 147 0 185Q85 147 86 79V20Q44 17 0 -10Z" fill="#183b97" opacity=".46" filter="url(#drop)"/>
+<use href="#shield" y="-12" fill="#193c90" style="filter:none"/>
+<path d="M0 -25Q-44 2 -86 5V64Q-85 132 0 170Q85 132 86 64V5Q44 2 0 -25Z" fill="url(#deep)" stroke="#f6fbff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M-37 67L-11 93L39 39" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<use href="#shine" x="530" y="110"/><use href="#shine" x="927" y="89"/><use href="#shine" x="834" y="393"/>
+</svg>

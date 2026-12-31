@@ -1,6 +1,6 @@
 Cookies Browser
 
-Browse with private tabs, block trackers and listen to articles.
+Browse with private tabs, block trackers and listen to articles
 
 Cookies is an Android browser with controls for each website. Change what gets blocked, hide a distracting part of a page or open an article in a simple reading view. No Cookies account is required.
 
