@@ -95,7 +95,10 @@ fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = fal
         return
     }
     val art = style.cookie
-    if (art == null) { CookieTile(style, size, modifier); return }
+    val dark = Cookies.colors.isDark
+    if (art == null || style.needsTile && !dark && size < 40.dp) { CookieTile(style, size, modifier); return }
+    // At night Sky's white cookie is the moon.
+    val moon = breathing && dark && style.look?.scene == app.cookies.browser.ui.theme.Scene.SKY
     val glow = breath(breathing)
     val warm = Cookies.colors.accent
     val picture = androidx.compose.ui.graphics.ImageBitmap.imageResource(art)
@@ -104,6 +107,7 @@ fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = fal
         val middle = Offset(s / 2, s / 2)
         // Read here, not above: the glow only has this drawn again.
         val g = glow.floatValue
+        if (moon) for ((far, much) in MOONLIGHT) drawCircle(warm.copy(alpha = much), radius = s * far, center = middle)
         if (g > 0f) drawCircle(Brush.radialGradient(listOf(warm.copy(alpha = g), Color.Transparent), center = middle, radius = s * 0.95f), radius = s * 0.95f, center = middle)
         // The cookie is 752 of its drawing's 1536 across; its shadow lies around it.
         val whole = (s * 1536f / 752f).toInt()
@@ -146,6 +150,9 @@ internal fun glowAt(ms: Long): Float? {
     val way = FastOutSlowInEasing.transform((ms % HALF_A_BREATH) / HALF_A_BREATH.toFloat())
     return kotlin.math.round((from + (to - from) * way) * 200f) / 200f
 }
+
+/** The rings of light round the moon: how far each reaches, and how much of it there is. */
+private val MOONLIGHT = listOf(1.02f to 0.055f, 0.76f to 0.085f)
 
 private const val BREATHS = 2
 private const val HALF_A_BREATH = 2600L

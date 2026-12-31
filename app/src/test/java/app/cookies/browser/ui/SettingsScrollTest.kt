@@ -140,7 +140,7 @@ class SettingsScrollTest {
         open()
         scenario.onActivity { ctl.settings.themeMode = ThemeMode.LIGHT }
         repeat(10) { frame() }
-        assertEquals("the logo's own look", grounds(CookieIcon.Sunflower), ground())
+        assertEquals("the logo's own look", grounds(CookieIcon.Sky), ground())
         enter("Customize")
         enter("App icon")
         fun choose(icon: CookieIcon) { compose.onNodeWithContentDescription(icon.label).performClick(); repeat(60) { frame() } }

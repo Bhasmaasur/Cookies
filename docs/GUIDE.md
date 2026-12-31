@@ -176,9 +176,9 @@ It gets faster the further you roll, and your best score is kept. When you're ba
 
 ![The Cookies app icons](images/icons-compact.webp)
 
-Open **Settings → Customize** and tap the **App icon** folder. The 80 icons are sorted into groups such as Treats, Flavours, Moods, Gems, Festivals and Characters.
+Open **Settings → Customize** and tap the **App icon** folder. The 81 icons are sorted into groups such as Treats, Flavours, Moods, Gems, Festivals and Characters.
 
-The icon you choose gives the whole app its look: the buttons and switches, the pages and cards, the glass bars, the tiles in Settings and a home page of its own. Halloween brings bats and an orange moon, Ocean brings waves, Donut brings sprinkles. Every look works with Light, Dark and Night. **Golden**, the first one, keeps the app's plain colours.
+The icon you choose gives the whole app its look: the buttons and switches, the pages and cards, the glass bars, the tiles in Settings and a home page of its own. **Sky**, the logo, has the sun and clouds by day, and stars with a cookie for a moon at night. Halloween brings bats and an orange moon, Ocean brings waves, Donut brings sprinkles. Every look works with Light, Dark and Night. **Golden**, the first one, keeps the app's plain colours.
 
 The browser changes immediately. Some launchers take a moment to refresh.
 

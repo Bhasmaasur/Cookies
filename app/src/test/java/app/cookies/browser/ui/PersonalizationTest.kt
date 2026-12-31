@@ -165,19 +165,19 @@ class PersonalizationTest {
 
     @Test fun launcherArtworkAndEntryPointsAgree() {
         val pm = context.packageManager
-        assertEquals(80, CookieIcon.entries.size)
+        assertEquals(81, CookieIcon.entries.size)
         for (style in CookieIcon.entries) {
             assertNotNull(context.getDrawable(style.art))
             @Suppress("DEPRECATION")
             val entry = pm.getActivityInfo(style.component(context), PackageManager.MATCH_DISABLED_COMPONENTS)
             assertEquals("app.cookies.browser.MainActivity", entry.targetActivity)
             assertTrue(entry.exported)
-            assertEquals(style == CookieIcon.Sunflower, entry.enabled)
+            assertEquals(style == CookieIcon.Sky, entry.enabled)
         }
     }
 
     @Test @Config(sdk = [34]) fun launcherSwitchKeepsOnlyOneEntryEnabled() {
-        assertEquals("the logo, before any is chosen", CookieIcon.Sunflower, CookieIcon.active(context))
+        assertEquals("the logo, before any is chosen", CookieIcon.Sky, CookieIcon.active(context))
         for (choice in CookieIcon.entries.reversed()) {
             choice.activate(context)
             assertEquals(choice, CookieIcon.active(context))
@@ -190,7 +190,7 @@ class PersonalizationTest {
     private fun set(entry: String, state: Int) =
         context.packageManager.setComponentEnabledSetting(android.content.ComponentName(context, "app.cookies.browser.launcher.$entry"), state, PackageManager.DONT_KILL_APP)
     private fun seen(name: String) = Settings.open(context).edit().putString("app_icon", name).commit()
-    private fun on() = (CookieIcon.entries.map { it.component(context).className.substringAfterLast('.') } + "Sunflower").distinct().filter {
+    private fun on() = CookieIcon.entries.map { it.component(context).className.substringAfterLast('.') }.filter {
         val c = android.content.ComponentName(context, "app.cookies.browser.launcher.$it")
         when (context.packageManager.getComponentEnabledSetting(c)) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
@@ -199,11 +199,36 @@ class PersonalizationTest {
         }
     }
 
-    /** The update that made Sunflower the logo, for someone who never chose an icon. */
+    /** The update that made Sky the logo, for someone who never chose an icon, with the logo of 2.1 and with Sunflower, the one after it. */
     @Test @Config(sdk = [34]) fun theNewLogoForWhoeverNeverChoseOne() {
-        seen("Classic")
+        for (before in listOf("Classic", "Sunflower")) {
+            seen(before)
+            assertEquals(before, CookieIcon.Sky, CookieIcon.active(context))
+            assertEquals("the entry on the home screen stays", listOf("Classic"), on())
+        }
+    }
+
+    /** Whoever tried others and went back to the logo has the logo, so they get the new one as well. */
+    @Test @Config(sdk = [34]) fun theNewLogoForWhoeverWentBackToTheLogo() {
+        Settings.open(context).edit().putBoolean("app_icon_sunflower", true).commit()
+        seen("Sunflower"); set("Classic", PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+        assertEquals(CookieIcon.Sky, CookieIcon.active(context))
+        assertEquals(listOf("Classic"), on())
+        // Sunflower is an icon like the others now.
+        CookieIcon.Sunflower.activate(context)
         assertEquals(CookieIcon.Sunflower, CookieIcon.active(context))
-        assertEquals("the entry on the home screen stays", listOf("Classic"), on())
+        assertEquals(listOf("Sunflower"), on())
+        CookieIcon.Sky.activate(context)
+        assertEquals(CookieIcon.Sky, CookieIcon.active(context))
+        assertEquals(listOf("Classic"), on())
+    }
+
+    /** Another icon stays, whatever the logo is. */
+    @Test @Config(sdk = [34]) fun anotherIconStaysWhenTheLogoChanges() {
+        Settings.open(context).edit().putBoolean("app_icon_sunflower", true).commit()
+        seen("Ocean"); set("Ocean", PackageManager.COMPONENT_ENABLED_STATE_ENABLED); set("Classic", PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+        assertEquals(CookieIcon.Ocean, CookieIcon.active(context))
+        assertEquals(listOf("Ocean"), on())
     }
 
     /** For someone who went back to Golden after trying others: it was their choice, so it stays. */
@@ -211,14 +236,14 @@ class PersonalizationTest {
         seen("Classic"); set("Classic", PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
         assertEquals(CookieIcon.Classic, CookieIcon.active(context))
         assertEquals(listOf("Golden"), on())
-        // And from then on Sunflower can be chosen like any other, and stays.
-        CookieIcon.Sunflower.activate(context)
-        assertEquals(CookieIcon.Sunflower, CookieIcon.active(context))
+        // And from then on the logo can be chosen like any other, and stays.
+        CookieIcon.Sky.activate(context)
+        assertEquals(CookieIcon.Sky, CookieIcon.active(context))
         assertEquals(listOf("Classic"), on())
-        assertEquals(CookieIcon.Sunflower, CookieIcon.active(context))
+        assertEquals(CookieIcon.Sky, CookieIcon.active(context))
     }
 
-    /** For someone who chose Sunflower before it was the logo: nothing moves, and only one entry is ever on. */
+    /** For someone who chose Sunflower before it was the logo for a while: nothing moves, and only one entry is ever on. */
     @Test @Config(sdk = [34]) fun sunflowerChosenEarlierKeepsItsEntry() {
         seen("Sunflower"); set("Sunflower", PackageManager.COMPONENT_ENABLED_STATE_ENABLED); set("Classic", PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
         assertEquals(CookieIcon.Sunflower, CookieIcon.active(context))
@@ -227,6 +252,6 @@ class PersonalizationTest {
         assertEquals(CookieIcon.Ocean, CookieIcon.active(context))
         assertEquals(listOf("Ocean"), on())
         CookieIcon.Sunflower.activate(context)
-        assertEquals(listOf("Classic"), on())
+        assertEquals(listOf("Sunflower"), on())
     }
 }

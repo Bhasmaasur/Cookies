@@ -32,6 +32,7 @@ for it in M.split(';'):
 k='''package app.cookies.browser.ui.icons
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -50,9 +51,19 @@ private fun glyph(name: String, solid: Boolean, vararg lines: String): ImageVect
         )
     }.build()
 
+/** The logo as one flat shape in a 24 by 24 drawing, its chips cut out: the same one as in drawable/cookies_notification.xml. */
+internal const val LOGO_PATH = "'''+re.search(r'android:pathData="([^"]+)"',open('app/src/main/res/drawable/cookies_notification.xml').read()).group(1)+'''"
+
+private val logo by lazy {
+    ImageVector.Builder("Cookies.Logo", 24.dp, 24.dp, 24f, 24f)
+        .addPath(PathParser().parsePathString(LOGO_PATH).toNodes(), PathFillType.EvenOdd, fill = SolidColor(Color.Black)).build()
+}
+
 @Suppress("MemberVisibilityCanBePrivate", "unused")
 object Icons {
     object Rounded {
+        /** The app's own logo. For cookies that websites leave, there's [Cookie]. */
+        val Logo: ImageVector get() = logo
 '''+'\n'.join(out)+'''
     }
 

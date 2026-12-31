@@ -2,6 +2,7 @@ package app.cookies.browser.ui
 
 import android.os.Looper
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
@@ -67,6 +68,7 @@ class UpdatePromptTest {
         launch()
         compose.onNodeWithText("Update available").assertExists()
         compose.onNodeWithText("Update").assertExists()
+        compose.onNodeWithTag("logo").assertExists()
         compose.onNodeWithText("Later").performClick()
         settle()
         compose.onNodeWithText("Update available").assertDoesNotExist()

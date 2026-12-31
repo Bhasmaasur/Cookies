@@ -15,8 +15,11 @@ def T(bg,body,chip=CH,edge='8E3A08',shadow=('5A2A10',0.42),glow='FFFFFF',shape='
     return dict(bg=L(*bg),body=L(*body),chip=chip,edge=edge,shadow=shadow,glow=glow,shape=shape,clear=clear,alpha=1,out=out or glow,extra=extra,chips=chips,light=light)
 GL=((W,0.80),(W,0.50),(W,0.36))
 def hole(h): return L((h,0.62),(h,0.42))
+# Sky's chips are holes the sky shows through: fewer and larger than chocolate ones, to be clear on a small icon.
+HOLES=[(-0.36,-0.44,0.185,-18),(-0.58,0.16,0.135,8),(0.06,0.02,0.205,22),(0.55,0.26,0.145,-14),(-0.16,0.56,0.180,14)]
 ICONS=[
- # the house icons
+ # the house icons; Sky, the logo, has Sunflower's sky
+ ('Sky','Cookies',T(('C8ECFF','8CCBF5','4C9AE0'),(W,'FAFDFF','E4F0FC'),shape='sky',chips=HOLES)),
  ('Golden','Cookies',T(('FFFDF8','FFF0D9','FFDDB0'),('FFD27A','F5A344','D86F22'),edge='B4500F',shadow=('B4611C',0.42),glow='FFE9B8',out='FFD08A')),
  ('Midnight','Cookies',T(('3A3A3E','1C1C1F','0A0A0B'),('FFCE70','F0963A','BE5716'),shadow=('000000',0.65),glow='FFDFA0',out='FFD08A',light=0.13)),
  ('Clear','Cookies',T(('BFD9F2','8FB2DA','6A83C4'),GL,hole('2C4A8C'),shadow=('1B2E5C',0.35),clear=True)),
@@ -101,7 +104,7 @@ def bitten(p,cx,cy,R,a,d,s=1.0):
     for da,dd,rr in ((-0.32,1.02,0.19),(0.32,1.02,0.20)): b=skia.Op(b,circle(cx+R*d*dd*math.cos(a+da*s),cy+R*d*dd*math.sin(a+da*s),R*rr*s),skia.kUnion_PathOp)
     return skia.Op(p,b,skia.kDifference_PathOp)
 def body(shape,cx,cy,R):
-    if shape=='round': return cookie(cx,cy,R)
+    if shape in('round','sky'): return cookie(cx,cy,R)
     p=skia.Path()
     if shape=='heart':
         u=R*0.94; y=cy+R*0.02
@@ -342,7 +345,21 @@ def petals(shape):
         for i in range(60):
             a=i*2.39996; r=R*0.39*math.sqrt(i/60); c.drawCircle(cx+r*math.cos(a),cy+r*math.sin(a),R*0.017,P(Color4f=col('2A1002' if i%3 else 'E8A850',0.8)))
     return dict(lotus=lotus,sunflower=sun).get(shape)
+def sky(c,cx,cy,R):
+    """A white cookie with the sky in its holes, which are filled with it: so the logo is the same on any page, and in the
+    game, where it rolls over white and black. Its shades are the sky's own blue, none is grey."""
+    whole=cookie(cx,cy,R); ck=whole; sc=R/330
+    for x,y,r,rot in HOLES:
+        q=squircle(-r*R,-r*R,2*r*R,2.35); m=skia.Matrix(); m.setScale(1.06,0.94); m.postRotate(rot); m.postTranslate(cx+x*R,cy+y*R); q.transform(m); ck=skia.Op(ck,q,skia.kDifference_PathOp)
+    for dy,bl,k in((46*sc,40*sc,0.36),(12*sc,10*sc,0.26)):
+        s=skia.Path(whole); s.offset(0,dy); c.save(); c.clipPath(whole,skia.ClipOp.kDifference,True); c.drawPath(s,P(Color4f=col('1E4E86',k),MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle,bl))); c.restore()
+    # The cookie's shade falls into the holes from above.
+    holes=skia.Op(whole,ck,skia.kDifference_PathOp); c.drawPath(holes,P(Shader=lin((cx-R*0.5,cy-R*0.7),(cx+R*0.5,cy+R*0.8),L('7DB8EE','4F98E0'))))
+    inner(c,holes,20*sc,0,16*sc,col('14508F',0.5)); inner(c,holes,4*sc,0,4*sc,col('14508F',0.3))
+    c.drawPath(ck,P(Shader=lin((cx-R*0.35,cy-R*0.9),(cx+R*0.35,cy+R),L(W,'FAFDFF','E4F0FC'))))
+    inner(c,ck,22*sc,0,-16*sc,col('8CBDEB',0.30)); inner(c,ck,5*sc,0,-4*sc,col('7FB4E6',0.30)); inner(c,ck,4*sc,1*sc,4*sc,col(W))
 def icon(c,t,cx=S/2,cy=S/2+6,R=376):
+    if t['shape']=='sky': sky(c,cx,cy,R*0.955); return
     THEMES['_']=dict(t); import logo
     keep=(logo.cookie,logo.CHIPS); logo.cookie=lambda x,y,r: body(t['shape'],x,y,r)
     chips,under,on=deco(t['chips'])
@@ -409,6 +426,20 @@ def mono(t):
             out.append('M'+' L'.join('%.2f,%.2f'%q for q in pts)+' Z')
             if not m.nextContour(): break
     return ' '.join(out)
+def plain(box,r):
+    """The logo as one flat shape in a [box] wide drawing, [r] from its middle to its edge."""
+    ck=cookie(0,0,400.0); m=skia.PathMeasure(ck,True); parts=[]
+    def ring(pts): parts.append('M'+' L'.join('%.2f,%.2f'%(box/2+x*r/400,box/2+y*r/400) for x,y in pts)+' Z')
+    n=132; pts=[]
+    for j in range(n):
+        q=m.getPosTan(m.getLength()*j/n); q=q[0] if isinstance(q,tuple) else q; pts.append((q.x(),q.y()))
+    ring(pts)
+    for x,y,s,rot in HOLES:
+        c_,s_=math.cos(math.radians(rot)),math.sin(math.radians(rot)); pts=[]
+        for j in range(22):
+            t=2*math.pi*j/22; u=1.06*s*math.copysign(abs(math.cos(t))**(2/2.35),math.cos(t)); v=0.94*s*math.copysign(abs(math.sin(t))**(2/2.35),math.sin(t)); pts.append((400*(x+u*c_-v*s_),400*(y+u*s_+v*c_)))
+        ring(pts)
+    return ' '.join(parts)
 if __name__=='__main__' and len(sys.argv)>1:
     from PIL import Image
     D=sys.argv[1]; nd=D+'/drawable-nodpi'; an=D+'/drawable-anydpi-v26'; V='<?xml version="1.0" encoding="utf-8"?>\n'; total=0
@@ -421,9 +452,9 @@ if __name__=='__main__' and len(sys.argv)>1:
         fg.save(f'{nd}/{f}_fg.webp',quality=88,alpha_quality=92,method=6); bg.save(f'{nd}/{f}_bg.webp',quality=92,method=6); tile.save(f'{nd}/{f}.webp',quality=90,method=6)
         total+=sum(os.path.getsize(f'{nd}/{f}{x}.webp') for x in('_fg','_bg',''))
         m='cookies_icon_mono' if flat(name,t)=='round' else 'glaze_'+flat(name,t)+'_mono'
-        open(f'{an}/{f}_icon.xml','w').write(V+f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/{f}_bg" />\n    <foreground android:drawable="@drawable/{f}_fg" />\n    <monochrome android:drawable="@drawable/{m}" />\n</adaptive-icon>\n')
-        if name=='Sunflower':  # the logo
-            open(f'{an}/cookies_app_icon.xml','w').write(open(f'{an}/{f}_icon.xml').read())
+        logo_=name=='Sky'
+        open(f'{an}/cookies_app_icon.xml' if logo_ else f'{an}/{f}_icon.xml','w').write(V+f'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@drawable/{f}_bg" />\n    <foreground android:drawable="@drawable/{f}_fg" />\n    <monochrome android:drawable="@drawable/{m}" />\n</adaptive-icon>\n')
+        if logo_:
             for q,px in(('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)):
                 e=surface(S,S); c=e.getCanvas(); c.clear(0); c.save(); c.clipPath(squircle(24,24,S-48),True); c.translate(24,24); c.scale((S-48)/S,(S-48)/S); back(c,t); icon(c,t); c.restore(); pil(e).resize((px,px),Image.LANCZOS).save(f'{D}/drawable-{q}/cookies_app_icon.png',optimize=False)
             pil(d).convert('RGB').resize((512,512),Image.LANCZOS).save(os.path.join(OUT,'store.png'))
@@ -431,6 +462,8 @@ if __name__=='__main__' and len(sys.argv)>1:
     for sh_,t in {flat(name,t):t for name,_,t in reversed(ICONS)}.items():
         n='cookies_icon_mono' if sh_=='round' else 'glaze_'+sh_+'_mono'
         open(f'{D}/drawable/{n}.xml','w').write(V+f'<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n    <!-- A cookie with a bite out of it and its chips cut out, for Android\'s themed icons. -->\n    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{mono(t)}" />\n</vector>\n')
+    # In the status bar and beside a notification: white on nothing. interface.py takes its shape for the screens and pages from here.
+    open(f'{D}/drawable/cookies_notification.xml','w').write(V+f'<!-- Status bar and notification icon: the logo as a white shape, its chips as holes. Written by tools/icons/icons.py. -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="24dp"\n    android:height="24dp"\n    android:viewportWidth="24"\n    android:viewportHeight="24">\n    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{plain(24,11)}" />\n</vector>\n')
     print(total//1024,'KB'); sys.exit()
 if __name__=='__main__':
     n=len(ICONS); cols=6; cell=300; sh=surface(cols*cell+60,((n+cols-1)//cols)*(cell+40)+40); c=sh.getCanvas(); c.clear(skia.ColorSetARGB(255,242,242,247)); f=skia.Font(skia.Typeface.MakeFromFile(os.path.join(os.path.dirname(__file__),'../../app/src/main/res/font/inter_medium.ttf')),23)

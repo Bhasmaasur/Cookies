@@ -319,6 +319,17 @@ internal class ScenePainter(private val width: Float, private val height: Float,
                 ink(a, 0.6f, 1.6f) { all.forEach { (x, y, r) -> from(x, y + r); curve(x + 4f, y + r * 1.5f, x - 6f, y + r * 2f, x, y + r * 2.7f) } }
             }
             Scene.RAIN -> { scatter(46f, 11f, 24f, 0.95f, line = 2.2f) { x, y, r, _ -> stick(x, y, r, 108f) }; cloud(w * 0.18f, h * 0.085f, 58f, a, 0.8f); cloud(w * 0.78f, h * 0.07f, 74f, b, 0.8f) }
+            // The same sky twice: the sun and white clouds by day, stars at night. The moon is the logo's own cookie, in front of it (see CookieMark).
+            Scene.SKY -> if (dark) {
+                scatter(84f, 3.5f, 9f) { x, y, r, _ -> sparkle(x, y, r) }; dust(90)
+                cloud(w * 0.17f, h * 0.80f, 60f, a, 0.42f); cloud(w * 0.86f, h * 0.88f, 74f, a, 0.55f); cloud(w * 0.46f, h * 0.965f, 52f, b, 0.36f)
+            } else {
+                val x = w * 0.79f; val y = h * 0.215f
+                for ((r, k) in listOf(150f to 0.55f, 108f to 0.75f, 72f to 1f)) ink(Color.White, k) { oval(x, y, r) }
+                ink(Color.White, 3f) { oval(x, y, 42f) }
+                cloud(w * 0.15f, h * 0.175f, 60f, Color.White, 2.7f); cloud(w * 0.93f, h * 0.312f, 40f, Color.White, 2.5f)
+                cloud(w * 0.12f, h * 0.80f, 52f, Color.White, 2f); cloud(w * 0.84f, h * 0.865f, 80f, Color.White, 2.7f); cloud(w * 0.40f, h * 0.96f, 60f, Color.White, 2.3f)
+            }
             Scene.CLOUDS -> { cloud(w * 0.15f, h * 0.16f, 66f, b, 0.95f); cloud(w * 0.86f, h * 0.24f, 52f, a, 0.55f); cloud(w * 0.80f, h * 0.08f, 38f, b, 0.8f); cloud(w * 0.12f, h * 0.82f, 54f, a, 0.55f); cloud(w * 0.82f, h * 0.86f, 78f, b, 0.95f); cloud(w * 0.42f, h * 0.95f, 50f, a, 0.45f) }
             Scene.RINGS -> for ((x, y, r) in listOf(Triple(0f, h * 0.90f, 34f), Triple(w, h * 0.10f, 30f))) for (i in 1..5) ink(if (i % 2 == 0) b else a, 1.05f - 0.14f * i, 7f - i * 0.7f) { oval(x, y, r * i) }
             Scene.SWIRLS -> {

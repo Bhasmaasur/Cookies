@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -465,20 +466,25 @@ fun AlertDialog(
     text: (@Composable () -> Unit)? = null,
     containerColor: Color = Color.Unspecified,
     properties: DialogProperties = DialogProperties(),
+    /** For what's about Cookies itself: its logo on top, and everything in the middle under it. */
+    logo: Boolean = false,
 ) {
     val c = Cookies.colors
     val shape = RoundedCornerShape(34.dp)
+    val align = if (logo) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Unspecified
     Dialog(onDismissRequest, properties) {
         Column(
             Modifier.widthIn(min = 280.dp, max = 360.dp).fillMaxWidth().shadow(if (LocalGlassOn.current) 0.dp else 18.dp, shape).clip(shape)
                 .background(if (containerColor == Color.Unspecified) glassPopupColor(c.sheet) else containerColor).blurBehind().glassEdge(shape)
                 .padding(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 16.dp),
+            horizontalAlignment = if (logo) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            if (title != null) CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.titleLarge, androidx.compose.material3.LocalContentColor provides c.text) {
+            if (logo) { CookieTile(LocalCookieIcon.current, 68.dp, Modifier.testTag("logo")); Spacer(Modifier.height(16.dp)) }
+            if (title != null) CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.titleLarge.copy(textAlign = align), androidx.compose.material3.LocalContentColor provides c.text) {
                 Box(Modifier.semantics { heading() }) { title() }
                 Spacer(Modifier.height(8.dp))
             }
-            if (text != null) CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.bodyMedium, androidx.compose.material3.LocalContentColor provides c.textSecondary) {
+            if (text != null) CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides MaterialTheme.typography.bodyMedium.copy(textAlign = align), androidx.compose.material3.LocalContentColor provides c.textSecondary) {
                 Box(Modifier.weight(1f, fill = false)) { text() }
             }
             Spacer(Modifier.height(20.dp))

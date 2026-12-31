@@ -169,7 +169,12 @@ class MediaPlaybackService : Service() {
             .onFailure { runCatching { getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, n) } }
     }
 
-    private fun artFor(n: NowPlaying): Bitmap? = art?.takeIf { it.first == n.artwork }?.second
+    /** The app's icon stands in for what has no picture of its own, or hasn't got it yet. */
+    private val logo: Bitmap? by lazy {
+        val icon = app.cookies.browser.ui.CookieIcon.last(this) ?: app.cookies.browser.ui.CookieIcon.STANDARD
+        runCatching { BitmapFactory.decodeResource(resources, icon.art, BitmapFactory.Options().apply { inScaled = false }) }.getOrNull()
+    }
+    private fun artFor(n: NowPlaying): Bitmap? = art?.takeIf { it.first == n.artwork }?.second ?: logo
 
     private fun metadata(n: NowPlaying): MediaMetadata = MediaMetadata.Builder().apply {
         putString(MediaMetadata.METADATA_KEY_TITLE, n.title.ifBlank { n.site })
@@ -203,6 +208,7 @@ class MediaPlaybackService : Service() {
     private fun build(n: NowPlaying?): Notification {
         val b = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.cookies_notification)
+            .setColor(app.cookies.browser.downloads.Notifications.colour(this))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setOnlyAlertOnce(true)

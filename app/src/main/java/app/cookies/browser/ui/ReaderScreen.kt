@@ -338,7 +338,7 @@ private fun TypeDialog(controller: BrowserController, close: () -> Unit) {
                                 Modifier.size(46.dp).clip(CircleShape).background(if (p == Paper.APP) c.accentStrong else look.background)
                                     .border(if (on) 2.5.dp else 1.dp, if (on) c.accentStrong else c.text.copy(alpha = 0.2f), CircleShape),
                                 contentAlignment = Alignment.Center,
-                            ) { if (p == Paper.APP) Icon(Icons.Rounded.Cookie, null, tint = Color.White, modifier = Modifier.size(22.dp)) else Text("Aa", style = MaterialTheme.typography.titleSmall, color = look.text) }
+                            ) { if (p == Paper.APP) Icon(Icons.Rounded.Logo, null, tint = Color.White, modifier = Modifier.size(22.dp)) else Text("Aa", style = MaterialTheme.typography.titleSmall, color = look.text) }
                             Text(p.label, style = MaterialTheme.typography.bodySmall, color = if (on) c.text else c.textSecondary, modifier = Modifier.padding(top = 5.dp))
                         }
                     }

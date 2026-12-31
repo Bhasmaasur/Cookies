@@ -25,8 +25,8 @@ object Notifications {
     const val CHANNEL_UPLOADS = "uploads_active"
     const val UPLOAD_ID = 1002
 
-    /** The app icon's own colour; black for the first ones. */
-    private fun colour(context: Context) = CookieIcon.last(context)?.look?.accent?.toArgb() ?: 0xFF000000.toInt()
+    /** The app icon's own colour, so with the logo a white cookie on blue. Black for the one icon without a look. */
+    internal fun colour(context: Context) = (CookieIcon.last(context) ?: CookieIcon.STANDARD).look?.accent?.toArgb() ?: 0xFF000000.toInt()
 
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)

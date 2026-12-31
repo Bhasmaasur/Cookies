@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -73,10 +74,11 @@ internal fun OutsideFdroidConsent(
 ) {
     val c = Cookies.colors
     AlertDialog(
+        logo = true,
         onDismissRequest = onNo,
         title = { Text(title, color = c.text) },
         text = {
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+            Text(text, color = c.textSecondary)
         },
         confirmButton = { TextButton(onClick = tapped(action = onYes)) { Text("Check GitHub", color = c.accentStrong) } },
         dismissButton = { TextButton(onClick = tapped(action = onNo)) { Text("No", color = c.accentStrong) } },
@@ -161,10 +163,11 @@ internal fun AppUpdateDialog(controller: BrowserController) {
         is UpdateState.Verified -> "Cookies ${status.release.version} matches this app’s signature. Android will ask before installing. If asked, allow Cookies to install apps, return here and tap Install again. You can turn that permission off afterwards."
     }
     AlertDialog(
+        logo = true,
         onDismissRequest = close,
         title = { Text("Cookies updates") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(detail, color = c.textSecondary)
                 if (status is UpdateState.Downloading)
                     LinearProgressIndicator(progress = { status.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = c.accentStrong)
@@ -202,12 +205,13 @@ internal fun AppUpdateDialog(controller: BrowserController) {
 internal fun UpdateOffer(version: String, size: Long, onLater: () -> Unit, onUpdate: () -> Unit) {
     val c = Cookies.colors
     AlertDialog(
+        logo = true,
         onDismissRequest = onLater,
         title = { Text("Update available", color = c.text) },
         text = {
             Text(
                 "Download Cookies $version (" + formatBytes(size) + ") from GitHub?",
-                style = MaterialTheme.typography.bodyMedium, color = c.textSecondary,
+                color = c.textSecondary,
             )
         },
         confirmButton = {

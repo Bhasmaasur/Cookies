@@ -49,6 +49,8 @@ internal enum class CookieIcon(
     /** What it does to the whole app. */
     val look: Look? = null,
 ) {
+    /** The logo: a white cookie on Sunflower's sky. By day the whole app has that sky, and at night the cookie is its moon. */
+    Sky("Sky", R.drawable.glaze_sky, R.drawable.glaze_sky_fg, Look(0xFF2A82D8, 0xFF4FA6F2, Scene.SKY, 0xFF2C80EA, 0xFF7CC4F8)),
     /** The golden cookie, in the app's own colours: the logo of 2.0 and 2.1. */
     Classic("Golden", R.drawable.glaze_golden, R.drawable.glaze_golden_fg),
     Midnight("Midnight", R.drawable.glaze_midnight, R.drawable.glaze_midnight_fg, Look(0xFFE08A24, 0xFFFFD27A, Scene.STARS, 0xFF8A8AA6)),
@@ -131,14 +133,14 @@ internal enum class CookieIcon(
     Grove("Grove", R.drawable.biscuit_grove, null, Look(0xFF1E8A3C, 0xFF90E060, Scene.LEAVES, 0xFF38A858, 0xFF58D070)),
     Original("Original", R.drawable.cookies_icon_fg, null, Look(0xFF1C1C1E, 0xFF8E8E96, Scene.CHIPS, 0xFF909090, 0xFFF4F4F6));
 
+    /** A small white cookie can hardly be seen on a light page. There it stays on its tile. */
+    val needsTile get() = this == Sky
+
     /**
-     * The icon's entry on the home screen. The first one, "Classic", always wears the app's logo, whichever that is: nobody
-     * who never chose an icon loses the entry on their home screen when the logo changes. So Golden has one of its own.
+     * The icon's entry on the home screen. The first one, "Classic", always wears the app's logo, whichever that is: whoever
+     * has the logo keeps the entry on their home screen when the logo changes, and gets the new one. So Golden has one of its own.
      */
     fun component(context: Context) = entry(context, when (this) { STANDARD -> "Classic"; Classic -> "Golden"; else -> name })
-
-    /** Every entry that shows this icon. Sunflower had one of its own before it became the logo, and whoever chose it then still has that one. */
-    private fun entries(context: Context) = if (this == STANDARD) listOf(component(context), entry(context, name)) else listOf(component(context))
 
     fun activate(context: Context) {
         val pm = context.packageManager
@@ -148,7 +150,7 @@ internal enum class CookieIcon(
         val mine = component(context)
         val first = STANDARD.component(context)
         // Only the entries that change: with this many, asking the phone about each one again would take a moment.
-        val others = CookieIcon.entries.flatMap { it.entries(context) }
+        val others = CookieIcon.entries.map { it.component(context) }
             .filter { it != mine && pm.getComponentEnabledSetting(it).let { now -> now == enable || (it == first && now != disable) } }
         if (Build.VERSION.SDK_INT >= 33) {
             pm.setComponentEnabledSettings(
@@ -164,11 +166,11 @@ internal enum class CookieIcon(
 
     companion object {
         private const val KEY = "app_icon"
-        /** Set once the entries mean what they do since Sunflower is the logo. */
+        /** Set once the entries mean what they do since 2.1.2, when the logo changed for the first time. */
         private const val MOVED = "app_icon_sunflower"
 
         /** The app's logo: what you have until you choose another icon. */
-        val STANDARD get() = Sunflower
+        val STANDARD get() = Sky
 
         private fun entry(context: Context, name: String) = ComponentName(context, "app.cookies.browser.launcher.$name")
 
@@ -178,7 +180,7 @@ internal enum class CookieIcon(
         /** The one found last time is asked about first, so a start doesn't ask the phone about all of them. */
         fun active(context: Context): CookieIcon {
             fun state(entry: ComponentName) = context.packageManager.getComponentEnabledSetting(entry)
-            fun on(icon: CookieIcon) = icon.entries(context).any { state(it) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
+            fun on(icon: CookieIcon) = state(icon.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
             keepGolden(context)
             val seen = last(context)
             // The logo is on until another icon is chosen, without ever having been switched on.
@@ -215,7 +217,7 @@ internal fun CookieTile(style: CookieIcon, size: Dp, modifier: Modifier = Modifi
 
 /** Icons that belong together, as they lie in the folder. */
 internal val iconShelves: List<Pair<String, List<CookieIcon>>> = listOf(
-    "Cookies" to listOf(CookieIcon.Sunflower, CookieIcon.Classic, CookieIcon.Midnight, CookieIcon.Clear, CookieIcon.DoubleChoc),
+    "Cookies" to listOf(CookieIcon.Sky, CookieIcon.Sunflower, CookieIcon.Classic, CookieIcon.Midnight, CookieIcon.Clear, CookieIcon.DoubleChoc),
     "Treats" to listOf(CookieIcon.Donut, CookieIcon.Cream, CookieIcon.Macaron, CookieIcon.Dipped, CookieIcon.JamHeart, CookieIcon.Cinnamon, CookieIcon.Waffle, CookieIcon.Rainbow),
     "Flavours" to listOf(CookieIcon.Strawberry, CookieIcon.Pistachio, CookieIcon.MintChip, CookieIcon.Blueberry, CookieIcon.RedVelvet, CookieIcon.Lemon, CookieIcon.Lavender, CookieIcon.Confetti, CookieIcon.Mango, CookieIcon.Peach, CookieIcon.Cherry, CookieIcon.Chai),
     "Moods" to listOf(CookieIcon.Sunset, CookieIcon.Ocean, CookieIcon.Forest, CookieIcon.Berry, CookieIcon.Aurora, CookieIcon.Flame, CookieIcon.Sunrise, CookieIcon.Twilight, CookieIcon.Galaxy, CookieIcon.Peacock, CookieIcon.Storm, CookieIcon.Desert),

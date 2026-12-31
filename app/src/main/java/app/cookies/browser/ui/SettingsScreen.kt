@@ -56,7 +56,7 @@ private val folders = listOf(
     listOf(
         SettingsFolder(Screen.DOWNLOAD_SETTINGS, "Downloads", Icons.Rounded.Download),
         SettingsFolder(Screen.LIBRARY_SETTINGS, "Library & backup", Icons.Rounded.Bookmarks),
-        SettingsFolder(Screen.ABOUT, "About Cookies", Icons.Rounded.Cookie),
+        SettingsFolder(Screen.ABOUT, "About Cookies", Icons.Rounded.Logo),
     ),
 )
 

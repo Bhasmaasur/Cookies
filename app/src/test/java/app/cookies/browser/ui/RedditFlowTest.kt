@@ -117,9 +117,12 @@ class RedditFlowTest {
             assertTrue(icon.width >= 96)
             val corner = icon.getPixel(0, 0)
             assertEquals("the icon fills its square", 255, Color.alpha(corner))
-            // The golden cookie, off its centre chip: much more red than blue.
-            val cookie = (0 until icon.width).map { icon.getPixel(it, icon.height * 7 / 10) }.maxOf { Color.red(it) - Color.blue(it) }
-            assertTrue("the cookie ($cookie)", cookie > 90)
+            // The white cookie, off its centre chip, on the blue sky.
+            val across = (0 until icon.width).map { icon.getPixel(it, icon.height * 7 / 10) }
+            val cookie = across.maxOf { minOf(Color.red(it), Color.green(it), Color.blue(it)) }
+            assertTrue("the cookie ($cookie)", cookie > 225)
+            val sky = across[1].let { Color.blue(it) - Color.red(it) }
+            assertTrue("the sky ($sky)", sky > 50)
             java.io.File("build/pictures").mkdirs()
             java.io.FileOutputStream("build/pictures/recents-icon.png").use { icon.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

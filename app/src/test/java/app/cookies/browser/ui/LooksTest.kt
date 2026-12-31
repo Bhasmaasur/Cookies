@@ -88,6 +88,23 @@ class LooksTest {
         }
     }
 
+    /** The logo's look is a sky: with the sun by day, and at night with stars. (Its moon is the cookie on the page.) */
+    @Test fun theLogosSkyIsAnotherOneAtNight() {
+        val look = requireNotNull(CookieIcon.STANDARD.look)
+        assertEquals(Scene.SKY, look.scene)
+        fun sky(dark: Boolean) = ScenePainter(1080f, 2400f, 2.75f, look.accent(dark), look.second, dark).paint(Scene.SKY)
+        assertNotEquals(sky(false).map { it.path.getBounds() }, sky(true).map { it.path.getBounds() })
+        val sun = sky(false).filter { it.color.copy(alpha = 1f) == Color.White }.map { it.path.getBounds() }.filter { abs(it.width - it.height) < 1f }.minBy { it.width }
+        assertTrue("clear of the address bar at the top: $sun", sun.top > 2400f * 0.14f && sun.right < 1080f)
+    }
+
+    /** One shape for the logo wherever it's plain: in the status bar, in the settings and on the page for a blocked site. */
+    @Test fun thePlainLogoIsTheSameEverywhere() {
+        val drawing = java.io.File("src/main/res/drawable/cookies_notification.xml").readText()
+        assertEquals("run tools/icons/interface.py", Regex("pathData=\"([^\"]+)\"").find(drawing)!!.groupValues[1], app.cookies.browser.ui.icons.LOGO_PATH)
+        assertTrue("its bite, and five holes", app.cookies.browser.ui.icons.LOGO_PATH.count { it == 'M' } == 6)
+    }
+
     /** The launch screen is drawn by the system from styles that tools/icons/splash.py writes. */
     @Test fun theLaunchScreenHasTheColourOfTheFirstPage() {
         val context = RuntimeEnvironment.getApplication()

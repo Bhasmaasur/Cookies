@@ -1,0 +1,3 @@
+A new logo: Sky, a white cookie on a blue sky.
+The whole app has its look: sun and clouds by day, stars and a cookie moon at night.
+If you chose another icon, you keep it. Sunflower is still there under Settings, Customize, App icon.

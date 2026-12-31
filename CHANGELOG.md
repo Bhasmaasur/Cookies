@@ -2,6 +2,15 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.5.0
+
+**A new logo, and a look for day and night.**
+
+- **Sky is the new logo:** a white cookie on the blue sky that Sunflower had, with the sky in its holes.
+- **The whole app wears it.** By day there's a light blue sky with the sun and white clouds. In the dark themes there are stars, and the white cookie on your home page is the moon. With the theme on System, it changes with your phone.
+- **The logo is in every place now:** in notifications and the status bar, on top of the update window, in the game for when there's no internet, beside what's playing when it has no picture, in the settings, the reading view and on the page for a blocked site.
+- **You keep your own icon** if you chose another one. Sunflower is still there, under **Settings → Customize → App icon**, with all the others.
+
 ## 2.4.7
 
 **Many tabs and windows at once.**

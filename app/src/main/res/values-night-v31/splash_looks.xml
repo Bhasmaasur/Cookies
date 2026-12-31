@@ -2,6 +2,10 @@
 <!-- Written by tools/icons/splash.py. -->
 <resources>
     <style name="Cookies.Splash.System" parent="Cookies.Splash.Dark" />
+    <style name="Cookies.Splash.System.Sky" parent="Cookies.Splash.Dark">
+        <item name="android:windowSplashScreenBackground">#111922</item>
+        <item name="android:windowBackground">#111922</item>
+    </style>
     <style name="Cookies.Splash.System.Midnight" parent="Cookies.Splash.Dark">
         <item name="android:windowSplashScreenBackground">#1F1F22</item>
         <item name="android:windowBackground">#1F1F22</item>
