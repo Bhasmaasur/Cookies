@@ -1,0 +1,23 @@
+Cookies Browser
+
+Browse with private tabs, block trackers and listen to articles.
+
+Cookies is an Android browser with controls for each website. Change what gets blocked, hide a distracting part of a page or open an article in a simple reading view. No Cookies account is required.
+
+Browse on your terms
+• Use Shields to block ads and trackers in the browser.
+• Open private tabs with separate storage on supported devices.
+• Choose a search engine and turn off search suggestions whenever you like.
+• Connect through Tor if you choose. Cookies does not offer all the protections of Tor Browser.
+
+Read, listen and save
+• Listen to an article using your phone’s text-to-speech voice.
+• Translate pages with Google Translate.
+• Organize tabs, bookmark pages and save articles as PDF files.
+• Manage file downloads and wait for Wi-Fi. Only save content you have permission to keep.
+
+Make it yours
+• Choose your colors, app icon and address bar position.
+• Back up bookmarks and preferences to a file on your phone.
+
+Cookies uses Android System WebView. Keep WebView up to date. Search suggestions, early site connections and home page quotes contact external services by default. You can turn each one off. This edition receives app and media engine updates through Google Play.
