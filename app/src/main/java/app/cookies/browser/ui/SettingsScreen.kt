@@ -158,7 +158,16 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                         Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                     }
                     Group {
-                    AppUpdateSettings(controller)
+                    if (BuildConfig.PLAY_BUILD) {
+                        LinkRow(Icons.Rounded.Description, "Privacy policy", null) {
+                            controller.openUrl("https://github.com/Bhasmaasur/Cookies/blob/google-play/play/PRIVACY.md", newTab = true)
+                        }
+                        LinkRow(Icons.Rounded.SystemUpdateAlt, "Updates on Google Play", null) {
+                            val page = android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + context.packageName)
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, page).setPackage("com.android.vending")) }
+                                .onFailure { controller.openUrl(page.toString(), newTab = true) }
+                        }
+                    } else AppUpdateSettings(controller)
                     LinkRow(Icons.Rounded.Language, if (isDefault) "Cookies is your default browser" else "Make Cookies your default browser", null) {
                         if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roleManager.isRoleHeld(RoleManager.ROLE_BROWSER)) {
                             roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER))

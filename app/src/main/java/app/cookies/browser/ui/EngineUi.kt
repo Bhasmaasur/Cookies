@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 /** Settings → Downloads → Video engine: its version, a newer one, and the way back. */
 @Composable
 internal fun EngineSettings(controller: BrowserController, askFirst: Boolean = BuildConfig.FDROID_BUILD) {
+    if (BuildConfig.PLAY_BUILD) return
     val c = Cookies.colors
     val s = controller.settings
     val updater = controller.app.engineUpdater
@@ -81,6 +82,7 @@ internal fun engineLine(state: EngineState): String? = when (state) {
  */
 @Composable
 internal fun EngineHelp(controller: BrowserController, modifier: Modifier = Modifier, retry: () -> Unit) {
+    if (BuildConfig.PLAY_BUILD) return
     val c = Cookies.colors
     val updater = controller.app.engineUpdater
     val state = updater.state
@@ -111,7 +113,7 @@ internal fun LookForEngineQuietly(controller: BrowserController) = LaunchedEffec
     val s = controller.settings
     val now = System.currentTimeMillis()
     val lately = s.lastEngineCheck in (now - TimeUnit.DAYS.toMillis(1))..now
-    if (!s.checkEngine || s.useTor || lately || BuildConfig.DEBUG || controller.front?.isPrivate != false) return@LaunchedEffect
+    if (BuildConfig.PLAY_BUILD || !s.checkEngine || s.useTor || lately || BuildConfig.DEBUG || controller.front?.isPrivate != false) return@LaunchedEffect
     s.lastEngineCheck = now
     controller.app.engineUpdater.look(quietly = true)
 }

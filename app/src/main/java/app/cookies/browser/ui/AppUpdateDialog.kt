@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun AppUpdateSettings(controller: BrowserController, askFirst: Boolean = BuildConfig.FDROID_BUILD) {
+    if (BuildConfig.PLAY_BUILD) return
     val updater = controller.app.updater
     val settings = controller.settings
     val status = updater.state
@@ -87,6 +88,7 @@ internal fun OutsideFdroidConsent(
 
 @Composable
 internal fun AppUpdateDialog(controller: BrowserController) {
+    if (BuildConfig.PLAY_BUILD) return
     val c = Cookies.colors
     val updater = controller.app.updater
     val status = updater.state

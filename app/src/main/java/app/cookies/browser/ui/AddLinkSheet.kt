@@ -312,7 +312,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                     picture = { controller.app.grabNet.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) },
                     loops = { found -> Loops(controller, found) }, add = ::add,
                 )
-                val newer = controller.app.engineUpdater.state
+                val newer = if (app.cookies.browser.BuildConfig.PLAY_BUILD) null else controller.app.engineUpdater.state
                 if (failure != null && engineMayHelp && page?.isSignIn != true) EngineHelp(controller) { again++ }
                 else if (newer is app.cookies.browser.updates.EngineState.Available && !newer.release.early && !reading)
                     QuietPill("Update engine to ${newer.release.label}", { controller.app.engineUpdater.update() }, icon = Icons.Rounded.SystemUpdateAlt)

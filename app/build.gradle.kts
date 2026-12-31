@@ -19,9 +19,11 @@ val certificateId = MessageDigest.getInstance("SHA-256").digest(signingCertifica
 require(certificateId == rootProject.file("signing/certificate.sha256").readText().trim()) {
     "The public Cookies certificate and its fingerprint disagree."
 }
+// Google Play signs the independently installed edition. Keep the GitHub signing key out of it.
+val playBuild = providers.gradleProperty("play").map { it != "false" }.getOrElse(false)
 val keystoreProps = Properties().apply {
     val config = rootProject.file("keystore.properties")
-    if (config.exists()) {
+    if (!playBuild && config.exists()) {
         config.inputStream().use { load(it) }
         val file = rootProject.file(getProperty("storeFile"))
         val store = KeyStore.getInstance("PKCS12")
@@ -35,14 +37,23 @@ val keystoreProps = Properties().apply {
 // F-Droid builds pass -Pfdroid. Every feature stays; the built-in updater just asks before it is used.
 val fdroidBuild = providers.gradleProperty("fdroid").map { it != "false" }.getOrElse(false)
 
+require(!(playBuild && fdroidBuild)) { "Choose one distribution channel" }
+
 android {
+    if (playBuild) {
+        // Share a high-priority manifest overlay for both debug and release builds.
+        for (type in listOf("debug", "release")) {
+            sourceSets.getByName(type).manifest.srcFile("src/play/AndroidManifest.xml")
+        }
+    }
     namespace = "app.cookies.browser"
     compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.bhasmaasur.cookies.browser"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = if (playBuild) 36 else 35
+        buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
         versionCode = 114
         versionName = "2.5.0"
         vectorDrawables { useSupportLibrary = true }
@@ -66,13 +77,14 @@ android {
 
     buildTypes {
         release {
+            if (playBuild) applicationIdSuffix = ".play"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystoreProps.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
         }
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = if (playBuild) ".play.debug" else ".debug"
         }
     }
 

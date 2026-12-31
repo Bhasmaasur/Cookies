@@ -44,6 +44,7 @@ internal sealed interface UpdateState {
 internal class AppUpdater(private val app: CookiesApp) {
     private val settings = app.settings
     private fun initialState(): UpdateState {
+        if (BuildConfig.PLAY_BUILD) return UpdateState.Idle
         if (!UpdateTiming.fresh(settings.lastAppCheck, System.currentTimeMillis())) return UpdateState.Idle
         val release = Release.restore(settings.cachedUpdate, BuildConfig.VERSION_NAME) ?: return UpdateState.Idle
         return UpdateState.Available(release)
@@ -94,6 +95,7 @@ internal class AppUpdater(private val app: CookiesApp) {
     }
 
     fun checkForUpdate(automatic: Boolean = false, foregroundAt: Long = 0L) {
+        if (BuildConfig.PLAY_BUILD) return
         if (task?.isCompleted == false || state is UpdateState.Verified) return
         if (!BuildConfig.DEBUG && app.packageName != "io.github.bhasmaasur.cookies.browser") {
             state = UpdateState.Problem("This build uses a different app ID.")
@@ -172,6 +174,7 @@ internal class AppUpdater(private val app: CookiesApp) {
     }
 
     fun download() {
+        if (BuildConfig.PLAY_BUILD) return
         if (BuildConfig.DEBUG) return
         val release = (state as? UpdateState.Available)?.release ?: return
         if (task?.isCompleted == false) return
@@ -263,6 +266,7 @@ internal class AppUpdater(private val app: CookiesApp) {
 
     /** Called only by the Install button. The platform enforces signing and asks the user. */
     fun install(activity: Activity): String? {
+        if (BuildConfig.PLAY_BUILD) return null
         val verified = state as? UpdateState.Verified ?: return null
         if (verified.apk.length() != verified.release.size) {
             discard()

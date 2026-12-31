@@ -80,6 +80,7 @@ class EngineUpdater(
      * [quietly]: nobody asked, so a failure isn't mentioned.
      */
     fun look(early: Boolean = false, quietly: Boolean = false, done: (Boolean) -> Unit = {}) {
+        if (app.cookies.browser.BuildConfig.PLAY_BUILD) return
         if (state.busy) return
         val before = state
         state = EngineState.Looking
@@ -124,6 +125,7 @@ class EngineUpdater(
 
     /** Downloads what [look] found, checks it, tries it and switches over. [done] runs only once it's in use. */
     fun update(done: () -> Unit = {}) {
+        if (app.cookies.browser.BuildConfig.PLAY_BUILD) return
         val release = (state as? EngineState.Available)?.release ?: return
         state = EngineState.Downloading(0)
         task = scope.launch(Dispatchers.Main) {

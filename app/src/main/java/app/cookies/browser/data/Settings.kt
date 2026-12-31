@@ -99,12 +99,12 @@ class Settings(context: Context) {
 
     // Per-device choices. Only use the defaults when no choice is saved on this phone.
     // F-Droid asks for update checks outside its own app to be opt-in, so its build starts with them off.
-    var checkAppUpdates by bool("check_app_updates", !BuildConfig.FDROID_BUILD, export = false)
+    var checkAppUpdates by bool("check_app_updates", !BuildConfig.FDROID_BUILD && !BuildConfig.PLAY_BUILD, export = false)
     var lastAppCheck by long("last_app_check", 0L)
     var appCheckRetryAfter by long("app_check_retry_after", 0L)
     var lastAppAttempt by long("last_app_attempt", 0L)
     /** Look for a newer download engine when "Download from a link" opens. Opt-in for F-Droid, as above. */
-    var checkEngine by bool("check_engine", !BuildConfig.FDROID_BUILD, export = false)
+    var checkEngine by bool("check_engine", !BuildConfig.FDROID_BUILD && !BuildConfig.PLAY_BUILD, export = false)
     var lastEngineCheck by long("last_engine_check", 0L)
     var cachedUpdate by string("cached_update", "", export = false)
     var deferredUpdateVersion by string("deferred_update_version", "", export = false)
