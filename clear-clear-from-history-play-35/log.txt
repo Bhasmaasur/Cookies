@@ -1,0 +1,40 @@
+closed a dialog of the test phone
+== a private tab, before any other page
+tapped Menu [609, 1424, 652, 1467]
+tapped New private tab [237, 676, 453, 713]
+['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
+tapped Search or enter address [231, 89, 689, 126]
+   private {}
+['Welcome', '[Home]', '[Bookmarks]', '[Search]', '3', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]']
+   first page {}
+== things to keep
+tapped Menu [609, 1424, 652, 1467]
+tapped Bookmark [278, 189, 319, 230]
+['[Close sheet]', 'Save password?', 'For 10.0.2.2, kept encrypted on this phone', 'Username', 'sam', 'Password', '••••••••••••', '[Show password]', "This site isn't secure: others on the network could see what's typed into it.", 'Never here', 'Not now', 'Save']
+tapped Save [563, 887, 629, 921]
+['[Close sheet]', 'Download file?', '2.9 KB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'holiday.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
+tapped Download [450, 1405, 593, 1442]
+   signed in {}
+   another page {}
+   signed in, again {}
+own files: {'files/bookmarks.json': (101, '40f89fbb'), 'files/passwords.enc': (198, 'df4b9ed5'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (338, '78c3a770'), 'saved file': 'xrwx--- 1 u0_a147 media_rw 3000 2027-01-01 21:30 holiday.zip'}
+BAD  everything is there to begin with ['files/accounts.json']
+OK   a file of the site comes from the cache
+== History only
+tapped Menu [609, 1424, 652, 1467]
+tapped History [237, 912, 336, 949]
+['History', 'Today', 'A', 'Account: Signed in as Sam', '10.0.2.2 · 21:30', '[Remove from history]', 'O', 'Other: Signed in as Sam', '10.0.2.2 · 21:30', '[Remove from history]', 'W', 'Welcome', '10.0.2.2 · 21:29', '[Remove from history]', 'S', 'Sign in', '10.0.2.2 · 21:29', '[Remove from history]', '[Back]', '[Clear browsing data]']
+tapped Clear browsing data [633, 82, 674, 123]
+['Clear browsing data', 'History only', 'The list of pages you visited. You stay signed in.', 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, saved passwords and downloads stay.', 'Cancel', 'Clear']
+tapped Clear [458, 1006, 530, 1040]
+['History', 'No history yet', 'Pages you visit show up here. They stay on this phone.', '[Back]', '[Clear browsing data]']
+OK   History only: bookmarks, passwords, downloads and accounts are as they were {}
+OK   History only: settings are as they were {}
+OK   the history is gone None
+== the bin with no history
+tapped Clear browsing data [633, 82, 674, 123]
+['Clear browsing data', 'History only', "There's nothing in it right now.", 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, saved passwords and downloads stay.', 'Cancel', 'Clear']
+tapped Cancel [179, 987, 272, 1021]
+   the open page {}
+OK   still signed in, with everything of the site
+   the next page {}
