@@ -2,9 +2,6 @@ package app.cookies.browser.downloads
 
 import android.content.Context
 import android.webkit.CookieManager
-import com.yausername.youtubedl_android.YoutubeDL
-import com.yausername.youtubedl_android.YoutubeDLException
-import com.yausername.youtubedl_android.YoutubeDLRequest
 import app.cookies.browser.updates.EngineHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -70,13 +67,13 @@ class SiteException(
 /**
  * Page-link downloads, the way VRKA does them: yt-dlp reads the page (YouTube, Instagram,
  * X, Reddit, Vimeo and over a thousand other sites), and FFmpeg joins the video and audio
- * or turns them into an audio file. Both run on the phone: Python comes from the youtubedl-android
- * packaging, FFmpeg from tools/build-ffmpeg.sh. Nothing goes to any server but the site itself.
+ * or turns them into an audio file. Both run on the phone: Python is the one that youtubedl-android
+ * packs, FFmpeg comes from tools/build-ffmpeg.sh. Nothing goes to any server but the site itself.
  */
 class SiteEngine(
     private val context: Context, private val cookies: CookieStore = WebCookies { CookieManager.getInstance() }, private val torProxy: () -> String?,
 ) : EngineHost {
-    private val home = File(context.noBackupFilesDir, YoutubeDL.baseName)
+    private val home = File(context.noBackupFilesDir, "youtubedl-android")
     /** Which yt-dlp runs: the app's own, or a newer one that was downloaded. */
     val engines by lazy {
         EngineStore(home, BUNDLED_VERSION, { File(native, "libpython.zip.so").length().toString() }) { context.resources.openRawResource(app.cookies.browser.R.raw.ytdlp) }
@@ -124,7 +121,7 @@ class SiteEngine(
                 tidyUp()
                 try {
                     engines.prepare()
-                    YoutubeDL.getInstance().init(context)
+                    PythonFiles(File(native, "libpython.zip.so"), home).prepare()
                     // The one that earlier versions unpacked there.
                     File(home, "packages/ffmpeg").deleteRecursively()
                     val start = context.resources.openRawResource(app.cookies.browser.R.raw.engine_start).use { it.readBytes() }
@@ -175,7 +172,7 @@ class SiteEngine(
         ensureReady()
         return withContext(Dispatchers.IO) {
             var cookies: File? = null
-            val req = YoutubeDLRequest(url).apply {
+            val req = EngineRequest(url).apply {
                 cookies = common(this, url, session)
                 addOption("--dump-single-json")
                 addOption("--flat-playlist")
@@ -191,7 +188,7 @@ class SiteEngine(
                 run(req, pid)
             } catch (e: EngineStopped) {
                 throw SiteException("Stopped")
-            } catch (e: YoutubeDLException) {
+            } catch (e: EngineFailure) {
                 throw friendlyError(e.message)
             } finally {
                 stopper.cancel()
@@ -249,7 +246,7 @@ class SiteEngine(
             suspend fun fetch(options: SiteOptions) {
                 if (known != null) try {
                     return fetch(id, url, spec, connections, options, ownName, speedLimit, session, onLine, known)
-                } catch (e: YoutubeDLException) {
+                } catch (e: EngineFailure) {
                     currentCoroutineContext().ensureActive()
                     if (e.message.orEmpty().contains("subtitle", true)) throw e
                     android.util.Log.w("CookiesSite", "What the sheet read doesn't work any more, reading it again", e)
@@ -258,14 +255,14 @@ class SiteEngine(
             }
             try {
                 fetch(options)
-            } catch (e: YoutubeDLException) {
+            } catch (e: EngineFailure) {
                 // A site that won't give its subtitles right now shouldn't cost you the video.
                 if (!options.subtitles || !e.message.orEmpty().contains("subtitle", true)) throw friendlyError(e.message)
                 currentCoroutineContext().ensureActive()
                 note = "Subtitles weren't available"
                 try {
                     fetch(options.copy(subtitles = false))
-                } catch (again: YoutubeDLException) { throw friendlyError(again.message) }
+                } catch (again: EngineFailure) { throw friendlyError(again.message) }
             }
             val dir = dirFor(id, session != null)
             if (spec == GIF) {
@@ -288,7 +285,7 @@ class SiteEngine(
         val dir = dirFor(id, session != null).apply { mkdirs() }
         var cookies: File? = null
         val answer = known?.let { answers.mkdirs(); File(answers, "$id.json").apply { writeText(it) } }
-        val req = YoutubeDLRequest(url).apply {
+        val req = EngineRequest(url).apply {
             cookies = common(this, url, session)
             if (answer != null) addOption("--load-info-json", answer.absolutePath)
             addOption("--newline")
@@ -327,25 +324,25 @@ class SiteEngine(
      * Runs the engine. When a downloaded one can't even start, the app's own takes its place and has a go:
      * a bad download must never leave Cookies without an engine.
      */
-    private fun run(req: YoutubeDLRequest, pid: String, onLine: ((String) -> Unit)? = null): String {
+    private fun run(req: EngineRequest, pid: String, onLine: ((String) -> Unit)? = null): String {
         val args = listOf(
             "--cache-dir", File(kept, engines.engine.version).absolutePath,
             "--js-runtimes", "quickjs:$native/libqjs.so", "--ffmpeg-location", "$native/libffmpeg.so",
         ) + req.buildCommand()
         fun once(): String = inUse.read {
             val answer = runner.run(engines.quickest, args, pid, onLine)
-            if (answer.code > 0) throw YoutubeDLException(answer.err)
+            if (answer.code > 0) throw EngineFailure(answer.err)
             answer.out
         }
         val used = engines.engine
         return try {
             once()
-        } catch (e: YoutubeDLException) {
+        } catch (e: EngineFailure) {
             if (!cannotStart(e.message)) throw e
             if (engines.dropCompiled()) try {
                 android.util.Log.e("CookiesSite", "The compiled copy doesn't start", e)
                 return once()
-            } catch (again: YoutubeDLException) { if (!cannotStart(again.message)) throw again }
+            } catch (again: EngineFailure) { if (!cannotStart(again.message)) throw again }
             if (!used.downloaded) throw e
             android.util.Log.e("CookiesSite", "Engine ${used.version} doesn't start, back to the app's own", e)
             alone(20) { if (engines.engine == used) engines.useBuiltIn() } || throw e
@@ -426,7 +423,7 @@ class SiteEngine(
     // --------------------------------------------------------------- helpers
 
     /** Returns the copy of your cookies made for this run, to delete after it. */
-    private fun common(req: YoutubeDLRequest, url: String, session: PrivateSession?): File? {
+    private fun common(req: EngineRequest, url: String, session: PrivateSession?): File? {
         req.addOption("--ignore-config")
         req.addOption("--no-warnings")
         if (app.cookies.browser.BuildConfig.PLAY_BUILD) req.addOption("--match-filters", PlayLimits.YOUTUBE_FILTER)

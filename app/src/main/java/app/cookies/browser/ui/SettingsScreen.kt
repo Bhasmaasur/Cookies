@@ -204,8 +204,8 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                 Text("Cookies is free software under the GNU GPL, version 3, with no warranty.\n\n" +
                     "EasyList, EasyPrivacy and Fanboy’s lists (CC BY-SA 3.0), uBlock Origin’s filters and scriptlets and HaGeZi’s lists (GPL-3.0), " +
                     "Peter Lowe’s blocklist (McRae GPL, non-commercial), Brave’s lists (MPL-2.0). The reading view uses Mozilla Readability (Apache-2.0).\n\n" +
-                    "Downloads use yt-dlp (Unlicense, with Meriyah under ISC and astring under MIT), youtubedl-android and FFmpeg (GPL-3.0), " +
-                    "Python (PSF License) and QuickJS (MIT). Tor (BSD).\n\n" +
+                    "Downloads use yt-dlp (Unlicense, with Meriyah under ISC and astring under MIT), FFmpeg (GPL-3.0), " +
+                    "Python (PSF License) and QuickJS (MIT), both as packed by youtubedl-android. Tor (BSD).\n\n" +
                     (if (BuildConfig.PLAY_BUILD) "Updates use Google\u2019s Play In-App Update library, under Google\u2019s own terms.\n\n" else "") +
                     "Inter and Source Serif 4 (SIL Open Font License). Icons drawn from Lucide (ISC License).",
                     modifier = Modifier.verticalScroll(rememberScrollState()))

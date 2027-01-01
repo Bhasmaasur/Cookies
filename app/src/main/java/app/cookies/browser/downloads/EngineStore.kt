@@ -18,8 +18,7 @@ data class Engine(val version: String, val downloaded: Boolean, val early: Boole
 }
 
 /**
- * Keeps yt-dlp's file where youtubedl-android runs it from. That library copies the engine out of the app once and
- * never again, so without this an app update with a newer engine would leave the old one running.
+ * Keeps yt-dlp's file where it runs from, and sees to it that an app update with a newer engine replaces the old one.
  *
  * What was downloaded is written down with its checksum. The file is only used while the two agree and it's newer
  * than the app's own engine; in every other case (a crash halfway, a damaged file, an app update) the app's own is
@@ -28,7 +27,7 @@ data class Engine(val version: String, val downloaded: Boolean, val early: Boole
  * Beside it there can be a copy with its source already compiled (see res/raw/engine_start.py), made on the phone from
  * the file above and used only while it belongs to that one and to the app's Python.
  *
- * @param home where youtubedl-android keeps its files
+ * @param home where everything of the engine lies
  * @param builtInVersion the version of the engine inside the app, and [builtIn] its file
  * @param python tells the app's Python from another version of it
  */

@@ -12,19 +12,6 @@
 -keep class org.torproject.jni.** { *; }
 -keep class net.freehaven.tor.control.** { *; }
 
-# yt-dlp / FFmpeg wrapper (youtubedl-android) reads its JSON with Jackson by reflection.
--keep class com.yausername.** { *; }
--keep class com.fasterxml.jackson.** { *; }
--dontwarn com.fasterxml.jackson.**
--dontwarn java.beans.**
--dontwarn org.w3c.dom.bootstrap.**
-
-# The engine unzips Python and FFmpeg with Commons Compress, whose ExtraFieldUtils builds every
-# ZipExtraField type by reflection (its no-argument constructor). Without these, R8 strips those
-# constructors and the engine fails to start with ExceptionInInitializerError.
--keep class org.apache.commons.compress.archivers.zip.** { *; }
--keep class org.apache.commons.io.** { *; }
--dontwarn org.apache.commons.compress.**
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 
 # Keep the glass code's names readable, so a crash in it is recognised (and glass turned off).

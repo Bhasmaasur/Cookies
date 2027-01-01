@@ -158,7 +158,47 @@ abstract class ReadyAtInstall : DefaultTask() {
     }
 }
 
+/**
+ * Python and QuickJS, ready-made for phones, out of the package that youtubedl-android puts them in. That library's own code is
+ * other people's under the GPL, which Google's closed library can't share an app with, so none of it is built in: see
+ * downloads/PythonFiles.kt and downloads/EngineRunner.kt for what runs these.
+ */
+abstract class EnginePrograms : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE)
+    abstract val packed: ConfigurableFileCollection
+
+    @get:Input
+    abstract val cpus: SetProperty<String>
+
+    @get:OutputDirectory
+    abstract val programs: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val to = programs.get().asFile
+        to.deleteRecursively()
+        ZipFile(packed.singleFile).use { zip ->
+            for (entry in zip.entries()) {
+                val path = entry.name.split('/')
+                if (entry.isDirectory || path.size != 3 || path[0] != "jni" || path[1] !in cpus.get()) continue
+                val file = to.resolve(path[1]).apply { mkdirs() }.resolve(path[2])
+                zip.getInputStream(entry).use { from -> file.outputStream().use { from.copyTo(it) } }
+            }
+        }
+    }
+}
+
+val engineProgramsPackage: Configuration by configurations.creating { isTransitive = false }
+
 androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val programs = tasks.register<EnginePrograms>("unpack${name}EnginePrograms") {
+            packed.from(engineProgramsPackage)
+            cpus.set(android.defaultConfig.ndk.abiFilters)
+        }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(programs, EnginePrograms::programs)
+    }
     onVariants(selector().withBuildType("release")) { variant ->
         val name = variant.name.replaceFirstChar(Char::uppercase)
         val ready = tasks.register<ReadyAtInstall>("ready${name}AtInstall") { compiled.from(tasks.named("compile${name}ArtProfile")) }
@@ -189,9 +229,9 @@ dependencies {
     // Tor itself, built by the Guardian Project (the makers of Orbot).
     implementation("info.guardianproject:tor-android:0.4.9.18.1")
 
-    // Page-link downloads (the VRKA feature): yt-dlp with its own Python. The FFmpeg that joins and converts is Cookies' own
+    // Page-link downloads (the VRKA feature): yt-dlp with its own Python (see EnginePrograms above). The FFmpeg that joins and converts is Cookies' own
     // build (tools/build-ffmpeg.sh, in src/main/jniLibs): the ready-made packages stayed at one with known security problems.
-    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    engineProgramsPackage("io.github.junkfood02.youtubedl-android:library:0.18.1@aar")
 
     // Google Play's own update popup, under Google's terms. Never in the GitHub and F-Droid editions.
     if (playBuild) implementation("com.google.android.play:app-update:2.1.0")

@@ -56,6 +56,9 @@ def main(file):
         check(package.encode() in encoded, "Bundle has wrong package")
         for forbidden in ["REQUEST_INSTALL_PACKAGES", "UpdateFileProvider"]:
             check(forbidden.encode() not in encoded, "Updater remains in bundle: " + forbidden)
+        # Other people's code under the GPL can't share an app with Google's closed update library.
+        for dex in (n for n in bundle.namelist() if n.startswith("base/dex/")):
+            check(b"Lcom/yausername/" not in bundle.read(dex), "youtubedl-android's own code is in " + dex)
         libs = [n for n in bundle.namelist() if n.startswith("base/lib/arm64-v8a/") and n.endswith(".so")]
         check(libs, "Missing arm64 libraries")
         for part in ("libffmpeg.so", "libffprobe.so", "libavcodec.so", "libpython.so"):
