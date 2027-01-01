@@ -20,6 +20,8 @@ For the first 2.5.0 candidate, the inputs are the [Android build](https://github
 
 The GitHub workflow checks the release target, package name, absence of the APK installer permission and update provider, and alignment of arm64 ELF load segments. Wait for lint to pass as well. The Play edition ignores the GitHub keystore and disables both external updaters. App and bundled media engine updates go through Google Play.
 
+Keep the upload key private and outside the repository. The Play workflow can sign for you: add the keystore as the Actions secret `PLAY_UPLOAD_KEYSTORE` (its base64 text), its password as `PLAY_UPLOAD_PASSWORD`, and `PLAY_UPLOAD_KEY_PASSWORD` only if the key has a different password. The signed bundle is then saved as the `Cookies-Play-signed` artifact. Otherwise, sign the checked bundle with the dedicated Play upload key using JDK jarsigner, verify the signature and compare its public certificate to your backup. Use a higher version code for every subsequent upload. Archive the source revision and R8 mapping for each release.
+
 ## The update popup
 
 When a newer version is on Google Play, Google Play's own popup offers it inside Cookies, at a quiet moment. The download runs while you browse, and Cookies asks before it restarts. “No thanks” and “Later” hold for a day. It uses Google's [in-app updates library](https://developer.android.com/guide/playcore/in-app-updates) under the [Play Core terms](https://developer.android.com/guide/playcore#license). Only builds with `-Pplay` contain it: its code is in `app/src/play/java`, and every other build gets the empty stand-in from `app/src/direct/java`.
@@ -29,8 +31,6 @@ Google Play only offers an update to a copy that came from Google Play, on an ac
 ```sh
 bash gradlew -Pplay :app:testDebugUnitTest --tests '*PlayUpdatePromptTest'
 ```
-
-Keep the upload key private and outside the repository. The Play workflow can sign for you: add the keystore as the Actions secret `PLAY_UPLOAD_KEYSTORE` (its base64 text), its password as `PLAY_UPLOAD_PASSWORD`, and `PLAY_UPLOAD_KEY_PASSWORD` only if the key has a different password. The signed bundle is then saved as the `Cookies-Play-signed` artifact. Otherwise, sign the checked bundle with the dedicated Play upload key using JDK jarsigner, verify the signature and compare its public certificate to your backup. Use a higher version code for every subsequent upload. Archive the source revision and R8 mapping for each release.
 
 ## Play Console preparation
 
