@@ -1,0 +1,1 @@
+beee42a Play edition 2.5.1 (116): opening a link no longer closes the app
