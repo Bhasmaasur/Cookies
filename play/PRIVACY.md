@@ -57,7 +57,7 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 
 ## Control your data
 
-- Use **Settings → Privacy & security → Clear browsing data now** to clear normal browsing data. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
+- Open **History** from the menu and tap the bin. **Everything** clears normal browsing data: history, cookies, site data and cache. **History only** clears just the list of pages. **Settings → Privacy & security → Clear browsing data now** clears everything too. Close open tabs as well to prevent active sites from writing fresh data. Manage saved passwords, bookmarks, account records and downloaded files separately.
 - **Settings → Library & backup → Back up & restore** can export names, email addresses, bookmarks, preferences, site choices and optionally history to a readable file. It excludes passwords and signed-in sessions. Store backups privately.
 - A password CSV export is readable by anyone with access to the file.
 

@@ -17,6 +17,7 @@ See the [2.5.0 verification record](RELEASE.md#verification) for completed autom
 - [ ] Load a search, two ordinary websites, a PDF, and a page with video. Try back, forward, tab groups, a bookmark, opening an external link, and a download with pause and resume.
 - [ ] Check that suggestions, early connections and quotes start on. Turn them off and reopen Cookies to confirm each saved choice. Check that automatic update checks start on and an existing opt-out stays off.
 - [ ] Open each of the eight Settings folders, and of the six folders in Shields, and return with both Android Back and the toolbar arrow. Check large text and small screens.
+- [ ] Tap the bin in History. Confirm **History only** keeps you signed in, and **Everything** signs you out, also when the history is empty.
 - [ ] Update from 1.30.0 with a saved accent and background. Confirm both colours still appear, including after importing a backup.
 - [ ] Test hue and shade drags in both mixers. Try black, white, matching colours and a pasted six-digit code. Confirm Back and Cancel discard changes, then check Apply after reopening the app.
 - [ ] Try portrait, landscape, the keyboard and screen reader adjustments. Verify text remains readable. Check Default returns the background to the theme and preserves any home photo.

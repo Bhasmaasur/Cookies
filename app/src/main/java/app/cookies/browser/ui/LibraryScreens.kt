@@ -32,6 +32,14 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import app.cookies.browser.BrowserController
 import app.cookies.browser.browser.UrlUtils
 import app.cookies.browser.data.Bookmark
@@ -119,6 +127,7 @@ fun HistoryScreen(controller: BrowserController) {
     HistoryContent(
         entries = entries, query = query, onQuery = { query = it }, hasAny = remember(version) { !history.isEmpty() },
         onBack = { controller.closeScreen() }, onClear = { history.clear() },
+        onClearAll = { controller.clearBrowsingData(); controller.showMessage("Browsing data cleared") },
         onOpen = { controller.openUrl(it) }, onDelete = { history.delete(it) },
     )
 }
@@ -132,6 +141,7 @@ fun HistoryContent(
     hasAny: Boolean,
     onBack: () -> Unit,
     onClear: () -> Unit,
+    onClearAll: () -> Unit,
     onOpen: (String) -> Unit,
     onDelete: (String) -> Unit,
 ) {
@@ -146,7 +156,8 @@ fun HistoryContent(
     val px = with(LocalDensity.current) { 46.dp.toPx() }
     PageFrame(
         "History", onBack, { state.titleGone(px) },
-        actions = if (hasAny) { { RoundIconButton(Icons.Rounded.DeleteOutline, "Clear history", { confirm = true }, size = 42.dp) } } else null,
+        // There without any history too: sites can have left cookies and files behind.
+        actions = { RoundIconButton(Icons.Rounded.DeleteOutline, "Clear browsing data", { confirm = true }, size = 42.dp) },
         footer = if (hasAny) { { SearchField(query, onQuery, "Search history", Modifier.align(Alignment.BottomCenter)) } } else null,
     ) { room ->
         LazyColumn(Modifier.fillMaxSize().elastic(), state, contentPadding = PaddingValues(top = room.calculateTopPadding(), bottom = room.calculateBottomPadding() + 64.dp)) {
@@ -172,14 +183,46 @@ fun HistoryContent(
             }
         }
     }
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text("Clear all history?") },
-            text = { Text("This removes every page from your history on this phone. Bookmarks stay.", color = c.textSecondary) },
-            confirmButton = { TextButton(onClick = tapped { onClear(); confirm = false }) { Text("Clear", color = c.danger) } },
-            dismissButton = { TextButton(onClick = tapped { confirm = false }) { Text("Cancel", color = c.textSecondary) } },
-        )
+    if (confirm) ClearDialog(hasAny, { confirm = false }) { everything -> confirm = false; if (everything) onClearAll() else onClear() }
+}
+
+/**
+ * What to clear: the list of pages, or all that browsing leaves behind. It starts on the smaller one, and
+ * nothing goes before "Clear", so a slip of the finger signs nobody out.
+ */
+@Composable
+private fun ClearDialog(hasHistory: Boolean, dismiss: () -> Unit, clear: (everything: Boolean) -> Unit) {
+    val c = Cookies.colors
+    var everything by remember { mutableStateOf(!hasHistory) }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text("Clear browsing data") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                ClearChoice("History only", if (hasHistory) "The list of pages you visited. You stay signed in." else "There's nothing in it right now.", !everything, hasHistory) { everything = false }
+                ClearChoice("Everything", "History, cookies, site data and cache. You'll be signed out of sites.", everything) { everything = true }
+                Text("Bookmarks, passwords and downloads stay.", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 10.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = tapped { clear(everything) }) { Text("Clear", color = c.danger) } },
+        dismissButton = { TextButton(onClick = tapped(action = dismiss)) { Text("Cancel", color = c.textSecondary) } },
+    )
+}
+
+@Composable
+private fun ClearChoice(title: String, detail: String, chosen: Boolean, enabled: Boolean = true, pick: () -> Unit) {
+    val c = Cookies.colors
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).semantics { selected = chosen; role = Role.RadioButton }
+            .tap(enabled = enabled, buzz = Buzz.TICK, scaleTo = 1f, onClick = pick).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Tick(chosen, Modifier.alpha(if (enabled) 1f else 0.4f))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) c.text else c.textTertiary)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = if (enabled) c.textSecondary else c.textTertiary, modifier = Modifier.padding(top = 2.dp))
+        }
     }
 }
 

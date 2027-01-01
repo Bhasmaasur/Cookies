@@ -1959,12 +1959,18 @@ class BrowserController(internal val activity: ComponentActivity) {
         shields.forgetQuietSites()
         accounts.onSiteDataCleared()
         tabs.forEach { applyCookiePolicy(it) }
-        WebStorage.getInstance().deleteAllData()
+        val sites = WebStorage.getInstance()
+        sites.deleteAllData()
+        // That leaves what sites keep to work offline: their workers, and the files those put by.
+        runCatching { if (WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) androidx.webkit.WebStorageCompat.deleteBrowsingData(sites) { } }
         WebViewDatabase.getInstance(activity).clearHttpAuthUsernamePassword()
-        val anyView = tabs.firstNotNullOfOrNull { it.webView }
+        // (A private tab's page would clear the cache of private tabs: it has one of its own.)
+        val anyView = tabs.firstNotNullOfOrNull { t -> t.webView.takeUnless { t.isPrivate } }
         if (anyView != null) anyView.clearCache(true) else WebView(activity).apply { clearCache(true); destroy() }
-        tabs.forEach { it.webView?.clearHistory() }
+        // What Back leads to, in a tab that sleeps too: that one opens again on the page it was on.
+        tabs.forEach { t -> t.webView?.clearHistory() ?: run { t.savedState = null } }
         if (includeHistory) {
+            closedPages.clear()
             synchronized(suggested) { suggestionsGeneration++; suggested.clear() }
             warmed.clear()
             settings.sessionJson = ""
