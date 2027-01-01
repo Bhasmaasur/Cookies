@@ -14,8 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The same tests on the Play branch as it is, to tell what my changes did from what it's like anyway.
-          - { ref: google-play, flag: '-Pplay', part: tests }
           - { ref: next-fixes-play, flag: '-Pplay', part: tests }
           - { ref: next-fixes-play, flag: '', part: tests }
           - { ref: next-fixes-play, flag: '-Pplay', part: bundle }
