@@ -68,10 +68,13 @@ def one(theme):
     sh('input keyevent BACK'); time.sleep(1.5)
 look('Light'); one('light'); look('Night'); one('night'); look('Dark'); one('dark'); look('Light')
 # More tabs: two pages and a private one.
-for u in ('https://example.com/','https://www.iana.org/help/example-domains'):
+for u in ('https://example.com/','https://www.iana.org/help/example-domains','https://www.iana.org/domains'):
     sh(f"am start -a android.intent.action.VIEW -d '{u}' -p {P}"); time.sleep(9)
 tap('Menu',True); tap('New private tab'); time.sleep(3); shot('private-page'); say(texts()[:12])
-tabs(); shot('four-tabs'); C=cards(); say('cards',C,texts())
+# With a private tab in front Android takes no pictures of the app: back to the first tab.
+tabs(); x,y=inside(cards()[0]); sh(f'input tap {x} {y}'); time.sleep(3)
+def many_tabs(): tabs(); time.sleep(1); return cards()
+C=many_tabs(); shot('four-tabs'); say('cards',C,texts())
 def many(theme):
     C=cards(); x,y=inside(C[-1])
     def go():
@@ -82,12 +85,12 @@ many('light')
 def order(): return [t for t,d,b in nodes() if t and b[1]>200 and b[3]<2150 and not t.isdigit()]
 # The second over the edge of the first: it moves there.
 say('before moving',order()); C=cards(); x,y=inside(C[1]); X,Y=inside(C[0])
-def go(): hold(x,y); steps(x,y,X-130,Y,5); time.sleep(.8); shot('light-moved-over-the-edge'); m('UP',X-130,Y); time.sleep(1)
-film('light-move',go); shot('light-moved'); say('after moving',order())
+def go(): hold(x,y); steps(x,y,X-195,Y,5); time.sleep(.8); shot('light-moved-over-the-edge'); m('UP',X-195,Y); time.sleep(1)
+go(); shot('light-moved'); say('after moving',order())
 # The third onto the middle of the first: a group.
-C=cards(); x,y=inside(C[2]); X,Y=inside(C[0])
+say('cards',cards()); C=cards(); x,y=inside(C[2]); X,Y=inside(C[0])
 def go(): hold(x,y); steps(x,y,X,Y+50,3); time.sleep(1.2); shot('light-over-another'); m('UP',X,Y+50); time.sleep(1.5)
-film('light-group',go); shot('light-grouped'); say('grouped',order())
+go(); shot('light-grouped'); say('grouped',order())
 g=find('Group',last=False); say('group at',g,[x for x in nodes() if 'roup' in x[0]+x[1]])
 # The group's own card, pressed.
 C=cards(); x,y=inside(C[0]); m('DOWN',x,y); time.sleep(.25); shot('light-group-card-pressed'); m('CANCEL',x,y); time.sleep(1)
@@ -97,7 +100,7 @@ C=cards()
 if C:
     x,y=inside(C[0])
     def go(): hold(x,y,'light-in-group-held'); steps(x,y,x+100,y+700,10); time.sleep(.6); shot('light-in-group-dragged'); m('UP',x+100,y+700); time.sleep(1)
-    film('light-in-group',go); shot('light-in-group-let-go')
+    go(); shot('light-in-group-let-go')
 sh('input keyevent BACK'); time.sleep(1.5)
 # A long press without moving: the tab's options, as before.
 C=cards(); say('cards',C); x,y=inside(C[-1]); hold(x,y); m('UP',x,y); time.sleep(1.5); shot('options'); say('options',texts()[:14]); sh('input keyevent BACK'); time.sleep(1.5)

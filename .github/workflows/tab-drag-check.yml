@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    if: ${{ !contains(github.event.head_commit.message, 'phone only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'same apps, no tests') }}
     strategy: { fail-fast: false, matrix: { ref: [before, after] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
