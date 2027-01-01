@@ -1,0 +1,8 @@
+['Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', '[Secure connection]', 'example.com', '[Bookmark]', '[Reload]']
+update question: False message: False same app: True
+01-01 21:32:24.826  2405  2405 I PlayCore: UID: [10148]  PID: [2405] AppUpdateListenerRegistry : registerListener
+01-01 21:32:28.211  2405  2405 E PlayCore: UID: [10148]  PID: [2405] AppUpdateService : onError(-9)
+01-01 21:32:58.436  2405  2405 E PlayCore: UID: [10148]  PID: [2405] AppUpdateService : onError(-9)
+01-01 21:33:08.639  2405  2405 E PlayCore: UID: [10148]  PID: [2405] AppUpdateService : onError(-9)
+no crash
