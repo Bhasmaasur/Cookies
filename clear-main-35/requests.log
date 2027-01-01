@@ -1,0 +1,20 @@
+21:27:24 GET /in | 
+21:27:25 GET /kept.js | session=sam4711; seen=yes
+21:27:25 GET /favicon.ico | session=sam4711; seen=yes
+21:27:35 GET /in | 
+21:27:35 GET /kept.js | session=sam4711; seen=yes
+21:27:35 GET /favicon.ico | session=sam4711; seen=yes
+21:27:57 GET /login | session=sam4711; seen=yes
+21:27:58 GET /favicon.ico | session=sam4711; seen=yes
+21:28:18 POST /in | session=sam4711; seen=yes
+21:28:31 GET /file | session=sam4711; seen=yes
+21:28:40 GET /file | session=sam4711; seen=yes
+21:28:40 GET /file | session=sam4711; seen=yes
+21:28:48 GET /account | session=sam4711; seen=yes
+21:28:48 GET /favicon.ico | session=sam4711; seen=yes
+21:28:58 GET /other | session=sam4711; seen=yes
+21:28:58 GET /favicon.ico | session=sam4711; seen=yes
+21:29:08 GET /account | session=sam4711; seen=yes
+21:29:08 GET /favicon.ico | session=sam4711; seen=yes
+21:29:19 GET /other?closed | session=sam4711; seen=yes
+21:29:19 GET /favicon.ico | session=sam4711; seen=yes

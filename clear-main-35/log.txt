@@ -1,0 +1,22 @@
+== a private tab, before any other page
+tapped Menu [609, 1424, 652, 1467]
+tapped New private tab [237, 676, 453, 713]
+['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
+tapped Search or enter address [231, 129, 689, 166]
+   private {}
+['Welcome', '[Home]', '[Bookmarks]', '[Search]', '3', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]']
+   first page {}
+== things to keep
+tapped Menu [609, 1424, 652, 1467]
+tapped Bookmark [278, 189, 319, 230]
+['[Close sheet]', 'Save password?', 'For 10.0.2.2, kept encrypted on this phone', 'Username', 'sam', 'Password', '••••••••••••', '[Show password]', "This site isn't secure: others on the network could see what's typed into it.", 'Never here', 'Not now', 'Save']
+tapped Save [563, 887, 629, 921]
+['[Close sheet]', 'Download file?', '2.9 KB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'holiday.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
+tapped Download [450, 1405, 593, 1442]
+   signed in {}
+   another page {}
+   signed in, again {}
+own files: {'files/bookmarks.json': (101, 'f33e690b'), 'files/passwords.enc': (197, 'e90db3e1'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (338, '1ed7bf6d'), 'saved file': 'xrwx--- 1 u0_a145 media_rw 3000 2027-01-01 21:28 holiday.zip'}
+BAD  everything is there to begin with ['files/accounts.json']
+OK   a file of the site comes from the cache
+== a closed tab
