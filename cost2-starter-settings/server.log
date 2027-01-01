@@ -1,0 +1,20 @@
++ cd site
++ nohup python3 -m http.server 8000
+127.0.0.1 - - [01/Jan/2027 20:47:08] "GET /big.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 20:47:08] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 20:47:08] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 20:47:20] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:47:25] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:47:30] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:47:35] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:47:40] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:47:45] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:05] "GET /big.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 20:52:05] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 20:52:05] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 20:52:17] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:22] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:27] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:32] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:37] "GET /big.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 20:52:42] "GET /big.html HTTP/1.1" 304 -

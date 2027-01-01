@@ -1,0 +1,30 @@
+processor model name	: Android virtual processor
+install old Performing Streamed Install
+Success
+== 2 old first start ms 812
+  engine, first start: ['engine ms=787 cpu=559 network=310360 cosmetic=75057 generic=29525 high=58144 lists=23']
+  memory after first start {'total': 127, 'java': 31, 'native': 18}
+   ['update done ok=true changed=23 ms=814 received=0']
+  engine, after the update: ['engine ms=340 cpu=328 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23']
+  memory after the update {'total': 132, 'java': 32, 'native': 21}
+  again 0 start ms 536 ['engine ms=421 cpu=419 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 139, 'java': 44, 'native': 17}
+  again 1 start ms 602 ['engine ms=447 cpu=435 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 127, 'java': 33, 'native': 16}
+  again 2 start ms 650 ['engine ms=442 cpu=421 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 155, 'java': 61, 'native': 17}
+  again 3 start ms 693 ['engine ms=464 cpu=458 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 129, 'java': 35, 'native': 16}
+  big page [ready, loaded, first words] ms ['[351,411,1028]', '[327,340,384]', '[171,223,364]', '[94,141,432]', '[224,261,128]', '[180,220,352]']
+  files on the phone MB 22	/data/data/io.github.bhasmaasur.cookies.browser/files/filters
+install new Performing Streamed Install
+Success
+== 2 new first start ms 827
+  engine, first start: ['engine ms=768 cpu=559 network=310609 cosmetic=75094 generic=29539 high=58192 lists=57']
+  memory after first start {'total': 127, 'java': 31, 'native': 17}
+   ['update done ok=true changed=51 ms=125272 received=6349316']
+  engine, after the update: ['engine ms=507 cpu=491 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57']
+  memory after the update {'total': 216, 'java': 105, 'native': 30}
+  again 0 start ms 570 ['engine ms=724 cpu=702 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 142, 'java': 47, 'native': 17}
+  again 1 start ms 598 ['engine ms=730 cpu=709 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 186, 'java': 92, 'native': 17}
+  again 2 start ms 706 ['engine ms=813 cpu=756 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 181, 'java': 87, 'native': 17}
+  again 3 start ms 615 ['engine ms=646 cpu=629 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 182, 'java': 88, 'native': 17}
+  big page [ready, loaded, first words] ms ['[344,392,524]', '[316,342,348]', '[220,287,384]', '[216,322,340]', '[131,280,604]', '[294,323,432]']
+  files on the phone MB 28	/data/data/io.github.bhasmaasur.cookies.browser/files/filters
+
