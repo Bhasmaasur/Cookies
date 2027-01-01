@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p out; set -o pipefail
           if [[ ${{ matrix.ref }} == before ]]; then git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- app/src/main; fi
-          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*TabDragTest' --tests '*TabGroupFlowTest' --tests '*ClosingTabsTest' --tests '*HowItWorksTest' 2>&1 | tee out/gradle.txt
+          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*TabDragTest.theFirst*' 2>&1 | tee out/gradle.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

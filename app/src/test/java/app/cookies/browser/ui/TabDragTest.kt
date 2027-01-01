@@ -134,6 +134,13 @@ class TabDragTest {
         assertEquals("the other one stays as it was", null, b.groupId)
     }
 
+    @Test fun theFirstOverTheSecond() {
+        start(ThemeMode.LIGHT, "a.example", "b.example", "c.example")
+        val from = page("a.example")
+        down(from); wait(700); slide(from, page("b.example") - Offset(60.dots, -40.dots), steps = 5); look("first-over-second-at-once"); wait(600); look("first-over-second-lit")
+        up()
+    }
+
     @Test fun overAnEdgeItMovesThere() {
         start(ThemeMode.LIGHT, "a.example", "b.example", "c.example")
         val (a, b, c) = ctl.tabs.toList()
