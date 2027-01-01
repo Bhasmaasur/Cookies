@@ -1938,7 +1938,6 @@ class BrowserController(internal val activity: ComponentActivity) {
             t.shieldsActive = shields.isOn(t.pageHost)
             val wv = t.webView ?: continue
             WebViewFactory.applyPageScript(wv, t, this)
-            WebViewFactory.configurePrediction(wv, t, this)
             applyCookiePolicy(t)
             // Only real changes: WebView drops the pages it keeps for Back whenever a setting is set,
             // even to the same value, and this runs each time Shields' rules finish loading.

@@ -1,0 +1,2 @@
+Fixed: Cookies could close by itself when you opened a link on a page.
+The report after such a closing now says which part failed. Nothing is sent by itself.

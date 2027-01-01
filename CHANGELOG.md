@@ -2,6 +2,11 @@
 
 What changed since 1.30.0. For 1.29.0 and before, see the [notes of older versions](docs/OLDER-VERSIONS.md).
 
+## 2.5.1
+
+- **Cookies could close by itself when you opened a link on a page.** Some sites ask the browser to open their links unseen before you tap one. Tapping such a link could make the phone's web engine close the whole app. Cookies now opens a page only when you do.
+- **The report after Cookies was closed by the phone** now says which part failed and how much was open. Before, that line could be unreadable. Nothing is sent by itself.
+
 ## 2.5.0
 
 **A new logo, and a look for day and night.**
