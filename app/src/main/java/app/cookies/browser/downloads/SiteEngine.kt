@@ -88,7 +88,7 @@ class SiteEngine(
     /** YouTube's prepared script, by engine version. Nothing about you or what you watch. */
     private val kept = File(context.cacheDir, "engine")
     private val runner by lazy { EngineRunner("$native/libpython.so", script, pythonEnv(), ScriptSolver(context)::solve) }
-    private val reads = SiteReads(scope) { url -> read(url) }
+    private val reads = SiteReads(scope) { url -> read(url, null) }
     private val compiling = AtomicBoolean()
     /** Held for reading by everything that runs the engine: Python opens its file again and again, so it may not change meanwhile. */
     private val inUse = ReentrantReadWriteLock()
@@ -96,6 +96,7 @@ class SiteEngine(
     @Volatile private var ready = false
     val isReady: Boolean get() = ready
     private val workDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "site")
+    private val privateWork = File(workDir, "private")
     /**
      * What a page answered, for the download that follows. It has the sign-in the page was read with in it, so it's only ever in
      * Cookies' own private storage, outside backups (on Android 10, apps that may read your files could read [workDir] too).
@@ -107,6 +108,8 @@ class SiteEngine(
             // Where earlier versions put it.
             workDir.listFiles()?.map { File(it, "known.json") }?.filter { it.exists() }?.toTypedArray(),
         )) left?.forEach { it.delete() }
+        // A private tab's video that wasn't finished.
+        privateWork.deleteRecursively()
     }
 
     /** Deletes what a run that was cut short left of a sign-in. Once per start of the app, before the engine first runs. */
@@ -152,21 +155,24 @@ class SiteEngine(
     /** What a link led to: for the screen, and as the engine wrote it. */
     private class Read(val info: SiteInfo, val json: String)
 
-    /** The same address can answer differently through Tor. */
-    private fun keyOf(url: String) = "${torProxy()}\n$url"
+    /** The same address can answer differently through Tor, and to a private tab. */
+    private fun keyOf(url: String, session: PrivateSession?) = "${torProxy()}\n${session?.let(System::identityHashCode) ?: ""}\n$url"
 
-    /** Reads the page behind [url]: title, picture, and the qualities on offer. Right away if that was done a moment ago. */
-    suspend fun probe(url: String): SiteInfo {
+    /**
+     * Reads the page behind [url]: title, picture, and the qualities on offer. Right away if that was done a moment ago.
+     * [session]: for a private tab, as its visitor and not as you.
+     */
+    suspend fun probe(url: String, session: PrivateSession? = null): SiteInfo {
         resting?.cancel()
-        return withContext(Dispatchers.IO) { reads.get(keyOf(url), url).info }
+        return withContext(Dispatchers.IO) { (if (session == null) reads.get(keyOf(url, null), url) else reads.get(keyOf(url, session), url) { read(it, session) }).info }
     }
 
-    private suspend fun read(url: String): Read {
+    private suspend fun read(url: String, session: PrivateSession?): Read {
         ensureReady()
         return withContext(Dispatchers.IO) {
             var cookies: File? = null
             val req = YoutubeDLRequest(url).apply {
-                cookies = common(this, url)
+                cookies = common(this, url, session)
                 addOption("--dump-single-json")
                 addOption("--flat-playlist")
                 addOption("--playlist-end", MAX_PLAYLIST)
@@ -221,6 +227,8 @@ class SiteEngine(
         id: Long, url: String, spec: String, connections: Int, options: SiteOptions = SiteOptions(), ownName: Boolean = false,
         /** The most KB in a second; 0 for as fast as it goes. */
         speedLimit: Int = 0,
+        /** The private tabs it's for. */
+        session: PrivateSession? = null,
         onLine: (String) -> Unit,
     ): SiteResult {
         ensureReady()
@@ -230,18 +238,18 @@ class SiteEngine(
             var note: String? = null
             // The sheet read this link a moment ago, or is about to have: no need to ask the site all over again.
             val known = if (ownName || spec == GIF || options.asksDifferently) null else try {
-                reads.known(keyOf(url))?.takeIf { !it.info.isPlaylist }?.json
+                reads.known(keyOf(url, session))?.takeIf { !it.info.isPlaylist }?.json
             } catch (e: SiteException) { null }
             currentCoroutineContext().ensureActive()
             suspend fun fetch(options: SiteOptions) {
                 if (known != null) try {
-                    return fetch(id, url, spec, connections, options, ownName, speedLimit, onLine, known)
+                    return fetch(id, url, spec, connections, options, ownName, speedLimit, session, onLine, known)
                 } catch (e: YoutubeDLException) {
                     currentCoroutineContext().ensureActive()
                     if (e.message.orEmpty().contains("subtitle", true)) throw e
                     android.util.Log.w("CookiesSite", "What the sheet read doesn't work any more, reading it again", e)
                 }
-                fetch(id, url, spec, connections, options, ownName, speedLimit, onLine)
+                fetch(id, url, spec, connections, options, ownName, speedLimit, session, onLine)
             }
             try {
                 fetch(options)
@@ -254,7 +262,7 @@ class SiteEngine(
                     fetch(options.copy(subtitles = false))
                 } catch (again: YoutubeDLException) { throw friendlyError(again.message) }
             }
-            val dir = dirFor(id)
+            val dir = dirFor(id, session != null)
             if (spec == GIF) {
                 val gif = dir.listFiles()?.firstOrNull { it.isFile && it.extension.equals("gif", true) }
                 if (gif == null || !validGif(gif)) throw SiteException("Couldn’t create the GIF. Try the original video.")
@@ -271,12 +279,12 @@ class SiteEngine(
     }
 
     /** One run of the engine. Throws its own exception, so the caller can see what went wrong. */
-    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, speedLimit: Int, onLine: (String) -> Unit, known: String? = null) {
-        val dir = dirFor(id).apply { mkdirs() }
+    private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, speedLimit: Int, session: PrivateSession?, onLine: (String) -> Unit, known: String? = null) {
+        val dir = dirFor(id, session != null).apply { mkdirs() }
         var cookies: File? = null
         val answer = known?.let { answers.mkdirs(); File(answers, "$id.json").apply { writeText(it) } }
         val req = YoutubeDLRequest(url).apply {
-            cookies = common(this, url)
+            cookies = common(this, url, session)
             if (answer != null) addOption("--load-info-json", answer.absolutePath)
             addOption("--newline")
             addOption("--progress")
@@ -406,14 +414,14 @@ class SiteEngine(
         runner.stop(id.toString())
     }
 
-    fun dirFor(id: Long) = File(workDir, id.toString())
+    fun dirFor(id: Long, private: Boolean = false) = File(if (private) privateWork else workDir, id.toString())
 
     fun version(): String = engines.engine.label
 
     // --------------------------------------------------------------- helpers
 
     /** Returns the copy of your cookies made for this run, to delete after it. */
-    private fun common(req: YoutubeDLRequest, url: String): File? {
+    private fun common(req: YoutubeDLRequest, url: String, session: PrivateSession?): File? {
         req.addOption("--ignore-config")
         req.addOption("--no-warnings")
         if (isWatchWithList(url)) req.addOption("--no-playlist")
@@ -423,13 +431,13 @@ class SiteEngine(
             // FFmpeg can't use the SOCKS proxy, so it never fetches anything while Tor is on.
             req.addOption("--downloader", "native")
         } else {
-            return cookieFile(url)?.also { req.addOption("--cookies", it.absolutePath) }
+            return cookieFile(url, session ?: cookies)?.also { req.addOption("--cookies", it.absolutePath) }
         }
         return null
     }
 
     /** The browser's cookies for the link's site, so pages you're signed in to work the same here. */
-    private fun cookieFile(url: String): File? = runCatching {
+    private fun cookieFile(url: String, cookies: CookieStore): File? = runCatching {
         // Never a bank's (this is for video pages).
         if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) return null
         val host = URI(url).host ?: return null

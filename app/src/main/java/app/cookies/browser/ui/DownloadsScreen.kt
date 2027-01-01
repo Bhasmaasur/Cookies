@@ -56,6 +56,7 @@ import app.cookies.browser.downloads.DownloadItem
 import app.cookies.browser.downloads.DownloadStatus
 import app.cookies.browser.downloads.DownloadRepository
 import app.cookies.browser.downloads.MediaStoreSaver
+import app.cookies.browser.downloads.Notifications
 import app.cookies.browser.downloads.Waits
 import app.cookies.browser.ui.theme.Cookies
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -91,7 +92,7 @@ fun DownloadsScreen(controller: BrowserController) {
             remove = repo::remove,
             help = { item -> EngineHelp(controller, Modifier.padding(top = 12.dp)) { repo.resume(item.id) } },
             thumbnail = { item ->
-                val net = controller.app.grabNet
+                val net = controller.picturesFor(item.session)
                 item.thumbUrl?.let { net.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 120) }
                     ?: net.downloadThumbnail(context, item.url, item.contentUri, item.mime, 120)
             },
@@ -102,6 +103,7 @@ fun DownloadsScreen(controller: BrowserController) {
         onBack = { controller.closeScreen() },
         onAdd = { controller.sheet = Sheet.AddDownload },
         onClearFinished = repo::clearFinished,
+        namesPrivate = { it.session != null && it.session === controller.sessionOf(controller.front) },
     )
 }
 
@@ -112,7 +114,10 @@ fun DownloadsContent(
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onClearFinished: () -> Unit,
+    /** Whether a private tab's download is named: only while the private tabs it's from are in front of you. */
+    namesPrivate: (DownloadItem) -> Boolean = { false },
 ) {
+    val (secret, normal) = items.partition { it.isPrivate }
     val state = rememberLazyListState()
     val px = with(LocalDensity.current) { 46.dp.toPx() }
     PageFrame(
@@ -133,13 +138,19 @@ fun DownloadsContent(
                     Modifier.padding(top = 50.dp),
                 )
             }
-            items(items, key = { it.id }) { item -> DownloadCard(item, actions, Modifier.animateItem().padding(horizontal = PageMargin)) }
+            items(normal, key = { it.id }) { item -> DownloadCard(item, actions, Modifier.animateItem().padding(horizontal = PageMargin)) }
+            if (secret.isNotEmpty()) item(key = "private") { GroupTitle("From private tabs", Modifier.padding(horizontal = PageMargin).padding(top = 14.dp)) }
+            items(secret, key = { it.id }) { item -> DownloadCard(item, actions, Modifier.animateItem().padding(horizontal = PageMargin), named = namesPrivate(item)) }
         }
     }
 }
 
 @Composable
-fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifier = Modifier) {
+fun DownloadCard(
+    item: DownloadItem, actions: DownloadActions, modifier: Modifier = Modifier,
+    /** False: what a private tab downloads isn't told, only how far it is. */
+    named: Boolean = true,
+) {
     val c = Cookies.colors
     var menu by remember { mutableStateOf(false) }
     val done = item.status == DownloadStatus.COMPLETED
@@ -151,20 +162,20 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
             .padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val thumb by produceState<Bitmap?>(null, item.url, item.contentUri) { value = actions.thumbnail(item) }
+            val thumb by produceState<Bitmap?>(null, item.url, item.contentUri, named) { value = if (named) actions.thumbnail(item) else null }
             val t = thumb
             if (t != null) {
                 Image(
                     t.asImageBitmap(), null, contentScale = ContentScale.Crop,
                     modifier = Modifier.size(44.dp).clip(RoundedCornerShape(44.dp / 3.2f)).background(c.accentSoft),
                 )
-            } else FileTypeIcon(item.fileName, item.mime, 44.dp)
+            } else FileTypeIcon(if (named) item.fileName else "", item.mime.takeIf { named }, 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(breakable(item.fileName), style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(if (named) breakable(item.fileName) else Notifications.PRIVATE, style = MaterialTheme.typography.titleSmall, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    statusLine(item), style = MaterialTheme.typography.bodySmall,
+                    if (named || item.status != DownloadStatus.FAILED) statusLine(item) else "Download failed", style = MaterialTheme.typography.bodySmall,
                     color = if (item.status == DownloadStatus.FAILED) c.danger else c.textSecondary,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
@@ -184,7 +195,7 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
                         DropdownMenuItem(text = { Text("Open") }, onClick = tapped { menu = false; actions.open(item) })
                         DropdownMenuItem(text = { Text("Share") }, onClick = tapped { menu = false; actions.share(item) })
                     }
-                    DropdownMenuItem(text = { Text("Copy download link") }, onClick = tapped { menu = false; actions.copyLink(item.url) })
+                    if (named) DropdownMenuItem(text = { Text("Copy download link") }, onClick = tapped { menu = false; actions.copyLink(item.url) })
                     DropdownMenuItem(text = { Text("Remove from list") }, onClick = tapped { menu = false; actions.remove(item.id, false) })
                     if (done) DropdownMenuItem(
                         text = { Text("Delete file", color = c.danger) },
@@ -196,7 +207,7 @@ fun DownloadCard(item: DownloadItem, actions: DownloadActions, modifier: Modifie
                 }
             }
         }
-        if (item.status == DownloadStatus.FAILED && item.engineMayHelp) actions.help?.invoke(item)
+        if (named && item.status == DownloadStatus.FAILED && item.engineMayHelp) actions.help?.invoke(item)
         val showBar = !done && !(item.status == DownloadStatus.FAILED && item.downloadedBytes == 0L)
         if (showBar) {
             Spacer(Modifier.height(12.dp))

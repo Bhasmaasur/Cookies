@@ -348,7 +348,8 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
     val c = Cookies.colors
     val link = s.linkUrl?.takeIf { it.startsWith("http") }
     val image = s.imageUrl?.takeIf { it.startsWith("http") || it.startsWith("data:") }
-    val referer = (controller.tabs + controller.windows).firstOrNull { it.id == s.tabId }?.url
+    val from = (controller.tabs + controller.windows).firstOrNull { it.id == s.tabId }
+    val referer = from?.url
     SheetTitle(
         if (link != null) UrlUtils.displayHost(link).ifEmpty { "Link" } else "Image",
         link ?: image?.take(200),
@@ -358,7 +359,7 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
         ActionRow(Icons.Rounded.Tab, "Open in new tab", { controller.openInNewTab(link, select = true); close() })
         ActionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open in background", { controller.openInNewTab(link, select = false); close() })
         ActionRow(Icons.Rounded.Download, "Download link", {
-            controller.requestDownload(Sheet.DownloadPrompt(link, android.webkit.URLUtil.guessFileName(link, null, null), -1, null, referer, null, app.cookies.browser.media.MediaDetector.classify(link) == app.cookies.browser.media.MediaKind.STREAM))
+            controller.requestDownload(Sheet.DownloadPrompt(link, android.webkit.URLUtil.guessFileName(link, null, null), -1, null, referer, null, app.cookies.browser.media.MediaDetector.classify(link) == app.cookies.browser.media.MediaKind.STREAM, session = controller.sessionOf(from)))
         }, tint = c.accentStrong, detail = "Fast, with ${controller.settings.connectionsPerDownload} connections")
         ActionRow(Icons.Rounded.StarBorder, "Bookmark link", {
             controller.bookmarks.add(link, UrlUtils.displayHost(link)); controller.showMessage("Bookmarked"); close()
@@ -369,7 +370,7 @@ private fun LinkSheet(controller: BrowserController, s: Sheet.Link, close: () ->
         ActionRow(Icons.Rounded.Share, "Share link", { controller.share(link); close() })
     }
     if (image != null) Group {
-        ActionRow(Icons.Rounded.Image, "Download image", { controller.downloadImage(image, referer) }, tint = c.accentStrong)
+        ActionRow(Icons.Rounded.Image, "Download image", { controller.downloadImage(image, referer, controller.sessionOf(from)) }, tint = c.accentStrong)
         if (image.startsWith("http")) {
             ActionRow(Icons.AutoMirrored.Rounded.OpenInNew, "Open image in new tab", { controller.openInNewTab(image, select = true); close() })
             ActionRow(Icons.Rounded.Link, "Copy image address", { controller.copy(image); close() })
@@ -447,6 +448,10 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
                 )
             }
         }
+        if (p.session != null && p.url.startsWith("http")) Text(
+            "From a private tab: it doesn\u2019t use your sign-ins, and it\u2019s forgotten if Cookies is closed before it\u2019s done.",
+            style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp),
+        )
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -454,7 +459,7 @@ private fun DownloadPromptSheet(controller: BrowserController, p: Sheet.Download
             ) { Text("Cancel", style = MaterialTheme.typography.titleMedium, color = c.text) }
             MainButton(if (time == 0) "Download" else "Download later", {
                 controller.startDownload(p.url, name.ifBlank { p.fileName }, p.isStream, p.referer, p.userAgent, p.mime, nameLocked = name != p.fileName,
-                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, singleRequest = p.singleRequest, pageTabId = p.pageTabId, start = times[time].second)
+                    postBody = p.postBody, fallbackUrl = p.fallbackUrl, singleRequest = p.singleRequest, pageTabId = p.pageTabId, start = times[time].second, session = p.session)
             }, Modifier.weight(1.4f), icon = Icons.Rounded.Download)
         }
         Spacer(Modifier.height(12.dp))

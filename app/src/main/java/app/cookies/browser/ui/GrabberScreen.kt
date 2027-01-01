@@ -142,7 +142,7 @@ fun GrabberScreen(controller: BrowserController, session: GrabSession) {
             keep = { controller.rememberGrabber(session) },
         )
     }
-    GrabberContent(session, controller.app.grabNet, ua, actions)
+    GrabberContent(session, controller.picturesFor(session.session), ua, actions)
 }
 
 @Composable

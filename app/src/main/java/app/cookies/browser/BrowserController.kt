@@ -91,6 +91,7 @@ import app.cookies.browser.downloads.LinkFormats
 import app.cookies.browser.downloads.LinkInspector
 import app.cookies.browser.downloads.LinkKind
 import app.cookies.browser.downloads.PageFile
+import app.cookies.browser.downloads.PrivateSession
 import app.cookies.browser.downloads.Start
 import app.cookies.browser.ui.isPlainFileLink
 import app.cookies.browser.ui.linkPrompt
@@ -160,6 +161,8 @@ sealed interface Sheet {
         /** For a file the page built (blob:): the tab whose page has it. */
         val pageTabId: Long? = null,
         val singleRequest: Boolean = false,
+        /** The private tabs it comes from: their cookies, and nothing written down. */
+        val session: PrivateSession? = null,
     ) : Sheet {
         /** An Android app to install, not a file to look at. */
         val isApp: Boolean get() = mime == "application/vnd.android.package-archive" ||
@@ -197,7 +200,7 @@ enum class GrabSort(val label: String) {
 enum class GrabFilter(val label: String) { ALL("All"), VIDEO("Video"), AUDIO("Audio"), IMAGES("Pictures"), FILES("Files") }
 
 /** One Grabber scan of one page, with the person's filters and selection. */
-class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String) {
+class GrabSession(val tabId: Long, val pageUrl: String, val pageTitle: String, /** When it looks at a private tab. */ val session: PrivateSession? = null) {
     val items = mutableStateListOf<GrabItem>()
     var scanning by mutableStateOf(true)
     val selected = mutableStateMapOf<String, Boolean>()
@@ -900,7 +903,13 @@ class BrowserController(internal val activity: ComponentActivity) {
 
     // ------------------------------------------------------------------ links
 
-    val linkInspector: LinkInspector by lazy { LinkInspector(app.webHttp) }
+    private val linkInspector: LinkInspector by lazy { LinkInspector(app.webHttp) }
+
+    /** Looks at links as you, or as the visitor of a private tab. */
+    fun inspectorFor(session: PrivateSession?): LinkInspector = session?.links ?: linkInspector
+
+    /** The same for pictures and what the Grabber finds. */
+    fun picturesFor(session: PrivateSession?): app.cookies.browser.grabber.GrabNet = session?.pictures ?: app.grabNet
 
     /** A magnet link goes to the torrent app on this phone; Cookies itself doesn't share files over BitTorrent. */
     fun openMagnet(link: String) {
@@ -972,6 +981,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         privateDataPending = false
         val finished = privateProfileName
         privateProfileName = freshProfileName()
+        privateSession.close()
+        privateSession = freshSession()
         WebViewFactory.wipePrivateProfile(main, finished)
         shields.forgetPrivateQuietSites()
         showMessage("Private tabs closed. Clearing site data.")
@@ -980,6 +991,13 @@ class BrowserController(internal val activity: ComponentActivity) {
     private fun freshProfileName() = WebViewFactory.PRIVATE_PROFILE + "-" + java.util.UUID.randomUUID()
     internal var privateProfileName = freshProfileName()
         private set
+    private fun freshSession() = PrivateSession(app.http) { !settings.useTor }
+    /** What the private tabs' downloads and links use instead of your sign-ins. */
+    internal var privateSession = freshSession()
+        private set
+
+    /** For what's started from [tab]: null for a normal one. */
+    fun sessionOf(tab: BrowserTab?): PrivateSession? = if (tab?.isPrivate == true) privateSession else null
 
     /** Screenshots, the recent-apps preview and other apps' windows: what's on screen decides (see SafetyGuard). */
     internal fun updateSecureWindow() = safety.apply(resumed)
@@ -2529,10 +2547,12 @@ class BrowserController(internal val activity: ComponentActivity) {
      * (where the browser sends its cookies along), the tab in front first.
      */
     private fun pageFor(item: DownloadItem, url: String): Pair<BrowserTab, androidx.webkit.JavaScriptReplyProxy>? {
-        item.pageTabId?.let { id -> tabs.firstOrNull { it.id == id }?.let { t -> t.pageReply?.let { return t to it } } }
+        fun fits(tab: BrowserTab) = sessionOf(tab) === item.session
+        item.pageTabId?.let { id -> tabs.firstOrNull { it.id == id && fits(it) }?.let { t -> t.pageReply?.let { return t to it } } }
         if (url.startsWith("blob:")) return null // only the page that made it can read it
         val origin = originOf(url) ?: return null
-        val open = tabs.filter { it.pageReply != null && !it.showingHome }.sortedByDescending { it.id == currentId }
+        // (A private tab's file through a private tab, and a normal one never through those.)
+        val open = tabs.filter { it.pageReply != null && !it.showingHome && fits(it) }.sortedByDescending { it.id == currentId }
         val tab = open.firstOrNull { originOf(it.url) == origin }
             ?: item.referer?.let { ref -> open.firstOrNull { originOf(it.url) == originOf(ref) } }
             ?: return null
@@ -2555,14 +2575,14 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (url.startsWith("data:")) {
             // The whole file is in the address. It used to be saved without a word, so any page could put files
             // on the phone by itself, an app to install among them.
-            requestDownload(inAddress(url, ContentDisposition.fileName(contentDisposition), "download", mime, tab.url))
+            requestDownload(inAddress(url, ContentDisposition.fileName(contentDisposition), "download", mime, tab.url).copy(session = sessionOf(tab)))
             return
         }
         if (url.startsWith("blob:")) {
             // A file the page built itself: only that page can read it, so it fetches it for us.
             if (tab.pageReply == null) { showMessage("This page's file can't be saved: reload the page and try again"); return }
             val blobName = ContentDisposition.fileName(contentDisposition) ?: URLUtil.guessFileName(url, contentDisposition, mime)
-            requestDownload(Sheet.DownloadPrompt(url, blobName, length, mime, tab.url.takeIf { it.startsWith("http") }, ua, false, pageTabId = tab.id))
+            requestDownload(Sheet.DownloadPrompt(url, blobName, length, mime, tab.url.takeIf { it.startsWith("http") }, ua, false, pageTabId = tab.id, session = sessionOf(tab)))
             return
         }
         val name = ContentDisposition.fileName(contentDisposition) ?: URLUtil.guessFileName(url, contentDisposition, mime)
@@ -2578,7 +2598,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         }?.first
         val prompt = Sheet.DownloadPrompt(
             url, name, length, mime, post?.referer ?: page.takeIf { it.startsWith("http") }, ua,
-            MediaDetector.classify(url, mime) == MediaKind.STREAM, post?.body, fallbackUrl = tapped,
+            MediaDetector.classify(url, mime) == MediaKind.STREAM, post?.body, fallbackUrl = tapped, session = sessionOf(tab),
         )
         // A tab opened only to start a download has nothing to show: close it.
         if (tab.openerId != null && (tab.webView?.copyBackForwardList()?.size ?: 0) == 0) closeTab(tab)
@@ -2594,9 +2614,9 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     /** "Download image", from touching and holding one on [page]. */
-    fun downloadImage(image: String, page: String?) = requestDownload(
-        if (image.startsWith("data:")) inAddress(image, null, "image", null, page)
-        else Sheet.DownloadPrompt(image, URLUtil.guessFileName(image, null, null), -1, null, page, null, false),
+    fun downloadImage(image: String, page: String?, session: PrivateSession? = null) = requestDownload(
+        if (image.startsWith("data:")) inAddress(image, null, "image", null, page).copy(session = session)
+        else Sheet.DownloadPrompt(image, URLUtil.guessFileName(image, null, null), -1, null, page, null, false, session = session),
     )
 
     /**
@@ -2607,13 +2627,13 @@ class BrowserController(internal val activity: ComponentActivity) {
         // An app from a website is always asked about: fake banking apps come this way.
         if (settings.askBeforeDownload || prompt.isApp) sheet = prompt
         else startDownload(prompt.url, prompt.fileName, prompt.isStream, prompt.referer, prompt.userAgent, prompt.mime, false, prompt.postBody,
-            fallbackUrl = prompt.fallbackUrl, singleRequest = prompt.singleRequest, pageTabId = prompt.pageTabId)
+            fallbackUrl = prompt.fallbackUrl, singleRequest = prompt.singleRequest, pageTabId = prompt.pageTabId, session = prompt.session)
     }
 
     fun startDownload(
         url: String, fileName: String, isStream: Boolean, referer: String?, userAgent: String?, mime: String?, nameLocked: Boolean,
         postBody: String? = null, fallbackUrl: String? = null, singleRequest: Boolean = false, pageTabId: Long? = null,
-        start: Start = Start.NOW,
+        start: Start = Start.NOW, session: PrivateSession? = null,
     ) {
         if (url.startsWith("data:")) {
             saveDataUrl(url, mime, fileName)
@@ -2627,12 +2647,12 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (isStream && MediaDetector.isDash(url)) {
             // A DASH stream: the download engine fetches its pieces and joins the picture and the sound.
             downloads.enqueueSite(url, fileName.substringBeforeLast('.').ifBlank { "video" }, "v:best", null, -1,
-                SiteOptions(referer = referer.orEmpty(), userAgent = ua), ownName = true, start = start)
+                SiteOptions(referer = referer.orEmpty(), userAgent = ua), ownName = true, start = start, session = session)
             buzz(Buzz.CONFIRM)
             sheet = null
             return
         }
-        val item = downloads.enqueue(url, fileName, isStream, referer, ua, mime, nameLocked, postBody, fallbackUrl, singleRequest, pageTabId, start)
+        val item = downloads.enqueue(url, fileName, isStream, referer, ua, mime, nameLocked, postBody, fallbackUrl, singleRequest, pageTabId, start, session)
         buzz(Buzz.CONFIRM)
         sheet = null
     }
@@ -2641,7 +2661,7 @@ class BrowserController(internal val activity: ComponentActivity) {
      * Queues [links], each for what it turns out to be: a file as it is, a page as the video on it, in the quality [spec].
      * Apps aren't among them: those are asked about one by one.
      */
-    fun downloadMany(links: List<String>, spec: String, options: SiteOptions) {
+    fun downloadMany(links: List<String>, spec: String, options: SiteOptions, session: PrivateSession? = null) {
         askNotificationPermission()
         prepareDownloads()
         buzz(Buzz.CONFIRM)
@@ -2652,26 +2672,26 @@ class BrowserController(internal val activity: ComponentActivity) {
             for (link in links) {
                 val address = link.toHttpUrlOrNull() ?: continue
                 val file = if (isPlainFileLink(link)) LinkFormats.name(address).let { PageFile(link, it, LinkFormats.kind(it)) }
-                    else when (val kind = runCatching { linkInspector.inspect(link, DownloadRepository.DEFAULT_UA) }.getOrNull()) {
+                    else when (val kind = runCatching { inspectorFor(session).inspect(link, DownloadRepository.DEFAULT_UA) }.getOrNull()) {
                         is LinkKind.File -> kind.file
                         else -> null
                     }
                 if (file == null) {
-                    downloads.enqueueSite(link, UrlUtils.displayHost(link).ifEmpty { "video" }, spec, null, -1, options)
+                    downloads.enqueueSite(link, UrlUtils.displayHost(link).ifEmpty { "video" }, spec, null, -1, options, session = session)
                     continue
                 }
                 val p = linkPrompt(file)
                 if (p.isApp) { apps++; continue }
-                downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent ?: WebViewFactory.userAgent(activity, false), p.mime, false, null, p.fallbackUrl, p.singleRequest)
+                downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent ?: WebViewFactory.userAgent(activity, false), p.mime, false, null, p.fallbackUrl, p.singleRequest, session = session)
             }
             if (apps > 0) showMessage(if (apps == 1) "One of them is an app: add that link by itself" else "$apps of them are apps: add those one by one")
         }
     }
 
-    fun saveAsGif(url: String, title: String) {
+    fun saveAsGif(url: String, title: String, session: PrivateSession? = null) {
         askNotificationPermission()
         buzz(Buzz.CONFIRM)
-        downloads.enqueueSite(url, title, SiteEngine.GIF, null, -1)
+        downloads.enqueueSite(url, title, SiteEngine.GIF, null, -1, session = session)
         sheet = null
     }
 
@@ -2680,18 +2700,18 @@ class BrowserController(internal val activity: ComponentActivity) {
      * what the page said, when that's known already; without it the page is read when the download starts, and it's
      * called [title] until then.
      */
-    fun queueLink(url: String, info: SiteInfo?, spec: String, options: SiteOptions, items: IntRange? = null, title: String? = null) {
+    fun queueLink(url: String, info: SiteInfo?, spec: String, options: SiteOptions, items: IntRange? = null, title: String? = null, session: PrivateSession? = null) {
         askNotificationPermission()
         buzz(Buzz.CONFIRM)
         val list = info?.takeIf { it.isPlaylist }?.entries.orEmpty().let { all ->
             if (items == null) all else all.filterIndexed { i, _ -> i + 1 in items }
         }
-        if (list.isNotEmpty()) list.forEach { downloads.enqueueSite(it.url, it.title, spec, it.thumbnail, -1, options) }
+        if (list.isNotEmpty()) list.forEach { downloads.enqueueSite(it.url, it.title, spec, it.thumbnail, -1, options, session = session) }
         else {
             val lines = spec.substringAfter(':').toIntOrNull() ?: 0
             // Trimmed or cut, it's smaller than the whole video by an amount nobody knows yet.
             val estimate = if (spec.startsWith("v:") && !options.trims && options.skip.isEmpty()) info?.sizes?.get(lines) ?: -1 else -1
-            downloads.enqueueSite(url, info?.title ?: title ?: UrlUtils.displayHost(url).ifEmpty { "video" }, spec, info?.thumbnail, estimate, options)
+            downloads.enqueueSite(url, info?.title ?: title ?: UrlUtils.displayHost(url).ifEmpty { "video" }, spec, info?.thumbnail, estimate, options, session = session)
         }
         sheet = null
         val n = maxOf(1, list.size)
@@ -2752,11 +2772,11 @@ class BrowserController(internal val activity: ComponentActivity) {
     /** Save media: offer just the thing on screen, with its name to check. */
     fun saveOnScreen(tab: BrowserTab) {
         val t = saveTarget(tab) ?: run { showMessage("Play the video first, then tap Save media"); return }
-        sheet = Sheet.DownloadPrompt(t.url, t.fileName, -1, null, t.referer, null, t.isStream)
+        sheet = Sheet.DownloadPrompt(t.url, t.fileName, -1, null, t.referer, null, t.isStream, session = sessionOf(tab))
     }
 
     fun saveMedia(m: MediaCandidate) {
-        startDownload(m.url, m.fileName, m.kind == MediaKind.STREAM, m.referer ?: m.pageUrl.takeIf { it.startsWith("http") }, null, null, false)
+        startDownload(m.url, m.fileName, m.kind == MediaKind.STREAM, m.referer ?: m.pageUrl.takeIf { it.startsWith("http") }, null, null, false, session = sessionOf(front))
     }
 
     private fun saveDataUrl(url: String, mime: String?, fileName: String) {
@@ -2798,7 +2818,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     fun openGrabber(filter: GrabFilter = GrabFilter.ALL) {
         val tab = current
         if (tab == null || tab.showingHome) { showMessage("Open a page first, then grab from it"); return }
-        val session = GrabSession(tab.id, tab.url, tab.title)
+        val session = GrabSession(tab.id, tab.url, tab.title, sessionOf(tab))
         session.filter = filter
         GrabSort.entries.firstOrNull { it.name == settings.grabSort }?.let { session.sort = it }
         session.reversed = settings.grabReversed
@@ -2873,7 +2893,6 @@ class BrowserController(internal val activity: ComponentActivity) {
         val tab = tabs.firstOrNull { it.id == session.tabId }
         session.scanning = true
         val generation = ++session.scanGeneration
-        app.grabCookies = tab?.webView?.let { WebViewFactory.cookiesOf(it, tab) }
         val finish = finish@{ scanned: List<GrabItem> ->
             if (generation != session.scanGeneration) return@finish
             val seen = tab?.media?.toList().orEmpty()
@@ -2906,13 +2925,13 @@ class BrowserController(internal val activity: ComponentActivity) {
         return app.appScope.launch {
             items.filter { it.kind == GrabKind.STREAM && it.url !in session.streams }.take(40).forEach { item ->
                 launch {
-                    val info = app.grabNet.stream(item.url, session.refererOf(item.url), ua) ?: return@launch
+                    val info = picturesFor(session.session).stream(item.url, session.refererOf(item.url), ua) ?: return@launch
                     if (generation == session.scanGeneration) session.streams[item.url] = info
                 }
             }
             items.filter { it.isMedia && it.kind != GrabKind.STREAM && it.fromNetwork && it.url !in session.sizes }.take(60).forEach { item ->
                 launch {
-                    val bytes = app.grabNet.size(item.url, session.refererOf(item.url), ua) ?: -1L
+                    val bytes = picturesFor(session.session).size(item.url, session.refererOf(item.url), ua) ?: -1L
                     if (generation == session.scanGeneration) session.sizes[item.url] = bytes
                 }
             }
@@ -2950,9 +2969,9 @@ class BrowserController(internal val activity: ComponentActivity) {
             for (item in pictures) launch {
                 gate.withPermit {
                     if (over() || spent.get() > budget) return@withPermit
-                    val look = looks[item.url] ?: app.grabNet.look(item.url, session.refererOf(item.url), ua)
-                    app.grabNet.cachedSize(item.url)?.let { if (it > 0) spent.addAndGet(it) }
-                    app.grabNet.cachedDims(item.url)?.let { sizes[item.url] = it }
+                    val look = looks[item.url] ?: picturesFor(session.session).look(item.url, session.refererOf(item.url), ua)
+                    picturesFor(session.session).cachedSize(item.url)?.let { if (it > 0) spent.addAndGet(it) }
+                    picturesFor(session.session).cachedDims(item.url)?.let { sizes[item.url] = it }
                     if (look != null) { looks[item.url] = look; session.lookAlikes.add(item.url, look) }
                 }
                 left.decrementAndGet()
@@ -2960,8 +2979,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             for (item in films) launch {
                 gate.withPermit {
                     if (over() || session.lookAlikes.knows(item.url)) return@withPermit
-                    val look = app.grabNet.mediaLook(item, session.refererOf(item.url), ua) ?: return@withPermit
-                    val seconds = session.streams[item.url]?.seconds?.takeIf { it > 0 } ?: app.grabNet.cachedLength(item.url)
+                    val look = picturesFor(session.session).mediaLook(item, session.refererOf(item.url), ua) ?: return@withPermit
+                    val seconds = session.streams[item.url]?.seconds?.takeIf { it > 0 } ?: picturesFor(session.session).cachedLength(item.url)
                     session.lookAlikes.add(item.url, look, seconds, video = true)
                 }
                 left.decrementAndGet()
@@ -3019,8 +3038,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             if (session.measured(c.item)) saveGrab(session, c, index)
             else app.appScope.launch {
                 val item = gate.withPermit { biggest(session, c.item) }
-                saveGrab(session, if (item.url == c.url) c.copy(bytes = app.grabNet.cachedSize(c.url) ?: -1L)
-                    else GrabChoice(item.url, c.label, "", item.url, item, bytes = app.grabNet.cachedSize(item.url) ?: session.sizes[item.url] ?: -1L), index)
+                saveGrab(session, if (item.url == c.url) c.copy(bytes = picturesFor(session.session).cachedSize(c.url) ?: -1L)
+                    else GrabChoice(item.url, c.label, "", item.url, item, bytes = picturesFor(session.session).cachedSize(item.url) ?: session.sizes[item.url] ?: -1L), index)
             }
         }
     }
@@ -3031,8 +3050,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         val shown = session.sizeOf(copy)?.let { it.first.toLong() * it.second } ?: 0L
         val others = session.items.filter { it.original && it.poster == original.poster && it.url != original.url && it.url !in session.gone }
         for (o in listOf(original) + others) {
-            if (!app.grabNet.measure(o.url, null, grabAgent(session))) { session.gone[o.url] = true; continue }
-            val d = app.grabNet.cachedDims(o.url)
+            if (!picturesFor(session.session).measure(o.url, null, grabAgent(session))) { session.gone[o.url] = true; continue }
+            val d = picturesFor(session.session).cachedDims(o.url)
             if (d != null) session.dims[o.url] = d
             if (d == null || d.first.toLong() * d.second >= shown) return o
         }
@@ -3042,7 +3061,7 @@ class BrowserController(internal val activity: ComponentActivity) {
     private fun grabQueued(n: Int) = showMessage(if (n == 1) "Download started" else "$n downloads started", "View") { open(Screen.DOWNLOADS) }
 
     private fun grabPrompt(session: GrabSession, c: GrabChoice, index: Int) = Sheet.DownloadPrompt(
-        c.url, Grabber.fileName(c.item, session.pageTitle, index), c.bytes, null, session.refererOf(c.item.url), grabAgent(session), c.route == GrabRoute.STREAM,
+        c.url, Grabber.fileName(c.item, session.pageTitle, index), c.bytes, null, session.refererOf(c.item.url), grabAgent(session), c.route == GrabRoute.STREAM, session = session.session,
         // A button like "EPUB, 545 KB" on a "/dl/…" address: one plain request, nothing fetched before it.
         singleRequest = c.item.byLabel,
     )
@@ -3052,13 +3071,13 @@ class BrowserController(internal val activity: ComponentActivity) {
         prepareDownloads()
         val p = grabPrompt(session, c, index)
         if (c.route != GrabRoute.ENGINE) {
-            downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent, null, false, singleRequest = p.singleRequest)
+            downloads.enqueue(p.url, p.fileName, p.isStream, p.referer, p.userAgent, null, false, singleRequest = p.singleRequest, session = session.session)
             return
         }
         val poster = c.item.poster.ifEmpty { session.preview.orEmpty() }.takeIf { it.startsWith("http") }
         downloads.enqueueSite(
             c.url, p.fileName.substringBeforeLast('.', p.fileName), c.spec ?: "v:best", poster, c.bytes,
-            SiteOptions(referer = p.referer.orEmpty(), userAgent = p.userAgent.orEmpty()), ownName = true,
+            SiteOptions(referer = p.referer.orEmpty(), userAgent = p.userAgent.orEmpty()), ownName = true, session = session.session,
         )
     }
 

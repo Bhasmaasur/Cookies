@@ -22,7 +22,7 @@ internal class SiteReads<T : Any>(
     private val entries = LinkedHashMap<String, Entry<T>>()
 
     /** Reads [url], or joins whoever is reading it. [key] tells apart what the same address would answer differently. */
-    suspend fun get(key: String, url: String): T = wait(key, synchronized(entries) {
+    suspend fun get(key: String, url: String, read: suspend (String) -> T = this.read): T = wait(key, synchronized(entries) {
         tidy()
         val entry = entries[key] ?: run {
             entries.entries.filter { it.value.waiting == 0 && it.value.job.isActive }.forEach { drop(it.key) }

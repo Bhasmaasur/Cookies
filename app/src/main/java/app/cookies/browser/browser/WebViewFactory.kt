@@ -68,6 +68,7 @@ object WebViewFactory {
                 return null
             }
             controller.privateDataPending = true
+            runCatching { WebViewCompat.getProfile(wv).cookieManager }.getOrNull()?.let { jar -> controller.privateSession.open(app.cookies.browser.downloads.WebCookies { jar }) }
         }
         // Pages in the tab you're using get the phone's full attention; hidden ones give it up.
         wv.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)

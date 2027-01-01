@@ -58,6 +58,10 @@ object Notifications {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** What's on the lock screen and in the list of notifications says nothing of what a private tab downloads. */
+    private fun nameOf(item: DownloadItem) = if (item.isPrivate) PRIVATE else item.fileName
+    const val PRIVATE = "Private download"
+
     fun progress(context: Context, items: List<DownloadItem>): Notification {
         val active = items.filter { it.isActive }
         val total = active.sumOf { it.totalBytes.coerceAtLeast(0) }
@@ -66,7 +70,7 @@ object Notifications {
         val known = active.isNotEmpty() && active.all { it.totalBytes > 0 }
         val title = when (active.size) {
             0 -> "Finishing downloads"
-            1 -> active[0].fileName
+            1 -> nameOf(active[0])
             else -> "Downloading ${active.size} files"
         }
         val text = buildString {
@@ -102,7 +106,7 @@ object Notifications {
         val n = NotificationCompat.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.cookies_notification)
             .setColor(colour(context))
-            .setContentTitle(item.fileName)
+            .setContentTitle(nameOf(item))
             .setContentText(item.note?.let { "$it · saved to Downloads/${MediaStoreSaver.FOLDER}" } ?: "Saved to Downloads/${MediaStoreSaver.FOLDER} · ${formatBytes(item.totalBytes)}")
             .setContentIntent(pi)
             .setAutoCancel(true)
@@ -115,8 +119,8 @@ object Notifications {
         val n = NotificationCompat.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.cookies_notification)
             .setColor(colour(context))
-            .setContentTitle(item.fileName)
-            .setContentText(item.error ?: "Download failed")
+            .setContentTitle(nameOf(item))
+            .setContentText(item.error?.takeUnless { item.isPrivate } ?: "Download failed")
             .setContentIntent(openDownloads(context))
             .setAutoCancel(true)
             .build()
