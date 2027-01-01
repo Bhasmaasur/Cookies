@@ -157,6 +157,8 @@ class Settings(context: Context) {
     // None of this in backups: a backup file from elsewhere must not change it either.
     /** Ask for the fingerprint, face or screen lock when you open Cookies. */
     var appLock by bool("app_lock", false, export = false)
+    /** The lock was offered, and you said yes or no: it isn't brought up again (it's in Settings). */
+    var lockOffered by bool("app_lock_offered", false, export = false)
     /** Said once: what the extra protection is. */
     var protectionExplained by bool("protection_explained", false, export = false)
 
