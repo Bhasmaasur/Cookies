@@ -35,4 +35,39 @@ class EmptyHomeTest {
     }
     @Test fun light() = page(false, "empty-light")
     @Test fun dark() = page(true, "empty-dark")
+
+    /** The home page while the Earth is turned, one picture at a time. */
+    @Test fun film() {
+        val turn = Turn(Place(20f, 82.5f))
+        val look = CookieIcon.Sky.look
+        val time = java.time.Instant.parse("2027-01-02T12:00:00Z").toEpochMilli()
+        rule.setContent {
+            CookiesTheme(false, false, accentOf(ColourCode.DEFAULT_ACCENT, look, false), serifHeadings = false, look = look) {
+                HomeContent("Evening", null, null, 0, 0, 0, showStats = false, barAtTop = true, barAtBottom = true, turn = turn, now = { time })
+            }
+        }
+        rule.waitForIdle()
+        val r = 290f
+        var n = 0
+        fun frame() = rule.runOnUiThread {
+            java.io.File("build/film").mkdirs()
+            val whole = rule.activity.picture()
+            val w = rule.activity.window.decorView.width; val h = rule.activity.window.decorView.height
+            val small = Bitmap.createScaledBitmap(Bitmap.createBitmap(whole, 0, 0, w, h), 540, 540 * h / w, true)
+            java.io.FileOutputStream("build/film/%03d.jpg".format(n++)).use { small.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+        }
+        fun turned(frames: Int, x: Float, y: Float) {
+            // Starts and ends gently, as a hand does.
+            fun way(i: Int): Float { val t = i / frames.toFloat(); return t * t * (3 - 2 * t) }
+            for (i in 1..frames) {
+                rule.runOnUiThread { turn.move(androidx.compose.ui.geometry.Offset(x * (way(i) - way(i - 1)), y * (way(i) - way(i - 1))), r) }
+                rule.waitForIdle(); frame()
+            }
+        }
+        repeat(20) { frame() }
+        turned(45, 340f, 20f); repeat(8) { frame() }
+        turned(45, 380f, -60f); repeat(8) { frame() }
+        turned(40, 120f, 260f); repeat(6) { frame() }
+        turned(60, -840f, -220f); repeat(25) { frame() }
+    }
 }

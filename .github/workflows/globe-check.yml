@@ -26,17 +26,18 @@ jobs:
         run: |
           mkdir -p out
           set -o pipefail
-          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*GlobeTest' --tests '*LooksTest' --tests '*QuietScreenTest' --tests '*PersonalizationTest' --tests '*EmptyHomeTest' 2>&1 | tee out/gradle.txt
+          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*GlobeTest' --tests '*LooksTest' --tests '*QuietScreenTest' --tests '*PersonalizationTest' --tests '*MenuDragFlowTest' --tests '*EmptyHomeTest' 2>&1 | tee out/gradle.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir -p out; cp -r app/build/pictures out/ 2>/dev/null || true
+          mkdir -p out; cp -r app/build/pictures out/ 2>/dev/null || true; cp -r app/build/film out/ 2>/dev/null || true
           cp app/build/test-results/testDebugUnitTest/*Globe*.xml out/ 2>/dev/null || true
           tail -c 60000 out/gradle.txt > out/log.txt; rm -f out/gradle.txt
           rm -rf /tmp/keep && mkdir /tmp/keep && cp -r out /tmp/keep/ && cd /tmp/keep
           git init -q -b x && git config user.name build && git config user.email build@localhost && git add -A && git commit -qm "Pictures of the Earth ${GITHUB_SHA::7} [skip ci]"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/home-globe-pictures
   build:
+    strategy: { matrix: { edition: [github, play] } }
     if: ${{ !contains(github.event.head_commit.message, 'look only') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -52,29 +53,34 @@ jobs:
       - name: Build for the test phone
         run: |
           sed -i 's/listOf("arm64-v8a", "armeabi-v7a")/listOf("x86_64")/' app/build.gradle.kts
-          bash gradlew --no-daemon --max-workers=3 :app:assembleRelease
+          if [[ ${{ matrix.edition }} == play ]]; then
+            git fetch -q --depth 1 origin home-globe-play && git checkout -qf FETCH_HEAD && git log -1 --oneline
+            sed -i 's/listOf("arm64-v8a", "armeabi-v7a")/listOf("x86_64")/' app/build.gradle.kts
+            bash gradlew --no-daemon --max-workers=3 -Pplay :app:testDebugUnitTest --tests '*GlobeTest' --tests '*MenuDragFlowTest' :app:assembleRelease
+          else bash gradlew --no-daemon --max-workers=3 :app:assembleRelease; fi
           cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: app, path: unsigned.apk, retention-days: 2 }
+        with: { name: "app-${{ matrix.edition }}", path: unsigned.apk, retention-days: 2 }
   phone:
     needs: build
+    strategy: { fail-fast: false, matrix: { edition: [github, play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: app }
+        with: { name: "app-${{ matrix.edition }}" }
       - name: Phone
         run: bash .github/globe/phone.sh
       - name: Use the app
         run: |
           export PATH="$PATH:$ANDROID_HOME/platform-tools"
-          timeout -k 20 900 python3 .github/globe/walk.py
+          timeout -k 20 900 python3 .github/globe/walk.py io.github.bhasmaasur.cookies.browser${{ matrix.edition == 'play' && '.play' || '' }}
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gzip -f out/logcat.txt || true
           rm -rf /tmp/keep && mkdir /tmp/keep && cp -r out /tmp/keep/ && cd /tmp/keep
           git init -q -b x && git config user.name build && git config user.email build@localhost && git add -A && git commit -qm "The Earth on a test phone ${GITHUB_SHA::7} [skip ci]"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/home-globe-phone
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/home-globe-phone${{ matrix.edition == 'play' && '-play' || '' }}
