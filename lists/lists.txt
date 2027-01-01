@@ -1,0 +1,51 @@
+kind app-banners 200 17218  raw 51698 rules 885 hiding-everywhere 75 https://secure.fanboy.co.nz/fanboy-mobile-notifications.txt
+kind yt-shorts 200 499  raw 1361 rules 21 hiding-everywhere 0 https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/yt-shorts.txt
+kind yt-suggestions 200 240  raw 386 rules 3 hiding-everywhere 0 https://raw.githubusercontent.com/brave/adblock-lists/master/brave-lists/yt-recommended.txt
+kind ai 200 5961  raw 14774 rules 304 hiding-everywhere 5 https://raw.githubusercontent.com/easylist/easylist/refs/heads/master/fanboy-addon/fanboy_ai_suggestions.txt
+kind chat 200 3413  raw 9826 rules 289 hiding-everywhere 14 https://raw.githubusercontent.com/easylist/easylist/refs/heads/master/fanboy-addon/fanboy_chatapps_third-party.txt
+kind newsletter 200 96612  raw 305071 rules 6137 hiding-everywhere 1204 https://secure.fanboy.co.nz/fanboy-newsletter.txt
+kind social 200 117584  raw 408450 rules 13968 hiding-everywhere 9755 https://easylist-downloads.adblockplus.org/fanboy-social.txt
+region ar 200 22237  raw 61959 rules 1604 hiding-everywhere 245 https://easylist-downloads.adblockplus.org/Liste_AR.txt
+region bg 200 14984  raw 49031 rules 1093 hiding-everywhere 4 https://stanev.org/abp/adblock_bg.txt
+region zh 403 0  raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/224.txt
+region cs 200 7887  raw 21995 rules 626 hiding-everywhere 46 https://raw.githubusercontent.com/tomasko126/easylistczechandslovak/master/filters.txt
+region nl 000 0 curl: (28) Connection timed out after 60000 milliseconds raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/8.txt
+region et 200 5028  raw 15487 rules 459 hiding-everywhere 6 https://ubo-et.lepik.io/list.txt
+region fi 200 21768  raw 73606 rules 1183 hiding-everywhere 68 https://raw.githubusercontent.com/finnish-easylist-addition/finnish-easylist-addition/gh-pages/Finland_adb.txt
+region fr 000 0 curl: (28) Connection timed out after 60000 milliseconds raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/16.txt
+region de 200 83791  raw 283794 rules 6042 hiding-everywhere 397 https://easylist-downloads.adblockplus.org/easylistgermany.txt
+region el 200 16776  raw 55332 rules 1291 hiding-everywhere 8 https://raw.githubusercontent.com/kargig/greek-adblockplus-filter/master/void-gr-filters.txt
+region he 200 72366  raw 245181 rules 1361 hiding-everywhere 5 https://raw.githubusercontent.com/easylist/EasyListHebrew/master/EasyListHebrew.txt
+region hu 200 25615  raw 95511 rules 2022 hiding-everywhere 74 https://cdn.jsdelivr.net/gh/hufilter/hufilter@gh-pages/hufilter-ublock.txt
+region in 200 198001  raw 673458 rules 10922 hiding-everywhere 0 https://easylist-downloads.adblockplus.org/indianlist.txt
+region id 200 70186  raw 320506 rules 10405 hiding-everywhere 4369 https://raw.githubusercontent.com/heradhis/indonesianadblockrules/master/subscriptions/abpindo.txt
+region it 200 61687  raw 190719 rules 4215 hiding-everywhere 439 https://easylist-downloads.adblockplus.org/easylistitaly.txt
+region ja 000 0 curl: (28) Connection timed out after 60000 milliseconds raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/7.txt
+region ko 200 69577  raw 236232 rules 4107 hiding-everywhere 85 https://cdn.jsdelivr.net/npm/@filteringdev/filterslists-ko@latest/dist/filterslist-uBlockOrigin-classic.txt
+region lv 200 5852  raw 16425 rules 439 hiding-everywhere 2 https://raw.githubusercontent.com/Latvian-List/adblock-latvian/master/lists/latvian-list.txt
+region lt 200 19805  raw 54474 rules 1207 hiding-everywhere 7 https://raw.githubusercontent.com/EasyList-Lithuania/easylist_lithuania/master/easylistlithuania.txt
+region mk 200 25260  raw 63212 rules 816 hiding-everywhere 3 https://raw.githubusercontent.com/DeepSpaceHarbor/Macedonian-adBlock-Filters/master/Filters
+region nordic 200 53217  raw 163181 rules 2837 hiding-everywhere 193 https://raw.githubusercontent.com/DandelionSprout/adfilt/master/NorwegianList.txt
+region fa 200 4727  raw 13576 rules 209 hiding-everywhere 2 https://raw.githubusercontent.com/MasterKia/PersianBlocker/main/PersianBlockerAds.txt
+region pl 200 114946  raw 345661 rules 5999 hiding-everywhere 105 https://raw.githubusercontent.com/MajkiIT/polish-ads-filter/master/polish-adblock-filters/adblock.txt
+region ro 200 25640  raw 90915 rules 1972 hiding-everywhere 13 https://raw.githubusercontent.com/tcptomato/ROad-Block/master/road-block-filters-light.txt
+region ru 200 350324  raw 1115428 rules 27525 hiding-everywhere 701 https://easylist-downloads.adblockplus.org/advblock.txt
+region sl 200 6562  raw 18322 rules 506 hiding-everywhere 4 https://raw.githubusercontent.com/betterwebleon/slovenian-list/master/filters.txt
+region es 000 0 curl: (28) Connection timed out after 60000 milliseconds raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/9.txt
+region sv 200 73860  raw 235881 rules 3841 hiding-everywhere 320 https://raw.githubusercontent.com/lassekongo83/Frellwits-filter-lists/master/Frellwits-Swedish-Filter.txt
+region th 200 15380  raw 48312 rules 1397 hiding-everywhere 6 https://raw.githubusercontent.com/easylist-thailand/easylist-thailand/master/subscription/easylist-thailand.txt
+region tr 000 0 curl: (28) Connection timed out after 60000 milliseconds raw 0 rules 0 hiding-everywhere 0 https://filters.adtidy.org/extension/ublock/filters/13.txt
+region vi 200 17765  raw 52236 rules 1197 hiding-everywhere 21 https://raw.githubusercontent.com/abpvn/abpvn/master/filter/abpvn_ublock.txt
+base ubo-filters.txt 200 559491  raw 1956613 rules 24159 hiding-everywhere 238 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/filters.min.txt
+base ubo-badware.txt 200 51968  raw 162265 rules 4814 hiding-everywhere 63 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/badware.min.txt
+base ubo-privacy.txt 200 38090  raw 141551 rules 1896 hiding-everywhere 2 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/privacy.min.txt
+base ubo-quick-fixes.txt 200 23909  raw 91969 rules 516 hiding-everywhere 0 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/quick-fixes.min.txt
+base ubo-unbreak.txt 200 55874  raw 179303 rules 2578 hiding-everywhere 1 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/unbreak.min.txt
+base easylist.txt 200 815972  raw 2296448 rules 88009 hiding-everywhere 13633 https://easylist.to/easylist/easylist.txt
+base easyprivacy.txt 200 459415  raw 1537982 rules 57342 hiding-everywhere 2 https://easylist.to/easylist/easyprivacy.txt
+base peter-lowe.txt 200 24694  raw 95740 rules 3587 hiding-everywhere 0 https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/thirdparties/pgl.yoyo.org/as/serverlist
+base hagezi-pro.txt 200 1780513  raw 5599203 rules 241761 hiding-everywhere 0 https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
+base threats.txt 200 860951  raw 2777772 rules 130189 hiding-everywhere 0 https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.mini.txt
+base easylist-cookies.txt 200 392026  raw 1228424 rules 28319 hiding-everywhere 15276 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/thirdparties/easylist-cookies.txt
+base ubo-annoyances-cookies.txt 200 111274  raw 379921 rules 2421 hiding-everywhere 0 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/annoyances-cookies.txt
+base ubo-annoyances-others.txt 200 85565  raw 408533 rules 3524 hiding-everywhere 7 https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/main/filters/annoyances-others.txt
