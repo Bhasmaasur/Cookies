@@ -6,15 +6,22 @@
 + sudo udevadm control --reload-rules
 + sudo udevadm trigger --name-match=kvm
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
-+ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
-+ grep -oE 'system-images;android-[0-9.]+;default;x86_64'
-+ tail -5
++ grep -oE 'system-images;android-[0-9.]+;(default|google_apis);x86_64'
 + sort -u
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
++ tail -12
+system-images;android-33;google_apis;x86_64
 system-images;android-34;default;x86_64
+system-images;android-34;google_apis;x86_64
 system-images;android-35;default;x86_64
+system-images;android-35;google_apis;x86_64
+system-images;android-36.1;google_apis;x86_64
 system-images;android-36;default;x86_64
+system-images;android-36;google_apis;x86_64
 system-images;android-37.0;default;x86_64
+system-images;android-37.0;google_apis;x86_64
 system-images;android-37.2;default;x86_64
+system-images;android-37.2;google_apis;x86_64
 + I='system-images;android-35;default;x86_64'
 + yes
 + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager emulator platform-tools 'build-tools;35.0.0' 'system-images;android-35;default;x86_64'
@@ -44,7 +51,7 @@ targetSdkVersion:'37'
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 20:16 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:11 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -63,7 +70,7 @@ Current WebView Update Service state
   Minimum WebView version code: -1
   Number of relros started: 1
   Number of relros finished: 0
-  WebView package dirty: false
+  WebView package dirty: true
   Any WebView package installed: true
   Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
   WebView packages:
@@ -78,7 +85,7 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 20:17:50 up 1 min,  0 users,  load average: 7.08, 2.67, 0.97
+ 21:12:24 up 1 min,  0 users,  load average: 6.78, 1.95, 0.67
 + adb shell 'dumpsys webviewupdate'
 + grep -q 159.0.8154
 + sleep 1
