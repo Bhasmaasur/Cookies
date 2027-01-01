@@ -66,10 +66,10 @@ class PrivacyDefaultsTest {
         )
         val now = s.exportJson().let { o -> o.keys().asSequence().associateWith { o.get(it) } }
         assertEquals(expected.toSortedMap(), now.toSortedMap())
-        // Whatever language the phone speaks: every language's list, and of the other kinds these.
-        for (phone in listOf("en-US", "hi-IN", "de-DE")) {
+        // These, and the list for the phone's own language or country.
+        for ((phone, own) in mapOf("en-US" to emptySet<String>(), "hi-IN" to setOf("in"), "de-DE" to setOf("de"))) {
             val lists = Topic.on(s.topics, listOf(Locale.forLanguageTag(phone))).map { it.id }
-            assertEquals(phone, setOf("app-banners", "chat", "newsletter", "social") + Topic.REGIONS.map { it.id }, lists.toSet())
+            assertEquals(phone, setOf("app-banners", "chat", "newsletter", "social") + own, lists.toSet())
         }
         assertTrue("a backup with it can be read again", s.importJson(s.exportJson()) == expected.size)
     }
@@ -110,10 +110,10 @@ class PrivacyDefaultsTest {
         Settings(context).let {
             assertEquals(ThemeMode.SYSTEM, it.themeMode)
             assertEquals(listOf(SearchEngine.YOUTUBE), it.searchRow)
-            assertTrue(it.passkeys && !it.offerAccountEmails && it.topics.getValue("de"))
-            it.setTopic("de", false)
+            assertTrue(it.passkeys && !it.offerAccountEmails && it.topics.getValue("chat"))
+            it.setTopic("chat", false)
         }
-        Settings(context).let { assertTrue(!it.topics.getValue("de") && it.topics.getValue("fr") && it.topics.getValue("chat")) }
+        Settings(context).let { assertTrue(!it.topics.getValue("chat") && it.topics.getValue("social") && it.topics.getValue("newsletter")) }
     }
 
     @Test fun backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups() {

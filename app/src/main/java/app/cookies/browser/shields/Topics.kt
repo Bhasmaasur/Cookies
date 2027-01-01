@@ -86,8 +86,11 @@ class Topic(
 
         val ALL = KINDS + REGIONS
 
-        /** What a new phone starts with, as the settings write it: besides what's on by itself, these three and every language. */
-        val START = (listOf("chat", "newsletter", "social") + REGIONS.map { it.id }).joinToString(",") { "$it|1" }
+        /**
+         * What a new phone starts with, as the settings write it, besides what's on by itself. Not every language: with all of
+         * their rules on every page, a long one took three times as long to load.
+         */
+        const val START = "chat|1,newsletter|1,social|1"
 
         /** The topics in use: what was chosen ("id|1", "id|0"), and for the others what they start with. */
         fun on(chosen: Map<String, Boolean>, locales: List<Locale>): List<Topic> = ALL.filter { chosen[it.id] ?: it.startsOn(locales) }

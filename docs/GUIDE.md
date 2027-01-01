@@ -33,7 +33,7 @@ See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, 
 - **Reading view:** on an article, tap the book in the address bar, or **••• → Reader**. You get the text and its pictures, and nothing else. **Text and paper** changes the size, the typeface and the colour of the page.
 - **Listen** reads the article aloud with your phone's voice. While it reads, tap a paragraph to go there.
 - **Translate:** choose **••• → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
-- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions. A new install starts with all of those on, and with chat bubbles, newsletter pop-ups and share buttons hidden. Turn off what you don't need, or add a list by its address under **Your rules & lists**.
+- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions, and you can add a list by its address under **Your rules & lists**. A new install starts with chat bubbles, newsletter pop-ups and share buttons hidden, and with the list for your phone's own language and country.
 
 ### Hide a part of a page
 
