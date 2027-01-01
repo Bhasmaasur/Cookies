@@ -1,22 +1,3 @@
-FAILED app.cookies.browser.ui.TabDragTest overAnEdgeItMovesThere java.lang.AssertionError: Failed: assertExists.
-Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + EditableText contains 'a.example' (ignoreCase: false))
-Nodes found:
-1) Node #80 at (l=24.0, t=16.0, r=776.0, b=116.0)px
-Focused = 'false'
-ContentDescription = '[Secure connection]'
-Text = '[a.example]'
-Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitutio
-FAILED app.cookies.browser.ui.TabDragTest noBoxRoundTheNameInDark java.util.NoSuchElementException
-FAILED app.cookies.browser.ui.TabDragTest thePageHasAShadowWhileItIsHeld java.lang.AssertionError: 718 718
-FAILED app.cookies.browser.ui.TabDragTest swipedAwayItCloses java.lang.AssertionError: expected:<[app.cookies.browser.browser.BrowserTab@7369c741, app.cookies.browser.browser.BrowserTab@4586bdda]> but was:<[app.cookies.browser.browser.BrowserTab@7369c741, app.cookies.browser.browser.BrowserTab@61660289, app.cookies.browser.browser.BrowserTab@4586bdda]>
-FAILED app.cookies.browser.ui.TabDragTest noBoxRoundTheNameInLight java.util.NoSuchElementException
-FAILED app.cookies.browser.ui.TabDragTest heldOverAnotherItGroupsThem java.lang.AssertionError: Failed: assertExists.
-Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + EditableText contains 'a.example' (ignoreCase: false))
-Nodes found:
-1) Node #822 at (l=24.0, t=16.0, r=776.0, b=116.0)px
-Focused = 'false'
-ContentDescription = '[Secure connection]'
-Text = '[a.example]'
-Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstituti
-FAILED app.cookies.browser.ui.TabDragTest aTapStillOpensItFromItsPageAndItsName java.lang.AssertionError: expected:<app.cookies.browser.browser.BrowserTab@3e8d6d0c> but was:<app.cookies.browser.browser.BrowserTab@734e4560>
-tests 19 failed 7 skipped 0
+FAILED app.cookies.browser.ui.TabDragTest thePageHasAShadowWhileItIsHeld java.lang.AssertionError: 697 749
+FAILED app.cookies.browser.ui.TabDragTest heldOverAnotherItGroupsThem java.lang.AssertionError
+tests 19 failed 2 skipped 0
