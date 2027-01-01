@@ -233,8 +233,10 @@ internal class GlobePainter(private val earth: Earth, mark: Color, dark: Boolean
 
     init {
         val night = tone(mark, if (dark) 0.235f else 0.30f, 0.45f)
-        val dusk = tone(mark, 0.60f, 0.95f)
-        val noon = tone(mark, 0.72f, 0.95f)
+        // A light colour, such as a yellow, keeps its light: darker it would be another colour. Only so far that the land stands out.
+        val own = mark.convert(ColorSpaces.Oklab).red.coerceIn(0.58f, 0.67f)
+        val dusk = tone(mark, own, 0.95f)
+        val noon = tone(mark, own + 0.11f, 0.95f)
         val sky = tone(mark, 0.93f, 0.5f)
         for (i in 0 until STEPS) {
             val height = i * 2f / (STEPS - 1) - 1f // the sine of how high the sun stands
