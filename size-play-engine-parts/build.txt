@@ -1,68 +1,10 @@
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:642: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                               ^
+BUILD SUCCESSFUL in 5m 52s
+50 actionable tasks: 50 executed
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: We recommend using a newer Android Gradle plugin to use compile SDK version 37.0
 
-
-> Task :app:lintVitalRelease FAILED
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:642: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                               ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:648: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val photoLauncher = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                                ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:652: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val accountPhotoLauncher = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                                       ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:708: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val notificationLauncher = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
-                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:711: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val exportLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-                                 ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:714: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val exportHtmlLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { uri ->
-                                     ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:717: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val rulesOut = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri -> writeExport(uri, "Saved") }
-                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:718: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val rulesIn = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                          ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:724: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val importLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                                 ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:731: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val passwordImportLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                                         ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:746: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val passwordExportLauncher = activity.registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-                                         ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:808: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val importHtmlLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-                                     ^
-/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:826: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-    private val statusFolderLauncher = activity.registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-                                       ^
-
-   Explanation for issues of type "InvalidFragmentVersionForActivityResult":
-   In order to use the ActivityResult APIs you must upgrade your              
-     Fragment version to 1.3.0. Previous versions of FragmentActivity         
+This Android Gradle plugin (8.11.1) was tested up to compile SDK version 36.0.
 --
-* What went wrong:
-Execution failed for task ':app:lintVitalRelease'.
-> Lint found fatal errors while assembling a release target.
-  
-  Fix the issues identified by lint, or create a baseline to see only new errors.
-  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
-  ```
---
-  /home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:642: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
-      private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                                 ^
-  
-  The full lint text report is located at:
-    /home/runner/work/Cookies/Cookies/app/build/intermediates/lint_vital_intermediate_text_report/release/lintVitalReportRelease/lint-results-release.txt
-
---
-BUILD FAILED in 4m 48s
-46 actionable tasks: 46 executed
+BUILD SUCCESSFUL in 2m 21s
+26 actionable tasks: 7 executed, 19 up-to-date

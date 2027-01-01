@@ -1,0 +1,4 @@
+16 KB ELF check passed: base/lib/arm64-v8a/libswresample.so
+16 KB ELF check passed: base/lib/arm64-v8a/libswscale.so
+16 KB ELF check passed: base/lib/arm64-v8a/libtor.so
+PASS Play package, Android target, update restrictions and native alignment
