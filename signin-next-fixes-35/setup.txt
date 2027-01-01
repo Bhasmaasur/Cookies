@@ -7,9 +7,9 @@
 + sudo udevadm trigger --name-match=kvm
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
 + grep -oE 'system-images;android-[0-9.]+;(default|google_apis);x86_64'
-+ sort -u
-+ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
 + tail -12
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
++ sort -u
 system-images;android-33;google_apis;x86_64
 system-images;android-34;default;x86_64
 system-images;android-34;google_apis;x86_64
@@ -40,8 +40,8 @@ package: name='com.android.webview' versionCode='815400007' versionName='159.0.8
 sdkVersion:'29'
 targetSdkVersion:'37'
 + up
-+ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 + nohup /usr/local/lib/android/sdk/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect
++ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
 + sleep 5
@@ -52,7 +52,7 @@ restarting adbd as root
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 21:11 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:30 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -86,7 +86,7 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 21:11:55 up 1 min,  0 users,  load average: 5.77, 1.81, 0.63
+ 21:31:47 up 1 min,  0 users,  load average: 5.69, 2.01, 0.72
 + adb shell 'dumpsys webviewupdate'
 + grep -q 159.0.8154
 + sleep 1
