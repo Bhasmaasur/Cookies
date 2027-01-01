@@ -1,0 +1,32 @@
+['[Earth, with day and night as they are now]', 'Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+earth [249, 610, 832, 1193]
+tapped Menu [916, 2152, 976, 2212]
+tapped Settings [405, 2145, 565, 2197]
+True
+tapped Customize [205, 610, 414, 662]
+tapped Light [375, 1250, 461, 1296]
+light: True
+['[Earth, with day and night as they are now]', 'Evening', 'To find 15% of a price, add 10% and half of that. For ₹800, that’s ₹80 + ₹40 = ₹120.', 'Everyday maths']
+earth [249, 729, 832, 1312]
+pictures 23 the app itself, ms: half under 1.244878 most 39.6882 | drawing: half under 0.389206 most 0.90272
+Total frames rendered: 23
+Janky frames: 23 (100.00%)
+Janky frames (legacy): 23 (100.00%)
+50th percentile: 150ms
+90th percentile: 200ms
+95th percentile: 200ms
+99th percentile: 250ms
+Number Slow UI thread: 10
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 23
+Number Frame deadline missed: 23
+Number Frame deadline missed (legacy): 23
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+
+untouched for ten seconds: Total frames rendered: 1
+
+same app all along: True 2610 2610
+
