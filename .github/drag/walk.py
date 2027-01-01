@@ -52,7 +52,7 @@ for w in ('Skip','Not now','Later','Continue','Start','Done'):
     if find(w,True): tap(w,True)
 first=pid(); say(texts()[:20])
 def look(theme):
-    tap('Menu',True); tap('Settings',True); tap('Customize'); time.sleep(1.5); tap(theme,True); time.sleep(1.5); shot('customize-'+theme)
+    tap('Menu',True); tap('Settings',True); tap('Customize'); time.sleep(1.5); tap(theme,True,True); time.sleep(1.5); shot('customize-'+theme)
     for _ in range(4):
         if find('Search or enter address') and find('Menu',True): break
         sh('input keyevent BACK'); time.sleep(1.2)
@@ -74,16 +74,9 @@ tabs(); x,y=inside(cards()[0]); sh(f'input tap {x} {y}'); time.sleep(3)
 def many_tabs(): tabs(); time.sleep(1); return cards()
 C=many_tabs(); shot('four-tabs'); say('cards',C,texts())
 def order(): return [t for t,d,b in nodes() if t and b[1]>200 and b[3]<2150 and not t.isdigit()]
-# The third onto the middle of the first: a group.
-say('cards',cards()); C=cards(); x,y=inside(C[2]); X,Y=inside(C[0])
-def go(): hold(x,y); steps(x,y,X,Y+50,1); time.sleep(3); shot('light-over-another'); m('UP',X,Y+50); time.sleep(3)
-go(); shot('light-grouped'); say('grouped',order())
-g=find('Group',last=False); say('group at',g,[x for x in nodes() if 'roup' in x[0]+x[1]])
-# The group's own card, pressed.
-# A long press without moving: the tab's options, as before.
-C=cards(); say('cards',C); x,y=inside(C[-1]); hold(x,y); m('MOVE',x+1,y+1); m('UP',x+1,y+1); time.sleep(3); shot('options'); say('options',texts()[:14]); sh('input keyevent BACK'); time.sleep(1.5)
-# Swiped away: closed.
-C=cards(); x,y=inside(C[-1]); before=len(C); sh(f'input swipe {x+60} {y} {x-330} {y} 220'); time.sleep(3); shot('swiped-away'); say('cards before and after the swipe',before,len(cards()))
+# Swiped away: closed. Slowly and quickly, to the right and to the left.
+for name,a,b,ms in (('right-slow',-120,330,900),('left-quick',150,-250,200),('right-quick',-120,330,200)):
+    C=cards(); x,y=inside(C[0]); before=len(C); sh(f'input swipe {max(x+a,20)} {y} {max(x+b,20)} {y} {ms}'); time.sleep(4); shot('swiped-'+name); say('swiped',name,'cards before and after',before,len(cards()),order()[:3])
 # Dark, with what's left.
 sh('input keyevent BACK'); time.sleep(1.5)
 for theme in ('Night','Dark'):

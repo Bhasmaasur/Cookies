@@ -61,7 +61,7 @@ jobs:
   phone:
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, 'tests only') }}
-    strategy: { fail-fast: false, matrix: { ref: [tab-drag-shadow, tab-drag-shadow-play] } }
+    strategy: { fail-fast: false, matrix: { ref: [main, tab-drag-shadow, tab-drag-shadow-play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
