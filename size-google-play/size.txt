@@ -1,0 +1,20 @@
+-rw-r--r-- 1 runner runner 124580718 Jan  1 21:31 ready.aab
+
+app/build/outputs/bundle/release:
+total 120696
+drwxr-xr-x 2 runner runner      4096 Jan  1 21:30 .
+drwxr-xr-x 3 runner runner      4096 Jan  1 21:30 ..
+-rw-r--r-- 1 runner runner 123581604 Jan  1 21:30 app-release.aab
+   100908354 base/lib
+    10837331 base/res
+     5248994 base/assets
+     4262862 BUNDLE-METADATA/com.android.tools.build.obfuscation
+     2936036 base/dex
+      138198 base/resources.pb
+       67626 base/root
+       10909 base/manifest
+        7657 BUNDLE-METADATA/com.android.tools.build.profiles
+        6317 BUNDLE-METADATA/com.android.tools.build.libraries
+         696 BUNDLE-METADATA/com.android.tools
+         269 BundleConfig.pb
+124425406 all
