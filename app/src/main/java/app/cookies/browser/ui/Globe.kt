@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
@@ -55,6 +56,7 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -79,7 +81,7 @@ internal class Turn(start: Place = homeSide()) {
     fun stop() { gliding?.cancel(); gliding = null }
 
     /** Let go at [speed] px a second, it turns on for a moment and comes to rest. */
-    fun glide(scope: kotlinx.coroutines.CoroutineScope, speed: Offset, r: Float) {
+    fun glide(scope: CoroutineScope, speed: Offset, r: Float) {
         val fast = speed.getDistance()
         if (!fast.isFinite() || fast < r * 0.3f) return
         val way = speed / fast
@@ -266,10 +268,10 @@ internal class GlobePainter(private val earth: Earth, mark: Color, dark: Boolean
         val city = tone(mark, 0.97f, 0.35f)
         for (level in 0 until LEVELS) {
             val day = level / (LEVELS - 1f)
-            val land = androidx.compose.ui.graphics.lerp(landAtNight, landByDay, day)
+            val land = lerp(landAtNight, landByDay, day)
             val lamps = (1f - day / 0.6f).coerceIn(0f, 1f)
             for (light in 0..2) {
-                inks[light * LEVELS + level] = androidx.compose.ui.graphics.lerp(land, city, lamps * light / 2f).toArgb()
+                inks[light * LEVELS + level] = lerp(land, city, lamps * light / 2f).toArgb()
                 sizes[light * LEVELS + level] = (0.60f + 0.20f * day).let { it + (0.84f - it) * lamps * light / 2f }
             }
         }
