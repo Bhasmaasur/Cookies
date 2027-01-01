@@ -1,4 +1,4 @@
-/tmp/tmp.nJG99q4HLQ/lame.tar.gz: OK
+/tmp/tmp.LTiVtQiuoq/lame.tar.gz: OK
 
 == OpenSSL
 
@@ -7,14 +7,145 @@
 == Opus
 
 == dav1d
-The Meson build system
-Version: 1.3.2
-Source dir: /tmp/tmp.nJG99q4HLQ/dav1d
-Build dir: /tmp/tmp.nJG99q4HLQ/dav1d/out
-Build type: cross build
-Project name: dav1d
-Project version: 1.6.0
 
-../../../../../tmp/tmp.nJG99q4HLQ/dav1d/meson.build:25:0: ERROR: Compiler /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi29-clang cannot compile programs.
+== libvpx
 
-A full log can be found at /tmp/tmp.nJG99q4HLQ/dav1d/out/meson-logs/meson-log.txt
+== x264
+
+== LAME
+
+== FFmpeg
+Enabled decoders:
+aac                     movtext                 pcm_s8
+aac_latm                mp2                     pcm_u8
+ac3                     mp2float                png
+adpcm_ima_wav           mp3                     srt
+adpcm_ms                mp3float                ssa
+adpcm_swf               mpeg1video              subrip
+alac                    mpeg2video              theora
+amrnb                   mpeg4                   vc1
+amrwb                   msmpeg4v1               vorbis
+apng                    msmpeg4v2               vp3
+ass                     msmpeg4v3               vp6
+bmp                     opus                    vp6a
+dca                     pcm_alaw                vp6f
+eac3                    pcm_f32be               vp8
+flac                    pcm_f32le               vp9
+flv                     pcm_f64le               webp
+gif                     pcm_mulaw               webvtt
+h263                    pcm_s16be               wmapro
+h263p                   pcm_s16le               wmav1
+h264                    pcm_s24be               wmav2
+hevc                    pcm_s24le               wmv1
+libdav1d                pcm_s32be               wmv2
+mjpeg                   pcm_s32le               wmv3
+
+Enabled encoders:
+aac                     libopus                 pcm_s24le
+ac3                     libvpx_vp8              png
+ass                     libvpx_vp9              srt
+flac                    libx264                 ssa
+flv                     mjpeg                   subrip
+gif                     movtext                 webvtt
+h263                    mpeg4                   wrapped_avframe
+libmp3lame              pcm_s16le
+
+Enabled hwaccels:
+
+Enabled parsers:
+aac                     gif                     opus
+aac_latm                h263                    png
+ac3                     h264                    vc1
+amr                     hevc                    vorbis
+av1                     mjpeg                   vp3
+bmp                     mpeg4video              vp8
+dca                     mpegaudio               vp9
+flac                    mpegvideo               webp
+
+Enabled demuxers:
+aac                     ffmetadata              lrc
+ac3                     flac                    m4v
+aiff                    flv                     matroska
+amr                     gif                     mjpeg
+amrnb                   h264                    mov
+amrwb                   hevc                    mp3
+apng                    hls                     mpegps
+asf                     image2                  mpegts
+ass                     image2pipe              mpegvideo
+av1                     image_bmp_pipe          obu
+avi                     image_jpeg_pipe         ogg
+caf                     image_png_pipe          srt
+concat                  image_webp_pipe         vc1
+dash                    ivf                     w64
+dts                     live_flv                wav
+eac3                    loas                    webvtt
+
+Enabled muxers:
+ac3                     ipod                    oga
+adts                    latm                    ogg
+ass                     lrc                     ogv
+avi                     matroska                opus
+ffmetadata              matroska_audio          pcm_s16le
+flac                    mjpeg                   srt
+flv                     mov                     tg2
+gif                     mp2                     tgp
+h264                    mp3                     wav
+hevc                    mp4                     webm
+image2                  mpegts                  webvtt
+image2pipe              null
+
+Enabled protocols:
+crypto                  http                    rtmpt
+data                    httpproxy               rtmpts
+fd                      https                   tcp
+ffrtmphttp              pipe                    tls
+file                    rtmp
+hls                     rtmps
+
+Enabled filters:
+aformat                 crop                    scale
+anull                   format                  setdar
+aresample               fps                     setpts
+asetnsamples            hflip                   setsar
+asetpts                 null                    settb
+asettb                  overlay                 split
+asplit                  pad                     transpose
+atrim                   palettegen              trim
+concat                  paletteuse              vflip
+copy                    rotate                  volume
+
+Enabled bsfs:
+aac_adtstoasc           h264_mp4toannexb        remove_extradata
+av1_frame_merge         h264_redundant_pps      setts
+av1_frame_split         hevc_metadata           text2movsub
+av1_metadata            hevc_mp4toannexb        vp9_metadata
+dca_core                mov2textsub             vp9_raw_reorder
+dump_extradata          mpeg4_unpack_bframes    vp9_superframe
+eac3_core               null                    vp9_superframe_split
+extract_extradata       opus_metadata           vvc_mp4toannexb
+filter_units            pcm_rechunk
+h264_metadata           pgs_frame_merge
+
+Enabled indevs:
+
+Enabled outdevs:
+
+License: GPL version 3 or later
+
+== What came out
+-rwxr-xr-x 1 runner runner 8596012 Jan  1 20:21 ./libavcodec.so
+-rwxr-xr-x 1 runner runner  237812 Jan  1 20:21 ./libavfilter.so
+-rwxr-xr-x 1 runner runner 3768536 Jan  1 20:21 ./libavformat.so
+-rwxr-xr-x 1 runner runner  514548 Jan  1 20:21 ./libavutil.so
+-rwxr-xr-x 1 runner runner  235948 Jan  1 20:21 ./libffmpeg.so
+-rwxr-xr-x 1 runner runner  164044 Jan  1 20:21 ./libffprobe.so
+-rwxr-xr-x 1 runner runner   75812 Jan  1 20:21 ./libswresample.so
+-rwxr-xr-x 1 runner runner  369580 Jan  1 20:21 ./libswscale.so
+a936520de5dfbaa218e07ffe6afc27b6c44a1b1bf19422caa1583f0f83221733  ./libavcodec.so
+9b9a27ed67e1b8b64a1236df668338d3461c1c74d3bd76e2b1431e88b24d064c  ./libavfilter.so
+e7212b724096efba8ef225148f027b6ac9ac524efbe40ce2e7a8dd5196e09cfb  ./libavformat.so
+93ed6ddebe915bf50026442654894265dff1f5542bc686ce3795ea8f7990354b  ./libavutil.so
+85f2358657c76b50d4630f969eaec7a6a86ab4d08fbbdd8511c00e4afb1cd368  ./libffmpeg.so
+e437e8e06a497a239386dd472375a276fc421c7cfbf648709c5cb4a8c6e91473  ./libffprobe.so
+853d407ce72cf0ccd73d1cbebae32566845df96ccda76dc32f04d69e8ea31640  ./libswresample.so
+86931d15568cf768b8eaa80174a891572200834fc01f5aa3b2e0bb1502ca7144  ./libswscale.so
