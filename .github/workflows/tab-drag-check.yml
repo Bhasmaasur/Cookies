@@ -1,0 +1,78 @@
+# Drags tabs about, with and without the change. Temporary, never part of main.
+name: Tab drag check
+on:
+  push:
+    branches: [tab-drag-check]
+permissions:
+  contents: write
+concurrency:
+  group: tab-drag-check-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    if: ${{ !contains(github.event.head_commit.message, 'phone only') }}
+    strategy: { fail-fast: false, matrix: { ref: [before, after] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Tests
+        run: |
+          mkdir -p out; set -o pipefail
+          if [[ ${{ matrix.ref }} == before ]]; then git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- app/src/main; fi
+          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*TabDragTest' --tests '*TabGroupFlowTest' --tests '*ClosingTabsTest' --tests '*HowItWorksTest' 2>&1 | tee out/gradle.txt
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 .github/drag/count.py | tee out/count.txt
+          cp -r app/build/pictures out/ 2>/dev/null || true; cp app/build/test-results/testDebugUnitTest/*TabDrag*.xml out/ 2>/dev/null || true
+          tail -c 40000 out/gradle.txt > out/log.txt; rm -f out/gradle.txt
+          bash .github/drag/keep.sh tests-${{ matrix.ref }}
+  build:
+    if: ${{ !contains(github.event.head_commit.message, 'tests only') }}
+    strategy: { fail-fast: false, matrix: { ref: [main, tab-drag-shadow, tab-drag-shadow-play] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Build for the test phone
+        run: |
+          git fetch -q --depth 1 origin ${{ matrix.ref }} && git checkout -qf FETCH_HEAD && git log -1 --oneline
+          sed -i 's/listOf("arm64-v8a", "armeabi-v7a")/listOf("x86_64")/' app/build.gradle.kts
+          bash gradlew --no-daemon --max-workers=3 $([[ "${{ matrix.ref }}" == *play ]] && echo -Pplay) :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: "app-${{ matrix.ref }}", path: unsigned.apk, retention-days: 3 }
+  phone:
+    needs: build
+    strategy: { fail-fast: false, matrix: { ref: [main, tab-drag-shadow, tab-drag-shadow-play] } }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: "app-${{ matrix.ref }}" }
+      - name: Phone
+        run: bash .github/drag/phone.sh
+      - name: Use the app
+        run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          timeout -k 20 1500 python3 .github/drag/walk.py io.github.bhasmaasur.cookies.browser${{ endsWith(matrix.ref, 'play') && '.play' || '' }}
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/drag/keep.sh phone-${{ matrix.ref }}
