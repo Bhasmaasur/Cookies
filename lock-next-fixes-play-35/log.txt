@@ -1,0 +1,22 @@
+== a phone without a screen lock
+closed a dialog of the test phone
+offered: False
+Pin set to '1234'
+
+== it gets one. offered: True
+tapped Not now [170, 1007, 282, 1041]
+offered again after Not now: False open: True
+offered again after Not now: False open: True
+== a new install on a phone with a screen lock
+offered: True
+tapped Lock it [450, 1007, 538, 1041]
+it asks: ['[Tap to cancel authentication]', 'Lock Cookies', 'Use your fingerprint, face or screen lock']
+after the PIN: ['Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1']
+started again: ['[Tap to cancel authentication]', 'Unlock Cookies', 'Use your fingerprint, face or screen lock']
+the page is in reach while locked: False
+after a wrong PIN, in reach: False
+after the right one, in reach: True
+offered again: False
+Lock credential cleared
+
+
