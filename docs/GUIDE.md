@@ -178,13 +178,15 @@ It gets faster the further you roll, and your best score is kept. When you're ba
 
 Open **Settings → Customize** and tap the **App icon** folder. The 81 icons are sorted into groups such as Treats, Flavours, Moods, Gems, Festivals and Characters.
 
-The icon you choose gives the whole app its look: the buttons and switches, the pages and cards, the glass bars, the tiles in Settings and a home page of its own. **Sky**, the logo, has the sun and clouds by day, and stars with a cookie for a moon at night. Halloween brings bats and an orange moon, Ocean brings waves, Donut brings sprinkles. Every look works with Light, Dark and Night. **Golden**, the first one, keeps the app's plain colours.
+The icon you choose gives the whole app its look: the buttons and switches, the pages and cards, the glass bars, the tiles in Settings and a home page of its own. **Sky**, the logo, has the sun and clouds by day, and stars at night. Halloween brings bats and an orange moon, Ocean brings waves, Donut brings sprinkles. Every look works with Light, Dark and Night. **Golden**, the first one, keeps the app's plain colours.
 
 The browser changes immediately. Some launchers take a moment to refresh.
 
 If you had mixed your own colours, they make way for the new look. Tap **Keep my colours** in the message to have them back. You can also mix new ones on top of a look under **Customize → Colours**, and **Default** in the mixer brings back the look's own colour. A home page photo stays where it is and covers the look's home page.
 
 ### Read something new
+
+The Earth on the home page shows where it's day and where it's night at this moment, with the cities lit on the night side. It starts with your part of the world, which Cookies knows from your phone's time zone, and has the colour of your look. Turn it with a finger.
 
 The home page rotates motivational quotes, short lessons and Sanskrit excerpts from the Bhagavad Gita, Rig Veda and Upanishads. Each passage has a source reference and a short English meaning. The lessons and verses work offline and are updated with Cookies releases. Turn the rotation off under **Customize → Quotes**.
 

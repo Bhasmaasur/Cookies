@@ -119,12 +119,12 @@ fun CookieMark(size: Dp, modifier: Modifier = Modifier, breathing: Boolean = fal
 }
 
 /**
- * How strong the glow behind the cookie is: it swells and settles [BREATHS] times and then rests. (It went on for as long
+ * How strong the glow behind the cookie, or behind the Earth at home, is: it swells and settles [BREATHS] times and then rests. (It went on for as long
  * as the home page was open, and had the whole screen drawn again at every frame, its glass too: that kept the phone busy
  * and warm while nobody touched it.) It changes in steps no eye can tell apart, so a fast screen isn't drawn more often.
  */
 @Composable
-private fun breath(on: Boolean): androidx.compose.runtime.FloatState {
+internal fun breath(on: Boolean): androidx.compose.runtime.FloatState {
     val still = Cookies.reduceMotion
     val strength = remember { androidx.compose.runtime.mutableFloatStateOf(if (!on) 0f else if (still) RESTING_GLOW else GLOW_LOW) }
     androidx.compose.runtime.LaunchedEffect(on, still) {

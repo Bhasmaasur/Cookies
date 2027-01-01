@@ -49,7 +49,7 @@ internal enum class CookieIcon(
     /** What it does to the whole app. */
     val look: Look? = null,
 ) {
-    /** The logo: a white cookie on Sunflower's sky. By day the whole app has that sky, and at night the cookie is its moon. */
+    /** The logo: a white cookie on Sunflower's sky. By day the whole app has that sky, and at night its stars. Where the cookie stands large, it's their moon. */
     Sky("Sky", R.drawable.glaze_sky, R.drawable.glaze_sky_fg, Look(0xFF2A82D8, 0xFF4FA6F2, Scene.SKY, 0xFF2C80EA, 0xFF7CC4F8)),
     /** The golden cookie, in the app's own colours: the logo of 2.0 and 2.1. */
     Classic("Golden", R.drawable.glaze_golden, R.drawable.glaze_golden_fg),

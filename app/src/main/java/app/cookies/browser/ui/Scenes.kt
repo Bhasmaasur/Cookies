@@ -319,7 +319,7 @@ internal class ScenePainter(private val width: Float, private val height: Float,
                 ink(a, 0.6f, 1.6f) { all.forEach { (x, y, r) -> from(x, y + r); curve(x + 4f, y + r * 1.5f, x - 6f, y + r * 2f, x, y + r * 2.7f) } }
             }
             Scene.RAIN -> { scatter(46f, 11f, 24f, 0.95f, line = 2.2f) { x, y, r, _ -> stick(x, y, r, 108f) }; cloud(w * 0.18f, h * 0.085f, 58f, a, 0.8f); cloud(w * 0.78f, h * 0.07f, 74f, b, 0.8f) }
-            // The same sky twice: the sun and white clouds by day, stars at night. The moon is the logo's own cookie, in front of it (see CookieMark).
+            // The same sky twice: the sun and white clouds by day, stars at night. There's no moon: on the home page the Earth is in front of it (see Globe).
             Scene.SKY -> if (dark) {
                 scatter(84f, 3.5f, 9f) { x, y, r, _ -> sparkle(x, y, r) }; dust(90)
                 cloud(w * 0.17f, h * 0.80f, 60f, a, 0.42f); cloud(w * 0.86f, h * 0.88f, 74f, a, 0.55f); cloud(w * 0.46f, h * 0.965f, 52f, b, 0.36f)

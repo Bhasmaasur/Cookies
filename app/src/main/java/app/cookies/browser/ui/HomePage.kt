@@ -119,11 +119,13 @@ internal fun HomeContent(
     barAtTop: Boolean = false,
     barAtBottom: Boolean = !barAtTop,
     corner: (@Composable () -> Unit)? = null,
+    turn: Turn = remember { Turn() },
+    now: () -> Long = System::currentTimeMillis,
 ) {
     val c = Cookies.colors
     val onPhoto = photo != null
     val play = intro && !Cookies.reduceMotion
-    // The opening: the page grows up from the + like a card, the cookie spins in, then the words rise.
+    // The opening: the page grows up from the + like a card, the Earth turns in, then the words rise.
     val page = remember { Animatable(if (play && over != null) 0f else 1f) }
     val mark = remember { Animatable(if (play) 0f else 1f) }
     val words = remember { Animatable(if (play) 0f else 1f) }
@@ -157,6 +159,8 @@ internal fun HomeContent(
         }.background(c.background).homeLight(photo == null),
     ) {
         val minH = maxHeight
+        // Large where there's room, and not so large that the words and the numbers no longer fit under it.
+        val globe = minOf(maxHeight * 0.25f, maxWidth * 0.54f).coerceIn(104.dp, 260.dp)
         if (photo != null) {
             Image(photo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             // A soft shade so the greeting and quote stay readable on any photo.
@@ -176,7 +180,7 @@ internal fun HomeContent(
                 .padding(start = 22.dp, end = 22.dp, top = if (barAtTop) 66.dp else 0.dp, bottom = if (barAtBottom) 66.dp else 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // The cookie, greeting and quote sit in the middle of the page; the address bar is the only search field.
+            // The Earth, greeting and quote sit in the middle of the page; the address bar is the only search field.
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.height(24.dp))
             Box(Modifier.graphicsLayer {
@@ -186,8 +190,7 @@ internal fun HomeContent(
                 alpha = m.coerceIn(0f, 1f)
                 // Its glow reaches past its edges: faded as one picture, that was cut off in a square.
                 compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-                rotationZ = -50f * (1f - m)
-            }) { CookieMark(116.dp, breathing = !onPhoto) }
+            }) { Globe(globe, turn = turn, onPhoto = onPhoto, swing = { 140f * (1f - mark.value) }, now = now) }
             Spacer(Modifier.height(30.dp))
             Text(
                 modifier = Modifier.graphicsLayer { alpha = words.value; translationY = rise * (1f - words.value) },
@@ -247,7 +250,7 @@ internal fun Modifier.homeLight(on: Boolean): Modifier {
         val light = listOf(glow(gold, k, 0.10f, -0.02f, 0.62f), glow(rose, k * 0.85f, 1.02f, 0.30f, 0.52f), glow(near, k * 0.95f, 0.35f, 1.06f, 0.56f))
         val scene = if (look == null || size.minDimension <= 0f) emptyList() else ScenePainter(size.width, size.height, density, near, gold, c.isDark).paint(look.scene)
         val lines = scene.map { if (it.line > 0f) Stroke(it.line, cap = StrokeCap.Round, join = StrokeJoin.Round) else null }
-        // Kept as a finished picture on the graphics chip: the cookie's breathing glow above it repaints the page
+        // Kept as a finished picture on the graphics chip: the Earth's breathing glow above it repaints the page
         // many times a second, and this needn't be drawn again for it.
         val picture = obtainGraphicsLayer().apply { compositingStrategy = CompositingStrategy.Offscreen }
         picture.record {
