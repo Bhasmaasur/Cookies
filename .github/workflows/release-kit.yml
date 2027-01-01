@@ -42,4 +42,4 @@ jobs:
           cp /tmp/unsigned.apk.patch /tmp/kit/{unsigned.sha256,source.sha256,revision.txt,version.txt} results/build/
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging /tmp/kit/unsigned.apk | grep -E "^package|^sdkVersion|^targetSdk" | tee results/build/app.txt
           git config user.name build; git config user.email build@localhost
-          git add results; git commit -qm "Cookies 2.5.1, unsigned, from the build of main [skip ci]"; git push -q origin HEAD:release-2.5.1-check
+          git add -f results; git commit -qm "Cookies 2.5.1, unsigned, from the build of main [skip ci]"; git push -q origin HEAD:release-2.5.1-check
