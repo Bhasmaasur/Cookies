@@ -1,0 +1,20 @@
+/tmp/tmp.nJG99q4HLQ/lame.tar.gz: OK
+
+== OpenSSL
+
+== libxml2
+
+== Opus
+
+== dav1d
+The Meson build system
+Version: 1.3.2
+Source dir: /tmp/tmp.nJG99q4HLQ/dav1d
+Build dir: /tmp/tmp.nJG99q4HLQ/dav1d/out
+Build type: cross build
+Project name: dav1d
+Project version: 1.6.0
+
+../../../../../tmp/tmp.nJG99q4HLQ/dav1d/meson.build:25:0: ERROR: Compiler /usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi29-clang cannot compile programs.
+
+A full log can be found at /tmp/tmp.nJG99q4HLQ/dav1d/out/meson-logs/meson-log.txt
