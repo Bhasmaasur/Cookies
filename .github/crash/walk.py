@@ -138,6 +138,16 @@ elif W in('wall','real'):
         L=[l for l in L if l['b']!='_blank'] or L
         if L: touch(L[0],300)
         time.sleep(7); shot('after'); check('tap',b) or say('now:',evaluate(STATE))
+elif W=='ahead':
+    for turn in range(3):
+        for name in ('late','aheadpage','aheadover','aheadplain'):
+            sh(f'am force-stop {P}'); sh(f'pm clear {P}'); start(); calm()
+            for w in ('Skip','Not now','Continue','Start','Done'):
+                if find(w,True): tap(w,True); time.sleep(1)
+            b=pid(); page(H+name+'.html',9); L=links(); TOP=top(); say('== turn',turn,name,[(l['t'],l['u']) for l in L]); shot(name)
+            if check('before '+name,b): continue
+            if L: touch(L[0],90)
+            time.sleep(6); shot(name+'-after'); check('tap '+name,b) or say('now:',evaluate(STATE))
 elif W=='local':
     for turn in range(3):
         sh(f'am force-stop {P}'); start(); time.sleep(20); page(H+'wall.html',16); shot('wall'); say('== wall',turn,evaluate(STATE)); b=pid()
