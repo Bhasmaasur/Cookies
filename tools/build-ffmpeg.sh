@@ -41,7 +41,7 @@ echo "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e  $work/la
 mkdir "$work/lame" && tar -xzf "$work/lame.tar.gz" -C "$work/lame" --strip-components=1
 
 say() { echo; echo "== $*"; }
-quiet() { "$@" > "$work/log" 2>&1 || { tail -60 "$work/log"; exit 1; }; }
+quiet() { "$@" > "$work/log" 2>&1 || { tail -60 "$work/log"; tail -40 "$work/dav1d/out/meson-logs/meson-log.txt" 2>/dev/null; exit 1; }; }
 with_cmake() { # a source and its settings
   local src=$1; shift
   quiet cmake -S "$src" -B "$src/out" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
@@ -72,6 +72,8 @@ ar = '$AR'
 strip = '$STRIP'
 pkg-config = 'pkg-config'
 nasm = 'nasm'
+[built-in options]
+c_args = [$(printf "'%s'," $safe)]
 [host_machine]
 system = 'android'
 cpu_family = '$arch'
@@ -79,7 +81,7 @@ cpu = '$arch'
 endian = 'little'
 END
 quiet meson setup "$work/dav1d/out" "$work/dav1d" --cross-file "$work/cross" --prefix "$dep" --libdir lib --buildtype release \
-  -Ddefault_library=static -Denable_tools=false -Denable_tests=false "-Dc_args=$(printf "%s," $safe | sed 's/,$//')"
+  -Ddefault_library=static -Denable_tools=false -Denable_tests=false
 quiet ninja -C "$work/dav1d/out" install
 say libvpx
 ( cd "$work/libvpx" && export LD=$CC AS=$([[ $arch == x86_64 ]] && echo nasm || echo "$CC")
