@@ -5,7 +5,7 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 T="$ANDROID_HOME/cmdline-tools/latest/bin"
 "$T/sdkmanager" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;default;x86_64' | sort -u | tail -5
-I="system-images;android-35;default;x86_64"
+I="system-images;android-${IMAGE:-35};default;x86_64"
 (yes || true) | "$T/sdkmanager" emulator platform-tools "build-tools;35.0.0" "$I" > /dev/null
 echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 > /dev/null
 echo "disk.dataPartition.size=8G" >> avd/phone.avd/config.ini
@@ -13,12 +13,11 @@ B=https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDes
 curl -fsS -o /tmp/c.zip $B/chrome-android-desktop.zip && unzip -q -o /tmp/c.zip 'chrome-android-desktop/apks/SystemWebView.apk' -d /tmp/c && rm /tmp/c.zip
 "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging /tmp/c/chrome-android-desktop/apks/SystemWebView.apk | head -3
 up(){ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 5; }
-nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 4096 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
 up; adb root; sleep 4; adb wait-for-device
-adb shell avbctl disable-verification; adb remount | tail -3; adb reboot; sleep 5; up; adb root; sleep 4; adb wait-for-device; adb remount | tail -3
-adb shell 'cmd webviewupdate; dumpsys webviewupdate; pm path com.android.webview; rm -rf /system/app/webview /product/app/webview /system/product/app/webview; ls /system/app | head -50'
-adb reboot; sleep 5; up; adb root; sleep 3; adb wait-for-device
-adb shell 'pm path com.android.webview; pm uninstall com.android.webview'
+# The phone's own engine is an old one that can't be updated from here: out of its sight, then the other in its place.
+adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; nsenter -t 1 -m -- mount --bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
+sleep 8; up; adb shell 'setenforce 0; pm path com.android.webview; dumpsys package com.android.webview | grep -m3 -E "versionName|codePath"; pm uninstall com.android.webview'
 adb install --no-incremental -r -d /tmp/c/chrome-android-desktop/apks/SystemWebView.apk
 adb shell 'cmd webviewupdate set-webview-implementation com.android.webview; dumpsys webviewupdate | head -20'
 keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -keysize 2048 -dname CN=test -validity 30 2> /dev/null
@@ -26,4 +25,5 @@ keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alia
 adb install --no-incremental -r signed.apk
 pip install -q --break-system-packages websocket-client; python3 .github/crash/site.py
 (cd site && nohup python3 -c 'import http.server as h; h.ThreadingHTTPServer(("",8000),h.SimpleHTTPRequestHandler).serve_forever()' > ../out/server.log 2>&1 &)
-adb shell 'dumpsys webviewupdate | grep -i current'
+adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
+adb shell 'dumpsys webviewupdate' | grep -q '159.0.8154' || { echo 'NOT THE RIGHT ENGINE'; exit 1; }

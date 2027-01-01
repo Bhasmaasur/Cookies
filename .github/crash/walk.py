@@ -60,12 +60,12 @@ def evaluate(js):
         for p in L:
             if p.get('type')!='page': continue
             w=websocket.create_connection(p['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
-            w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':js,'returnByValue':True}}))
+            w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':'document.visibilityState=="hidden"&&!document.prerendering?null:('+js+')','returnByValue':True}}))
             while True:
                 m=json.loads(w.recv())
                 if m.get('id')==1: break
             w.close(); out.append((p['url'][:90],m.get('result',{}).get('result',{}).get('value')))
-        return out
+        return [o for o in out if o[1] is not None]
     except Exception as e: return repr(e)
 STATE="JSON.stringify({pre:document.prerendering,act:(performance.getEntriesByType('navigation')[0]||{}).activationStart,rules:[...document.querySelectorAll('script[type=speculationrules]')].map(s=>s.textContent.slice(0,300)),title:document.title})"
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
@@ -95,7 +95,7 @@ def links():
     return []
 RULES='''JSON.stringify({rules:[...document.querySelectorAll('script[type=speculationrules]')].map(s=>s.textContent.slice(0,400)),frames:[...document.querySelectorAll('iframe')].map(f=>f.src.slice(0,90)).slice(0,12),pre:document.prerendering,act:(performance.getEntriesByType('navigation')[0]||{}).activationStart,title:document.title.slice(0,70)})'''
 def touch(l,ms=90,dy=0):
-    d=1080/l['w']; x=int(l['x']*d); y=int(l['y']*d)+TOP+dy
+    d=720/l['w']; x=int(l['x']*d); y=int(l['y']*d)+TOP+dy
     say('touch',l['t'],'|',l['u'][:110],'target='+l['b'],(x,y)); sh(f'input swipe {x} {y} {x} {y} {ms}')
 TOP=0
 def top():
@@ -107,7 +107,7 @@ if W.startswith('article'):
         b=pid(); page(A,11+turn); shot('article'); say('== turn',turn,evaluate(RULES))
         if check('open',b): continue
         for k in range(5):
-            b=pid(); sh('input swipe 540 1750 540 650 220'); time.sleep(1.6)
+            b=pid(); sh('input swipe 360 1150 360 430 220'); time.sleep(1.6)
             if check(f'scroll {k}',b): break
             L=links(); TOP=top(); say('links here:',[(l['t'],l['b'],l['u'][:80]) for l in L][:8],'top',TOP)
             if not L: continue
@@ -124,14 +124,14 @@ else:
         b=pid(); page(u[0],14); shot('site'); say('==',u[0],evaluate(STATE)); 
         if check('open '+u[0],b): continue
         for k in range(6):
-            b=pid(); sh('input swipe 540 1700 540 700 250'); time.sleep(4)
+            b=pid(); sh('input swipe 360 1130 360 470 250'); time.sleep(4)
             if check(f'scroll {k} '+u[0],b): break
             say('targets:',evaluate('document.title+" "+document.prerendering'))
             r=evaluate("""(()=>{const h=innerHeight;for(const a of document.querySelectorAll('a[href]')){const r=a.getBoundingClientRect();if(r.width>60&&r.height>12&&r.top>h*.25&&r.bottom<h*.75&&a.href.startsWith(location.origin)&&!a.href.includes('#')&&a.innerText.trim().length>8)return JSON.stringify({t:a.innerText.trim(),u:a.href,x:r.left+20,y:r.top+8,w:innerWidth,h:h})}})()""")
             say('link:',r)
             t=next((json.loads(v) for _,v in (r if isinstance(r,list) else []) if v),None)
             if not t: continue
-            d=1080/t['w']; b=pid()
+            d=720/t['w']; b=pid()
             # Where the page is on the screen: the bar on top is hidden once you've scrolled.
             off=2400-t['h']*d if False else 130
             sh(f"input swipe {int(t['x']*d)} {int(t['y']*d+off)} {int(t['x']*d)} {int(t['y']*d+off)} 120"); time.sleep(7)
