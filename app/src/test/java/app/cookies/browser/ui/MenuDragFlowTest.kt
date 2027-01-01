@@ -241,7 +241,8 @@ class MenuDragFlowTest {
         ui { ctl.settings.showStats = true }
         val stats = { compose.onNodeWithText("upgraded\nto HTTPS").fetchSemanticsNode().boundsInRoot }
         val rest = stats()
-        down(Offset(400f, 700f))
+        // Beside the Earth: on it, the finger would turn that.
+        down(Offset(100f, 700f))
         repeat(10) { compose.onRoot().performTouchInput { moveBy(Offset(0f, 45f)) }; idle(50) }
         val pulled = stats()
         assertTrue("$rest -> $pulled", pulled.top > rest.top + 30f)
