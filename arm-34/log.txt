@@ -1,44 +1,50 @@
-arm64-v8a CANNOT LINK EXECUTABLE "/data/local/tmp/arm64-v8a/libffmpeg.so": library "libavfilter.so" not found: needed by main executable
+64
+
+arm64-v8a ffmpeg version n7.1.6 Copyright (c) 2000-2026 the FFmpeg developers
+built with Android (13691557, +pgo, +bolt, +lto, +mlgo, based on r522817d) clang version 18.0.4 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)
+configuration: --enable-cross-compile --target-os=android --arch=aarch64 --cpu=armv8-a --cc=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang --cxx=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++ --ar=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar --ranlib=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib --nm=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm --strip=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --pkg-config=pkg-config --pkg-config-flags=--static --prefix=/ffmpeg --enable-shared --disable-static --enable-pic --extra-cflags='-O2 -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffile-prefix-map=/tmp/tmp.osOKm9OZ6p=. -mbranch-protection=standard -I/tmp/tmp.osOKm9OZ6p/dep/include' --extra-ldflags='-Wl,-z,relro,-z,now -Wl,-z,max-page-size=16384 -Wl,--build-id=none -Wl,--exclude-libs,ALL -L/tmp/tmp.osOKm9OZ6p/dep/lib' --extra-ldexeflags=-pie --enable-gpl --enable-version3 --disable-autodetect --disable-everything --disable-doc --disable-debug --disable-ffplay --disable-avdevice --disable-postproc --disable-symver --enable-zlib --enable-openssl --enable-libxml2 --enable-libdav1d --enable-libvpx --enable-libopus --enable-libx264 --enable-libmp3lame --enable-demuxer='aac,ac3,aiff,amr,amrnb,amrwb,apng,asf,ass,av1,avi,caf,concat,dash,dts,eac3,ffmetadata,flac,flv,gif,h264,hevc,hls,image2,image2pipe,image_bmp_pipe,image_jpeg_pipe,image_png_pipe,image_webp_pipe,ivf,live_flv,loas,lrc,m4v,matroska,mjpeg,mov,mp3,mpegps,mpegts,mpegvideo,obu,ogg,srt,vc1,w64,wav,webvtt' --enable-decoder='h264,hevc,libdav1d,vp8,vp9,mpeg1video,mpeg2video,mpeg4,h263,h263p,flv,vp6,vp6a,vp6f,theora,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,mjpeg,png,apng,gif,webp,bmp,aac,aac_latm,mp2,mp2float,mp3,mp3float,opus,vorbis,flac,alac,ac3,eac3,dca,amrnb,amrwb,wmav1,wmav2,wmapro,pcm_s8,pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_alaw,pcm_mulaw,adpcm_ms,adpcm_ima_wav,adpcm_swf,ass,ssa,srt,subrip,webvtt,movtext' --enable-encoder='libx264,libvpx_vp8,libvpx_vp9,flv,h263,mpeg4,gif,mjpeg,png,wrapped_avframe,aac,ac3,flac,libmp3lame,libopus,pcm_s16le,pcm_s24le,ass,ssa,srt,subrip,webvtt,movtext' --enable-muxer='ac3,adts,ass,avi,ffmetadata,flac,flv,gif,h264,hevc,image2,image2pipe,ipod,latm,lrc,matroska,matroska_audio,mjpeg,mov,mp2,mp3,mp4,mpegts,null,oga,ogg,ogv,opus,pcm_s16le,srt,tg2,tgp,wav,webm,webvtt' --enable-filter='aformat,anull,aresample,asetnsamples,asetpts,asettb,asplit,atrim,concat,copy,crop,format,fps,hflip,null,overlay,pad,palettegen,paletteuse,rotate,scale,setdar,setpts,setsar,settb,split,transpose,trim,vflip,volume' --enable-parser='aac,aac_latm,ac3,amr,av1,bmp,dca,flac,gif,h263,h264,hevc,mjpeg,mpeg4video,mpegaudio,mpegvideo,opus,png,vc1,vorbis,vp3,vp8,vp9,webp' --enable-bsf='aac_adtstoasc,av1_frame_merge,av1_frame_split,av1_metadata,dca_core,dump_extradata,eac3_core,extract_extradata,filter_units,h264_metadata,h264_mp4toannexb,h264_redundant_pps,hevc_metadata,hevc_mp4toannexb,mov2textsub,mpeg4_unpack_bframes,null,opus_metadata,pcm_rechunk,remove_extradata,setts,text2movsub,vp9_metadata,vp9_raw_reorder,vp9_superframe,vp9_superframe_split' --enable-protocol='crypto,data,fd,file,hls,http,httpproxy,https,pipe,tcp,tls,rtmp,rtmps,rtmpt,rtmpts'
+libavutil      59. 39.100 / 59. 39.100
+libavcodec     61. 19.101 / 61. 19.101
 /data/local/tmp/arm64-v8a/libffmpeg.so: ELF shared object, 64-bit LSB arm64, dynamic (/system/bin/linker64), for Android 29, built by NDK r27d (13750724), stripped
 
-== arm64-v8a []
-NO  join  EXIT 1
-NO  join-vp9-opus  EXIT 1
-NO  join-webm  EXIT 1
-NO  join-mkv  EXIT 1
-NO  mp3  EXIT 1
-NO  mp3-320  EXIT 1
-NO  m4a  EXIT 1
-NO  m4a-copy  EXIT 1
-NO  opus  EXIT 1
-NO  opus-copy  EXIT 1
-NO  wav  EXIT 1
-NO  flac  EXIT 1
-NO  wav-from-ogg  EXIT 1
-NO  wav-from-ac3  EXIT 1
-NO  wav-from-flac  EXIT 1
-NO  cut  EXIT 1
-NO  cut-vp9  EXIT 1
-NO  gif  EXIT 1
-NO  cover-webp  EXIT 1
-NO  cover-webp-plain  EXIT 1
-NO  cover-png  EXIT 1
-NO  cover-in-mp4  EXIT 1
-NO  cover-in-mp3  EXIT 1
-NO  subtitles  EXIT 1
-NO  subtitles-in  EXIT 1
-NO  hls  EXIT 1
-NO  dash  EXIT 1
-NO  dash-webm  EXIT 1
-NO  from-hevc  EXIT 1
-NO  from-av1  EXIT 1
-NO  from-vp8  EXIT 1
-NO  from-avi  EXIT 1
-NO  from-flv  EXIT 1
-NO  from-3gp  EXIT 1
-NO  from-wmv  EXIT 1
-NO  from-ts  EXIT 1
-NO  site-with-good-papers refused []
+== arm64-v8a ['ffmpeg version n7.1.6 Copyright (c) 2000-2026 the FFmpeg developers']
+ok  join ('h264:640x360 aac 12.0s', 'plays') 
+ok  join-vp9-opus ('vp9:640x360 opus 12.0s', 'plays') 
+ok  join-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  join-mkv ('vp8:640x360 vorbis 12.0s', 'plays') 
+ok  mp3 ('mp3 12.0s', 'plays') 
+ok  mp3-320 ('mp3 12.0s', 'plays') 
+ok  m4a ('aac 12.0s', 'plays') 
+ok  m4a-copy ('aac 12.0s', 'plays') 
+ok  opus ('opus 12.0s', 'plays') 
+ok  opus-copy ('opus 12.0s', 'plays') 
+ok  wav ('pcm_s16le 12.0s', 'plays') 
+ok  flac ('flac 12.0s', 'plays') 
+ok  wav-from-ogg ('pcm_s16le 12.0s', 'plays') 
+ok  wav-from-ac3 ('pcm_s16le 12.0s', 'plays') 
+ok  wav-from-flac ('pcm_s16le 12.0s', 'plays') 
+ok  cut ('h264:640x360 aac 5.0s', 'plays') 
+ok  cut-vp9 ('vp9:640x360 3.0s', 'plays') 
+ok  gif ('gif:480x270 4.0s', 'plays') 
+NO  cover-webp  EXIT 8
+ok  cover-webp-plain ('mjpeg:640x360 0.0s', 'plays') 
+ok  cover-png ('mjpeg:640x360 0.0s', 'plays') 
+ok  cover-in-mp4 ('h264:640x360 aac png:640x360(cover) 12.0s', 'plays') 
+ok  cover-in-mp3 ('mp3 png:640x360(cover) 12.0s', 'plays') 
+NO  subtitles ('subrip 0.0s', '[out#0/null @ 0x55a3a95a5800] Output file does not contain any stream\nError opening output file -.\nError opening output files: Invalid argument') EXIT 0
+ok  subtitles-in ('h264:640x360 aac mov_text 12.0s', 'plays') 
+ok  hls ('h264:640x360 aac 13.3s', 'plays') 
+ok  dash ('h264:640x360 aac 12.0s', 'plays') 
+ok  dash-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  from-hevc ('h264:640x360 2.0s', 'plays') 
+ok  from-av1 ('h264:640x360 2.0s', 'plays') 
+ok  from-vp8 ('h264:640x360 2.0s', 'plays') 
+ok  from-avi ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-flv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-3gp ('h264:352x288 2.0s', 'plays') 
+ok  from-wmv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-ts ('h264:640x360 aac 2.0s', 'plays') 
+ok  site-with-good-papers opened []
 NO  site-with-own-papers refused []
 NO  site-with-anothers-papers refused []
 NO  site-with-old-papers refused []
@@ -55,62 +61,5 @@ ok  rare real.rm refused:
 ok  rare sound.tta refused: 
 ok  rare talk.mkv refused: 
 ok  rare ut.mkv refused: 
-arm64-v8a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
-armeabi-v7a /system/bin/sh: /data/local/tmp/armeabi-v7a/libffmpeg.so: No such file or directory
-/data/local/tmp/armeabi-v7a/libffmpeg.so: ELF shared object, 32-bit LSB arm, dynamic (/system/bin/linker), for Android 29, built by NDK r27d (13750724), stripped
-
-== armeabi-v7a []
-NO  join  EXIT 126
-NO  join-vp9-opus  EXIT 126
-NO  join-webm  EXIT 126
-NO  join-mkv  EXIT 126
-NO  mp3  EXIT 126
-NO  mp3-320  EXIT 126
-NO  m4a  EXIT 126
-NO  m4a-copy  EXIT 126
-NO  opus  EXIT 126
-NO  opus-copy  EXIT 126
-NO  wav  EXIT 126
-NO  flac  EXIT 126
-NO  wav-from-ogg  EXIT 126
-NO  wav-from-ac3  EXIT 126
-NO  wav-from-flac  EXIT 126
-NO  cut  EXIT 126
-NO  cut-vp9  EXIT 126
-NO  gif  EXIT 126
-NO  cover-webp  EXIT 126
-NO  cover-webp-plain  EXIT 126
-NO  cover-png  EXIT 126
-NO  cover-in-mp4  EXIT 126
-NO  cover-in-mp3  EXIT 126
-NO  subtitles  EXIT 126
-NO  subtitles-in  EXIT 126
-NO  hls  EXIT 126
-NO  dash  EXIT 126
-NO  dash-webm  EXIT 126
-NO  from-hevc  EXIT 126
-NO  from-av1  EXIT 126
-NO  from-vp8  EXIT 126
-NO  from-avi  EXIT 126
-NO  from-flv  EXIT 126
-NO  from-3gp  EXIT 126
-NO  from-wmv  EXIT 126
-NO  from-ts  EXIT 126
-NO  site-with-good-papers refused []
-NO  site-with-own-papers refused []
-NO  site-with-anothers-papers refused []
-NO  site-with-old-papers refused []
-ok  rare box.nut refused: 
-ok  rare cinepak.avi refused: 
-ok  rare frame.dpx refused: 
-ok  rare frame.exr refused: 
-ok  rare huff.mkv refused: 
-ok  rare j2k.mov refused: 
-ok  rare looks-usual.mp4 refused: 
-ok  rare magic.avi refused: 
-ok  rare prores.mov refused: 
-ok  rare real.rm refused: 
-ok  rare sound.tta refused: 
-ok  rare talk.mkv refused: 
-ok  rare ut.mkv refused: 
-armeabi-v7a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+arm64-v8a not as it should be: ['cover-webp', 'subtitles', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+armeabi-v7a this phone can't

@@ -33,6 +33,6 @@ status
 /system/bin/arm64
 /system/lib64/arm64
 + python3 .github/phone/site.py
-+ nohup python3 .github/phone/server.py
 + sleep 2
++ nohup python3 .github/phone/server.py
 + true
