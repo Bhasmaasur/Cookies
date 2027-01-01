@@ -276,7 +276,8 @@ const val ROW_PRESS = 0.985f
 /**
  * Every tap in the app goes through here: the surface presses in a little and springs back, the
  * ripple shows, and the phone gives a light tap (Customize → Haptic feedback; [buzz] says which
- * kind of action was taken). Long presses have the same gentle feedback.
+ * kind of action was taken). Long presses have the same gentle feedback. Where the ripple belongs to
+ * a part of the surface only, that part listens to [touches] and draws it ([ripple] is off then).
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -286,10 +287,11 @@ fun Modifier.tap(
     buzz: Buzz = Buzz.TAP,
     scaleTo: Float = 0.96f,
     ripple: Boolean = true,
+    touches: MutableInteractionSource? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ): Modifier {
-    val source = remember { MutableInteractionSource() }
+    val source = touches ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val buzzer = LocalBuzzer.current
     val s by animateFloatAsState(

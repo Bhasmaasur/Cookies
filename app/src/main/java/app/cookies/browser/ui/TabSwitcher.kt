@@ -31,6 +31,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +64,7 @@ import app.cookies.browser.ui.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +81,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cookies.browser.BrowserController
@@ -501,8 +505,7 @@ private fun TabGrid(
                             modifier = (if (dragging) Modifier.zIndex(1f).graphicsLayer {
                                 translationX = dragOffset.x; translationY = dragOffset.y
                                 val k = if (mergeKey != null) 0.9f else 1.05f
-                                scaleX = k; scaleY = k; alpha = if (mergeKey != null) 0.85f else 1f
-                                shadowElevation = 18.dp.toPx(); shape = RoundedCornerShape(26.dp); clip = false
+                                scaleX = k; scaleY = k
                             } else Modifier.animateItem())
                                 .then(if (picking != null) Modifier else Modifier.pointerInput(key) {
                                     detectDragGesturesAfterLongPress(
@@ -514,6 +517,8 @@ private fun TabGrid(
                                         onDragCancel = { dragKey = null; dragOffset = Offset.Zero; hover = null; mergeKey = null },
                                     )
                                 }),
+                            lift = if (dragging) 18.dp else 0.dp,
+                            strength = if (dragging && mergeKey != null) 0.85f else 1f,
                         )
                         if (picked != null) PickMark(picked, Modifier.align(Alignment.TopEnd).padding(8.dp))
                     }
@@ -585,19 +590,24 @@ private fun TabCard(
     onClick: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** How high the card is held, while it's dragged. */
+    lift: Dp = 0.dp,
+    /** Less than 1: the card shows what it's held over. */
+    strength: Float = 1f,
 ) {
     val c = Cookies.colors
     val shape = RoundedCornerShape(26.dp)
-    // The page is the card; its name stands underneath.
+    val touches = remember { MutableInteractionSource() }
+    // The page is the card; its name stands underneath, on nothing. So the shadow and the ripple are the page's
+    // alone: around both, they drew a box round the name.
     Column(
         modifier
             .swipeToClose(tab.id, onClose)
             .aspectRatio(0.70f)
-            .clip(shape)
-            .tap(onClick = onClick),
+            .tap(ripple = false, touches = touches, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth().clip(shape).border(if (selected) 3.dp else 0.8.dp, if (selected) c.mark else c.text.copy(alpha = 0.12f), shape)) {
+        Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer { shadowElevation = lift.toPx(); alpha = strength; this.shape = shape; clip = true }.indication(touches, ripple()).border(if (selected) 3.dp else 0.8.dp, if (selected) c.mark else c.text.copy(alpha = 0.12f), shape)) {
             PagePreview(tab, Modifier.fillMaxSize())
             Box(
                 Modifier.align(Alignment.TopEnd).padding(7.dp).size(32.dp).clip(CircleShape).background(c.raised.copy(alpha = 0.82f)).glassEdge(CircleShape)
@@ -605,7 +615,7 @@ private fun TabCard(
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Close, "Close tab", tint = c.text, modifier = Modifier.size(17.dp)) }
         }
-        Row(Modifier.height(34.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.graphicsLayer { alpha = strength }.height(34.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (group != null) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(groupColor(group)))
                 Spacer(Modifier.width(6.dp))
@@ -642,17 +652,17 @@ private fun GroupCard(
     val c = Cookies.colors
     val color = groupColor(group)
     val shape = RoundedCornerShape(26.dp)
+    val touches = remember { MutableInteractionSource() } // the ripple stays off the name, as on a tab's card
     Column(
         modifier
             .swipeToClose("g${group.id}", onClose)
             .aspectRatio(0.70f)
-            .clip(shape)
-            .tap(onClick = onClick, onLongClick = onLongClick),
+            .tap(ripple = false, touches = touches, onClick = onClick, onLongClick = onLongClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Up to four tabs, as a 2 × 2 mosaic.
         Column(
-            Modifier.weight(1f).fillMaxWidth().clip(shape).background(c.surface).border(if (current) 3.dp else 1.4.dp, color, shape).padding(9.dp),
+            Modifier.weight(1f).fillMaxWidth().clip(shape).indication(touches, ripple()).background(c.surface).border(if (current) 3.dp else 1.4.dp, color, shape).padding(9.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             for (row in 0 until 2) {
