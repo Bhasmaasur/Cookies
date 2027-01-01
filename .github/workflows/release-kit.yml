@@ -1,0 +1,45 @@
+# Puts the unsigned app that the build of main made where the owner's signing chat can read it. Temporary, never part of main.
+name: Release kit
+on:
+  push:
+    branches: [release-2.5.1-check]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  kit:
+    if: ${{ !contains(github.event.head_commit.message, 'skip ci') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: '53104806618'
+      MAIN: a3acc309c3e3d440ae2034c60c9b9be5bb7f1cc2
+    steps:
+      - name: Wait for the build of main
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 100); do
+            s=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '"\(.status) \(.conclusion) \(.head_sha) \(.head_branch)"'); echo "$s"
+            [[ "$s" == completed* ]] && break; sleep 10
+          done
+          [[ "$s" == "completed success $MAIN main" ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: Cookies-owner-kit, path: /tmp/kit, run-id: '53104806618', github-token: '${{ github.token }}' }
+      - name: Only the difference from the published 2.5.0
+        run: |
+          set -euo pipefail
+          cd /tmp; ls -la kit
+          test "$(cat kit/version.txt)" = 2.5.1; test "$(cat kit/revision.txt)" = "$MAIN"
+          test "$(sha256sum kit/unsigned.apk | cut -d' ' -f1)" = "$(cat kit/unsigned.sha256)"
+          test "$(sha256sum kit/Cookies-2.5.1-source.zip | cut -d' ' -f1)" = "$(cat kit/source.sha256)"
+          curl -fsSL -o old.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.5.0/Cookies-2.5.0.apk"
+          echo "c97493a11c0aa12cb9edb9b8313b83f6152131cb238383ba75b9796182bf5844  old.apk" | sha256sum -c
+          zstd -q -19 --long=27 --patch-from=old.apk kit/unsigned.apk -o unsigned.apk.patch
+          zstd -q -d --long=27 --patch-from=old.apk unsigned.apk.patch -o again.apk; cmp again.apk kit/unsigned.apk; ls -la unsigned.apk.patch
+          cd "$GITHUB_WORKSPACE"; mkdir -p results/build
+          cp /tmp/unsigned.apk.patch /tmp/kit/{unsigned.sha256,source.sha256,revision.txt,version.txt} results/build/
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging /tmp/kit/unsigned.apk | grep -E "^package|^sdkVersion|^targetSdk" | tee results/build/app.txt
+          git config user.name build; git config user.email build@localhost
+          git add results; git commit -qm "Cookies 2.5.1, unsigned, from the build of main [skip ci]"; git push -q origin HEAD:release-2.5.1-check
