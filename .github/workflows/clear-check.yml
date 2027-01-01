@@ -1,0 +1,94 @@
+# Uses Cookies on a test phone. Temporary, never part of main.
+name: Clear check
+on:
+  push:
+    branches: [clear-check]
+    paths: ['.github/clear/plan.txt']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: clear-check-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      builds: ${{ steps.p.outputs.builds }}
+      walks: ${{ steps.p.outputs.walks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - id: p
+        run: cat .github/clear/plan.txt >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    if: ${{ needs.plan.outputs.builds != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(needs.plan.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Build for the test phone
+        env: { REF: '${{ matrix.ref }}' }
+        run: |
+          git fetch -q --depth 1 origin "$REF" && git rm -rq --cached app && rm -rf app && git checkout FETCH_HEAD -- app && git log -1 --oneline FETCH_HEAD
+          python3 .github/clear/ready.py
+          bash gradlew --no-daemon --max-workers=2 $([[ "$REF" == *play* ]] && echo -Pplay) :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+          cp app/build/outputs/mapping/release/mapping.txt mapping.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: "app-${{ matrix.ref }}", path: "unsigned.apk\nmapping.txt\n", retention-days: 5 }
+  phone:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.plan.outputs.walks != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.walks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: "app-${{ matrix.app }}", run-id: "${{ matrix.run || github.run_id }}", github-token: "${{ github.token }}" }
+      - name: Phone
+        env: { IMAGE: "${{ matrix.image || 35 }}", SIZE: "${{ matrix.size || '720x1600' }}", DENSITY: "${{ matrix.density || 300 }}" }
+        run: bash .github/clear/phone.sh
+      - name: Use the app
+        run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          timeout -k 20 2400 python3 .github/clear/walk.py ${{ matrix.walk }} ${{ matrix.app }}
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/clear/keep.sh "${{ matrix.walk }}-${{ matrix.app }}-${{ matrix.image || 35 }}"
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { ref: [clear-from-history, clear-from-history-play] } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"; echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - env: { REF: "${{ matrix.ref }}" }
+        run: |
+          cp .github/clear/count.py "$RUNNER_TEMP/"
+          git fetch -q --depth 1 origin "$REF" && git checkout -q FETCH_HEAD && git log -1 --oneline
+          bash gradlew --no-daemon --max-workers=3 $([[ "$REF" == *play* ]] && echo -Pplay) :app:testDebugUnitTest --tests '*ClearFromHistoryTest' --tests '*RedditFlowTest' --tests '*AccountFlowTest' --tests '*MenuDragFlowTest'
+      - if: always()
+        run: python3 "$RUNNER_TEMP/count.py"

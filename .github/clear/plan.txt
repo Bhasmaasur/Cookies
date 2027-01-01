@@ -1,0 +1,2 @@
+builds=["clear-from-history","clear-from-history-play"]
+walks=[{"walk":"clear","app":"clear-from-history"},{"walk":"clear","app":"clear-from-history-play"},{"walk":"clear","app":"main","run":"53192933813"},{"walk":"pictures","app":"clear-from-history","size":"1080x2400","density":"440"}]
