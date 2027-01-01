@@ -1,5 +1,3 @@
 FAILED app.cookies.browser.ui.TabDragTest noBoxRoundTheNameInDark java.lang.AssertionError: there's an edge beside the name: 15 across, 15 down
-FAILED app.cookies.browser.ui.TabDragTest thePageHasAShadowWhileItIsHeld java.lang.AssertionError: 697 749
 FAILED app.cookies.browser.ui.TabDragTest noBoxRoundTheNameInLight java.lang.AssertionError: there's an edge beside the name: 129 across, 129 down
-FAILED app.cookies.browser.ui.TabDragTest heldOverAnotherItGroupsThem java.lang.AssertionError
-tests 19 failed 4 skipped 0
+tests 19 failed 2 skipped 0
