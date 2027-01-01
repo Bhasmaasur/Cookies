@@ -1,0 +1,23 @@
+# The update popup on a test phone, with Google's stand-in for Google Play. (Google's own popup isn't drawn by it.)
+from common import *
+def play(what,**k):
+    sh('logcat -c -b main' if False else 'true')
+    sh(f"am broadcast -a test.play -p {P} --es do {what}"+''.join(f' --ei {a} {b}' for a,b in k.items())); time.sleep(1.5)
+    L=[l.split('CkPlay')[-1].strip(': ').strip() for l in adb('logcat','-d','-s','CkPlay:W').splitlines() if 'CkPlay' in l]; return L[-1] if L else '?'
+def home(): sh('input keyevent 3'); time.sleep(3)
+def back(): sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(6)
+def ready(): return bool(find('Update ready'))
+fresh(); p0=pid(); say('== nothing newer:',play('ask')); shot('start')
+say('== a newer version'); say(play('offer')); home(); back(); say('Google\'s popup asked for:',play('ask')); shot('asked')
+say('== no thanks'); say(play('refuse')); home(); back(); say('asked again after coming back:',play('ask'))
+say('== a still newer one'); say(play('offer',code=10000)); home(); back(); say('asked:',play('ask'))
+say('== yes'); say(play('accept')); shot('accepted'); say(texts()[:20]); say(play('start')); time.sleep(3)
+say('browsing meanwhile'); page('https://example.com/',8); shot('browsing'); say(texts()[:12]); say('asked to restart too early:',ready())
+say('== the download ends while Cookies is away'); home(); say(play('complete')); time.sleep(2); back(); time.sleep(2); say('asked to restart:',ready()); shot('ready'); say(texts()[:20])
+tap('Later',True); time.sleep(2); say('after Later:',ready(),play('ask')); home(); back(); say('again at once:',ready())
+say('the same app all along:',p0==pid())
+say('== a day later (the clock put forward)'); sh('su 0 settings put global auto_time 0; su 0 date @'+str(int(time.time())+90000)); home(); back(); time.sleep(2); say(sh('date').strip(),'asked to restart:',ready()); shot('day-later')
+tap('Restart',True); time.sleep(2); say('restart:',play('ask')); shot('restart')
+sh('su 0 date @'+str(int(time.time())))
+say('== a download that fails'); fresh(); say(play('offer')); home(); back(); say(play('ask')); say(play('accept')); say(play('start')); time.sleep(4); say(play('fail')); shot('failed'); say(texts()[:20]); time.sleep(7); say('afterwards:',texts()[:10])
+say(adb('logcat','-b','crash','-d')[-3000:] or 'no crash'); done()
