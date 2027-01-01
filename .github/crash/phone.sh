@@ -16,7 +16,7 @@ up(){ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_complet
 nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
 up; adb root; sleep 4; adb wait-for-device
 # The phone's own engine is an old one that can't be updated from here: out of its sight, then the other in its place.
-adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; nsenter -t 1 -m -- mount --bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
+adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 sleep 8; up; adb shell 'setenforce 0; pm path com.android.webview; dumpsys package com.android.webview | grep -m3 -E "versionName|codePath"; pm uninstall com.android.webview'
 adb install --no-incremental -r -d /tmp/c/chrome-android-desktop/apks/SystemWebView.apk
 adb shell 'cmd webviewupdate set-webview-implementation com.android.webview; dumpsys webviewupdate | head -20'
