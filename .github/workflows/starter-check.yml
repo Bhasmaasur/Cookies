@@ -21,7 +21,13 @@ jobs:
         with: { persist-credentials: false }
       - id: p
         run: cat .github/starter/plan.txt >> "$GITHUB_OUTPUT"
-      - run: mkdir -p out && python3 .github/starter/lists.py && cat out/lists.txt
+  lists:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: mkdir -p out && timeout 300 python3 .github/starter/lists.py; cat out/lists.txt
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: bash .github/starter/keep.sh lists
   build:

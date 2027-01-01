@@ -1,2 +1,3 @@
 builds=["main","starter-settings"]
 walks=[{"walk":"fresh"},{"walk":"update"},{"walk":"cost"}]
+try=2
