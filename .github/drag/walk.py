@@ -91,8 +91,9 @@ def go(): hold(x,y); steps(x,y,X,Y+50,1); time.sleep(3); shot('light-over-anothe
 go(); shot('light-grouped'); say('grouped',order())
 g=find('Group',last=False); say('group at',g,[x for x in nodes() if 'roup' in x[0]+x[1]])
 # The group's own card, pressed.
-C=cards(); x,y=inside(C[0]); tap('More',True); tap('Select tabs'); time.sleep(2); hold(x,y,'light-group-card-pressed'); m('CANCEL',x,y); time.sleep(1); tap('Stop selecting',True); time.sleep(2)
-sh(f'input tap {x} {y}'); time.sleep(2.5); shot('light-in-the-group'); say('in the group',order())
+def group(): b=find('iana.org',True); return (b[0]+b[2])//2,b[1]-330
+x,y=group(); say('group card',x,y); tap('More',True); tap('Select tabs'); time.sleep(2); hold(x,y,'light-group-card-pressed'); m('CANCEL',x,y); time.sleep(1); tap('Stop selecting',True); time.sleep(2)
+sh(f'input tap {x} {y}'); time.sleep(4); shot('light-in-the-group'); say('in the group',order())
 C=cards()
 if C:
     x,y=inside(C[0])
