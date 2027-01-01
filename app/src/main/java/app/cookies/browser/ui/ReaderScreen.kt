@@ -251,8 +251,9 @@ private fun Article.Text.styled(link: Color, wash: Color, open: (String) -> Unit
 private fun PictureOf(controller: BrowserController, a: Article, p: Article.Picture) {
     val c = Cookies.colors
     val wide = with(LocalDensity.current) { 720.dp.roundToPx() }
-    val picture by produceState(controller.app.grabNet.cachedThumb(p.url), p.url) {
-        if (value == null || value!!.width < 300) value = controller.app.grabNet.thumbnail(p.url, a.url, controller.current?.webView?.settings?.userAgentString ?: app.cookies.browser.downloads.DownloadRepository.DEFAULT_UA, minOf(wide, 1280)) ?: value
+    val pictures = remember { controller.picturesFor(controller.sessionOf(controller.current)) }
+    val picture by produceState(pictures.cachedThumb(p.url), p.url) {
+        if (value == null || value!!.width < 300) value = pictures.thumbnail(p.url, a.url, controller.current?.webView?.settings?.userAgentString ?: app.cookies.browser.downloads.DownloadRepository.DEFAULT_UA, minOf(wide, 1280)) ?: value
     }
     val shown = picture
     val ratio = shown?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: p.ratio ?: return

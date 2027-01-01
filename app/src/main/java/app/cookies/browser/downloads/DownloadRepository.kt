@@ -41,7 +41,7 @@ class DownloadRepository(
     private val pace = Pace()
 
     // One TCP connection per range is the whole point, so no HTTP/2 multiplexing here.
-    private val engine = DownloadEngine(
+    private fun engineFor(client: OkHttpClient) = DownloadEngine(
         client.newBuilder()
             .protocols(listOf(Protocol.HTTP_1_1))
             // Keep plenty of finished connections warm, so a new range skips the TCP and TLS handshake.
@@ -56,6 +56,9 @@ class DownloadRepository(
         // On mobile data, much that would have to come a second time is for you to decide.
         startOver = { got -> !network.metered || got < 50L * 1024 * 1024 },
     )
+    private val engine = engineFor(client)
+    /** Private tabs' downloads have their own cookies and connections. */
+    private fun engineOf(item: DownloadItem) = item.session?.let { s -> s.engine ?: engineFor(s.http).also { s.engine = it } } ?: engine
 
     /** The brands the browser's pages report (client hints), so downloads report the same. */
     @Volatile var browserBrands: List<Pair<String, String>> = emptyList()
@@ -70,6 +73,9 @@ class DownloadRepository(
     private val lastSample = HashMap<Long, Pair<Long, Long>>() // id → (time, bytes)
     private val interrupted = HashSet<Long>()
     private val partDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "partial")
+    /** A private tab's: whatever is there when Cookies starts is from before, and goes. */
+    private val privateParts = File(partDir, "private")
+    private fun partsOf(item: DownloadItem) = if (item.isPrivate) privateParts else partDir
     private val stateFile = File(context.filesDir, "downloads.json")
     private var ticker: Job? = null
     private var lastPersist = 0L
@@ -79,6 +85,7 @@ class DownloadRepository(
     private var persistAsked = false
 
     init {
+        if (privateParts.exists()) privateParts.deleteRecursively()
         load()
         network.onChange { scope.launch(Dispatchers.Main) { wake() } }
     }
@@ -99,15 +106,17 @@ class DownloadRepository(
         /** The tab whose page made the file (a blob: address): only that page can read it. */
         pageTabId: Long? = null,
         start: Start = Start.NOW,
+        session: PrivateSession? = null,
     ): DownloadItem {
         // The same file again: no second copy in the list (and no second notification).
-        items.firstOrNull { it.url == url && it.site == null && it.status != DownloadStatus.COMPLETED }?.let { existing ->
+        items.firstOrNull { it.url == url && it.session === session && it.site == null && it.status != DownloadStatus.COMPLETED }?.let { existing ->
             if (existing.status == DownloadStatus.FAILED || existing.status == DownloadStatus.PAUSED) resume(existing.id)
             return existing
         }
         val id = newId()
         val item = DownloadItem(id, url, ContentDisposition.sanitize(fileName) ?: "download", isStream,
-            System.currentTimeMillis(), referer, userAgent, nameLocked)
+            System.currentTimeMillis(), referer, userAgent, nameLocked, session)
+        session?.keepFor(url, fallbackUrl, referer)
         item.mime = mime
         item.postBody = postBody
         item.fallbackUrl = fallbackUrl?.takeIf { it != url && (it.startsWith("https://") || it.startsWith("http://")) }
@@ -128,16 +137,17 @@ class DownloadRepository(
      */
     fun enqueueSite(
         url: String, title: String, spec: String, thumbUrl: String?, estimate: Long,
-        options: SiteOptions? = null, ownName: Boolean = false, start: Start = Start.NOW,
+        options: SiteOptions? = null, ownName: Boolean = false, start: Start = Start.NOW, session: PrivateSession? = null,
     ): DownloadItem {
         // Asked for twice in the same quality: the one that's there goes on.
-        items.firstOrNull { it.url == url && it.site == spec && it.siteOptions == options && it.status != DownloadStatus.COMPLETED }?.let { existing ->
+        items.firstOrNull { it.url == url && it.session === session && it.site == spec && it.siteOptions == options && it.status != DownloadStatus.COMPLETED }?.let { existing ->
             if (existing.status == DownloadStatus.FAILED || existing.status == DownloadStatus.PAUSED) resume(existing.id)
             return existing
         }
         val id = newId()
         val item = DownloadItem(id, url, ContentDisposition.sanitize(title) ?: "video", false,
-            System.currentTimeMillis(), null, null, true)
+            System.currentTimeMillis(), null, null, true, session)
+        session?.keepFor(url)
         item.site = spec
         item.siteOptions = options
         item.ownName = ownName
@@ -241,9 +251,9 @@ class DownloadRepository(
         jobs.remove(id)
         items.remove(item)
         scope.launch(Dispatchers.IO) {
-            if (item.site != null) { delay(300); site.dirFor(id).deleteRecursively() }
-            File(partDir, "$id.part").delete()
-            File(partDir, "$id.d").deleteRecursively()
+            if (item.site != null) { delay(300); site.dirFor(id, item.isPrivate).deleteRecursively() }
+            File(partsOf(item), "$id.part").delete()
+            File(partsOf(item), "$id.d").deleteRecursively()
             if (deleteFile) item.contentUri?.let { MediaStoreSaver.delete(context, it) }
         }
         persist(force = true)
@@ -318,7 +328,7 @@ class DownloadRepository(
             // Cookies come from the browser's store for each address on the way (see WebViewCookieJar).
         }
         val job = jobs.getOrPut(item.id) {
-            DownloadJob(item.id, item.url, headers, File(partDir, "${item.id}.part"), File(partDir, "${item.id}.d"),
+            DownloadJob(item.id, item.url, headers, File(partsOf(item), "${item.id}.part"), File(partsOf(item), "${item.id}.d"),
                 settings.connectionsPerDownload, item.isStream).also { it.fallbackUrl = item.fallbackUrl }
         }
         job.singleRequest = item.singleRequest
@@ -337,7 +347,7 @@ class DownloadRepository(
                     throughPage(item, job, item.url)
                 } else {
                     try {
-                        engine.run(job)
+                        engineOf(item).run(job)
                     } catch (e: IOException) {
                         // The site refused the app but shows the file to its page: the page fetches it.
                         if (pageFetcher == null || item.isStream || !pageCanHelp(e)) throw e
@@ -442,7 +452,7 @@ class DownloadRepository(
                 var speed = 0L
                 var processing = false
                 var lastPost = 0L
-                val result = site.download(item.id, item.url, spec, settings.connectionsPerDownload, item.siteOptions ?: SiteOptions(), item.ownName, settings.downloadSpeedLimit) { line ->
+                val result = site.download(item.id, item.url, spec, settings.connectionsPerDownload, item.siteOptions ?: SiteOptions(), item.ownName, settings.downloadSpeedLimit, item.session) { line ->
                     when {
                         SiteEngine.isNewFile(line) -> {
                             doneBefore += partTotal; partTotal = 0; partDone = 0
@@ -492,7 +502,7 @@ class DownloadRepository(
                             val language = text.name.removeSuffix("." + text.extension).substringAfterLast('.', "")
                             MediaStoreSaver.save(context, text, name.substringBeforeLast('.') + (if (language.isEmpty()) "" else ".$language") + "." + text.extension, "application/x-subrip")
                         }
-                        site.dirFor(item.id).deleteRecursively()
+                        site.dirFor(item.id, item.isPrivate).deleteRecursively()
                     }
                 }
                 item.fileName = name
@@ -628,6 +638,7 @@ class DownloadRepository(
         lastPersist = System.currentTimeMillis()
         val arr = JSONArray()
         for (it in items) {
+            if (it.isPrivate) continue
             val o = JSONObject()
                 .put("id", it.id).put("url", it.url).put("name", it.fileName).put("stream", it.isStream)
                 .put("created", it.createdAt).put("status", it.status.name).put("total", it.totalBytes)

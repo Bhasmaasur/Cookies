@@ -22,7 +22,11 @@ class DownloadItem(
     val referer: String?,
     val userAgent: String?,
     var nameLocked: Boolean,
+    /** The private tabs it was started from; null for a normal download. */
+    val session: PrivateSession? = null,
 ) {
+    /** From a private tab: never written down, and not named where others may look. */
+    val isPrivate get() = session != null
     var url by mutableStateOf(url)
     var fileName by mutableStateOf(fileName)
     var status by mutableStateOf(DownloadStatus.QUEUED)

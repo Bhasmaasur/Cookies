@@ -60,6 +60,7 @@ import app.cookies.browser.downloads.LinkKind
 import app.cookies.browser.downloads.LinkInspector
 import app.cookies.browser.downloads.ManyLinks
 import app.cookies.browser.downloads.PageFile
+import app.cookies.browser.downloads.PrivateSession
 import app.cookies.browser.downloads.SiteException
 import app.cookies.browser.downloads.SiteInfo
 import app.cookies.browser.downloads.SiteEngine
@@ -88,7 +89,7 @@ internal fun shortLink(link: String): String = link.substringAfter("://").remove
 fun isPlainFileLink(url: String) = LinkFormats.direct(url)
 
 /** Use the regular download prompt, including its rename option and app warning. */
-internal fun linkPrompt(file: PageFile, page: String? = null): Sheet.DownloadPrompt {
+internal fun linkPrompt(file: PageFile, page: String? = null, session: PrivateSession? = null): Sheet.DownloadPrompt {
     val stream = MediaDetector.classify(file.url, file.mime) == MediaKind.STREAM ||
         file.mime == "application/dash+xml"
     if (file.mime == "application/dash+xml") MediaDetector.noteDash(file.url)
@@ -102,7 +103,7 @@ internal fun linkPrompt(file: PageFile, page: String? = null): Sheet.DownloadPro
         }
     }
     return Sheet.DownloadPrompt(file.url, file.name, file.bytes, file.mime, referer, null, stream,
-        fallbackUrl = file.linkUrl, singleRequest = file.byLabel || file.kind == FileKind.IMAGE)
+        fallbackUrl = file.linkUrl, singleRequest = file.byLabel || file.kind == FileKind.IMAGE, session = session)
 }
 
 @Composable
@@ -112,6 +113,8 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val site = controller.app.site
+    // Opened over a private tab, it reads and downloads as that tab's visitor.
+    val session = remember { controller.sessionOf(controller.front) }
     val form = remember { LinkForm(controller.settings) }
     var url by remember { mutableStateOf("") }
     var pasted by remember { mutableStateOf("") }
@@ -173,7 +176,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
             kotlinx.coroutines.coroutineScope {
                 val media = launch {
                     try {
-                        info = site.probe(target)
+                        info = site.probe(target, session)
                         // For the download that's likely to follow.
                         launch { runCatching { site.warm() } }
                     }
@@ -183,7 +186,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                         trouble = (e as? SiteException)?.message ?: "Couldn’t read this link. Check the address and try again."
                     }
                 }
-                val kind = try { controller.linkInspector.inspect(target, DownloadRepository.DEFAULT_UA) }
+                val kind = try { controller.inspectorFor(session).inspect(target, DownloadRepository.DEFAULT_UA) }
                     catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (_: Exception) { null }
                 when (kind) {
@@ -204,14 +207,14 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
         val known = info
         form.remember(controller.settings)
         if (known != null || !list) {
-            controller.queueLink(target, known, form.spec, form.options, form.range.takeIf { form.playlist }, page?.title?.takeIf { page?.isSignIn != true })
+            controller.queueLink(target, known, form.spec, form.options, form.range.takeIf { form.playlist }, page?.title?.takeIf { page?.isSignIn != true }, session = session)
             return
         }
         // Many videos: which ones has to be known before they can be queued.
         adding = true
         scope.launch {
             try {
-                controller.queueLink(target, site.probe(target), form.spec, form.options, form.range.takeIf { form.playlist })
+                controller.queueLink(target, site.probe(target, session), form.spec, form.options, form.range.takeIf { form.playlist }, session = session)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -259,7 +262,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                 }
                 WideButton("Download ${many.size} files", true) {
                     focus.clearFocus()
-                    form.problem(controller.settings.useTor)?.let { complaint = it } ?: controller.downloadMany(many, form.spec, form.options)
+                    form.problem(controller.settings.useTor)?.let { complaint = it } ?: controller.downloadMany(many, form.spec, form.options, session)
                 }
                 complaint?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.danger, modifier = Modifier.padding(horizontal = 6.dp)) }
             }
@@ -267,19 +270,19 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                 Text("Open this magnet link in a torrent app to download it.", style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp))
                 Row { AccentPill("Open in torrent app", { controller.openMagnet(link); close() }, icon = Icons.Rounded.Download) }
             }
-            loop && parsed != null -> Plain { FileList(controller, null, listOf(PageFile(link, LinkFormats.name(parsed), FileKind.VIDEO, mime = "video/mp4"))) }
+            loop && parsed != null -> Plain { FileList(controller, null, listOf(PageFile(link, LinkFormats.name(parsed), FileKind.VIDEO, mime = "video/mp4")), session) }
             direct && parsed != null -> {
                 val name = LinkFormats.name(parsed)
                 val f = PageFile(parsed.toString(), name, LinkFormats.kind(name))
-                Plain { FileList(controller, null, listOf(f)) }
-                WideButton("Download file", true) { controller.requestDownload(linkPrompt(f)) }
+                Plain { FileList(controller, null, listOf(f), session) }
+                WideButton("Download file", true) { controller.requestDownload(linkPrompt(f, session = session)) }
             }
-            file != null -> Plain { FileList(controller, null, listOf(file!!)) }
+            file != null -> Plain { FileList(controller, null, listOf(file!!), session) }
             view == LinkView.Files -> Plain {
                 if (files.isEmpty()) Text(
                     "No files found. For pages that load as you scroll, open the page and try Grabber.",
                     style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.padding(horizontal = 6.dp),
-                ) else FileList(controller, page?.url, files)
+                ) else FileList(controller, page?.url, files, session)
             }
             else -> {
                 val failure = trouble?.takeIf { info == null && !reading }
@@ -309,8 +312,8 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                             if (picture == null) null else p.title?.let { LinkGlimpse(it, parsed?.host?.removePrefix("www."), picture) }
                         },
                     ),
-                    picture = { controller.app.grabNet.thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) },
-                    loops = { found -> Loops(controller, found) }, add = ::add,
+                    picture = { controller.picturesFor(session).thumbnail(it, null, DownloadRepository.DEFAULT_UA, 240) },
+                    loops = { found -> Loops(controller, found, session) }, add = ::add,
                 )
                 val newer = if (app.cookies.browser.BuildConfig.PLAY_BUILD) null else controller.app.engineUpdater.state
                 if (failure != null && engineMayHelp && page?.isSignIn != true) EngineHelp(controller) { again++ }
@@ -320,7 +323,7 @@ fun AddLinkSheet(controller: BrowserController, close: () -> Unit) {
                     // The page couldn't even be opened as one: it may be a file all the same.
                     if (failure != null && page == null && parsed != null) QuietPill("Download as a file", {
                         val name = LinkFormats.name(parsed)
-                        controller.requestDownload(linkPrompt(PageFile(parsed.toString(), name, LinkFormats.kind(name))))
+                        controller.requestDownload(linkPrompt(PageFile(parsed.toString(), name, LinkFormats.kind(name)), session = session))
                     }, icon = Icons.Rounded.Download)
                     else if (valid) QuietPill(if (files.isEmpty()) "Find files" else "See ${files.size} ${if (files.size == 1) "file" else "files"}", ::showFiles, icon = Icons.Rounded.Description)
                     QuietPill("WhatsApp Status", {
@@ -357,10 +360,10 @@ private fun Plain(content: @Composable () -> Unit) = Column(Modifier.fillMaxWidt
 
 /** X's animations, and clips short enough to be one. */
 @Composable
-private fun Loops(controller: BrowserController, info: SiteInfo) {
-    if (info.animationUrls.isNotEmpty()) GifChoices(controller, info.animationUrls, info.title)
+private fun Loops(controller: BrowserController, info: SiteInfo, session: PrivateSession?) {
+    if (info.animationUrls.isNotEmpty()) GifChoices(controller, info.animationUrls, info.title, session)
     else if (!info.isPlaylist && info.video.isNotEmpty() && (info.durationSec in 1L..30L || (info.durationSec == 0L && SiteEngine.xPost(info.url))))
-        GifChoices(controller, listOf(info.url), info.title)
+        GifChoices(controller, listOf(info.url), info.title, session)
 }
 
 private fun iconFor(kind: FileKind) = when (kind) {
@@ -443,18 +446,18 @@ internal fun LinkFileRows(files: List<PageFile>, save: (PageFile) -> Unit,
 }
 
 @Composable
-private fun FileList(controller: BrowserController, page: String?, files: List<PageFile>) {
+private fun FileList(controller: BrowserController, page: String?, files: List<PageFile>, session: PrivateSession?) {
     val loops = files.filter { SiteEngine.xAnimation(it.url) }.take(4)
-    if (loops.isNotEmpty()) GifChoices(controller, loops.map { it.url }, "Animation")
-    LinkFileRows(files, save = { controller.requestDownload(linkPrompt(it, page)) },
+    if (loops.isNotEmpty()) GifChoices(controller, loops.map { it.url }, "Animation", session)
+    LinkFileRows(files, save = { controller.requestDownload(linkPrompt(it, page, session)) },
         savePhotos = { photos ->
             // The explicit, counted batch action is limited to pictures.
-            photos.map { linkPrompt(it, page) }.filterNot { it.isApp }.forEach { p ->
+            photos.map { linkPrompt(it, page, session) }.filterNot { it.isApp }.forEach { p ->
                 controller.startDownload(p.url, p.fileName, false, p.referer, p.userAgent, p.mime, false,
-                    fallbackUrl = p.fallbackUrl, singleRequest = true)
+                    fallbackUrl = p.fallbackUrl, singleRequest = true, session = session)
             }
         }, preview = {
-            if (page == null) null else controller.app.grabNet.thumbnail(
+            if (page == null) null else controller.picturesFor(session).thumbnail(
                 it.url, linkPrompt(it, page).referer, DownloadRepository.DEFAULT_UA, 144)
         })
 }
@@ -522,11 +525,11 @@ private fun StatusPicker(controller: BrowserController) {
 }
 
 @Composable
-private fun GifChoices(controller: BrowserController, urls: List<String>, title: String) {
+private fun GifChoices(controller: BrowserController, urls: List<String>, title: String, session: PrivateSession?) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp)) {
         urls.forEachIndexed { i, url ->
             AccentPill(if (urls.size == 1) "Save as GIF" else "Save GIF ${i + 1}",
-                { controller.saveAsGif(url, title) }, icon = Icons.Rounded.Download)
+                { controller.saveAsGif(url, title, session) }, icon = Icons.Rounded.Download)
         }
         Text("Looping image · No sound · Up to 30 seconds", style = MaterialTheme.typography.bodySmall,
             color = Cookies.colors.textSecondary, modifier = Modifier.padding(vertical = 8.dp))

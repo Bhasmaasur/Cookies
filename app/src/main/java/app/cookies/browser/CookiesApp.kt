@@ -39,10 +39,8 @@ class CookiesApp : Application() {
     lateinit var history: HistoryStore; private set
     lateinit var bookmarks: BookmarkStore; private set
     lateinit var grabNet: GrabNet; private set
-    /** The cookies of the tab the Grabber is looking at: a private tab's own, never the normal ones. */
-    @Volatile var grabCookies: CookieManager? = null
     lateinit var http: OkHttpClient; private set
-    /** [http] with the browser's cookies: for downloads and checking links, never for the app's own requests. */
+    /** [http] with the browser's cookies: for downloads and checking links, never for the app's own requests, nor for private tabs (see PrivateSession). */
     lateinit var webHttp: OkHttpClient; private set
     /** Uploads from web pages go on when you leave Cookies. */
     val uploads by lazy { app.cookies.browser.downloads.UploadKeeper(this) }
@@ -84,7 +82,7 @@ class CookiesApp : Application() {
         // The app's own requests are encrypted, and stay so wherever they're sent on to.
         val ownHttp = http.newBuilder().followSslRedirects(false).build()
         quotes = QuoteStore(this, ownHttp, appScope)
-        grabNet = GrabNet(http, { url -> (grabCookies ?: CookieManager.getInstance()).getCookie(url) }, directMedia = { !settings.useTor })
+        grabNet = GrabNet(http, { url -> CookieManager.getInstance().getCookie(url) }, directMedia = { !settings.useTor })
         // Downloads and link checks carry the browser's cookies, host by host, as the browser would.
         webHttp = http.newBuilder().cookieJar(WebViewCookieJar(WebCookies { CookieManager.getInstance() })).build()
         shields = ShieldsManager(this, settings, appScope, ownHttp)
