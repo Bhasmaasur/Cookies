@@ -1,9 +1,27 @@
 closed a dialog of the test phone
-['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]', '[Reload]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Download from a link [237, 1236, 525, 1273]
+['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', '[Link]', 'Paste', 'Video', 'Audio', 'Video resolution', 'Best available', '2160p 4K', '1440p 2K', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'WhatsApp Status']
+/data/data/io.github.bhasmaasur.cookies.browser/no_backup/youtubedl-android:
+total 44
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 20:54 .
+drwxrwx--x 4 u0_a149 u0_a149 4096 2027-01-01 20:54 ..
+-rw------- 1 u0_a149 u0_a149 5807 2027-01-01 20:54 cookies-start.py
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 20:54 packages
+drwx------ 2 u0_a149 u0_a149 4096 2027-01-01 20:54 yt-dlp
+
+/data/data/io.github.bhasmaasur.cookies.browser/no_backup/youtubedl-android/packages:
+total 32
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 20:54 .
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 20:54 ..
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 20:54 ffmpeg
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 20:54 python
+94M	/data/data/io.github.bhasmaasur.cookies.browser/no_backup/youtubedl-android/packages/ffmpeg
+47M	/data/data/io.github.bhasmaasur.cookies.browser/no_backup/youtubedl-android/packages/python
 
 total 61412
-drwxr-xr-x 2 system system     4096 2027-01-01 20:35 .
-drwxr-xr-x 3 system system     4096 2027-01-01 20:35 ..
+drwxr-xr-x 2 system system     4096 2027-01-01 20:53 .
+drwxr-xr-x 3 system system     4096 2027-01-01 20:53 ..
 -rwxr-xr-x 1 system system    10760 1981-01-01 01:01 libandroidx.graphics.path.so
 -rwxr-xr-x 1 system system   334776 1981-01-01 01:01 libffmpeg.so
 -rwxr-xr-x 1 system system 38595503 1981-01-01 01:01 libffmpeg.zip.so
@@ -14,104 +32,102 @@ drwxr-xr-x 3 system system     4096 2027-01-01 20:35 ..
 -rwxr-xr-x 1 system system  8360448 1981-01-01 01:01 libtor.so
 
 the old FFmpeg
-NO  engine film [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
+ok  engine film [('A test film.en.srt', 'subrip 0.0s', ''), ('A test film.mp4', 'h264:640x360 aac mov_text bin_data mjpeg:640x360(cover) 12.0s', 'plays')] 
+ok  engine film-subtitles-beside [('A test film.en.srt', 'subrip 0.0s', ''), ('A test film.mp4', 'h264:640x360 aac bin_data 12.0s', 'plays')] 
+ok  engine mp3 [('A test film.mp3', 'mp3 mjpeg:640x360(cover) 12.1s', 'plays')] 
+ok  engine m4a [('A test film.m4a', 'aac bin_data mjpeg:640x360(cover) 12.0s', 'plays')] 
+ok  engine opus [('A test film.opus', 'opus mjpeg:640x360(cover) 12.0s', 'plays')] 
+ok  engine wav [('A test film.wav', 'pcm_s16le 12.0s', 'plays')] 
+ok  engine gif [('whole.gif', 'gif:480x270 12.0s', 'plays')] 
+ok  engine cut-hls [('A test film.mp4', 'aac bin_data 5.0s', 'plays')] 
+ok  engine cut-file [('whole.mp4', 'h264:640x360 aac 5.0s', 'plays')] 
+ok  engine cut-dash [('m.mp4', 'h264:640x360 aac 5.0s', 'plays')] 
+ok  engine dash [('m.mp4', 'h264:640x360 aac 12.0s', 'plays')] 
+ok  engine dash-vp9 [('m.mp4', 'vp9:640x360 opus 12.0s', 'plays')] 
+NO  engine parts-left-out [('A test film.mp4', 'h264:640x360 aac bin_data 9.0s', '[null @ 0x5558aa4aa4c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 103 >= 100\n    Last message repeated 23 times\n[null @ 0x5558aa4aa4c0] Application provided ')] [generic] Extracting URL: http://10.0.2.2:8000/m/file.html
+[generic] file: Downloading webpage
+[generic] file: Extracting information
+[generic] Extracting URL: http://10.0.2.2:8000/m/whole.mp4#__youtubedl_smuggle=%7B%22force_videoid%22%3A+%22file%22%2C+%22t...Fm%2Ffile.html%22%7D
+[generic] file: Downloading webpage
+[info] file: Downloading 1 format(s): mp4
+[download] Destination: /data/local/tmp/e/parts-left-out/A test film.mp4
+[download]   0.1% of    1.22MiB at  Unknown B/s ETA Unknown
+[download]   0.2% of    1.22MiB at    2.68MiB/s ETA 00:00
+[download]   0.6% of    1.22MiB at    3.79MiB/s ETA 00:00
+[download]   1.2% of    1.22MiB at    5.63MiB/s ETA 00:00
+[download]   2.5% of    1.22MiB at    8.81MiB/s ETA 00:00
+[download]   5.0% of    1.22MiB at   14.68MiB/s ETA 00:00
+[download]  10.2% of    1.22MiB at   25.19MiB/s ETA 00:00
+[download]  20.4% of    1.22MiB at   38.75MiB/s ETA 00:00
+[download]  40.9% of    1.22MiB at   49.07MiB/s ETA 00:00
+[download]  82.0% of    1.22MiB at   59.51MiB/s ETA 00:00
+[download] 100.0% of    1.22MiB at   61.51MiB/s ETA 00:00
+[download] 100% of    1.22MiB in 00:00:00 at 52.58MiB/s
+[ModifyChapters] Removing chapters from /data/local/tmp/e/parts-left-out/A test film.mp4
+Deleting original file /data/local/tmp/e/parts-left-out/A test film.uncut.mp4 (pass -k to keep)
+[Metadata] Adding metadata to "/data/local/tmp/e/parts-left-out/A test film.mp4"
+EXIT 0
 
-NO  engine film-subtitles-beside [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine mp3 [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine m4a [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine opus [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine wav [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine gif [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine cut-hls [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine cut-file [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine cut-dash [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine dash [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine dash-vp9 [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine parts-left-out [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine cut-https [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-NO  engine cut-https-dash [] CANNOT LINK EXECUTABLE "/data/app/~~ecYYTbcBADvlSC8jSs_V8w==/io.github.bhasmaasur.cookies.browser-f5kJuTMbjCoibQviFVuFDA==/lib/x86_64/libpython.so": library "libandroid-support.so" not found: needed by main executable
-EXIT 1
-
-yt-dlp: not as it should be: ['engine film', 'engine film-subtitles-beside', 'engine mp3', 'engine m4a', 'engine opus', 'engine wav', 'engine gif', 'engine cut-hls', 'engine cut-file', 'engine cut-dash', 'engine dash', 'engine dash-vp9', 'engine parts-left-out', 'engine cut-https', 'engine cut-https-dash']
-== x86_64 []
-NO  join  EXIT 1
-NO  join-vp9-opus  EXIT 1
-NO  join-webm  EXIT 1
-NO  join-mkv  EXIT 1
-NO  mp3  EXIT 1
-NO  mp3-320  EXIT 1
-NO  m4a  EXIT 1
-NO  m4a-copy  EXIT 1
-NO  opus  EXIT 1
-NO  opus-copy  EXIT 1
-NO  wav  EXIT 1
-NO  flac  EXIT 1
-NO  wav-from-ogg  EXIT 1
-NO  wav-from-ac3  EXIT 1
-NO  wav-from-flac  EXIT 1
-NO  cut  EXIT 1
-NO  cut-vp9  EXIT 1
-NO  gif  EXIT 1
-NO  cover-webp  EXIT 1
-NO  cover-webp-plain  EXIT 1
-NO  cover-png  EXIT 1
-NO  cover-in-mp4  EXIT 1
-NO  cover-in-mp3  EXIT 1
-NO  subtitles  EXIT 1
-NO  subtitles-in  EXIT 1
-NO  hls  EXIT 1
-NO  dash  EXIT 1
-NO  dash-webm  EXIT 1
-NO  from-hevc  EXIT 1
-NO  from-av1  EXIT 1
-NO  from-vp8  EXIT 1
-NO  from-avi  EXIT 1
-NO  from-flv  EXIT 1
-NO  from-3gp  EXIT 1
-NO  from-wmv  EXIT 1
-NO  from-ts  EXIT 1
-NO  site-with-good-papers refused []
-NO  site-with-own-papers refused []
-NO  site-with-anothers-papers refused []
-NO  site-with-old-papers refused []
-ok  rare box.nut refused: 
-ok  rare cinepak.avi refused: 
-ok  rare frame.dpx refused: 
-ok  rare frame.exr refused: 
-ok  rare huff.mkv refused: 
-ok  rare j2k.mov refused: 
-ok  rare looks-usual.mp4 refused: 
-ok  rare magic.avi refused: 
-ok  rare prores.mov refused: 
-ok  rare real.rm refused: 
-ok  rare sound.tta refused: 
-ok  rare talk.mkv refused: 
-ok  rare ut.mkv refused: 
-by itself: not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+ok  engine cut-https [('master.mp4', 'h264:960x540 aac 5.0s', 'plays')] 
+ok  engine cut-https-dash [('dash.mp4', 'h264:600x480 aac 5.0s', 'plays')] 
+yt-dlp: not as it should be: ['engine parts-left-out']
+== x86_64 ['ffmpeg version 7.1.1 Copyright (c) 2000-2025 the FFmpeg developers']
+ok  join ('h264:640x360 aac 12.0s', 'plays') 
+ok  join-vp9-opus ('vp9:640x360 opus 12.0s', 'plays') 
+ok  join-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  join-mkv ('vp8:640x360 vorbis 12.0s', 'plays') 
+ok  mp3 ('mp3 12.0s', 'plays') 
+ok  mp3-320 ('mp3 12.0s', 'plays') 
+ok  m4a ('aac 12.0s', 'plays') 
+ok  m4a-copy ('aac 12.0s', 'plays') 
+ok  opus ('opus 12.0s', 'plays') 
+ok  opus-copy ('opus 12.0s', 'plays') 
+ok  wav ('pcm_s16le 12.0s', 'plays') 
+ok  flac ('flac 12.0s', 'plays') 
+ok  wav-from-ogg ('pcm_s16le 12.0s', 'plays') 
+ok  wav-from-ac3 ('pcm_s16le 12.0s', 'plays') 
+ok  wav-from-flac ('pcm_s16le 12.0s', 'plays') 
+ok  cut ('h264:640x360 aac 5.0s', 'plays') 
+ok  cut-vp9 ('vp9:640x360 3.0s', 'plays') 
+ok  gif ('gif:480x270 4.0s', 'plays') 
+ok  cover-webp ('mjpeg:640x360 0.0s', 'plays') 
+ok  cover-webp-plain ('mjpeg:640x360 0.0s', 'plays') 
+ok  cover-png ('mjpeg:640x360 0.0s', 'plays') 
+ok  cover-in-mp4 ('h264:640x360 aac png:640x360(cover) 12.0s', 'plays') 
+ok  cover-in-mp3 ('mp3 png:640x360(cover) 12.0s', 'plays') 
+ok  subtitles ('subrip 0.0s', 'plays') 
+ok  subtitles-in ('h264:640x360 aac mov_text 12.0s', 'plays') 
+ok  hls ('h264:640x360 aac 13.3s', 'plays') 
+ok  dash ('h264:640x360 aac 12.0s', 'plays') 
+ok  dash-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  to-wmv ('msmpeg4v3:640x360 wmav2 2.0s', 'plays') 
+ok  to-mpg ('mpeg1video:640x360 mp2 2.0s', 'plays') 
+ok  cut-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  cut-avi ('mpeg4:640x360 mp3 1.0s', 'plays') 
+ok  ts-to-mp4 ('mpeg2video:640x360 mp3 3.0s', 'plays') 
+ok  from-hevc ('h264:640x360 2.0s', 'plays') 
+ok  from-av1 ('h264:640x360 2.0s', 'plays') 
+ok  from-vp8 ('h264:640x360 2.0s', 'plays') 
+ok  from-avi ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-flv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-3gp ('h264:352x288 2.0s', 'plays') 
+ok  from-wmv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-ts ('h264:640x360 aac 2.0s', 'plays') 
+ok  site-with-good-papers opened []
+NO  site-with-own-papers opened []
+NO  site-with-anothers-papers refused ['[in#0 @ 0x7ef476090440] Error opening input: Invalid data found when processing input', 'Error opening input file https://wrong.host.badssl.com/.', 'Error opening input files: Invalid data found when processing input']
+NO  site-with-old-papers refused ['[in#0 @ 0x762c34c3bc40] Error opening input: Invalid data found when processing input', 'Error opening input file https://expired.badssl.com/.', 'Error opening input files: Invalid data found when processing input']
+NO  rare box.nut opened
+NO  rare cinepak.avi opened
+NO  rare frame.dpx opened
+NO  rare frame.exr opened
+NO  rare huff.mkv opened
+NO  rare j2k.mov opened
+NO  rare looks-usual.mp4 opened
+NO  rare magic.avi opened
+NO  rare prores.mov opened
+NO  rare real.rm opened
+NO  rare sound.tta opened
+NO  rare talk.mkv opened
+NO  rare ut.mkv opened
+by itself: not as it should be: ['site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers', 'rare box.nut', 'rare cinepak.avi', 'rare frame.dpx', 'rare frame.exr', 'rare huff.mkv', 'rare j2k.mov', 'rare looks-usual.mp4', 'rare magic.avi', 'rare prores.mov', 'rare real.rm', 'rare sound.tta', 'rare talk.mkv', 'rare ut.mkv']
