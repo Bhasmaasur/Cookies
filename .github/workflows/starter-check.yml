@@ -80,7 +80,7 @@ jobs:
         env: { PLAY: "${{ contains(matrix.new || '', 'play') && '1' || '' }}" }
         run: |
           export PATH="$PATH:$ANDROID_HOME/platform-tools"
-          cd "$GITHUB_WORKSPACE" && PYTHONPATH=.github/starter timeout -k 20 4200 python3 .github/starter/walk_${{ matrix.walk }}.py
+          cd "$GITHUB_WORKSPACE" && PYTHONPATH=.github/starter timeout -k 20 4200 python3 .github/starter/walk_${{ matrix.walk }}.py ${{ matrix.turn }}
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: bash .github/starter/keep.sh "${{ matrix.walk }}-${{ matrix.new || 'starter-settings' }}"
+        run: bash .github/starter/keep.sh "${{ matrix.walk }}${{ matrix.turn }}-${{ matrix.new || 'starter-settings' }}"
