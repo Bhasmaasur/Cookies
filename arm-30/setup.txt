@@ -7,8 +7,8 @@
 + sudo udevadm control --reload-rules
 + sudo udevadm trigger --name-match=kvm
 + I='system-images;android-30;google_apis;x86_64'
-+ yes
 + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager emulator platform-tools 'system-images;android-30;google_apis;x86_64'
++ yes
 yes: standard output: Broken pipe
 + true
 + echo no
