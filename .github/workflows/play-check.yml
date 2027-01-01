@@ -12,7 +12,13 @@ jobs:
     timeout-minutes: 75
     strategy:
       fail-fast: false
-      matrix: { part: [tests, bundle] }
+      matrix:
+        include:
+          # The same tests on the Play branch as it is, to tell what my changes did from what it's like anyway.
+          - { ref: google-play, flag: '-Pplay', part: tests }
+          - { ref: next-fixes-play, flag: '-Pplay', part: tests }
+          - { ref: next-fixes-play, flag: '', part: tests }
+          - { ref: next-fixes-play, flag: '-Pplay', part: bundle }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -21,11 +27,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
           [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
       - run: |
-          cp .github/phone/count.py "$RUNNER_TEMP/"; read -r REF < .github/phone/play.txt
+          cp .github/phone/count.py "$RUNNER_TEMP/"; REF=${{ matrix.ref }}
           git fetch -q --depth 1 origin "$REF" && git checkout -q FETCH_HEAD && git log -1 --oneline
           python3 tools/check-project.py
       - if: matrix.part == 'tests'
-        run: bash gradlew --no-daemon --max-workers=3 -Pplay :app:testDebugUnitTest
+        run: bash gradlew --no-daemon --max-workers=3 ${{ matrix.flag }} :app:testDebugUnitTest
       - if: matrix.part == 'bundle'
         run: |
           bash gradlew --no-daemon --max-workers=2 -Pplay :app:bundleRelease
