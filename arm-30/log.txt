@@ -1,22 +1,26 @@
-65
-
-arm64-v8a WARNING: linker: Warning: "/data/local/tmp/arm64-v8a/libffmpeg.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
-WARNING: linker: Warning: "/system/lib64/arm64/libavfilter.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
-WARNING: linker: Warning: "/system/lib64/arm64/libavformat.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
-WARNING: linker: Warning: "/system/lib64/arm64/libswresample.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
-WARNING: linker: Warning: "/system/lib64/arm64/libswscale.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
-/data/local/tmp/arm64-v8a/libffmpeg.so: ELF shared object, 64-bit LSB arm64, dynamic (/system/bin/linker64), for Android 29, built by NDK r27d (13750724), stripped
-
 == arm64-v8a ['ffmpeg version n7.1.6 Copyright (c) 2000-2026 the FFmpeg developers']
 ok  join ('h264:640x360 aac 12.0s', 'plays') 
 ok  join-vp9-opus ('vp9:640x360 opus 12.0s', 'plays') 
 ok  join-webm ('vp9:640x360 opus 12.0s', 'plays') 
 ok  join-mkv ('vp8:640x360 vorbis 12.0s', 'plays') 
-NO  mp3  EXIT 132
+NO  mp3  ibavfilter.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libavformat.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswresample.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswscale.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libavutil.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+Illegal instruction 
+EXIT 132
 ok  mp3-320 ('mp3 12.0s', 'plays') 
 ok  m4a ('aac 12.0s', 'plays') 
 ok  m4a-copy ('aac 12.0s', 'plays') 
-NO  opus  EXIT 132
+NO  opus  000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libavformat.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswresample.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswscale.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libavutil.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+[libopus @ 0x7368f9364650] No bit rate set. Defaulting to 64000 bps.
+Illegal instruction 
+EXIT 132
 ok  opus-copy ('opus 12.0s', 'plays') 
 ok  wav ('pcm_s16le 12.0s', 'plays') 
 ok  flac ('flac 12.0s', 'plays') 
@@ -26,16 +30,28 @@ ok  wav-from-flac ('pcm_s16le 12.0s', 'plays')
 ok  cut ('h264:640x360 aac 5.0s', 'plays') 
 ok  cut-vp9 ('vp9:640x360 3.0s', 'plays') 
 ok  gif ('gif:480x270 4.0s', 'plays') 
-NO  cover-webp  EXIT 8
+ok  cover-webp ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-webp-plain ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-png ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-in-mp4 ('h264:640x360 aac png:640x360(cover) 12.0s', 'plays') 
 ok  cover-in-mp3 ('mp3 png:640x360(cover) 12.0s', 'plays') 
-NO  subtitles ('subrip 0.0s', '[out#0/null @ 0x55f5290b6800] Output file does not contain any stream\nError opening output file -.\nError opening output files: Invalid argument') EXIT 0
+ok  subtitles ('subrip 0.0s', 'plays') 
 ok  subtitles-in ('h264:640x360 aac mov_text 12.0s', 'plays') 
 ok  hls ('h264:640x360 aac 13.3s', 'plays') 
 ok  dash ('h264:640x360 aac 12.0s', 'plays') 
 ok  dash-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  to-wmv ('msmpeg4v3:640x360 wmav2 2.0s', 'plays') 
+ok  to-mpg ('mpeg1video:640x360 mp2 2.0s', 'plays') 
+NO  cut-webm  : unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswresample.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libswscale.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+WARNING: linker: Warning: "/system/lib64/arm64/libavutil.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+[libvpx-vp9 @ 0x7aa394424c70] Neither bitrate nor constrained quality specified, using default CRF of 32
+[libopus @ 0x7aa394427790] No bit rate set. Defaulting to 64000 bps.
+Illegal instruction 
+EXIT 132
+ok  cut-avi ('mpeg4:640x360 mp3 1.0s', 'plays') 
+ok  ts-to-mp4 ('mpeg2video:640x360 mp3 3.0s', 'plays') 
 ok  from-hevc ('h264:640x360 2.0s', 'plays') 
 ok  from-av1 ('h264:640x360 2.0s', 'plays') 
 ok  from-vp8 ('h264:640x360 2.0s', 'plays') 
@@ -45,32 +61,48 @@ ok  from-3gp ('h264:352x288 2.0s', 'plays')
 ok  from-wmv ('h264:640x360 aac 2.0s', 'plays') 
 ok  from-ts ('h264:640x360 aac 2.0s', 'plays') 
 ok  site-with-good-papers opened []
-NO  site-with-own-papers refused []
-NO  site-with-anothers-papers refused []
-NO  site-with-old-papers refused []
-ok  rare box.nut refused: 
-ok  rare cinepak.avi refused: 
-ok  rare frame.dpx refused: 
-ok  rare frame.exr refused: 
-ok  rare huff.mkv refused: 
-ok  rare j2k.mov refused: 
-ok  rare looks-usual.mp4 refused: 
-ok  rare magic.avi refused: 
-ok  rare prores.mov refused: 
-ok  rare real.rm refused: 
-ok  rare sound.tta refused: 
-ok  rare talk.mkv refused: 
-ok  rare ut.mkv refused: 
-arm64-v8a not as it should be: ['mp3', 'opus', 'cover-webp', 'subtitles', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
-65
-
-armeabi-v7a ffmpeg version n7.1.6 Copyright (c) 2000-2026 the FFmpeg developers
-built with Android (13691557, +pgo, +bolt, +lto, +mlgo, based on r522817d) clang version 18.0.4 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)
-configuration: --enable-cross-compile --target-os=android --arch=arm --cpu=armv7-a --cc=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi29-clang --cxx=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi29-clang++ --ar=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar --ranlib=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib --nm=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm --strip=/usr/local/lib/android/sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip --pkg-config=pkg-config --pkg-config-flags=--static --prefix=/ffmpeg --enable-shared --disable-static --enable-pic --extra-cflags='-O2 -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -ffile-prefix-map=/tmp/tmp.LTiVtQiuoq=. -mfpu=neon -mthumb -I/tmp/tmp.LTiVtQiuoq/dep/include' --extra-ldflags='-Wl,-z,relro,-z,now -Wl,-z,max-page-size=16384 -Wl,--build-id=none -Wl,--exclude-libs,ALL -L/tmp/tmp.LTiVtQiuoq/dep/lib' --extra-ldexeflags=-pie --enable-gpl --enable-version3 --disable-autodetect --disable-everything --disable-doc --disable-debug --disable-ffplay --disable-avdevice --disable-postproc --disable-symver --enable-zlib --enable-openssl --enable-libxml2 --enable-libdav1d --enable-libvpx --enable-libopus --enable-libx264 --enable-libmp3lame --enable-demuxer='aac,ac3,aiff,amr,amrnb,amrwb,apng,asf,ass,av1,avi,caf,concat,dash,dts,eac3,ffmetadata,flac,flv,gif,h264,hevc,hls,image2,image2pipe,image_bmp_pipe,image_jpeg_pipe,image_png_pipe,image_webp_pipe,ivf,live_flv,loas,lrc,m4v,matroska,mjpeg,mov,mp3,mpegps,mpegts,mpegvideo,obu,ogg,srt,vc1,w64,wav,webvtt' --enable-decoder='h264,hevc,libdav1d,vp8,vp9,mpeg1video,mpeg2video,mpeg4,h263,h263p,flv,vp6,vp6a,vp6f,theora,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,mjpeg,png,apng,gif,webp,bmp,aac,aac_latm,mp2,mp2float,mp3,mp3float,opus,vorbis,flac,alac,ac3,eac3,dca,amrnb,amrwb,wmav1,wmav2,wmapro,pcm_s8,pcm_u8,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_alaw,pcm_mulaw,adpcm_ms,adpcm_ima_wav,adpcm_swf,ass,ssa,srt,subrip,webvtt,movtext' --enable-encoder='libx264,libvpx_vp8,libvpx_vp9,flv,h263,mpeg4,gif,mjpeg,png,wrapped_avframe,aac,ac3,flac,libmp3lame,libopus,pcm_s16le,pcm_s24le,ass,ssa,srt,subrip,webvtt,movtext' --enable-muxer='ac3,adts,ass,avi,ffmetadata,flac,flv,gif,h264,hevc,image2,image2pipe,ipod,latm,lrc,matroska,matroska_audio,mjpeg,mov,mp2,mp3,mp4,mpegts,null,oga,ogg,ogv,opus,pcm_s16le,srt,tg2,tgp,wav,webm,webvtt' --enable-filter='aformat,anull,aresample,asetnsamples,asetpts,asettb,asplit,atrim,concat,copy,crop,format,fps,hflip,null,overlay,pad,palettegen,paletteuse,rotate,scale,setdar,setpts,setsar,settb,split,transpose,trim,vflip,volume' --enable-parser='aac,aac_latm,ac3,amr,av1,bmp,dca,flac,gif,h263,h264,hevc,mjpeg,mpeg4video,mpegaudio,mpegvideo,opus,png,vc1,vorbis,vp3,vp8,vp9,webp' --enable-bsf='aac_adtstoasc,av1_frame_merge,av1_frame_split,av1_metadata,dca_core,dump_extradata,eac3_core,extract_extradata,filter_units,h264_metadata,h264_mp4toannexb,h264_redundant_pps,hevc_metadata,hevc_mp4toannexb,mov2textsub,mpeg4_unpack_bframes,null,opus_metadata,pcm_rechunk,remove_extradata,setts,text2movsub,vp9_metadata,vp9_raw_reorder,vp9_superframe,vp9_superframe_split' --enable-protocol='crypto,data,fd,file,hls,http,httpproxy,https,pipe,tcp,tls,rtmp,rtmps,rtmpt,rtmpts'
-libavutil      59. 39.100 / 59. 39.100
-libavcodec     61. 19.101 / 61. 19.101
-/data/local/tmp/armeabi-v7a/libffmpeg.so: ELF shared object, 32-bit LSB arm, dynamic (/system/bin/linker), for Android 29, built by NDK r27d (13750724), stripped
-
+ok  site-with-own-papers refused ['[tls @ 0x7b1cd69e1f10] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0x7b1d169e5370] Error opening input: I/O error', 'Error opening input file https://10.0.2.2:8443/m/whole.mp4.']
+ok  site-with-anothers-papers refused ['[tls @ 0x7629c08e8aa0] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0x762a008d9a90] Error opening input: I/O error', 'Error opening input file https://wrong.host.badssl.com/.']
+ok  site-with-old-papers refused ['[tls @ 0x73297a9af6b0] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0x7329ba9a8330] Error opening input: I/O error', 'Error opening input file https://expired.badssl.com/.']
+ok  rare box.nut refused: Error opening input file /data/local/tmp/m/rare/box.nut. / Error opening input files: Invalid data found when processing input
+ok  rare cinepak.avi refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare frame.dpx refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare frame.exr refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare huff.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare j2k.mov refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare looks-usual.mp4 refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare magic.avi refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare prores.mov refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare real.rm refused: Error opening input file /data/local/tmp/m/rare/real.rm. / Error opening input files: Invalid data found when processing input
+ok  rare sound.tta refused: Error opening input file /data/local/tmp/m/rare/sound.tta. / Error opening input files: Invalid data found when processing input
+ok  rare talk.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare ut.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+arm64-v8a not as it should be: ['mp3', 'opus', 'cut-webm']
+why it stopped: 01-01 20:47:26.636  5905  5907 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 5907 (af#0:0), pid 5905 (libffmpeg.so)
+01-01 20:47:26.655  5916  5916 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 20:47:26.655  5916  5916 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+01-01 20:47:26.655  5916  5916 F DEBUG   : Revision: '0'
+01-01 20:47:26.655  5916  5916 F DEBUG   : ABI: 'x86_64'
+01-01 20:47:26.655  5916  5916 F DEBUG   : Timestamp: 2027-01-01 20:47:26+0000
+01-01 20:47:26.655  5916  5916 F DEBUG   : pid: 5905, tid: 5907, name: af#0:0  >>> /system/bin/ndk_translation_program_runner_binfmt_misc_arm64 <<<
+01-01 20:47:26.655  5916  5916 F DEBUG   : uid: 0
+01-01 20:47:26.655  5916  5916 F DEBUG   : signal 4 (SIGILL), code -6 (SI_TKILL), fault addr --------
+01-01 20:47:26.655  5916  5916 F DEBUG   :     rax 0000000000000000  rbx 0000765e19210fe8  rcx 00007664b3ef2c77  rdx 0000000000000004
+01-01 20:47:26.655  5916  5916 F DEBUG   :     r8  0000000000000001  r9  0000000000000001  r10 0000000000000000  r11 0000000000000202
+01-01 20:47:26.655  5916  5916 F DEBUG   :     r12 000000005ea1b801  r13 0000000000765e1c  r14 0000000000000000  r15 0000000000000004
+01-01 20:47:26.655  5916  5916 F DEBUG   :     rdi 0000000000001711  rsi 0000000000001713
+01-01 20:47:26.655  5916  5916 F DEBUG   :     rbp 0000765e19210a00  rsp 0000765e192107a8  rip 00007664b3ef2c77
+01-01 20:47:26.661  5916  5916 F DEBUG   : backtrace:
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #00 pc 00000000000b1c77  /apex/com.android.runtime/lib64/bionic/libc.so (tgkill+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #01 pc 00000000001473a2  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::DecodeSimdScalarTwoRegMisc()+642) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #02 pc 000000000013f066  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::DecodeDataProcessingSimdAndFp()+2374) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #03 pc 000000000013b2ca  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::Decode(unsigned int)+1114) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #04 pc 000000000013ae26  /system/lib64/libndk_translation.so (ndk_translation::InterpretInsn(ndk_translation::ProcessState*)+118) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+01-01 20:47:26.661  5916  5916 F DEBUG   :       #05 pc 0000000000170d3e  /system/lib64/libndk_translation.so (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+01-01 20:47:27.136  5930  5976 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+01-01 20:47:32.156  6091  6092 F libc    : Fatal signal 4 (SIGILL), code -6 (SI_TKILL) in tid 6092 (enc0:0:libopus), pid 6091 (libffmpeg.so)
+01-01 20:47:32.172  6103  6103 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 20:47:32.172  6103  6103 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:use
 == armeabi-v7a ['ffmpeg version n7.1.6 Copyright (c) 2000-2026 the FFmpeg developers']
 ok  join ('h264:640x360 aac 12.0s', 'plays') 
 ok  join-vp9-opus ('vp9:640x360 opus 12.0s', 'plays') 
@@ -87,42 +119,276 @@ ok  flac ('flac 12.0s', 'plays')
 ok  wav-from-ogg ('pcm_s16le 12.0s', 'plays') 
 ok  wav-from-ac3 ('pcm_s16le 12.0s', 'plays') 
 ok  wav-from-flac ('pcm_s16le 12.0s', 'plays') 
-NO  cut  EXIT 134
+ok  cut ('h264:640x360 aac 5.0s', 'plays') 
 ok  cut-vp9 ('vp9:640x360 3.0s', 'plays') 
 ok  gif ('gif:480x270 4.0s', 'plays') 
-NO  cover-webp  EXIT 8
+ok  cover-webp ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-webp-plain ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-png ('mjpeg:640x360 0.0s', 'plays') 
 ok  cover-in-mp4 ('h264:640x360 aac png:640x360(cover) 12.0s', 'plays') 
 ok  cover-in-mp3 ('mp3 png:640x360(cover) 12.0s', 'plays') 
-NO  subtitles ('subrip 0.0s', '[out#0/null @ 0x556b87363800] Output file does not contain any stream\nError opening output file -.\nError opening output files: Invalid argument') EXIT 0
+ok  subtitles ('subrip 0.0s', 'plays') 
 ok  subtitles-in ('h264:640x360 aac mov_text 12.0s', 'plays') 
 ok  hls ('h264:640x360 aac 13.3s', 'plays') 
 ok  dash ('h264:640x360 aac 12.0s', 'plays') 
 ok  dash-webm ('vp9:640x360 opus 12.0s', 'plays') 
-NO  from-hevc  EXIT 134
-NO  from-av1  EXIT 134
-NO  from-vp8  EXIT 134
-NO  from-avi  EXIT 134
-NO  from-flv  EXIT 134
-NO  from-3gp  EXIT 134
-NO  from-wmv  EXIT 134
-NO  from-ts  EXIT 134
+ok  to-wmv ('msmpeg4v3:640x360 wmav2 2.0s', 'plays') 
+ok  to-mpg ('mpeg1video:640x360 mp2 2.0s', 'plays') 
+ok  cut-webm ('vp9:640x360 opus 12.0s', 'plays') 
+ok  cut-avi ('mpeg4:640x360 mp3 1.0s', 'plays') 
+ok  ts-to-mp4 ('mpeg2video:640x360 mp3 3.0s', 'plays') 
+ok  from-hevc ('h264:640x360 2.0s', 'plays') 
+ok  from-av1 ('h264:640x360 2.0s', 'plays') 
+ok  from-vp8 ('h264:640x360 2.0s', 'plays') 
+ok  from-avi ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-flv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-3gp ('h264:352x288 2.0s', 'plays') 
+ok  from-wmv ('h264:640x360 aac 2.0s', 'plays') 
+ok  from-ts ('h264:640x360 aac 2.0s', 'plays') 
 ok  site-with-good-papers opened []
+ok  site-with-own-papers refused ['[tls @ 0xf0600d30] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0xeab80010] Error opening input: I/O error', 'Error opening input file https://10.0.2.2:8443/m/whole.mp4.']
+ok  site-with-anothers-papers refused ['[tls @ 0xf6040be0] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0xf0500670] Error opening input: I/O error', 'Error opening input file https://wrong.host.badssl.com/.']
+ok  site-with-old-papers refused ['[tls @ 0xf2d00780] error:0A000086:SSL routines::certificate verify failed', '[in#0 @ 0xf2702980] Error opening input: I/O error', 'Error opening input file https://expired.badssl.com/.']
+ok  rare box.nut refused: Error opening input file /data/local/tmp/m/rare/box.nut. / Error opening input files: Invalid data found when processing input
+ok  rare cinepak.avi refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare frame.dpx refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare frame.exr refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare huff.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare j2k.mov refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare looks-usual.mp4 refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare magic.avi refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare prores.mov refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare real.rm refused: Error opening input file /data/local/tmp/m/rare/real.rm. / Error opening input files: Invalid data found when processing input
+ok  rare sound.tta refused: Error opening input file /data/local/tmp/m/rare/sound.tta. / Error opening input files: Invalid data found when processing input
+ok  rare talk.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+ok  rare ut.mkv refused: Error opening output file -. / Error opening output files: Invalid argument
+armeabi-v7a not as it should be: []
+why it stopped: nothing stopped
+== old-arm64-v8a []
+NO  join  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  join-vp9-opus  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  join-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  join-mkv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  mp3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  mp3-320  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  m4a  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  m4a-copy  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  opus  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  opus-copy  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  wav  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  flac  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  wav-from-ogg  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  wav-from-ac3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  wav-from-flac  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cut  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cut-vp9  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  gif  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cover-webp  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cover-webp-plain  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cover-png  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cover-in-mp4  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cover-in-mp3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  subtitles  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  subtitles-in  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  hls  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  dash  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  dash-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  to-wmv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  to-mpg  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cut-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  cut-avi  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  ts-to-mp4  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-hevc  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-av1  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-vp8  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-avi  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-flv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-3gp  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-wmv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  from-ts  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+NO  site-with-good-papers refused []
 NO  site-with-own-papers refused []
 NO  site-with-anothers-papers refused []
 NO  site-with-old-papers refused []
-ok  rare box.nut refused: 
-ok  rare cinepak.avi refused: 
-ok  rare frame.dpx refused: 
-ok  rare frame.exr refused: 
-ok  rare huff.mkv refused: 
-ok  rare j2k.mov refused: 
-ok  rare looks-usual.mp4 refused: 
-ok  rare magic.avi refused: 
-ok  rare prores.mov refused: 
-ok  rare real.rm refused: 
-ok  rare sound.tta refused: 
-ok  rare talk.mkv refused: 
-ok  rare ut.mkv refused: 
-armeabi-v7a not as it should be: ['cut', 'cover-webp', 'subtitles', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+ok  rare box.nut refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare cinepak.avi refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare frame.dpx refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare frame.exr refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare huff.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare j2k.mov refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare looks-usual.mp4 refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare magic.avi refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare prores.mov refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare real.rm refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare sound.tta refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare talk.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+ok  rare ut.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) ins
+old-arm64-v8a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'to-wmv', 'to-mpg', 'cut-webm', 'cut-avi', 'ts-to-mp4', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+why it stopped: nothing stopped
+-x264-params asm=0 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+
+-threads 1 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+
+-preset ultrafast CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+
+-x264-params asm=0:threads=1 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc_arm64": "/data/local/tmp/old-arm64-v8a/libandroid.so" is for EM_AARCH64 (183) instead of EM_X86_64 (62)
+EXIT 1
+
+== old-armeabi-v7a []
+NO  join  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  join-vp9-opus  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  join-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  join-mkv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  mp3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  mp3-320  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  m4a  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  m4a-copy  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  opus  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  opus-copy  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  wav  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  flac  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  wav-from-ogg  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  wav-from-ac3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  wav-from-flac  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cut  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cut-vp9  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  gif  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cover-webp  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cover-webp-plain  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cover-png  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cover-in-mp4  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cover-in-mp3  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  subtitles  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  subtitles-in  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  hls  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  dash  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  dash-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  to-wmv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  to-mpg  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cut-webm  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  cut-avi  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  ts-to-mp4  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-hevc  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-av1  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-vp8  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-avi  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-flv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-3gp  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-wmv  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  from-ts  CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+NO  site-with-good-papers refused []
+NO  site-with-own-papers refused []
+NO  site-with-anothers-papers refused []
+NO  site-with-old-papers refused []
+ok  rare box.nut refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare cinepak.avi refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare frame.dpx refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare frame.exr refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare huff.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare j2k.mov refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare looks-usual.mp4 refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare magic.avi refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare prores.mov refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare real.rm refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare sound.tta refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare talk.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+ok  rare ut.mkv refused: CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of E
+old-armeabi-v7a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'to-wmv', 'to-mpg', 'cut-webm', 'cut-avi', 'ts-to-mp4', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+why it stopped: nothing stopped
+-x264-params asm=0 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+
+-threads 1 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+
+-preset ultrafast CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+
+-x264-params asm=0:threads=1 CANNOT LINK EXECUTABLE "/system/bin/ndk_translation_program_runner_binfmt_misc": "/data/local/tmp/old-armeabi-v7a/libandroid.so" is for EM_ARM (40) instead of EM_386 (3)
+EXIT 1
+
