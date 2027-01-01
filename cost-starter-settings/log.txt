@@ -1,0 +1,4 @@
+processor model name	: Android virtual processor
+install old Performing Streamed Install
+Success
+== 0 old first start ms 1385
