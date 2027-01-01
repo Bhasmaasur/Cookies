@@ -1,21 +1,13 @@
 install new Performing Streamed Install
 Success
-['update done ok=true changed=51 ms=128084 received=6349728']
-== earlier engine ms=318 cpu=314 network=316865 cosmetic=74866 generic=29326 high=57886 lists=23
-  earlier | slowed 1x | middle value of 10: ready 41.5 loaded 160.5 first words 290.0 rules on the page 1101 | ready each [43, 41, 44, 49, 39, 42, 39, 37, 40, 144]
-  earlier | slowed 5x | middle value of 10: ready 486.5 loaded 612.5 first words 380.0 rules on the page 1101 | ready each [536, 392, 198, 450, 442, 523, 633, 648, 356, 814]
-== new engine ms=610 cpu=594 network=356020 cosmetic=142374 generic=47481 high=343465 lists=57
-  new | slowed 1x | middle value of 10: ready 45.0 loaded 178.0 first words 298.0 rules on the page 6535 | ready each [46, 44, 43, 455, 171, 182, 121, 42, 44, 42]
-  new | slowed 5x | middle value of 10: ready 763.0 loaded 2248.0 first words 520.0 rules on the page 6535 | ready each [563, 389, 712, 814, 2070, 227, 226, 1690, 1796, 1782]
-== new without id engine ms=411 cpu=404 network=351648 cosmetic=136398 generic=43115 high=142235 lists=56
-  new without id | slowed 1x | middle value of 10: ready 43.0 loaded 218.5 first words 370.0 rules on the page 2604 | ready each [42, 47, 38, 46, 39, 46, 47, 43, 43, 40]
-  new without id | slowed 5x | middle value of 10: ready 1065.5 loaded 1275.0 first words 476.0 rules on the page 2604 | ready each [1221, 947, 1241, 679, 1011, 1155, 1120, 243, 1279, 213]
-== earlier engine ms=306 cpu=305 network=316865 cosmetic=74866 generic=29326 high=57886 lists=23
-  earlier | slowed 1x | middle value of 10: ready 45.0 loaded 161.5 first words 300.0 rules on the page 1101 | ready each [43, 47, 47, 45, 49, 41, 45, 47, 41, 44]
-  earlier | slowed 5x | middle value of 10: ready 469.5 loaded 711.5 first words 500.0 rules on the page 1101 | ready each [453, 666, 467, 197, 682, 725, 205, 464, 472, 678]
-== new engine ms=634 cpu=607 network=356020 cosmetic=142374 generic=47481 high=343465 lists=57
-  new | slowed 1x | middle value of 10: ready 45.0 loaded 170.0 first words 390.0 rules on the page 6535 | ready each [41, 45, 41, 74, 171, 38, 47, 45, 43, 45]
-  new | slowed 5x | middle value of 10: ready 670.0 loaded 2087.0 first words 512.0 rules on the page 6535 | ready each [667, 710, 918, 245, 739, 202, 265, 1418, 673, 631]
-== new without id engine ms=466 cpu=463 network=351648 cosmetic=136398 generic=43115 high=142235 lists=56
-  new without id | slowed 1x | middle value of 10: ready 44.0 loaded 171.0 first words 318.0 rules on the page 2604 | ready each [43, 39, 42, 46, 37, 45, 47, 262, 39, 302]
-  new without id | slowed 5x | middle value of 10: ready 499.0 loaded 1092.5 first words 520.0 rules on the page 2604 | ready each [201, 762, 194, 757, 265, 733, 229, 1287, 1128, 212]
+closed a dialog of the test phone
+['update done ok=true changed=51 ms=123482 received=6349076']
+== earlier engine ms=432 cpu=424 network=316869 cosmetic=74866 generic=29326 high=57886 lists=23
+  earlier | slowed 1x | middle value of 10: ready 189.0 loaded 205.5 first words 324.0 rules on the page 1101 | ready each [202, 224, 189, 200, 153, 181, 189, 251, 64, 66]
+  earlier | slowed 5x | middle value of 10: ready 863.0 loaded 1000.5 first words 586.0 rules on the page 1101 | ready each [770, 679, 935, 894, 914, 869, 857, 1250, 647, 278]
+== new engine ms=642 cpu=610 network=356024 cosmetic=142374 generic=47481 high=343465 lists=57
+  new | slowed 1x | middle value of 10: ready 279.0 loaded 696.5 first words 676.0 rules on the page 6535 | ready each [457, 673, 101, 615, 86, 81, 515, 88, 683, 76]
+  new | slowed 5x | middle value of 10: ready 2418.5 loaded 3055.0 first words 596.0 rules on the page 6535 | ready each [584, 223, 2297, 2142, 2590, 765, 2604, 2961, 2952, 2540]
+== own language only engine ms=497 cpu=473 network=317961 cosmetic=94019 generic=40297 high=67146 lists=26
+  own language only | slowed 1x | middle value of 10: ready 178.0 loaded 204.5 first words 318.0 rules on the page 1272 | ready each [177, 177, 179, 72, 185, 87, 187, 204, 156, 180]
+  own language only | slowed 5x | middle value of 10: ready 708.5 loaded 1003.5 first words 392.0 rules on the page 1272 | ready each [613, 786, 712, 1342, 691, 1005, 838, 243, 705, 619]
