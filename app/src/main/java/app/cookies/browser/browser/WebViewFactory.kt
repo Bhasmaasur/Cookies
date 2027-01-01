@@ -46,6 +46,8 @@ object WebViewFactory {
     @SuppressLint("SetJavaScriptEnabled")
     fun create(context: Context, tab: BrowserTab, controller: BrowserController): WebView? {
         tab.painted = false
+        tab.openUrl = ""
+        tab.goingTo = null
         val settings = controller.settings
         val dark = controller.webDark()
         tab.webDark = dark

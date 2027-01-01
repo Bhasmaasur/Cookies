@@ -98,7 +98,7 @@ fun AddressEditor(controller: BrowserController) {
 private fun EditorContent(controller: BrowserController) {
     val c = Cookies.colors
     val tab = controller.current
-    val initial = if (tab == null || tab.showingHome) "" else tab.url
+    val initial = if (tab == null || tab.showingHome) "" else tab.shownUrl
     var field by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus(); controller.onAddressEditorOpened() }

@@ -235,6 +235,10 @@ object UrlUtils {
 
     fun displayHost(url: String): String = host(url).removePrefix("www.")
 
+    /** The same page, however the address is written ("example.com" and "example.com/", with or without a place on it). */
+    fun sameAddress(a: String, b: String): Boolean =
+        a == b || a.toHttpUrlOrNull()?.newBuilder()?.fragment(null)?.build()?.let { it == b.toHttpUrlOrNull()?.newBuilder()?.fragment(null)?.build() } == true
+
     /**
      * Sites that check the browser itself before they let you in, and pages that ask whether you're
      * human: Cookies changes none of the browser's functions there (see PageScripts).

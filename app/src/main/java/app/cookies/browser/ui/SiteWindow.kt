@@ -139,15 +139,15 @@ private fun WindowCard(controller: BrowserController, w: BrowserTab, here: Boole
                 RoundIconButton(Icons.Rounded.Close, "Close this window", { controller.closeTab(w) })
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     // Whose page it is, always: a window that only looks like Google's shows here.
-                    val secure = UrlUtils.isHttps(w.url)
+                    val secure = UrlUtils.isHttps(w.shownUrl)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (w.url.startsWith("http")) Icon(
+                        if (w.arrived && w.shownUrl.startsWith("http")) Icon(
                             if (secure) Icons.Rounded.Lock else Icons.Rounded.LockOpen, if (secure) "Secure" else "Not secure",
                             tint = if (secure) c.textSecondary else c.danger, modifier = Modifier.size(13.dp),
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            ownerOf(w.url).ifEmpty { "Opening\u2026" }, style = MaterialTheme.typography.titleSmall,
+                            ownerOf(w.shownUrl).ifEmpty { "Opening\u2026" }, style = MaterialTheme.typography.titleSmall,
                             color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }

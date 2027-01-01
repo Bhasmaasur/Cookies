@@ -1329,7 +1329,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         return true
     }
 
-    fun load(tab: BrowserTab, rawUrl: String, auto: Boolean = false) {
+    /** [byPage]: the page that's open sends the tab there, not you. Until the next page opens, everything still says where you are. */
+    fun load(tab: BrowserTab, rawUrl: String, auto: Boolean = false, byPage: Boolean = false) {
         var url = rawUrl
         // A new address (not Cookies trying a failed page again): nothing to retry any more.
         if (!auto) autoReload.forget(tab.id)
@@ -1366,7 +1367,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             shields.onUpgrade()
         }
         // The page that was open before you went to the home page doesn't come up again on the way to the next one.
-        if (tab.showingHome) tab.painted = false
+        val fromHome = tab.showingHome
+        if (fromHome) tab.painted = false
         tab.showingHome = false
         // Trying a failed page again by itself, the error page stays up (saying so) until it loads:
         // clearing it showed WebView's own grey error page in between.
@@ -1374,8 +1376,9 @@ class BrowserController(internal val activity: ComponentActivity) {
         tab.failedSinceLoad = false
         if (!tab.retrying) tab.error = null
         tab.savedState = null
-        tab.url = url
-        tab.pageHost = UrlUtils.host(url)
+        val stays = byPage && !fromHome && tab.webView != null && tab.openUrl.isNotEmpty()
+        tab.goingByYou = !stays
+        if (stays) { tab.url = tab.openUrl; tab.pageHost = UrlUtils.host(tab.openUrl) } else { tab.url = url; tab.pageHost = UrlUtils.host(url) }
         tab.shieldsActive = shields.isOn(tab.pageHost)
         val wv = tab.webView ?: WebViewFactory.create(activity, tab, this)?.also { tab.webView = it; releaseSpare() }
         if (wv == null) {
@@ -1389,11 +1392,23 @@ class BrowserController(internal val activity: ComponentActivity) {
             return
         }
         WebViewFactory.applyPageScript(wv, tab, this)
-        val headers = RequestFields.forPage(settings.globalPrivacyControl && tab.shieldsActive)
+        val headers = RequestFields.forPage(settings.globalPrivacyControl && shields.isOn(UrlUtils.host(url)))
         WebViewFactory.prepareSite(wv, tab, this, url)
+        tab.goingTo = url
         wv.loadUrl(url, headers)
         tab.settingOff = true
         if (tab.upgradedFrom != null) watchUpgrade(tab, url)
+    }
+
+    /** The address [tab] was going to never became a page (the answer was a file, or nothing at all): it's on the page before, still. */
+    internal fun stayedOn(tab: BrowserTab) {
+        tab.goingTo = null
+        tab.settingOff = false
+        if (tab.openUrl.isEmpty() || tab.openUrl == tab.url || tab.showingHome || tab.error != null) return
+        tab.url = tab.openUrl
+        tab.pageHost = UrlUtils.host(tab.openUrl)
+        tab.shieldsActive = shields.isOn(tab.pageHost)
+        updateSecureWindow()
     }
 
     private fun showWaiting(tab: BrowserTab, url: String, error: PageError) {
@@ -1441,7 +1456,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         val last = tab.cleanedLink
         if (last != null && UrlUtils.host(last.first) == host && SystemClock.uptimeMillis() - last.second < 5_000) return false
         tab.cleanedLink = url to SystemClock.uptimeMillis()
-        load(tab, to)
+        load(tab, to, byPage = true)
         return true
     }
 
@@ -1610,6 +1625,8 @@ class BrowserController(internal val activity: ComponentActivity) {
             main.post { runCatching { wv.destroy() } }
         }
         tab.webView = null
+        tab.openUrl = ""
+        tab.goingTo = null
         tab.scriptHandler = null
         tab.scriptVersion = -1
         // They belonged to that view: the next one gets its sites' scripts anew.
@@ -2223,7 +2240,7 @@ class BrowserController(internal val activity: ComponentActivity) {
         if (!(withPopup || adAddress)) return false
         shields.onPopupBlocked()
         if (adAddress) showMessage("Blocked a redirect to an ad")
-        else showMessage("Redirect blocked", "Open") { load(tab, url) }
+        else showMessage("Redirect blocked", "Open") { load(tab, url, byPage = true) }
         return true
     }
 
@@ -2246,14 +2263,14 @@ class BrowserController(internal val activity: ComponentActivity) {
             try {
                 activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (e: ActivityNotFoundException) {
-                if (fallbackUrl != null && tab != null) load(tab, fallbackUrl) else showMessage("No app on this phone can open that link")
+                if (fallbackUrl != null && tab != null) load(tab, fallbackUrl, byPage = true) else showMessage("No app on this phone can open that link")
             } catch (e: SecurityException) {
                 showMessage("That app can't be opened from here")
             }
         }
         if (!fromGesture) {
             // Pages can't bounce you into another app without a tap.
-            if (fallbackUrl != null && tab != null) load(tab, fallbackUrl)
+            if (fallbackUrl != null && tab != null) load(tab, fallbackUrl, byPage = true)
             return
         }
         val scheme = intent.data?.scheme ?: "link"
@@ -2523,6 +2540,9 @@ class BrowserController(internal val activity: ComponentActivity) {
     }
 
     fun onDownloadRequested(tab: BrowserTab, url: String, ua: String?, contentDisposition: String?, mime: String?, length: Long) {
+        // (In a window of its own, the page before is the one that opened it.)
+        val page = if (tab.goingTo != null && !tab.goingByYou && tab.openUrl.isNotEmpty()) tab.openUrl else tab.url
+        if (tab.popupCheck == null && tab.goingTo != null) stayedOn(tab)
         tab.settingOff = false
         // A window opened only to hand over a file: the file is what was wanted, the window isn't.
         tab.popupCheck?.let { check ->
@@ -2557,7 +2577,7 @@ class BrowserController(internal val activity: ComponentActivity) {
             post == null && link != url && android.os.SystemClock.elapsedRealtime() - at < 60_000
         }?.first
         val prompt = Sheet.DownloadPrompt(
-            url, name, length, mime, post?.referer ?: tab.url.takeIf { it.startsWith("http") }, ua,
+            url, name, length, mime, post?.referer ?: page.takeIf { it.startsWith("http") }, ua,
             MediaDetector.classify(url, mime) == MediaKind.STREAM, post?.body, fallbackUrl = tapped,
         )
         // A tab opened only to start a download has nothing to show: close it.

@@ -574,15 +574,17 @@ data class BarState(
 @Composable
 private fun BottomBar(controller: BrowserController, tab: BrowserTab?, atTop: Boolean) {
     val home = tab == null || tab.showingHome
+    val shown = if (tab == null || home) "" else tab.shownUrl
+    val here = tab != null && !home && tab.arrived
     BottomBarContent(
         BarState(
             home = home,
-            host = if (tab == null || home) "" else UrlUtils.displayHost(tab.url).ifEmpty { tab.url },
-            // (An error page has no connection to speak of.)
-            secure = tab != null && !home && tab.error == null && UrlUtils.isHttps(tab.url),
-            insecure = tab != null && !home && tab.error == null && tab.url.startsWith("http://") && !UrlUtils.isOnion(tab.pageHost),
-            genuine = tab != null && !home && tab.error == null && remember(tab.url) {
-                UrlUtils.isHttps(tab.url) && app.cookies.browser.security.SafeSites.certainly(UrlUtils.host(tab.url)) != null
+            host = if (home) "" else UrlUtils.displayHost(shown).ifEmpty { shown },
+            // (An error page has no connection to speak of, nor has an address that isn't open yet.)
+            secure = here && UrlUtils.isHttps(shown),
+            insecure = here && shown.startsWith("http://") && !UrlUtils.isOnion(UrlUtils.host(shown)),
+            genuine = here && remember(shown) {
+                UrlUtils.isHttps(shown) && app.cookies.browser.security.SafeSites.certainly(UrlUtils.host(shown)) != null
             },
             blocked = if (home) 0 else tab?.blocked ?: 0,
             shieldsOn = home || tab?.shieldsActive == true,

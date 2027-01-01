@@ -58,6 +58,11 @@ class CookiesWebViewClient(
         // An address that imitates your bank's: asked about before anything of it loads.
         if (request.isForMainFrame && controller.safety.stops(tab, uri.toString())) return true
         if (request.isForMainFrame && (uri.scheme == "https" || uri.scheme == "http")) {
+            if (tab.webView === view) {
+                tab.goingTo = uri.toString()
+                // The page goes somewhere itself: what you had asked for before isn't where this leads.
+                if (!request.isRedirect) tab.goingByYou = false
+            }
             WebViewFactory.prepareSite(view, tab, controller, uri.toString())
             if (!request.isRedirect && request.method.equals("GET", true)) tab.navStart = uri.toString() to android.os.SystemClock.elapsedRealtime()
         }
@@ -74,6 +79,7 @@ class CookiesWebViewClient(
                     }
                     tab.upgradedFrom = url
                     val https = UrlUtils.upgrade(url)
+                    if (tab.webView === view) tab.goingTo = https
                     view.loadUrl(https)
                     controller.watchUpgrade(tab, https)
                     shields.onUpgrade()
@@ -96,11 +102,12 @@ class CookiesWebViewClient(
             ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
         // Pages may only reach apps through a browsable intent with no hard-coded target.
         val allowed = Borders.outgoing(intent, controller.app.packageName)
-        if (allowed == null) fallback?.let { controller.load(tab, it) }
+        if (allowed == null) fallback?.let { controller.load(tab, it, byPage = true) }
         else controller.openExternal(allowed, gesture, fallback, tab)
     }
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+        if (tab.webView === view) { tab.openUrl = url; tab.goingTo = null; tab.goingByYou = false }
         if (tab.popupCheck != null && !controller.checkPopup(tab, url)) return
         // Reached without asking first (a form, a script): stopped before it's drawn.
         if (tab.error?.warning == null && controller.safety.stops(tab, url)) { view.stopLoading(); return }
@@ -150,6 +157,15 @@ class CookiesWebViewClient(
     }
 
     override fun onPageFinished(view: WebView, url: String) {
+        // WebView also says so of an address that never became a page (the answer was a file, or nothing at all): the page
+        // before is still open, and nothing that's noted of a page counts for that address.
+        if (tab.webView === view && tab.goingTo != null && tab.openUrl.isNotEmpty() && url != tab.openUrl) {
+            if (UrlUtils.sameAddress(url, tab.goingTo!!)) controller.stayedOn(tab)
+            tab.settingOff = false
+            tab.loading = false
+            tab.progress = 1f
+            return
+        }
         if (tab.webView === view && tab.retrying && !tab.failedSinceLoad) {
             // Tried again by itself, and this time it loaded.
             tab.retrying = false
@@ -164,7 +180,8 @@ class CookiesWebViewClient(
             }
         }
         tab.loading = false
-        tab.settingOff = false
+        // (The page before may finish while the tab is already on its way to the next one.)
+        if (tab.goingTo == null || tab.openUrl.isEmpty()) tab.settingOff = false
         tab.progress = 1f
         tab.canGoBack = view.canGoBack()
         tab.canGoForward = view.canGoForward()
@@ -186,6 +203,11 @@ class CookiesWebViewClient(
     override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
         val moved = url != tab.url
         tab.url = url
+        if (tab.webView === view) {
+            tab.openUrl = url
+            // (A page can change its own address while the tab is already on its way to another one.)
+            if (tab.goingTo?.let { UrlUtils.sameAddress(it, url) } == true) tab.goingTo = null
+        }
         tab.canGoBack = view.canGoBack()
         tab.canGoForward = view.canGoForward()
         // (An app of a site that shows another article without loading a page: asked again.)
@@ -260,7 +282,7 @@ class CookiesWebViewClient(
             controller.safety.noSecureWay(tab, original, badCertificate = true)
             return
         }
-        if (error.url == tab.url || UrlUtils.host(error.url) == tab.pageHost) {
+        if (error.url == tab.url || UrlUtils.host(error.url) == tab.pageHost || tab.goingTo?.let { UrlUtils.sameAddress(it, error.url) } == true) {
             val name = UrlUtils.displayHost(error.url)
             val why = when {
                 error.hasError(SslError.SSL_UNTRUSTED) -> "its certificate comes from someone your phone doesn\u2019t trust. Someone may be getting in between you and the site, " +

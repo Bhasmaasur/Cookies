@@ -24,7 +24,7 @@ class CookiesChromeClient(
     override fun onReceivedTitle(view: WebView, title: String?) {
         if (!title.isNullOrBlank()) {
             tab.title = title
-            if (!tab.isPrivate) controller.history.updateTitle(tab.url, title)
+            if (!tab.isPrivate) controller.history.updateTitle(tab.openUrl.ifEmpty { tab.url }, title)
         }
     }
 
