@@ -1,2 +1,2 @@
 builds=[]
-walks=[{"walk":"fresh","old":"google-play","new":"starter-settings-play","run":"53196455769"},{"walk":"update","old":"google-play","new":"starter-settings-play","run":"53196455769"}]
+walks=[{"walk":"pages","turn":"0","run":"53195660464"},{"walk":"pages","turn":"1","run":"53195660464"},{"walk":"pages","turn":"2","run":"53195660464"}]
