@@ -116,6 +116,9 @@ if W.startswith('article'):
             say('now:',evaluate(RULES)); sh('input keyevent 4'); time.sleep(4)
             if check('back',b): break
 elif W=='local':
+    for turn in range(3):
+        sh(f'am force-stop {P}'); start(); time.sleep(20); page(H+'wall.html',16); shot('wall'); say('== wall',turn,evaluate(STATE)); b=pid()
+        tap('Link to two'); time.sleep(6); shot('wall-after'); check('wall',b) or say('now:',evaluate(STATE)); sh(f'pm clear {P}') if turn<2 else 0
     for k in ('none','conservative','moderate','eager','immediate','frames'):
         for hold in (0,350): go(f'{k}-{hold}',H+k+'.html',['Link to two','Link to three','Link to one'],hold)
 else:
