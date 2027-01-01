@@ -51,6 +51,11 @@ check('"Bhasmaasur/Cookies"' in policy, "release location")
 check('signingConfigs.getByName("debug")' not in config, "release signing")
 check(sha("gradle/wrapper/gradle-wrapper.jar") == "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172", "Gradle wrapper")
 check(sha("app/src/main/res/raw/ytdlp") == "64dc23fcd1838b1c085d20b4e60c63add7d8847f93348f58f28dc91ddf9a07cf", "bundled media tool")
+# FFmpeg as tools/build-ffmpeg.sh made it, and nothing else beside it.
+made = dict(reversed(line.split("  ")) for line in (root / "tools/ffmpeg.sha256").read_text().splitlines())
+check(made == {str(f.relative_to(main / "jniLibs")): sha(f) for f in (main / "jniLibs").rglob("*") if f.is_file()} and len(made) == 16, "the files of FFmpeg")
+ffmpeg = re.search(r"refs/tags/n([0-9.]+)", (root / "tools/build-ffmpeg.sh").read_text()).group(1)
+check(f"| FFmpeg and FFprobe | {ffmpeg} |" in (root / "licenses/THIRD_PARTY.md").read_text(), "version of FFmpeg")
 with zipfile.ZipFile(main / "res/raw/ytdlp") as engine:
     version = re.search(r"^__version__ = '([0-9.]+)'$", engine.read("yt_dlp/version.py").decode(), re.M).group(1)
 check(f'BUNDLED_VERSION = "{version}"' in (src / "downloads/SiteEngine.kt").read_text() and
