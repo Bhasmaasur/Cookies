@@ -1,0 +1,34 @@
+== opened once with 2.5.1, nothing chosen
+install old Performing Streamed Install
+Success
+closed a dialog of the test phone
+before | phone light | brightness 43
+before | phone dark | brightness 43
+tapped Search or enter address [134, 129, 580, 166]
+before | icons above the keyboard: ['[Search once with Brave Search]', '[Search once with Google]', '[Search once with YouTube]', '[Search once with DuckDuckGo]', '[Choose search icons]']
+before | sites can ask for a passkey: [('https://example.com/', 'undefined')]
+before {'theme_mode': '(not written)', 'search_row': '(not written)', 'passkeys': '(not written)', 'offer_account_emails': '(not written)', 'filter_topics': '(not written)', 'start': '(not written)', 'app_icon': 'Sky'}
+before {'theme_mode': '(not written)', 'search_row': '(not written)', 'passkeys': '(not written)', 'offer_account_emails': '(not written)', 'filter_topics': '(not written)', 'start': '(not written)', 'app_icon': 'Sky'}
+install new Performing Streamed Install
+Success
+after install, not opened yet {'theme_mode': '(not written)', 'search_row': '(not written)', 'passkeys': '(not written)', 'offer_account_emails': '(not written)', 'filter_topics': '(not written)', 'start': '(not written)', 'app_icon': 'Sky'}
+after | phone light | brightness 41
+after | phone dark | brightness 41
+tapped Search or enter address [134, 129, 580, 166]
+after | icons above the keyboard: ['[Search once with Brave Search]', '[Search once with Google]', '[Search once with YouTube]', '[Search once with DuckDuckGo]', '[Choose search icons]']
+after | sites can ask for a passkey: [('https://example.com/', 'undefined')]
+after {'theme_mode': 'NIGHT', 'search_row': 'BRAVE,GOOGLE,YOUTUBE,DUCKDUCKGO', 'passkeys': 'false', 'offer_account_emails': 'true', 'filter_topics': '', 'start': '2', 'app_icon': 'Sky'}
+after-again | phone light | brightness 42
+after again {'theme_mode': 'NIGHT', 'search_row': 'BRAVE,GOOGLE,YOUTUBE,DUCKDUCKGO', 'passkeys': 'false', 'offer_account_emails': 'true', 'filter_topics': '', 'start': '2', 'app_icon': 'Sky'}
+== chosen in 2.5.1: Light, no icons, two lists, passkeys
+install old Performing Streamed Install
+Success
+before {'theme_mode': 'LIGHT', 'search_row': '', 'passkeys': 'true', 'offer_account_emails': 'false', 'filter_topics': 'ai|1,de|1', 'start': '(not written)', 'app_icon': 'Sky'}
+chosen-before | phone dark | brightness 223
+install new Performing Streamed Install
+Success
+chosen-after | phone dark | brightness 222
+tapped Search or enter address [134, 129, 580, 166]
+chosen-after | icons above the keyboard: []
+after {'theme_mode': 'LIGHT', 'search_row': '', 'passkeys': 'true', 'offer_account_emails': 'false', 'filter_topics': 'ai|1,de|1', 'start': '2', 'app_icon': 'Sky'}
+
