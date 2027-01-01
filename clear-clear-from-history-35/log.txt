@@ -3,7 +3,7 @@ closed a dialog of the test phone
 tapped Menu [609, 1424, 652, 1467]
 tapped New private tab [237, 676, 453, 713]
 ['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
-tapped Search or enter address [231, 129, 689, 166]
+tapped Search or enter address [231, 89, 689, 126]
    private {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 1, 'steps': 1}
 ['Welcome', '[Home]', '[Bookmarks]', '[Search]', '3', '[Menu]', '[Shields up]', 'Not secure', 'localhost', '[Bookmark]']
    first page {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
@@ -17,24 +17,27 @@ tapped Download [450, 1405, 593, 1442]
    signed in {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
    another page {'title': 'Other: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
    signed in, again {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
-own files: {'files/bookmarks.json': (108, '6c7c12d7'), 'files/passwords.enc': (195, '0959deda'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (348, '7604480f'), 'saved file': 'xrwx--- 1 u0_a133 media_rw 3000 2027-01-01 21:41 holiday.zip'}
-BAD  everything is there to begin with ['files/accounts.json']
+tapped Menu [609, 1424, 652, 1467]
+tapped Downloads [237, 1155, 393, 1192]
+on the Downloads page: []
+own files: {'files/bookmarks.json': (108, '905b79e8'), 'files/passwords.enc': (197, '83322c10'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (348, '39eb14f3'), 'saved file': 'xrwx--- 1 u0_a125 media_rw 3000 2027-01-01 21:59 holiday.zip'}
+BAD  everything is there to begin with {'files/bookmarks.json': (108, '905b79e8'), 'files/passwords.enc': (197, '83322c10'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (348, '39eb14f3'), 'saved file': 'xrwx--- 1 u0_a125 media_rw 3000 2027-01-01 21:59 holiday.zip'}
 OK   a file of the site comes from the cache
 == History only
 tapped Menu [609, 1424, 652, 1467]
 tapped History [237, 912, 336, 949]
-['History', 'Today', 'A', 'Account: Signed in as Sam', 'localhost · 21:41', '[Remove from history]', 'O', 'Other: Signed in as Sam', 'localhost · 21:41', '[Remove from history]', 'W', 'Welcome ready', 'localhost · 21:41', '[Remove from history]', 'S', 'Sign in', 'localhost · 21:40', '[Remove from history]', '[Back]', '[Clear browsing data]']
-tapped Clear browsing data [633, 122, 674, 163]
-['Clear browsing data', 'History only', 'The list of pages you visited. You stay signed in.', 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, saved passwords and downloads stay.', 'Cancel', 'Clear']
-tapped Clear [458, 1026, 530, 1060]
+['History', 'Today', 'A', 'Account: Signed in as Sam', 'localhost · 21:59', '[Remove from history]', 'O', 'Other: Signed in as Sam', 'localhost · 21:59', '[Remove from history]', 'W', 'Welcome ready', 'localhost · 21:58', '[Remove from history]', 'S', 'Sign in', 'localhost · 21:58', '[Remove from history]', '[Back]', '[Clear browsing data]']
+tapped Clear browsing data [633, 82, 674, 123]
+['Clear browsing data', 'History only', 'The list of pages you visited. You stay signed in.', 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, passwords and downloads stay.', 'Cancel', 'Clear']
+tapped Clear [458, 990, 530, 1024]
 ['History', 'No history yet', 'Pages you visit show up here. They stay on this phone.', '[Back]', '[Clear browsing data]']
 OK   History only: bookmarks, passwords, downloads and accounts are as they were {}
-OK   History only: settings are as they were {'last_app_check': "('1798839740893', '1798839800982')", 'last_app_attempt': "('1798839740728', '1798839800893')"}
+OK   History only: settings are as they were {'last_app_check': "('1798840754605', '1798840814733')", 'last_app_attempt': "('1798840754483', '1798840814606')"}
 OK   the history is gone None
 == the bin with no history
-tapped Clear browsing data [633, 122, 674, 163]
-['Clear browsing data', 'History only', "There's nothing in it right now.", 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, saved passwords and downloads stay.', 'Cancel', 'Clear']
-tapped Cancel [179, 1007, 272, 1041]
+tapped Clear browsing data [633, 82, 674, 123]
+['Clear browsing data', 'History only', "There's nothing in it right now.", 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, passwords and downloads stay.', 'Cancel', 'Clear']
+tapped Cancel [179, 971, 272, 1005]
    the open page {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
 OK   still signed in, with everything of the site
    the next page {'title': 'Other: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
@@ -51,25 +54,28 @@ kept by the engine, in KB: ['408', '840']
 == everything
 tapped Menu [609, 1424, 652, 1467]
 tapped History [237, 912, 336, 949]
-tapped Clear browsing data [633, 122, 674, 163]
-tapped Everything [172, 749, 327, 786]
-['Clear browsing data', 'History only', 'The list of pages you visited. You stay signed in.', 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, saved passwords and downloads stay.', 'Cancel', 'Clear']
+tapped Clear browsing data [633, 82, 674, 123]
+tapped Everything [172, 745, 327, 782]
+['Clear browsing data', 'History only', 'The list of pages you visited. You stay signed in.', 'Everything', "History, cookies, site data and cache. You'll be signed out of sites.", 'Bookmarks, passwords and downloads stay.', 'Cancel', 'Clear']
 OK   choosing it clears nothing yet
-tapped Clear [458, 1026, 530, 1060]
+tapped Clear [458, 990, 530, 1024]
 ['History', 'No history yet', 'Pages you visit show up here. They stay on this phone.', '[Back]', '[Clear browsing data]', 'Browsing data cleared']
 OK   Everything: bookmarks, passwords, downloads and accounts are as they were {}
-OK   Everything: settings are as they were {'last_app_check': "('1798839740893', '1798839861086')", 'last_app_attempt': "('1798839740728', '1798839860982')"}
+OK   Everything: settings are as they were {'last_app_check': "('1798840754605', '1798840935388')", 'last_app_attempt': "('1798840754483', '1798840935110')"}
 OK   the history is gone None
-kept by the engine, in KB: ['388', '684']
-   the page in front, not touched yet {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
-BAD  nothing of the site is left {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+kept by the engine, in KB: ['388', '680']
+   the page in front, not touched yet {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': [], 'workers': 0, 'copy': 2, 'steps': 1}
+OK   nothing of the site is left {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': [], 'workers': 0, 'copy': 2, 'steps': 1}
 OK   Back leads nowhere 1
+tapped Menu [609, 1424, 652, 1467]
+tapped Downloads [237, 1155, 393, 1192]
+OK   the Downloads page is as it was
    tabs: ['10']
 ['New tab', 'New private tab', 'Close this tab']
 OK   no closed tabs
 == the open tab goes on
-reload [633, 129, 671, 167]
-   loaded again {'title': 'Account: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 3, 'steps': 1}
+reload [633, 89, 671, 127]
+   loaded again {'title': 'Account: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': [], 'workers': 0, 'copy': 3, 'steps': 1}
 OK   signed out
 OK   the cached file was asked for again 2 3
    signed in once more {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 3, 'steps': 1}
@@ -80,14 +86,14 @@ OK   signing in works again
 == Everything again, then the phone closes Cookies at once
 tapped Menu [609, 1424, 652, 1467]
 tapped History [237, 912, 336, 949]
-tapped Clear browsing data [633, 122, 674, 163]
-tapped Everything [172, 749, 327, 786]
-tapped Clear [458, 1026, 530, 1060]
+tapped Clear browsing data [633, 82, 674, 123]
+tapped Everything [172, 745, 327, 782]
+tapped Clear [458, 990, 530, 1024]
 tapped Menu [609, 1424, 652, 1467]
 tapped History [237, 912, 336, 949]
 ['History', 'No history yet', 'Pages you visit show up here. They stay on this phone.', '[Back]', '[Clear browsing data]']
 OK   the history stays empty
-   after a restart {'title': 'Other: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 4, 'steps': 1}
+   after a restart {'title': 'Other: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': [], 'workers': 0, 'copy': 4, 'steps': 1}
 OK   still signed out
 crashes: none
-BAD: everything is there to begin with; nothing of the site is left
+BAD: everything is there to begin with
