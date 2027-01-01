@@ -27,7 +27,10 @@ See the [2.5.1 verification record](RELEASE.md#verification) for completed autom
 - [ ] Compare tapping a switch with opening, holding, moving and closing tabs. Expect gentle feedback without stacked pulses. Turn off haptic feedback in Customize and repeat.
 - [ ] Confirm the app asks before a normal download. Test the optional clean-link action alongside exact copy.
 - [ ] Use private tabs, close them and start a new session. Confirm they show no normal suggestions, previews or restored site data. Verify the unavailable message on an unsupported WebView.
+- [ ] Sign in to a site in a normal tab. In a private tab, download a file from it and paste a link to it in **Download from a link**. Confirm the site treats both as a visitor who isn’t signed in, and that the notification and the Downloads page outside private tabs say only “Private download”. Close the private tabs meanwhile: the download goes on.
+- [ ] Tap a link that starts a download, one that opens nothing, and a slow one. Confirm the address bar keeps the page that’s open until the new one is.
 - [ ] Clear data and restart immediately. Confirm history and previous searches stay cleared. Check that saved bookmarks and explicit downloads remain available.
+- [ ] Install Cookies on a phone with a screen lock. Confirm the home page offers the lock once, and never again after **Not now**.
 - [ ] Test app lock, access to the saved-password list and the website permission prompts with dummy data. Test optional Tor and media controls. Confirm graceful behavior when offline.
 
 ## Personalization and public pages
