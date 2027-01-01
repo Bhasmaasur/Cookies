@@ -1,3 +1,2 @@
-builds=[]
-walks=[{"walk":"pages","turn":"0","run":"53195660464"},{"walk":"pages","turn":"1","run":"53195660464"},{"walk":"pages","turn":"2","run":"53195660464"}]
-try=4
+builds=["main","starter-settings","google-play","starter-settings-play"]
+walks=[{"walk":"fresh"},{"walk":"update"},{"walk":"fresh","old":"google-play","new":"starter-settings-play"},{"walk":"update","old":"google-play","new":"starter-settings-play"}]
