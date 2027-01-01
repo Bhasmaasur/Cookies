@@ -1,0 +1,238 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+closed a dialog of the test phone
+['Morning', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+== turn 0 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+*** CRASH tap late pid 4184 -> 
+uildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #49 pc 0000000006c70229  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #50 pc 0000000006cd088b  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #51 pc 0000000006cd080c  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #52 pc 0000000006cd0457  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #53 pc 00000000000136d6  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+1862) (BuildId: f128755c26519c61f5cd218576eff285)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #54 pc 00000000001825e3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #55 pc 00000000001f99e3  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+131) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #56 pc 000000000053127b  /system/framework/x86_64/boot-framework.oat (android.os.MessageQueue.next+283) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #57 pc 000000000052ea7c  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+140) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #58 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #59 pc 000000000030a33c  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.main+1500) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.766  4486  4486 F DEBUG   :       #60 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #61 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #62 pc 000000000087486a  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2218) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #63 pc 00000000007d0337  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #64 pc 00000000000a672f  /system/framework/x86_64/boot.oat (art_jni_trampoline+127) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #65 pc 0000000000810405  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+117) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #66 pc 00000000008196f0  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2704) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #67 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #68 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #69 pc 00000000008753a6  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #70 pc 000000000072711a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+586) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #71 pc 00000000000dcf68  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #72 pc 00000000000f2fb0  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+928) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #73 pc 0000000000004706  /system/bin/app_process64 (main+1638) (BuildId: 2919fb70658f9ff2e805cbbbdd33a33b)
+01-01 07:23:03.767  4486  4486 F DEBUG   :       #74 pc 0000000000057c82  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+114) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: io.github.bhasmaasur.cookies.browser
+    Historical Process Exit for uid=10149
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 07:23:03.799 pid=4218 realUid=99001 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 07:23:03.777 pid=4184 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=70 bytes trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 07:22:28.530 pid=3900 realUid=99000 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 07:22:28.524 pid=3863 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 4132 state=70 bytes trace=null
+
+== turn 0 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 0 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 0 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":12921.600000000035,"rules":[],"title":"plain"}')]
+== turn 1 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+*** CRASH tap late pid 5590 -> 
+uildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #49 pc 0000000006c70229  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #50 pc 0000000006cd088b  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #51 pc 0000000006cd080c  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #52 pc 0000000006cd0457  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #53 pc 00000000000136d6  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+1862) (BuildId: f128755c26519c61f5cd218576eff285)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #54 pc 00000000001825e3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #55 pc 00000000001f99e3  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+131) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #56 pc 000000000053127b  /system/framework/x86_64/boot-framework.oat (android.os.MessageQueue.next+283) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #57 pc 000000000052ea7c  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+140) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #58 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #59 pc 000000000030a33c  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.main+1500) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #60 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #61 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #62 pc 000000000087486a  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2218) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #63 pc 00000000007d0337  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #64 pc 00000000000a672f  /system/framework/x86_64/boot.oat (art_jni_trampoline+127) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #65 pc 0000000000810405  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+117) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #66 pc 00000000008196f0  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2704) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #67 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #68 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #69 pc 00000000008753a6  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #70 pc 000000000072711a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+586) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #71 pc 00000000000dcf68  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #72 pc 00000000000f2fb0  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+928) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #73 pc 0000000000004706  /system/bin/app_process64 (main+1638) (BuildId: 2919fb70658f9ff2e805cbbbdd33a33b)
+01-01 07:25:57.179  5874  5874 F DEBUG   :       #74 pc 0000000000057c82  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+114) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: io.github.bhasmaasur.cookies.browser
+    Historical Process Exit for uid=10149
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 07:25:57.236 pid=5611 realUid=99005 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 07:25:57.190 pid=5590 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=70 bytes trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 07:25:22.166 pid=5301 realUid=99004 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 07:25:22.156 pid=5265 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 5552 state=70 bytes trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 07:24:41.299 pid=4976 realUid=99003 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 07:24:41.287 pid=4941 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 5230 state=70 bytes trace=null
+        ApplicationExitInfo #6:
+          timestamp=2027-01-01 07:24:00.373 pid=4625 realUid=99002 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2027-01-01 07:24:00.363 pid=4604 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 4892 state=70 bytes trace=null
+        ApplicationExitInfo #8:
+          timestamp=2027-01-01 07:23:19.612 pid=4527 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 4573 state=empty trace=null
+
+== turn 1 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 1 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 1 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":12959.699999999953,"rules":[],"title":"plain"}')]
+== turn 2 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+*** CRASH tap late pid 6967 -> 
+uildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #49 pc 0000000006c70229  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #50 pc 0000000006cd088b  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #51 pc 0000000006cd080c  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #52 pc 0000000006cd0457  /data/app/~~dZ2v-bZxzIoz2yOXgDuiIQ==/com.android.webview-M5cqDxKxhAbyuQWka6xFSg==/base.apk!libwebviewchromium.so (offset 0xd20000) (BuildId: 819b40b3f35bb75613fd703ad3332cee1f1d2de0)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #53 pc 00000000000136d6  /system/lib64/libutils.so (android::Looper::pollOnce(int, int*, int*, void**)+1862) (BuildId: f128755c26519c61f5cd218576eff285)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #54 pc 00000000001825e3  /system/lib64/libandroid_runtime.so (android::android_os_MessageQueue_nativePollOnce(_JNIEnv*, _jobject*, long, int)+35) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #55 pc 00000000001f99e3  /system/framework/x86_64/boot-framework.oat (art_jni_trampoline+131) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #56 pc 000000000053127b  /system/framework/x86_64/boot-framework.oat (android.os.MessageQueue.next+283) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #57 pc 000000000052ea7c  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+140) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #58 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #59 pc 000000000030a33c  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.main+1500) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #60 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #61 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #62 pc 000000000087486a  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2218) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #63 pc 00000000007d0337  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #64 pc 00000000000a672f  /system/framework/x86_64/boot.oat (art_jni_trampoline+127) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #65 pc 0000000000810405  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+117) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #66 pc 00000000008196f0  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2704) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #67 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #68 pc 0000000000474c24  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #69 pc 00000000008753a6  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #70 pc 000000000072711a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+586) (BuildId: 86541675bab12d77c4cd601b77f3f707)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #71 pc 00000000000dcf68  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #72 pc 00000000000f2fb0  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+928) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #73 pc 0000000000004706  /system/bin/app_process64 (main+1638) (BuildId: 2919fb70658f9ff2e805cbbbdd33a33b)
+01-01 07:28:50.865  7248  7248 F DEBUG   :       #74 pc 0000000000057c82  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+114) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: io.github.bhasmaasur.cookies.browser
+    Historical Process Exit for uid=10149
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 07:28:50.907 pid=6988 realUid=99009 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 07:28:50.880 pid=6967 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=6
+          importance=100 pss=0.00 rss=0.00 description=crash state=70 bytes trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 07:28:15.747 pid=6669 realUid=99008 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 07:28:15.731 pid=6648 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 6934 state=70 bytes trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 07:27:34.848 pid=6361 realUid=99007 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 07:27:34.839 pid=6324 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 6613 state=70 bytes trace=null
+        ApplicationExitInfo #6:
+          timestamp=2027-01-01 07:26:53.930 pid=6022 realUid=99006 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2027-01-01 07:26:53.922 pid=6001 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 6290 state=70 bytes trace=null
+        ApplicationExitInfo #8:
+          timestamp=2027-01-01 07:26:13.045 pid=5917 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop io.github.bhasmaasur.cookies.browser due to from pid 5962 state=empty trace=null
+
+== turn 2 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 2 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 2 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":12963.5,"rules":[],"title":"plain"}')]
+CRASHES: 3
