@@ -1,0 +1,24 @@
+# The app's own tests for what was just changed. Temporary, never part of main.
+name: Quick tests
+on:
+  push:
+    branches: [phone-check]
+    paths: ['.github/phone/tests.txt']
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"; echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - run: |
+          { read -r REF; read -r CLASSES; } < .github/phone/tests.txt
+          git fetch -q --depth 1 origin "$REF" && git checkout -q FETCH_HEAD && git log -1 --oneline
+          A=(); for c in $CLASSES; do A+=(--tests "*$c"); done
+          bash gradlew --no-daemon --max-workers=3 $([[ "$REF" == *play* ]] && echo -Pplay) :app:testDebugUnitTest "${A[@]}"
