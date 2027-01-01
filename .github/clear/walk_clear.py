@@ -1,7 +1,7 @@
 # What the bin in History (or, in the version before it, the button in Settings) takes and what it leaves.
 import sys,urllib.request,websocket,hashlib
 from common import *
-H='http://10.0.2.2:8000'; D=f'/data/data/{P}'; OLD=sys.argv[2]=='main'; bad=[]
+H='http://localhost:8000'; D=f'/data/data/{P}'; OLD=sys.argv[2]=='main'; bad=[]
 def check(what,ok,*more):
     say('OK  ' if ok else 'BAD ',what,*more)
     if not ok: bad.append(what)
@@ -21,7 +21,7 @@ def ask(js,which='/'):
             w.close(); v=m.get('result',{}).get('result',{}).get('value')
             if v is not None: return v
         except Exception as e: say('   (asking a page:',repr(e)[:120]+')')
-STATE="""(async()=>JSON.stringify({title:document.title,cookie:document.cookie,local:localStorage.getItem('kept'),session:sessionStorage.getItem('kept'),databases:(await indexedDB.databases()).map(d=>d.name),caches:await caches.keys(),workers:(await navigator.serviceWorker.getRegistrations()).length,copy:window.copy,steps:history.length}))()"""
+STATE="""(async()=>JSON.stringify({title:document.title,cookie:document.cookie,local:localStorage.getItem('kept'),session:sessionStorage.getItem('kept'),databases:(await indexedDB.databases()).map(d=>d.name),caches:self.caches?await caches.keys():'no',workers:navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).length:'no',copy:window.copy,steps:history.length}))()"""
 def state(note):
     v=json.loads(ask(STATE) or '{}'); say('  ',note,v); return v
 def own():
@@ -44,7 +44,7 @@ def home_again():
         if find('Menu',True): return
         back()
 def size(): return sh(f'du -sk {D}/cache/WebView {D}/app_webview/Default 2>/dev/null').split()[0::2]
-fresh(); say('== a private tab, before any other page'); menu('New private tab'); time.sleep(4); say(texts()[:14]); tap('Search or enter address') or tap('Search',True); time.sleep(2); sh(f"input text '{H}/in'"); sh('input keyevent 66'); time.sleep(8)
+adb('reverse','tcp:8000','tcp:8000'); fresh(); say('== a private tab, before any other page'); menu('New private tab'); time.sleep(4); say(texts()[:14]); tap('Search or enter address') or tap('Search',True); time.sleep(2); sh(f"input text '{H}/in'"); sh('input keyevent 66'); time.sleep(8)
 if find('Open it anyway'): tap('Open it anyway'); time.sleep(6)
 state('private'); shot('private')
 page(H+'/in',9); say(texts()[:10]); state('first page')
@@ -56,8 +56,12 @@ press('u'); sh("input text 'sam'"); time.sleep(1); press('p'); sh("input text 'c
 say(texts()[:20]); shot('save-password'); tap('Save',True,wait=6); time.sleep(3)
 sh(f"am start -a android.intent.action.VIEW -d '{H}/file' -p {P}"); time.sleep(5); say(texts()[:16]); tap('Download',True,wait=6); time.sleep(6); home_again()
 page(H+'/account',8); before=state('signed in'); page(H+'/other',8); other=state('another page'); page(H+'/account',8); before=state('signed in, again')
-kept=own(); set0=prefs(); say('own files:',kept); shot('page')
-check('everything is there to begin with',before.get('cookie')=='seen=yes' and 'Sam' in before['title'] and before['local']=='yes' and before['databases']==['shop'] and before['caches']==['shop-v1'] and before['workers']==1 and all(kept[k] for k in ('files/bookmarks.json','files/passwords.enc','files/downloads.json','files/history.json','saved file')),[k for k,v in kept.items() if not v])
+for _ in range(12):
+    kept=own()
+    if (kept['files/downloads.json'] or (0,))[0]>9: break
+    time.sleep(5)
+set0=prefs(); say('own files:',kept); shot('page')
+check('everything is there to begin with',before.get('cookie')=='seen=yes' and 'Sam' in before['title'] and before['local']=='yes' and before['databases']==['shop'] and before['caches']==['shop-v1'] and before['workers']==1 and all((kept[k] or (0,))[0] not in (0,2) for k in ('files/bookmarks.json','files/passwords.enc','files/downloads.json','files/history.json','saved file')),[k for k,v in kept.items() if not v])
 check('a file of the site comes from the cache',before.get('copy')==other.get('copy'))
 STAY=('files/bookmarks.json','files/passwords.enc','files/downloads.json','files/accounts.json','saved file')
 IGNORE={'session','http_allowed','signin_sites'}
@@ -71,8 +75,11 @@ if not OLD:
     s=state('the open page'); check('still signed in, with everything of the site',{k:v for k,v in s.items() if k!='steps'}=={k:v for k,v in before.items() if k!='steps'})
     page(H+'/other',8); s=state('the next page'); check('and on the next page',"Sam" in s['title'] and s['copy']==before['copy'])
 
+def count():
+    '''The button with the number of tabs on it, at the bottom.'''
+    L=[b for t,d,b in nodes() if re.fullmatch(r'\d+',t or d) and b[1]>1300]; say('   tabs:',[t or d for t,d,b in nodes() if re.fullmatch(r'\d+',t or d)]); return L[0]
 def hold(w):
-    b=find(w,True) or find(w); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2); return texts()
+    b=count(); x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 900'); time.sleep(2); return texts()
 say('== a closed tab'); page(H+'/other?closed',8); T=hold('Tabs'); say(T[:14]); tap('Close this tab',True); time.sleep(3); T=hold('Tabs'); say(T[:14]); check('there is a closed tab to begin with','Closed tabs' in T); shot('closed-tabs'); back(); home_again()
 page(H+'/account?front',8); front=state('the page in front'); say('kept by the engine, in KB:',size())
 say('== everything'); m=len(open('out/requests.log').read().splitlines())
@@ -82,14 +89,14 @@ else:
     menu('History'); tap('Clear browsing data',True); time.sleep(2); tap('Everything',True); time.sleep(1); say(texts()); shot('everything-chosen')
     check('choosing it clears nothing yet',own()['files/history.json'] is not None)
     tap('Clear',True)
-time.sleep(1.2); say(texts()[:10]); shot('everything-done'); time.sleep(4); now=rest('Everything'); check('the history is gone',now['files/history.json'] is None,now['files/history.json']); home_again()
+time.sleep(.7); shot('everything-done'); say(texts()[:10]); time.sleep(4); now=rest('Everything'); check('the history is gone',now['files/history.json'] is None,now['files/history.json']); home_again()
 say('kept by the engine, in KB:',size()); s=state('the page in front, not touched yet'); shot('front-after')
 check('nothing of the site is left',s.get('cookie')=='' and not s.get('local') and not s.get('databases') and not s.get('caches') and not s.get('workers'),s)
 check('Back leads nowhere',s.get('steps')==1,s.get('steps'))
 T=hold('Tabs'); say(T[:14]); check('no closed tabs','Closed tabs' not in T); shot('closed-tabs-after'); back(); home_again()
 say('== the open tab goes on'); b=find('Refresh') or find('Reload'); say('reload',b); ask("(location.reload(),1)"); time.sleep(7); s=state('loaded again'); check('signed out','Signed out' in s['title']); check('the cached file was asked for again',s['copy']!=front['copy'],front['copy'],s['copy']); shot('front-reloaded')
 page(H+'/in',9); page(H+'/account',8); s=state('signed in once more'); check('signing in works again','Sam' in s['title'])
-say('== the private tab'); tap('Tabs',True) or tap('tabs'); time.sleep(3); say(texts()[:30]); shot('tabs')
+say('== the private tab'); b=count(); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3); say(texts()[:30]); shot('tabs')
 say('== Everything again, then the phone closes Cookies at once'); home_again()
 if OLD: menu('Settings'); tap('Privacy & security',True); time.sleep(2.5); tap('Clear browsing data now',True); time.sleep(2); tap('Clear',True)
 else: menu('History'); tap('Clear browsing data',True); time.sleep(2); tap('Everything',True); time.sleep(1); tap('Clear',True)

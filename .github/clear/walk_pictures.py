@@ -14,7 +14,7 @@ for theme in ('LIGHT','DARK','NIGHT'):
         if tap('Menu',True): time.sleep(2)
         if tap('History',True): break
     time.sleep(4); say(texts()[:20]); shot(n+'-history'); tap('Clear browsing data',True); time.sleep(3); say(texts()); shot(n+'-choices'); tap('Everything',True); time.sleep(2); shot(n+'-everything')
-    tap('Clear',True); time.sleep(1.5); say(texts()); shot(n+'-cleared'); time.sleep(6); tap('Clear browsing data',True); time.sleep(3); shot(n+'-no-history'); tap('Cancel',True); time.sleep(1); sh(f'am force-stop {P}'); time.sleep(1)
+    tap('Clear',True); time.sleep(.7); shot(n+'-cleared'); say(texts()); time.sleep(6); tap('Clear browsing data',True); time.sleep(3); shot(n+'-no-history'); tap('Cancel',True); time.sleep(1); sh(f'am force-stop {P}'); time.sleep(1)
 # Large text: everything is still in reach.
 sh('settings put system font_scale 1.6'); put('LIGHT'); start(); time.sleep(3)
 for _ in range(3):

@@ -75,6 +75,8 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: bash .github/clear/keep.sh "${{ matrix.walk }}-${{ matrix.app }}-${{ matrix.image || 35 }}"
   tests:
+    needs: plan
+    if: ${{ needs.plan.outputs.builds != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy: { fail-fast: false, matrix: { ref: [clear-from-history, clear-from-history-play] } }

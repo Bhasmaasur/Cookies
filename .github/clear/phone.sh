@@ -24,7 +24,7 @@ keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alia
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks t.p12 --ks-pass pass:throwaway --out signed.apk unsigned.apk
 adb install --no-incremental -r signed.apk
 pip install -q --break-system-packages websocket-client; mkdir -p site
-adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size ${SIZE:-720x1600}; wm density ${DENSITY:-300}; uptime'
+adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; uptime'; adb shell "wm size ${SIZE:-720x1600}; wm density ${DENSITY:-300}"
 adb shell 'dumpsys webviewupdate' | grep -q '159.0.8154' || { echo 'NOT THE RIGHT ENGINE'; exit 1; }
 echo "webview --unsafely-treat-insecure-origin-as-secure=http://10.0.2.2:8000" > /tmp/w; adb push /tmp/w /data/local/tmp/webview-command-line; adb shell chmod 644 /data/local/tmp/webview-command-line
 nohup python3 .github/clear/server.py > out/server.log 2>&1 &
