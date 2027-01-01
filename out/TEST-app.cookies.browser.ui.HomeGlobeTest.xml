@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.HomeGlobeTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:34:20.193Z" hostname="runnervmdxvd2" time="21.339">
+  <properties/>
+  <testcase name="pictureStrawberry" classname="app.cookies.browser.ui.HomeGlobeTest" time="6.963"/>
+  <testcase name="pictureSkyBlack" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.14"/>
+  <testcase name="pictureSkyByDay" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.048"/>
+  <testcase name="pictureSkyNight" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.926"/>
+  <testcase name="pictureSkyDark" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.036"/>
+  <testcase name="itFollowsTheClock" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.328"/>
+  <testcase name="itLeavesRoomOnASmallPhone" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.371"/>
+  <testcase name="untouchedItRests" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.273"/>
+  <testcase name="aFingerTurnsItAnyWay" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.249"/>
+  <testcase name="pictureLemon" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.017"/>
+  <testcase name="picturePaper" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.695"/>
+  <testcase name="picturePhoto" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.672"/>
+  <testcase name="pictureOpening" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.831"/>
+  <testcase name="itFitsAPhoneOnItsSide" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.995"/>
+  <testcase name="withLessMotionItStaysWhereItIsLetGo" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.082"/>
+  <testcase name="pictureForest" classname="app.cookies.browser.ui.HomeGlobeTest" time="1.001"/>
+  <testcase name="pictureGolden" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.985"/>
+  <testcase name="pictureOriginal" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.61"/>
+  <testcase name="letGoInFlightItTurnsOnAndComesToRest" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.11"/>
+  <testcase name="pictureSkyEvening" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.911"/>
+  <testcase name="besideItThePageMovesAsEver" classname="app.cookies.browser.ui.HomeGlobeTest" time="0.094"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

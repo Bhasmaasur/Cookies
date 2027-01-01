@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.GlobeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2027-01-01T20:34:15.984Z" hostname="runnervmdxvd2" time="3.217">
+  <properties/>
+  <testcase name="citiesAreLitAtNight" classname="app.cookies.browser.ui.GlobeTest" time="0.07"/>
+  <testcase name="dayAndNightAreWhereTheyAre" classname="app.cookies.browser.ui.GlobeTest" time="0.29"/>
+  <testcase name="itBeginsWithThePhonesOwnSide" classname="app.cookies.browser.ui.GlobeTest" time="0.129"/>
+  <testcase name="daysBeginAndEndWhenTheyDo" classname="app.cookies.browser.ui.GlobeTest" time="0.036"/>
+  <testcase name="itHasTheColourOfTheLook" classname="app.cookies.browser.ui.GlobeTest" time="2.001"/>
+  <testcase name="theLandIsWhereItIs" classname="app.cookies.browser.ui.GlobeTest" time="0.04"/>
+  <testcase name="whatIsUnderTheFingerGoesAlong" classname="app.cookies.browser.ui.GlobeTest" time="0.025"/>
+  <testcase name="theSunIsWhereTheAlmanacHasIt" classname="app.cookies.browser.ui.GlobeTest" time="0.027"/>
+  <testcase name="itIsLightToDraw" classname="app.cookies.browser.ui.GlobeTest" time="0.595"/>
+  <system-out><![CDATA[the Earth takes 4.03309 ms to draw here, without a graphics chip; at most 17.917085
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
