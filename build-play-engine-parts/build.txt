@@ -1,0 +1,18 @@
+> Task :app:lintVitalRelease FAILED
+/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:642: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
+    private val fileLauncher = activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                               ^
+/home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browser/BrowserController.kt:648: Error: Upgrade Fragment version to at least 1.3.0. [InvalidFragmentVersionForActivityResult from androidx.activity]
+    private val photoLauncher = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                                ^
+--
+* What went wrong:
+Execution failed for task ':app:lintVitalRelease'.
+> Lint found fatal errors while assembling a release target.
+  
+  Fix the issues identified by lint, or create a baseline to see only new errors.
+  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+  ```
+--
+BUILD FAILED in 4m 7s
+48 actionable tasks: 48 executed
