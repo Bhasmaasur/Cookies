@@ -136,6 +136,23 @@ class SiteEngineTest {
         assertFalse(text.contains("bad"))
     }
 
+    /** Each goes where the browser would send it, and no further. */
+    @Test fun aCookieKeepsToItsOwnServers() {
+        val text = SiteEngine.netscapeCookies(listOf(
+            "SID=abc=1; domain=.video.example; path=/; expires=Fri, 01 Jan 2038 00:00:00 GMT; secure; httponly",
+            "own=1; domain=accounts.video.example; path=/signin; secure",
+            "plain=2; path=/",
+            "no value at all; domain=.video.example",
+            "odd=a\tb; domain=.video.example",
+        ), "accounts.video.example", 99)
+        assertEquals(listOf(
+            "# Netscape HTTP Cookie File",
+            ".video.example\tTRUE\t/\tTRUE\t99\tSID\tabc=1",
+            "accounts.video.example\tFALSE\t/signin\tTRUE\t99\town\t1",
+            "accounts.video.example\tFALSE\t/\tFALSE\t99\tplain\t2",
+        ), text.trim().lines())
+    }
+
     @Test fun explainsErrors() {
         assertTrue(SiteEngine.friendlyError("ERROR: Unsupported URL: https://x").unsupported)
         assertEquals("This video is private", SiteEngine.friendlyError("ERROR: [youtube] a: Private video. Sign in").message)
