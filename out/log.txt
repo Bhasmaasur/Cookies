@@ -1,0 +1,51 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+closed a dialog of the test phone
+['Morning', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+== turn 0 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+== turn 0 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 0 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 0 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+== turn 1 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+== turn 1 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 1 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 1 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+== turn 2 late [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+== turn 2 aheadpage [('Link to the page opened ahead', 'http://10.0.2.2:8000/askpage.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askpage.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askpage.html', '{"pre":false,"act":0,"rules":[],"title":"askpage"}')]
+== turn 2 aheadover [('Link to the page opened ahead', 'http://10.0.2.2:8000/askover.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/askover.html target= (127, 745)
+now: [('http://10.0.2.2:8000/askover.html', '{"pre":false,"act":0,"rules":[],"title":"askover"}')]
+== turn 2 aheadplain [('Link to the page opened ahead', 'http://10.0.2.2:8000/plain.html')]
+touch Link to the page opened ahead | http://10.0.2.2:8000/plain.html target= (127, 745)
+now: [('http://10.0.2.2:8000/plain.html', '{"pre":false,"act":0,"rules":[],"title":"plain"}')]
+CRASHES: 0
