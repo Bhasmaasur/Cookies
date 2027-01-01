@@ -1,0 +1,13 @@
+21:57:54 GET /in | 
+21:57:54 GET /kept.js | session=sam4711; seen=yes
+21:57:55 GET /favicon.ico | session=sam4711; seen=yes
+21:57:55 GET /sw.js | session=sam4711; seen=yes
+21:58:04 GET /in | 
+21:58:04 GET /kept.js | session=sam4711; seen=yes
+21:58:05 GET /favicon.ico | session=sam4711; seen=yes
+21:58:05 GET /sw.js | session=sam4711; seen=yes
+21:58:15 GET /in | session=sam4711; seen=yes
+21:58:17 GET /sw.js | session=sam4711; seen=yes
+21:58:50 GET /in | 
+21:58:50 GET /kept.js | session=sam4711; seen=yes
+21:58:50 GET /sw.js | session=sam4711; seen=yes
