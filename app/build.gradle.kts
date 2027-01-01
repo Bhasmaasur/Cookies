@@ -235,6 +235,8 @@ dependencies {
 
     // Google Play's own update popup, under Google's terms. Never in the GitHub and F-Droid editions.
     if (playBuild) implementation("com.google.android.play:app-update:2.1.0")
+    // It asks for the first Fragment library, which can't work with today's ways of asking Android for a file or a permission.
+    constraints { implementation("androidx.fragment:fragment:1.3.6") }
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
