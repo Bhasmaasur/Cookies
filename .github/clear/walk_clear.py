@@ -56,12 +56,10 @@ press('u'); sh("input text 'sam'"); time.sleep(1); press('p'); sh("input text 'c
 say(texts()[:20]); shot('save-password'); tap('Save',True,wait=6); time.sleep(3)
 sh(f"am start -a android.intent.action.VIEW -d '{H}/file' -p {P}"); time.sleep(5); say(texts()[:16]); tap('Download',True,wait=6); time.sleep(6); home_again()
 page(H+'/account',8); before=state('signed in'); page(H+'/other',8); other=state('another page'); page(H+'/account',8); before=state('signed in, again')
-for _ in range(12):
-    kept=own()
-    if (kept['files/downloads.json'] or (0,))[0]>9: break
-    time.sleep(5)
-set0=prefs(); say('own files:',kept); shot('page')
-check('everything is there to begin with',before.get('cookie')=='seen=yes' and 'Sam' in before['title'] and before['local']=='yes' and before['databases']==['shop'] and before['caches']==['shop-v1'] and before['workers']==1 and all((kept[k] or (0,))[0] not in (0,2) for k in ('files/bookmarks.json','files/passwords.enc','files/downloads.json','files/history.json','saved file')),[k for k,v in kept.items() if not v])
+def downloads():
+    menu('Downloads'); time.sleep(2); T=texts(); back(); home_again(); return [t for t in T if 'holiday' in t]
+kept=own(); set0=prefs(); D0=downloads(); say('on the Downloads page:',D0); say('own files:',kept); shot('page')
+check('everything is there to begin with',before.get('cookie')=='seen=yes' and 'Sam' in before['title'] and before['local']=='yes' and before['databases']==['shop'] and before['caches']==['shop-v1'] and before['workers']==1 and all((kept[k] or (0,))[0] not in (0,2) for k in ('files/bookmarks.json','files/passwords.enc','files/history.json','saved file')) and bool(D0),kept)
 check('a file of the site comes from the cache',before.get('copy')==other.get('copy'))
 STAY=('files/bookmarks.json','files/passwords.enc','files/downloads.json','files/accounts.json','saved file')
 IGNORE={'session','http_allowed','signin_sites'}
@@ -93,7 +91,7 @@ time.sleep(.7); shot('everything-done'); say(texts()[:10]); time.sleep(4); now=r
 say('kept by the engine, in KB:',size()); s=state('the page in front, not touched yet'); shot('front-after')
 check('nothing of the site is left',s.get('cookie')=='' and not s.get('local') and not s.get('databases') and not s.get('caches') and not s.get('workers'),s)
 check('Back leads nowhere',s.get('steps')==1,s.get('steps'))
-T=hold('Tabs'); say(T[:14]); check('no closed tabs','Closed tabs' not in T); shot('closed-tabs-after'); back(); home_again()
+check('the Downloads page is as it was',downloads()==D0); T=hold('Tabs'); say(T[:14]); check('no closed tabs','Closed tabs' not in T); shot('closed-tabs-after'); back(); home_again()
 say('== the open tab goes on'); b=find('Refresh') or find('Reload'); say('reload',b); ask("(location.reload(),1)"); time.sleep(7); s=state('loaded again'); check('signed out','Signed out' in s['title']); check('the cached file was asked for again',s['copy']!=front['copy'],front['copy'],s['copy']); shot('front-reloaded')
 page(H+'/in',9); page(H+'/account',8); s=state('signed in once more'); check('signing in works again','Sam' in s['title'])
 say('== the private tab'); b=count(); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3); say(texts()[:30]); shot('tabs')
