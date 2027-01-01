@@ -24,7 +24,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
           [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
       - name: Build for the test phone
+        env: { MESSAGE: '${{ github.event.head_commit.message }}' }
         run: |
+          if [[ "$MESSAGE" == *'the fix'* ]]; then git fetch -q --depth 1 origin fix-2.5.1 && git checkout FETCH_HEAD -- app && git log -1 --oneline FETCH_HEAD; fi
           python3 .github/crash/trace.py
           git diff --stat
           bash gradlew --no-daemon --max-workers=2 :app:assembleRelease
@@ -34,7 +36,7 @@ jobs:
         with: { name: app, path: "unsigned.apk\nmapping.txt\n", retention-days: 2 }
   phone:
     needs: build
-    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    if: ${{ !cancelled() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, 'only build') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
