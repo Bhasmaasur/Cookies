@@ -1,0 +1,48 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+['Morning', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+== turn 0 [('https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-pay', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":["https://news.google.com/swg/ui/v1/serviceiframe?_=1798786198395&publicationId=publication-"],"pre":false,"act":0,"title":"CM Kamal Yojana Status check kaise kare at cmkamal.up.gov.in: Know 2nd"}')]
+links here: [('GENERAL KNOWLEDGE', '', 'https://www.jagranjosh.com/general-knowledge'), ('CURRENT GK', '', 'https://www.jagranjosh.com/general-knowledge-current-gk-1488976010-1'), ('BEBO RANI', '', 'https://www.jagranjosh.com/author/bebo-rani')] top 209
+touch GENERAL KNOWLEDGE | https://www.jagranjosh.com/general-knowledge target= (213, 564)
+now: [('https://www.jagranjosh.com/general-knowledge', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":[],"pre":false,"act":354.9000000000233,"title":"General Knowledge 2026: Explore History, Science, Geography, Current A"}')]
+links here: [('BEBO RANI', '', 'https://www.jagranjosh.com/author/bebo-rani')] top 130
+touch BEBO RANI | https://www.jagranjosh.com/author/bebo-rani target= (196, 780)
+now: [('https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-pay', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":["https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed"],"pre":false,"act":0,"title":"CM Kamal Yojana Status check kaise kare at cmkamal.up.gov.in: Know 2nd"}')]
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 1 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 2 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 3 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 4 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+CRASHES: 0
