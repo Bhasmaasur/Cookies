@@ -108,7 +108,6 @@ class BrowserTab(
     internal val frameScripts = ArrayList<ScriptHandler>()
 
     var webView by mutableStateOf<WebView?>(null)
-    internal var predictionEnabled: Boolean? = null
     var pendingUrl: String? = initialUrl.ifEmpty { null }
     /**
      * The page's back/forward history, kept when its WebView was let go to save memory (or its page

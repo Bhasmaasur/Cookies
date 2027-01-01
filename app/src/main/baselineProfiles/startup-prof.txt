@@ -9719,7 +9719,6 @@ HSPLapp/cookies/browser/browser/WebViewFactory;->applyDesktop(Landroid/content/C
 HSPLapp/cookies/browser/browser/WebViewFactory;->applyPageScript(Landroid/webkit/WebView;Lapp/cookies/browser/browser/BrowserTab;Lapp/cookies/browser/BrowserController;)V
 HSPLapp/cookies/browser/browser/WebViewFactory;->browserBrands$app_release(Landroidx/webkit/UserAgentMetadata;)Landroidx/webkit/UserAgentMetadata;
 HSPLapp/cookies/browser/browser/WebViewFactory;->clearOldProfiles(Ljava/lang/String;)V
-HSPLapp/cookies/browser/browser/WebViewFactory;->configurePrediction(Landroid/webkit/WebView;Lapp/cookies/browser/browser/BrowserTab;Lapp/cookies/browser/BrowserController;)V
 HSPLapp/cookies/browser/browser/WebViewFactory;->cosmeticWorker$lambda$1(Ljava/lang/Runnable;)Ljava/lang/Thread;
 HSPLapp/cookies/browser/browser/WebViewFactory;->create$lambda$39$lambda$38$lambda$24(Lapp/cookies/browser/browser/WebViewFactory;Ljava/lang/String;Lapp/cookies/browser/BrowserController;Ljava/lang/String;Lapp/cookies/browser/browser/BrowserTab;Lapp/cookies/browser/browser/CookiesWebView;Landroidx/webkit/JavaScriptReplyProxy;)V
 HSPLapp/cookies/browser/browser/WebViewFactory;->create$lambda$39$lambda$38(Lapp/cookies/browser/browser/BrowserTab;Lapp/cookies/browser/browser/WebViewFactory;Lapp/cookies/browser/browser/CookiesWebView;Lapp/cookies/browser/BrowserController;Lapp/cookies/browser/data/Settings;Landroid/webkit/WebView;Landroidx/webkit/WebMessageCompat;Landroid/net/Uri;ZLandroidx/webkit/JavaScriptReplyProxy;)V

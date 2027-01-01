@@ -94,8 +94,8 @@ fun SettingsScreen(controller: BrowserController, screen: Screen) {
                     )
 
                     SwitchRow(
-                        "Connect to sites early", "Let Cookies connect early and let sites preload pages. This can contact a site before you open it. Off in private tabs and Tor.",
-                        s.predictConnections, { s.predictConnections = it; controller.refreshWebViews() }, Icons.Rounded.Speed,
+                        "Connect to sites early", "Let Cookies connect to a site as you touch its link or start to search. This can contact a site before you open it. Off in private tabs and Tor.",
+                        s.predictConnections, { s.predictConnections = it }, Icons.Rounded.Speed,
                     )
                 }
                 Screen.ACCOUNT_SETTINGS -> {

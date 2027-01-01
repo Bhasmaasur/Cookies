@@ -55,8 +55,8 @@ android {
         targetSdk = if (playBuild) 36 else 35
         buildConfigField("boolean", "PLAY_BUILD", playBuild.toString())
         // Each upload to Google Play needs a higher number than the one before.
-        versionCode = if (playBuild) 115 else 114
-        versionName = "2.5.0"
+        versionCode = if (playBuild) 116 else 115
+        versionName = "2.5.1"
         vectorDrawables { useSupportLibrary = true }
         buildConfigField("boolean", "FDROID_BUILD", fdroidBuild.toString())
         buildConfigField("String", "COOKIES_CERTIFICATE", "\"$certificateId\"")

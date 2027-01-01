@@ -45,7 +45,6 @@ object WebViewFactory {
 
     @SuppressLint("SetJavaScriptEnabled")
     fun create(context: Context, tab: BrowserTab, controller: BrowserController): WebView? {
-        tab.predictionEnabled = null
         tab.painted = false
         val settings = controller.settings
         val dark = controller.webDark()
@@ -102,7 +101,7 @@ object WebViewFactory {
         keepQuiet(wv.settings)
         allowPasskeys(wv.settings, settings.passkeys)
         guardProfile(wv, tab)
-        configurePrediction(wv, tab, controller)
+        loadOnlyWhatIsOpened(wv.settings)
         CookieManager.getInstance().setAcceptCookie(true)
         val thirdParty = controller.thirdPartyCookies(tab.pageHost)
         CookieManager.getInstance().setAcceptThirdPartyCookies(wv, thirdParty)
@@ -431,18 +430,15 @@ object WebViewFactory {
 
     private var mobileHints: UserAgentMetadata? = null
 
+    /**
+     * A site can ask for its links to be opened unseen, before you tap one ("prerender"). Never here: once you tap such a link,
+     * the web engine closes the whole app if a page's scripts are changed or a load is stopped in that moment, and Cookies does
+     * both as a page opens (see [prepareSite]). The unseen page's messages also came in as if from the one you were reading.
+     */
     @androidx.annotation.OptIn(markerClass = [WebSettingsCompat.ExperimentalSpeculativeLoading::class])
-    fun configurePrediction(wv: WebView, tab: BrowserTab, controller: BrowserController) {
-        val enabled = controller.settings.predictConnections && !tab.isPrivate && !controller.settings.useTor
-        if (tab.predictionEnabled == enabled || !WebViewFeature.isFeatureSupported(WebViewFeature.SPECULATIVE_LOADING)) return
-        runCatching {
-            WebSettingsCompat.setSpeculativeLoadingStatus(
-                wv.settings,
-                if (enabled) WebSettingsCompat.SPECULATIVE_LOADING_PRERENDER_ENABLED
-                else WebSettingsCompat.SPECULATIVE_LOADING_DISABLED,
-            )
-            tab.predictionEnabled = enabled
-        }
+    private fun loadOnlyWhatIsOpened(s: WebSettings) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.SPECULATIVE_LOADING))
+            runCatching { WebSettingsCompat.setSpeculativeLoadingStatus(s, WebSettingsCompat.SPECULATIVE_LOADING_DISABLED) }
     }
 
     private fun keepPagesForBack(context: Context, s: android.webkit.WebSettings) {

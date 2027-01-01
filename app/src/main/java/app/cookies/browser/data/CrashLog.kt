@@ -56,13 +56,18 @@ object CrashLog {
 
     private var noted = ""
 
-    /** How much is open, only as numbers. Android keeps it beside the reason, should it close Cookies (see [closedByPhone]). */
+    /**
+     * How much is open, only as numbers, for when Android closes Cookies (see [closedByPhone]). Kept here: Android has a place for
+     * it beside the reason, but the web engine writes notes of its own there, over the ones of the app.
+     */
     fun note(context: Context, tabs: Int, awake: Int) {
         val now = "$tabs tabs, $awake pages awake"
         if (Build.VERSION.SDK_INT < 30 || now == noted) return
         noted = now
-        runCatching { context.getSystemService(ActivityManager::class.java).setProcessStateSummary(now.toByteArray()) }
+        runCatching { notes(context).edit().putString("open", now).apply() }
     }
+
+    private fun notes(context: Context) = context.getSharedPreferences("crash_log", Context.MODE_PRIVATE)
 
     /**
      * Not every end is a crash that Cookies can note down itself: without memory left, Android closes an app from one moment to
@@ -74,7 +79,7 @@ object CrashLog {
         return runCatching {
             val last = context.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(context.packageName, 0, 8)
                 .filter { it.processName == context.packageName }.maxByOrNull { it.timestamp } ?: return null
-            val told = context.getSharedPreferences("crash_log", Context.MODE_PRIVATE)
+            val told = notes(context)
             // Nothing from before this version was installed.
             val since = maxOf(told.getLong("told", 0L), context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime)
             if (last.timestamp <= since) return null
@@ -91,9 +96,14 @@ object CrashLog {
             buildString {
                 append(head(versionName, "was closed by the phone", last.timestamp))
                 append("Reason: ").append(why).append('\n')
-                last.processStateSummary?.let { append("Open: ").append(String(it).take(128)).append('\n') }
+                told.getString("open", null)?.let { append("Open: ").append(it).append('\n') }
                 append("Memory in use: ").append(maxOf(last.rss, last.pss) / 1024).append(" MB\n")
                 last.description?.takeIf { it.isNotBlank() }?.let { append("Android says: ").append(it.take(300)).append('\n') }
+                runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull()?.let { append("Web engine: ").append(it.packageName).append(' ').append(it.versionName).append('\n') }
+                // Where in the engine it was: without that, a fault there can only be guessed at.
+                if (last.reason == ApplicationExitInfo.REASON_CRASH_NATIVE && Build.VERSION.SDK_INT >= 31) runCatching {
+                    last.traceInputStream?.use { Tombstone.read(it.readBytes()) }?.let { append('\n').append(it) }
+                }
                 // What the app's own threads were doing.
                 if (last.reason == ApplicationExitInfo.REASON_ANR) runCatching {
                     last.traceInputStream?.bufferedReader()?.use { it.readText() }?.let { t -> append('\n').append(t.drop(t.indexOf("\"main\"").coerceAtLeast(0)).take(12_000)) }

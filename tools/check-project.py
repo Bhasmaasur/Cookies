@@ -77,4 +77,6 @@ check(len(providers) == 1 and providers[0].get(android+"exported") == "false" an
       providers[0].get(android+"grantUriPermissions") == "true", "update provider")
 paths = list(ET.parse(main/"res/xml/update_paths.xml").getroot())
 check(len(paths) == 1 and paths[0].tag == "cache-path" and paths[0].get("path") == "verified-updates/", "shared path")
+# The web engine closes the app when a page it opened unseen is then tapped: see WebViewFactory.loadOnlyWhatIsOpened.
+check("SPECULATIVE_LOADING_PRERENDER_ENABLED" not in (src / "browser/WebViewFactory.kt").read_text(), "pages opened before they're tapped")
 print("PASS project structure, XML, public identity, update provider and pinned files")

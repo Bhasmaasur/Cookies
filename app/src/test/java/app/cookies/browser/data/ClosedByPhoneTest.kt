@@ -26,6 +26,8 @@ class ClosedByPhoneTest {
         at += 1_000
         shadowOf(phone).addApplicationExitInfo(
             ApplicationExitInfoBuilder.newBuilder().setProcessName(process).setReason(reason).setStatus(status).setTimestamp(at).setPss(900L * 1024)
+                // What the web engine leaves there, over anything of the app's.
+                .setProcessStateSummary("159.0.8154.107\u0000\uFFFD4".toByteArray())
                 .setImportance(if (inFront) ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND else ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED).build(),
         )
     }
@@ -42,6 +44,13 @@ class ClosedByPhoneTest {
         assertTrue("signal 11" in told()!!)
         ended(ApplicationExitInfo.REASON_ANR)
         assertTrue("answer in time" in told()!!)
+    }
+
+    @Test fun saysHowMuchWasOpenInItsOwnWords() {
+        CrashLog.note(app, 3, 2)
+        ended(ApplicationExitInfo.REASON_CRASH_NATIVE, status = 5)
+        val report = told()!!
+        assertTrue(report, "\nOpen: 3 tabs, 2 pages awake\n" in report && "159.0.8154.107\u0000" !in report)
     }
 
     @Test fun keepsQuietAboutTheOrdinaryEnds() {
