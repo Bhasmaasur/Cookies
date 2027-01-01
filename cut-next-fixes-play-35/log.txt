@@ -1,0 +1,28 @@
+closed a dialog of the test phone
+tapped Menu [609, 1424, 652, 1467]
+tapped Download from a link [237, 1236, 525, 1273]
+tapped Link [140, 563, 498, 653]
+the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+tapped Start Downloading [257, 1255, 519, 1292]
+started: True
+the sign-in was in: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-188506199009.txt', '/no_backup/site-answers/17988399505400.json']}
+left behind when Cookies was closed: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-188506199009.txt', '/no_backup/site-answers/17988399505400.json']}
+once Cookies has started again: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-195756565293.txt']}
+finished: True
+the sign-in after it: {'where other apps could read on older phones': [], 'in private storage': []}
+tapped Menu [609, 1424, 652, 1467]
+tapped Download from a link [237, 1236, 525, 1273]
+tapped Link [140, 563, 498, 653]
+the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+tapped Start Downloading [257, 1255, 519, 1292]
+started: True
+the sign-in was in: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-262739395850.txt', '/no_backup/site-answers/17988400247730.json']}
+left behind when Cookies was closed: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-262739395850.txt', '/no_backup/site-answers/17988400247730.json']}
+once Cookies has started again: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-270094532439.txt']}
+finished: True
+the sign-in after it: {'where other apps could read on older phones': [], 'in private storage': []}
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/332a2e2f291b7280b015c83d08c3618a
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/3096bb2761b42d3b89dbecc794215375
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/e94ce8b7e0e819b385eb28f7b91df1de
+
+
