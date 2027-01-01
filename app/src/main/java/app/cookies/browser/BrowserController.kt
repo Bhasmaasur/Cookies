@@ -3908,7 +3908,8 @@ class BrowserController(internal val activity: ComponentActivity) {
         main.removeCallbacks(lookForCalm)
         (tabs + windows).forEach { destroyWebView(it) }
         runCatching { spare?.destroy() }; spare = null
-        if (hadPrivate) WebViewFactory.wipePrivateProfile(main, privateProfileName, quiet = true)
+        // (Their downloads may go on: see PrivateSession.)
+        if (hadPrivate) { privateSession.close(); WebViewFactory.wipePrivateProfile(main, privateProfileName, quiet = true) }
     }
 
     companion object {
