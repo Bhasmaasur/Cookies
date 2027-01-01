@@ -90,6 +90,10 @@ say libvpx
     --disable-vp8-decoder --disable-vp9-decoder --extra-cflags="$safe"
   quiet make -j "$jobs"; quiet make install )
 say x264
+# On 32-bit ARM it asks the processor for a counter to choose between two ways that are as good: a phone that runs ARM apps
+# on another processor stops the program for that.
+grep -q 'x264_cpu_fast_neon_mrc_test() ? X264_CPU_FAST_NEON_MRC : 0' "$work/x264/common/cpu.c"
+sed -i 's/x264_cpu_fast_neon_mrc_test() ? X264_CPU_FAST_NEON_MRC : 0/0/' "$work/x264/common/cpu.c"
 ( cd "$work/x264" && export AS=$([[ $arch == x86_64 ]] && echo nasm || echo "$CC")
   quiet ./configure --host=$triple --prefix="$dep" --enable-static --enable-pic --disable-cli --disable-opencl --extra-cflags="$safe"
   quiet make -j "$jobs"; quiet make install )
