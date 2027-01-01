@@ -1,2 +1,2 @@
 next-fixes
-AddressShownTest LoadingRecoveryTest
+LockOfferTest BankingFlowTest SiteEngineTest LeftoversTest SafeSitesTest EngineRunnerTest SiteOptionsTest AddressShownTest
