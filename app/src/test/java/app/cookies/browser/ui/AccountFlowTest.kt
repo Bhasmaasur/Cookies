@@ -277,6 +277,10 @@ class AccountFlowTest {
         idle()
         val tab = ctl.current!!
         s.onActivity { ctl.load(tab, "https://shop.example/login") }
+        // Only for who asked for it.
+        say(tab, "https://shop.example", JSONObject().put("t", "pwf").put("k", "user").put("m", 0))
+        assertNull(ctl.passwords.offer)
+        ctl.settings.offerAccountEmails = true
         val reply = Reply()
         say(tab, "https://shop.example", JSONObject().put("t", "pwf").put("k", "user").put("m", 0), reply)
         val offer = ctl.passwords.offer

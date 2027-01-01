@@ -132,10 +132,10 @@ class NewPartsTest {
         compose.onNodeWithText("Ad & tracker blocking").performScrollTo().performClick()
         idle()
         compose.onNodeWithText("Block Ads by Languages").performScrollTo().assertIsDisplayed()
-        assertFalse("ar" in ctl.shields.topics().map { it.id })
+        assertTrue("a new phone starts with every language", "ar" in ctl.shields.topics().map { it.id })
         compose.onNodeWithText("Arabic").performScrollTo().performClick()
         idle()
-        assertTrue("ar" in ctl.shields.topics().map { it.id })
+        assertFalse("ar" in ctl.shields.topics().map { it.id })
         s.onActivity { ctl.closeScreen() }
         idle()
         compose.onNodeWithText("Hide distractions").performScrollTo().performClick()
@@ -147,7 +147,7 @@ class NewPartsTest {
         assertTrue("on from the beginning", "app-banners" in ctl.shields.topics().map { it.id })
         s.onActivity { ctl.closeScreen() }
         idle()
-        compose.onNodeWithText("1 of 4 on").assertExists()
+        compose.onNodeWithText("2 of 4 on").assertExists()
         compose.onNodeWithText("Your rules & lists").performScrollTo().performClick()
         idle()
         compose.onNodeWithText("Hidden by you").performClick()

@@ -63,7 +63,7 @@ internal fun ShieldFolders(controller: BrowserController) {
     val hidden = remember(s.ownRules) { OwnRules.parts(s.ownRules).count { it.on } }
     @Composable fun folder(f: ShieldFolder, holds: String, state: String?) = Folder(f.title, holds, state, f.icon, f.color) { controller.open(f.screen) }
 
-    // Most languages are meant to be off, so this one doesn't count its switches.
+    // Any language can be left off without anything missing, so this one doesn't count its switches.
     val everyAd = s.hideAdLeftovers && s.passAdWalls && Topic.REGIONS.all { it.id in on }
     folder(ShieldFolder.ADS, "Also ad-blocker walls and ads in other languages", if (!s.blockAds) "Off" else if (everyAd) "All on" else "On")
     folder(
@@ -100,7 +100,7 @@ internal fun ShieldFolderRows(controller: BrowserController, folder: ShieldFolde
             val rows = remember { Topic.REGIONS.sortedByDescending { it.id in on } }
             Group(
                 "Block Ads by Languages", inset = 16.dp,
-                note = "For ads on sites in these languages. The ones for your phone\u2019s languages and country are on by themselves. Each takes a little memory, so leave off what you don\u2019t need.",
+                note = "For ads on sites in these languages. Each takes a little memory, so you can turn off what you don\u2019t need.",
             ) { rows.forEach { t -> TopicRow(controller, t, t.id in on) } }
         }
         ShieldFolder.BOXES -> Group {

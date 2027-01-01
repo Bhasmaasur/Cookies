@@ -58,7 +58,11 @@ class SearchRowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         idle()
         scenario.onActivity { a -> ctl = MainActivity::class.java.getDeclaredField("controller").apply { isAccessible = true }.get(a) as BrowserController }
-        ui { ctl.settings.searchSuggestions = false; before(); ctl.editingAddress = true }
+        ui {
+            ctl.settings.searchSuggestions = false
+            ctl.settings.searchRow = listOf(SearchEngine.BRAVE, SearchEngine.GOOGLE, SearchEngine.YOUTUBE, SearchEngine.DUCKDUCKGO)
+            before(); ctl.editingAddress = true
+        }
     }
 
     private fun type(t: String) { compose.onNode(hasSetTextAction()).performTextReplacement(t); idle(600) }
@@ -92,6 +96,14 @@ class SearchRowTest {
         type("x"); assertTrue(there(SearchEngine.GOOGLE))
         compose.onNodeWithContentDescription("Clear").performClick(); idle(600)
         assertFalse(there(SearchEngine.GOOGLE))
+    }
+
+    @Test fun aNewPhoneStartsWithYouTubeAndTheGear() {
+        start { app.cookies.browser.data.Settings.open(ctl.app).edit().remove("search_row").commit(); ctl.settings.searchRow = app.cookies.browser.data.Settings(ctl.app).searchRow }
+        type("lofi")
+        for (e in SearchEngine.entries) assertEquals(e.label, e == SearchEngine.YOUTUBE, there(e))
+        assertTrue("the others are a tap away", there("Choose search icons"))
+        picture("search-row-new")
     }
 
     @Test fun anAddressIsThereToBeOpened() {

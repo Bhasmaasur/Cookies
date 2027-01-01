@@ -33,7 +33,7 @@ See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, 
 - **Reading view:** on an article, tap the book in the address bar, or **••• → Reader**. You get the text and its pictures, and nothing else. **Text and paper** changes the size, the typeface and the colour of the page.
 - **Listen** reads the article aloud with your phone's voice. While it reads, tap a paragraph to go there.
 - **Translate:** choose **••• → Translate**, pick a language and tap **Translate**. Google Translate does this, so Google sees the page. Pages that only you can see when you're signed in don't work.
-- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions, and you can add a list by its address under **Your rules & lists**.
+- **More filters:** the folders under **Settings → Shields** can also hide YouTube Shorts, chat bubbles, newsletter pop-ups and more. **Ad & tracker blocking** has lists for the ads of 31 languages and regions. A new install starts with all of those on, and with chat bubbles, newsletter pop-ups and share buttons hidden. Turn off what you don't need, or add a list by its address under **Your rules & lists**.
 
 ### Hide a part of a page
 
@@ -136,7 +136,7 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Pause or resume a file | Choose **Downloads**. The server must support resuming. |
 | Group related pages | In the tab switcher, hold a tab, drag it onto another and release when it lights up. |
 | Choose a search engine | Open **Settings → Search → Search engine**. You can turn suggestions off under **Search**. |
-| Search somewhere else just once | Type, then tap an icon above the keyboard: Brave, Google, YouTube or DuckDuckGo. Your usual search engine stays as it is. The gear next to them chooses which icons show. |
+| Search somewhere else just once | Type, then tap an icon above the keyboard. YouTube is there from the start, and the gear next to it adds Brave, Google, DuckDuckGo and others. Your usual search engine stays as it is. |
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Go to the next tab | Slide along the address bar. |
 | Bring back a closed tab | Hold **Tabs** and choose **Closed tabs**. |
@@ -146,13 +146,13 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Keep many tabs open | Nothing to do. Pages you haven't looked at for a while go to sleep to save memory and load again when you go to them. |
 | Get to History, Downloads, a new tab and more | Hold **Home**, **Bookmarks**, **Search** or **Tabs** at the bottom. |
 | Upload several files | In the file list, hold the first file, tap the others and then **Select**. The upload goes on in another tab, in another app and with the screen off. Some phones stop apps in the background to save battery. |
-| Sign in with a passkey | Turn on **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |
+| Sign in with a passkey | Choose the passkey on the website. If it isn't offered, check **Settings → Accounts & passwords → Passkeys**. Your password manager has to accept Cookies as a browser. |
 | Watch a YouTube video on its own | On a video's page, slide the video down. Slide it up or go back to return to the page. |
 | Protect important sites | Nothing to do. Banks, payment, tax and password sites always get extra protection, and an address that imitates one is stopped with a warning. To protect another site too, tap the shield and turn on **Extra protection**. |
 | Mix an accent or background | In **Settings → Customize → Colours**, tap **Accent colour** or **Background colour**. |
 | Restore a colour | Open its mixer, tap **Default** and then **Apply**. |
 | Back up bookmarks | Open **Settings → Library & backup → Export settings & bookmarks**. Keep the file private. |
-| Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. |
+| Change the layout | Open **Customize** to move the address bar or choose System, Light, Dark or Night. A new install follows the phone's light or dark mode. |
 
 ### Background play
 
