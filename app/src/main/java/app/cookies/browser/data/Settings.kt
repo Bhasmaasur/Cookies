@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import app.cookies.browser.BuildConfig
 import app.cookies.browser.browser.SearchEngine
 import app.cookies.browser.browser.UrlUtils
+import app.cookies.browser.shields.Topic
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.properties.ReadWriteProperty
@@ -39,13 +40,39 @@ class Settings(context: Context) {
     private val prefs = open(context)
 
     init {
+        keepEarlierStart()
         // Playback is built in. Retire the old preference on upgrade, including an old Off choice.
         if (prefs.contains("background_play")) prefs.edit().remove("background_play").apply()
+    }
+
+    /**
+     * What Cookies starts with changed after 2.5.1. A setting nobody touched isn't written down, so whoever already had Cookies
+     * would be given the new start as well. For them, what they've had until now is written down, once. Where Cookies was never
+     * opened nothing is written down at all: that's how the two are told apart.
+     */
+    private fun keepEarlierStart() {
+        if (prefs.contains(START)) return
+        val edit = prefs.edit().putInt(START, 2)
+        if (prefs.all.isNotEmpty()) for ((key, was) in EARLIER_START) {
+            if (prefs.contains(key)) continue
+            if (was is Boolean) edit.putBoolean(key, was) else edit.putString(key, was as String)
+        }
+        edit.apply()
     }
 
     companion object {
         /** The settings file. */
         const val FILE = "cookies_settings"
+        /** Which start this phone has had: none is written down up to 2.5.1. */
+        private const val START = "start"
+        /** What the settings that start differently since then started with. */
+        private val EARLIER_START = mapOf(
+            "theme_mode" to ThemeMode.NIGHT.name,
+            "search_row" to "BRAVE,GOOGLE,YOUTUBE,DUCKDUCKGO",
+            "passkeys" to false,
+            "offer_account_emails" to true,
+            "filter_topics" to "",
+        )
         /** How long a site you signed in to with another site's account keeps third-party cookies. */
         const val SIGN_IN_DAYS = 30
 
@@ -116,7 +143,7 @@ class Settings(context: Context) {
     var searchEngine: SearchEngine
         get() = SearchEngine.choices.firstOrNull { it.name == searchEngineName } ?: SearchEngine.BRAVE
         set(v) { searchEngineName = v.name }
-    private var searchRowNames by string("search_row", "BRAVE,GOOGLE,YOUTUBE,DUCKDUCKGO", valid = { v -> v.all { it in 'A'..'Z' || it == ',' } })
+    private var searchRowNames by string("search_row", SearchEngine.YOUTUBE.name, valid = { v -> v.all { it in 'A'..'Z' || it == ',' } })
     /** The engines above the keyboard, each for one search (see ui/SearchRow). With none, there's no row. */
     var searchRow: List<SearchEngine>
         get() = searchRowNames.split(',').let { on -> SearchEngine.inRow.filter { it.name in on } }
@@ -149,7 +176,7 @@ class Settings(context: Context) {
     /** Ask for the fingerprint, face or screen lock before filling a saved password (a phone without one isn't asked). */
     var authBeforeFill by bool("pw_auth_fill", true, export = false)
     /** Websites may ask for a passkey (see WebViewFactory.allowPasskeys). */
-    var passkeys by bool("passkeys", false)
+    var passkeys by bool("passkeys", true)
     var filtersUpdatedAt by long("filters_updated_at", 0L)
 
     // Security. The protection of banks and other important sites, and the warning about their fake copies, are always
@@ -193,7 +220,7 @@ class Settings(context: Context) {
     // Privacy
     var clearOnExit by bool("clear_on_exit", false)
     /** Offer your accounts' addresses above the keyboard in sites' sign-in and sign-up forms. */
-    var offerAccountEmails by bool("offer_account_emails", true)
+    var offerAccountEmails by bool("offer_account_emails", false)
 
     // Downloads
     // As fast as it goes from the start. The engine takes fewer connections for a small file, and for a server
@@ -208,9 +235,9 @@ class Settings(context: Context) {
     var linkBitrate by int("link_bitrate", 320, 0..320, export = false)
 
     // Look & feel
-    private var themeName by string("theme_mode", ThemeMode.NIGHT.name, allowed = ThemeMode.entries.map { it.name }.toSet())
+    private var themeName by string("theme_mode", ThemeMode.SYSTEM.name, allowed = ThemeMode.entries.map { it.name }.toSet())
     var themeMode: ThemeMode
-        get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.NIGHT
+        get() = ThemeMode.entries.firstOrNull { it.name == themeName } ?: ThemeMode.SYSTEM
         set(v) { themeName = v.name }
     /** The page's colour: the look's, or one the person mixed. Night has none of it: it's black (see ui/theme, [app.cookies.browser.ui.theme.worn]). */
     var backgroundName by string("background_tone", BackgroundTone.DEFAULT.name, valid = ColourCode::validBackground)
@@ -268,7 +295,7 @@ class Settings(context: Context) {
     /** uBO's Cookie Notices and Annoyances lists. */
     var blockAnnoyances by bool("block_annoyances", true)
     /** The lists added or taken off, "id|1,id|0" (see shields/Topics); those not named do as they start. */
-    private var topicsSaid by string("filter_topics", "", maxLen = 2_000, valid = { v -> v.all { it in 'a'..'z' || it in '0'..'9' || it in "-|," } })
+    private var topicsSaid by string("filter_topics", Topic.START, maxLen = 2_000, valid = { v -> v.all { it in 'a'..'z' || it in '0'..'9' || it in "-|," } })
     val topics: Map<String, Boolean> get() = topicsSaid.split(',').filter { '|' in it }.associate { it.substringBefore('|') to it.endsWith("|1") }
     fun setTopic(id: String, on: Boolean) { topicsSaid = (topics + (id to on)).entries.joinToString(",") { "${it.key}|${if (it.value) 1 else 0}" } }
     /** Lists added by their address, one to a line (see [app.cookies.browser.shields.OwnList]). */

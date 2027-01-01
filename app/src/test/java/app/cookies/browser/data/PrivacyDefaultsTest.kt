@@ -2,6 +2,7 @@ package app.cookies.browser.data
 
 import android.app.Application
 import app.cookies.browser.browser.SearchEngine
+import app.cookies.browser.shields.Topic
 import app.cookies.browser.ui.AddressRow
 import app.cookies.browser.ui.addressRows
 import app.cookies.browser.ui.emphasized
@@ -18,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
@@ -44,9 +46,74 @@ class PrivacyDefaultsTest {
         assertEquals(5, s.parallelDownloads)
         assertTrue("the address at the top, five buttons at the bottom", s.splitToolbar && s.addressAtTop)
         assertFalse(s.actionsAtTop || s.toolbarOnTop || s.showNavButtons || s.serifHeadings || s.darkenWebsites || s.reduceMotion || s.clearOnExit)
-        assertEquals(ThemeMode.NIGHT, s.themeMode)
+        assertEquals(ThemeMode.SYSTEM, s.themeMode)
         assertEquals("caramel", s.accent)
         assertTrue(s.liquidGlass && s.haptics && s.pullToRefresh && s.hideBarOnScroll && s.restoreTabs && s.blockAds && s.blockAnnoyances && s.passAdWalls)
+    }
+
+    /** Every setting a backup carries, as the owner's own phone has it. */
+    @Test fun aNewPhoneStartsWithTheOwnersSettings() {
+        val s = Settings(RuntimeEnvironment.getApplication())
+        val on = "block_ads cosmetic fingerprint_guard block_popups gpc pw_offer_save pw_fill passkeys grab_combine toolbar_split pull_to_refresh " +
+            "hide_bar_on_scroll liquid_glass_v3 block_annoyances reader_serif haptics restore_tabs pass_ad_walls"
+        val off = "grab_reversed clear_on_exit offer_account_emails background_picked_dark toolbar_top nav_buttons serif_headings_v2 show_stats " +
+            "match_photo_colors darken_websites downloads_wifi_only reduce_motion"
+        val expected = on.split(' ').associateWith<String, Any> { true } + off.split(' ').associateWith { false } + mapOf(
+            "search_engine" to "BRAVE", "search_row" to "YOUTUBE", "grab_sort" to "BEST", "grab_columns" to 3, "connections_v2" to 32, "parallel_downloads" to 5,
+            "theme_mode" to "SYSTEM", "background_tone" to "DEFAULT", "accent" to "caramel", "greeting_name" to "", "home_shortcuts" to "BOOKMARKS_FIRST",
+            "text_zoom" to 100, "own_lists" to "", "own_rules" to "", "hidden_names" to "", "download_speed_limit" to 0, "game_best" to 0,
+            "reader_size" to 100, "reader_paper" to "APP", "translate_to" to "", "filter_topics" to Topic.START,
+        )
+        val now = s.exportJson().let { o -> o.keys().asSequence().associateWith { o.get(it) } }
+        assertEquals(expected.toSortedMap(), now.toSortedMap())
+        // Whatever language the phone speaks: every language's list, and of the other kinds these.
+        for (phone in listOf("en-US", "hi-IN", "de-DE")) {
+            val lists = Topic.on(s.topics, listOf(Locale.forLanguageTag(phone))).map { it.id }
+            assertEquals(phone, setOf("app-banners", "chat", "newsletter", "social") + Topic.REGIONS.map { it.id }, lists.toSet())
+        }
+        assertTrue("a backup with it can be read again", s.importJson(s.exportJson()) == expected.size)
+    }
+
+    /** Up to 2.5.1 nothing was written down for what nobody had touched. An update must not change it under anyone's hands. */
+    @Test fun whoeverHadCookiesKeepsWhatTheyHad() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        // What a first look at 2.5.1 leaves behind, and no more.
+        Settings.open(context).edit().putBoolean("app_icon_sunflower", true).putString("app_icon", "Sky").commit()
+        repeat(2) { time ->
+            val s = Settings(context)
+            assertEquals("start ${time + 1}", ThemeMode.NIGHT, s.themeMode)
+            assertEquals(listOf(SearchEngine.BRAVE, SearchEngine.GOOGLE, SearchEngine.YOUTUBE, SearchEngine.DUCKDUCKGO), s.searchRow)
+            assertFalse(s.passkeys)
+            assertTrue(s.offerAccountEmails)
+            assertTrue(s.topics.isEmpty())
+            assertEquals(listOf("app-banners", "in"), Topic.on(s.topics, listOf(Locale.forLanguageTag("en-IN"))).map { it.id })
+        }
+        Settings(context).apply { themeMode = ThemeMode.SYSTEM; passkeys = true }
+        Settings(context).let { assertTrue("a change of theirs stays", it.themeMode == ThemeMode.SYSTEM && it.passkeys) }
+    }
+
+    @Test fun whatSomeoneChoseBeforeTheUpdateStays() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        Settings.open(context).edit().putString("theme_mode", "LIGHT").putString("search_row", "").putBoolean("passkeys", true)
+            .putBoolean("offer_account_emails", false).putString("filter_topics", "ai|1,app-banners|0").commit()
+        val s = Settings(context)
+        assertEquals(ThemeMode.LIGHT, s.themeMode)
+        assertTrue(s.searchRow.isEmpty())
+        assertTrue(s.passkeys && !s.offerAccountEmails)
+        assertEquals(mapOf("ai" to true, "app-banners" to false), s.topics)
+    }
+
+    @Test fun aNewPhoneStaysOnItsStartOnceItIsInUse() {
+        val context: Application = RuntimeEnvironment.getApplication()
+        Settings(context).apply { statBlocked = 12; filtersUpdatedAt = 5; sessionJson = "{}" }
+        Settings.open(context).edit().putString("app_icon", "Sky").commit()
+        Settings(context).let {
+            assertEquals(ThemeMode.SYSTEM, it.themeMode)
+            assertEquals(listOf(SearchEngine.YOUTUBE), it.searchRow)
+            assertTrue(it.passkeys && !it.offerAccountEmails && it.topics.getValue("de"))
+            it.setTopic("de", false)
+        }
+        Settings(context).let { assertTrue(!it.topics.getValue("de") && it.topics.getValue("fr") && it.topics.getValue("chat")) }
     }
 
     @Test fun backgroundRestoresWithoutChangingTheAccentAndAcceptsOlderBackups() {
