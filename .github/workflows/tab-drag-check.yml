@@ -5,6 +5,7 @@ on:
     branches: [tab-drag-check]
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: tab-drag-check-${{ github.sha }}
   cancel-in-progress: true
@@ -36,7 +37,7 @@ jobs:
           tail -c 40000 out/gradle.txt > out/log.txt; rm -f out/gradle.txt
           bash .github/drag/keep.sh tests-${{ matrix.ref }}
   build:
-    if: ${{ !contains(github.event.head_commit.message, 'tests only') }}
+    if: ${{ !contains(github.event.head_commit.message, 'tests only') && !contains(github.event.head_commit.message, 'same apps') }}
     strategy: { fail-fast: false, matrix: { ref: [main, tab-drag-shadow, tab-drag-shadow-play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -59,6 +60,7 @@ jobs:
         with: { name: "app-${{ matrix.ref }}", path: unsigned.apk, retention-days: 3 }
   phone:
     needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' && !contains(github.event.head_commit.message, 'tests only') }}
     strategy: { fail-fast: false, matrix: { ref: [main, tab-drag-shadow, tab-drag-shadow-play] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -66,7 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
       - uses: actions/download-artifact@v4
-        with: { name: "app-${{ matrix.ref }}" }
+        with: { name: "app-${{ matrix.ref }}", run-id: "${{ contains(github.event.head_commit.message, 'same apps') && '53200153874' || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Phone
         run: bash .github/drag/phone.sh
       - name: Use the app

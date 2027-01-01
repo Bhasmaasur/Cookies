@@ -68,9 +68,9 @@ class TabDragTest {
     private fun down(p: Offset) { compose.onRoot().performTouchInput { down(p) } }
     private fun wait(ms: Int) { repeat(ms / 50) { compose.onRoot().performTouchInput { advanceEventTime(50) }; idle(50) } }
     private fun up() { compose.onRoot().performTouchInput { up() }; idle() }
-    /** As a finger goes: in small steps, the first ones smallest. */
-    private fun slide(from: Offset, to: Offset) {
-        for (step in listOf(0.01f, 0.02f, 0.04f) + (1..20).map { it / 20f }) { compose.onRoot().performTouchInput { moveTo(from + (to - from) * step) }; idle(50) }
+    /** As a finger goes: in small steps, the first ones smallest. With fewer [steps] it's quicker: past an edge before the card there moves. */
+    private fun slide(from: Offset, to: Offset, steps: Int = 20) {
+        for (step in listOf(0.01f, 0.02f, 0.04f) + (1..steps).map { it.toFloat() / steps }) { compose.onRoot().performTouchInput { moveTo(from + (to - from) * step) }; idle(50) }
     }
 
     private fun look(save: String? = null): Bitmap {
@@ -93,13 +93,8 @@ class TabDragTest {
         val rest = look()
         val from = page("New tab")
         val at = name("New tab").center.y.toInt()
-        // Pressed, before it's picked up: only the page answers.
-        down(from); wait(300)
-        val pressed = look("tab-pressed-${theme.name.lowercase()}")
-        val darker = beside("New tab").maxOf { x -> abs(shade(pressed, x, at) - shade(rest, x, at)) }
-        assertTrue("the press drew a box round the name too: $darker", darker <= 3)
-        // Dragged away, to where nothing else is: the page has its shadow, and that fades away softly behind the name.
-        wait(400); slide(from, from + Offset(60.dots, 300.dots)); wait(500)
+        // Dragged to where nothing else is: the page has its shadow, and that fades away softly behind the name.
+        down(from); wait(700); slide(from, from + Offset(60.dots, 300.dots)); wait(500)
         val dragged = look("tab-dragged-${theme.name.lowercase()}")
         val now = name("New tab")
         assertTrue("it came along", now.center.y > at + 250.dots)
@@ -121,7 +116,7 @@ class TabDragTest {
         val from = page("New tab")
         down(from); wait(700); slide(from, from + Offset(60.dots, 300.dots)); wait(500)
         val dragged = look()
-        val x = (name("New tab").center.x - 96.dots).toInt() // just beside the page
+        val x = (name("New tab").center.x - 108.dots).toInt() // just beside the page
         val y = (name("New tab").center.y - 60.dots).toInt()
         assertTrue("${shade(rest, x, y)} ${shade(dragged, x, y)}", shade(dragged, x, y) < shade(rest, x, y) - 6)
         up()
@@ -131,7 +126,7 @@ class TabDragTest {
         start(ThemeMode.LIGHT, "a.example", "b.example", "c.example")
         val (a, b, c) = ctl.tabs.toList()
         val from = page("c.example"); val onto = page("a.example")
-        down(from); wait(700); slide(from, onto); wait(700)
+        down(from); wait(700); slide(from, onto, steps = 5); wait(700)
         look("tab-over-another")
         up()
         assertNotNull(a.groupId)

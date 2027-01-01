@@ -44,7 +44,12 @@ def hold(x,y,name=None):
     m('DOWN',x,y); time.sleep(1.2)
     if name: shot(name)
 def inside(c): return c[0]-170,c[1]+330      # from a card's X to the middle of its page
-sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS'); start()
+def calm():
+    for _ in range(12):
+        b=find('Wait',True)
+        if not b: return
+        x,y=mid(b); sh(f'input tap {x} {y}'); say("the test phone's own screen parts were slow: waiting"); time.sleep(6)
+time.sleep(20); calm(); sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS'); start(); calm()
 for w in ('Skip','Not now','Later','Continue','Start','Done'):
     if find(w,True): tap(w,True)
 first=pid(); say(texts()[:20])
