@@ -1,0 +1,52 @@
++ export ANDROID_AVD_HOME=/home/runner/work/Cookies/Cookies/avd PATH=/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/lib/android/sdk/platform-tools
++ ANDROID_AVD_HOME=/home/runner/work/Cookies/Cookies/avd
++ PATH=/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/usr/local/lib/android/sdk/platform-tools
++ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"'
++ sudo tee /etc/udev/rules.d/99-kvm4all.rules
++ sudo udevadm control --reload-rules
++ sudo udevadm trigger --name-match=kvm
++ T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
++ I='system-images;android-35;default;x86_64'
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager emulator platform-tools 'build-tools;35.0.0' 'system-images;android-35;default;x86_64'
++ yes
+yes: standard output: Broken pipe
++ true
++ echo no
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager create avd -n phone -k 'system-images;android-35;default;x86_64' -d pixel_6
++ echo disk.dataPartition.size=8G
++ B=https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1740027
++ curl -fsS -o /tmp/c.zip https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1740027/chrome-android-desktop.zip
++ unzip -q -o /tmp/c.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp/c
++ rm /tmp/c.zip
++ up
++ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
++ nohup /usr/local/lib/android/sdk/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
++ sleep 5
++ adb root
+restarting adbd as root
++ sleep 4
++ adb wait-for-device
++ adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; setprop sys.boot_completed 0; stop; sleep 3; start'
++ sleep 8
++ up
++ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
++ sleep 5
++ adb shell 'setenforce 0; pm uninstall com.android.webview'
+Failure [DELETE_FAILED_INTERNAL_ERROR]
++ adb install --no-incremental -r -d /tmp/c/chrome-android-desktop/apks/SystemWebView.apk
+Performing Streamed Install
+Success
++ adb shell 'cmd webviewupdate set-webview-implementation com.android.webview'
+Success
++ keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -keysize 2048 -dname CN=test -validity 30
++ /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner sign --ks t.p12 --ks-pass pass:throwaway --out signed.apk unsigned.apk
++ adb install --no-incremental -r signed.apk
+Performing Streamed Install
+Success
++ adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; wm size 1080x2400; wm density 440; uptime'
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+ 21:22:45 up 1 min,  0 users,  load average: 5.64, 1.72, 0.60
++ true
