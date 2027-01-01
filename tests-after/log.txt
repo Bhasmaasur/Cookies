@@ -46,12 +46,12 @@ to this project's gradle.properties.
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest
-> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:packageDebugUnitTestForUnitTest
 > Task :app:generateDebugUnitTestConfig
@@ -67,8 +67,8 @@ w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browse
 
 > Task :app:compileDebugJavaWithJavac
 > Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
 
 > Task :app:compileDebugUnitTestKotlin
 w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:88:51 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
@@ -93,95 +93,53 @@ w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browse
 > Task :app:processDebugUnitTestJavaRes
 > Task :app:testDebugUnitTest
 
-OpenGLRenderer W 01-01 21:23:07  3197  3228 Trying to start new animators on 0x7f2e24ce0da0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:08  3197  3228 Trying to start new animators on 0x7f2e24ce0da0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:09  3197  3228 Trying to start new animators on 0x7f2e24ce0da0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:09  3197  3228 Trying to start new animators on 0x7f2e46140d20 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:09  3197  3228 Trying to start new animators on 0x7f2e45db3470 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:12  3197  3228 Trying to start new animators on 0x7f2e24c11680 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:12  3197  3228 Trying to start new animators on 0x7f2e24c11680 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:12  3197  3228 Trying to start new animators on 0x7f2e24c11680 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:12  3197  3228 Trying to start new animators on 0x7f2e24c11680 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:13  3197  3228 Trying to start new animators on 0x7f2e45de3b30 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:16  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:17  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:18  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:18  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:18  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:18  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:18  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:19  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:19  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:19  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:19  3197  3228 Trying to start new animators on 0x7f2e08f25b90 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:30  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:30  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:30  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:30  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:30  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:31  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:31  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:31  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:31  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:31  3332  3363 Trying to start new animators on 0x7fabdec71840 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:32  3332  3363 Trying to start new animators on 0x7fabde510c80 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:32  3332  3363 Trying to start new animators on 0x7fabde510c80 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:32  3332  3363 Trying to start new animators on 0x7fabde510c80 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:32  3332  3363 Trying to start new animators on 0x7fabde510c80 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:32  3332  3363 Trying to start new animators on 0x7fabde510c80 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:35  2953  2984 Trying to start new animators on 0x7f8c49232850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:36  2953  2984 Trying to start new animators on 0x7f8c49232850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:37  2953  2984 Trying to start new animators on 0x7f8c49232850 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:37  2953  2984 Trying to start new animators on 0x7f8c49370e20 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:37  2953  2984 Trying to start new animators on 0x7f8c69f9c260 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:39  2953  2984 Trying to start new animators on 0x7f8c491d2a40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:39  2953  2984 Trying to start new animators on 0x7f8c491d2a40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:40  2953  2984 Trying to start new animators on 0x7f8c491d2a40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:40  2953  2984 Trying to start new animators on 0x7f8c491d2a40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:41  2953  2984 Trying to start new animators on 0x7f8c47c53100 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:43  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:44  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:45  2953  2984 Trying to start new animators on 0x7f8c4990edc0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:55  3087  3118 Trying to start new animators on 0x7fea4d8608d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:55  3087  3118 Trying to start new animators on 0x7fea4d8608d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:55  3087  3118 Trying to start new animators on 0x7fea4d8608d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:55  3087  3118 Trying to start new animators on 0x7fea4d8608d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:55  3087  3118 Trying to start new animators on 0x7fea4d8608d0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:56  3087  3118 Trying to start new animators on 0x7fea4c85d240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:56  3087  3118 Trying to start new animators on 0x7fea4c85d240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:56  3087  3118 Trying to start new animators on 0x7fea4c85d240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:56  3087  3118 Trying to start new animators on 0x7fea4c85d240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:56  3087  3118 Trying to start new animators on 0x7fea4c85d240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea69c702e0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea69c702e0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea69c702e0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea69c702e0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea69c702e0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea4cfd8f40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea4cfd8f40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea4cfd8f40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea4cfd8f40 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:29:58  3087  3118 Trying to start new animators on 0x7fea4cfd8f40 (UnprojectedRipple) without an animation handle!
 
-> Task :app:testDebugUnitTest
-
-TabDragTest > thePageHasAShadowWhileItIsHeld FAILED
-    java.lang.AssertionError: 697 749
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at app.cookies.browser.ui.TabDragTest.thePageHasAShadowWhileItIsHeld(TabDragTest.kt:126)
-
-OpenGLRenderer W 01-01 21:23:34  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:34  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:34  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:34  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:34  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:35  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:35  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:35  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:35  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:35  3332  3363 Trying to start new animators on 0x7fabde59b440 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:36  3332  3363 Trying to start new animators on 0x7fabde1ae600 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:36  3332  3363 Trying to start new animators on 0x7fabde1ae600 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:36  3332  3363 Trying to start new animators on 0x7fabde1ae600 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:36  3332  3363 Trying to start new animators on 0x7fabde1ae600 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:23:36  3332  3363 Trying to start new animators on 0x7fabde1ae600 (UnprojectedRipple) without an animation handle!
-
-> Task :app:testDebugUnitTest
-
-TabDragTest > heldOverAnotherItGroupsThem FAILED
-    java.lang.AssertionError
-        at org.junit.Assert.fail(Assert.java:87)
-        at org.junit.Assert.assertTrue(Assert.java:42)
-        at org.junit.Assert.assertNotNull(Assert.java:713)
-        at org.junit.Assert.assertNotNull(Assert.java:723)
-        at app.cookies.browser.ui.TabDragTest.heldOverAnotherItGroupsThem(TabDragTest.kt:137)
-
-19 tests completed, 2 failed
-
-> Task :app:testDebugUnitTest FAILED
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:testDebugUnitTest'.
-> There were failing tests. See the report at: file:///home/runner/work/Cookies/Cookies/app/build/reports/tests/testDebugUnitTest/index.html
-
-* Try:
-> Run with --scan to get full insights.
-
-BUILD FAILED in 4m 29s
-29 actionable tasks: 29 executed
+BUILD SUCCESSFUL in 3m 37s
+29 actionable tasks: 28 executed, 1 from cache

@@ -1,3 +1,1 @@
-FAILED app.cookies.browser.ui.TabDragTest thePageHasAShadowWhileItIsHeld java.lang.AssertionError: 697 749
-FAILED app.cookies.browser.ui.TabDragTest heldOverAnotherItGroupsThem java.lang.AssertionError
-tests 19 failed 2 skipped 0
+tests 19 failed 0 skipped 0
