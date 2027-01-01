@@ -138,6 +138,23 @@ class BrowserTab(
     /** On its way to an address it was given, before the site has answered. */
     var settingOff by mutableStateOf(false)
     /**
+     * The address of the page that's open in [webView], as WebView itself reports it once a page is there. Empty before the
+     * first one. [url] can be ahead of it: where the tab is going, while the page before is still on the screen.
+     */
+    var openUrl by mutableStateOf("")
+    /** You asked for the address the tab is going to (typed, a bookmark), not the page that's open. */
+    var goingByYou by mutableStateOf(false)
+    /** The address the tab is going to, until a page opens (see [CookiesWebViewClient.onPageStarted]). */
+    internal var goingTo: String? = null
+    /**
+     * The address to show for what's on the screen: of the page that's open, until another has really opened in its place.
+     * Where you're going yourself shows at once, as what you typed, without a word about its connection (see [arrived]).
+     */
+    val shownUrl: String
+        get() = error?.url ?: if (openUrl.isEmpty() || goingByYou && settingOff) url else openUrl
+    /** The page at [shownUrl] is the one that's open, so its connection can be spoken of (the padlock). */
+    val arrived: Boolean get() = error == null && openUrl.isNotEmpty() && shownUrl == openUrl
+    /**
      * The third-party cookie setting last given to [webView]. Only a real change is passed on: WebView
      * drops the pages it keeps for Back whenever a setting is set, even to the same value.
      */

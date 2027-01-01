@@ -207,7 +207,7 @@ private fun PieceOf(controller: BrowserController, a: Article, piece: Article.Pi
         is Article.Picture -> PictureOf(controller, a, piece)
         is Article.Table -> TableOf(piece, type)
         is Article.Text -> {
-            val text = remember(piece, c.accentStrong) { piece.styled(c.accentStrong, c.fill) { controller.closeScreen(); controller.current?.let { t -> controller.load(t, it) } } }
+            val text = remember(piece, c.accentStrong) { piece.styled(c.accentStrong, c.fill) { controller.closeScreen(); controller.current?.let { t -> controller.load(t, it, byPage = true) } } }
             val held: @Composable (@Composable () -> Unit) -> Unit = { inside -> if (onTap == null) SelectionContainer { inside() } else inside() }
             val tapped = if (onTap != null) Modifier.tap(ripple = false, scaleTo = 1f, onClick = onTap) else Modifier
             when (piece.kind) {

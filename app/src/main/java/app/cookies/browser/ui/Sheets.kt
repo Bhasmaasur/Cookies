@@ -179,10 +179,10 @@ private fun ShieldsSheet(controller: BrowserController) {
     val c = Cookies.colors
     val tab = controller.current ?: return
     val s = controller.settings
-    val host = UrlUtils.displayHost(tab.url)
+    val host = UrlUtils.displayHost(tab.shownUrl)
     val on = s.shieldsOn(tab.pageHost)
     Column(Modifier.elastic(atStart = false).verticalScroll(rememberScrollState())) {
-        ShieldsHeader(host, on, s.blockAds, tab.blocked, UrlUtils.isHttps(tab.url)) { controller.setShieldsForCurrentSite(it) }
+        ShieldsHeader(host, on, s.blockAds, tab.blocked, tab.arrived && UrlUtils.isHttps(tab.shownUrl)) { controller.setShieldsForCurrentSite(it) }
         if (on && s.passAdWalls) Group { SwitchRow(
             "Hide the ad blocker from this site", "For sites that ask you to turn it off. Ads stay blocked but look loaded",
             controller.shields.isQuiet(tab.pageHost), { controller.setQuietForCurrentSite(it) }, Icons.Rounded.VisibilityOff,
@@ -256,8 +256,8 @@ private fun ThisSite(controller: BrowserController, tab: app.cookies.browser.bro
     val host = tab.pageHost
     if (host.isEmpty()) return
     val certain = remember(host) { app.cookies.browser.security.SafeSites.certainly(host) }
-    val secure = UrlUtils.isHttps(tab.url) && tab.error == null
-    val cert = remember(tab.url, secure) { if (secure) runCatching { tab.webView?.certificate }.getOrNull() else null }
+    val secure = tab.arrived && UrlUtils.isHttps(tab.shownUrl)
+    val cert = remember(tab.shownUrl, secure) { if (secure) runCatching { tab.webView?.certificate }.getOrNull() else null }
     Group("This site") {
         if (certain != null && secure) RowFrame(certain, icon = Icons.Rounded.VerifiedUser)
         if (cert != null) RowFrame(
