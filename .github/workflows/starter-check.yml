@@ -1,0 +1,80 @@
+# Uses Cookies on a test phone, with the start it had and the new one. Temporary, never part of main.
+name: Starter check
+on:
+  push:
+    branches: [starter-check]
+    paths: ['.github/starter/plan.txt']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: starter-check-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      builds: ${{ steps.p.outputs.builds }}
+      walks: ${{ steps.p.outputs.walks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - id: p
+        run: cat .github/starter/plan.txt >> "$GITHUB_OUTPUT"
+      - run: mkdir -p out && python3 .github/starter/lists.py && cat out/lists.txt
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/starter/keep.sh lists
+  build:
+    needs: plan
+    if: ${{ needs.plan.outputs.builds != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ${{ fromJSON(needs.plan.outputs.builds) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Build for the test phone
+        env: { REF: '${{ matrix.ref }}' }
+        run: |
+          git fetch -q --depth 1 origin "$REF" && git rm -rq --cached app && rm -rf app && git checkout FETCH_HEAD -- app && git log -1 --oneline FETCH_HEAD
+          python3 .github/starter/ready.py
+          bash gradlew --no-daemon --max-workers=2 $([[ "$REF" == *play* ]] && echo -Pplay) :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: "app-${{ matrix.ref }}", path: unsigned.apk, retention-days: 5 }
+  phone:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.plan.outputs.walks != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.walks) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: "app-${{ matrix.old || 'main' }}", path: old, run-id: "${{ matrix.run || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: "app-${{ matrix.new || 'starter-settings' }}", path: new, run-id: "${{ matrix.run || github.run_id }}", github-token: "${{ github.token }}" }
+      - name: Phone
+        env: { IMAGE: '${{ matrix.image || 35 }}' }
+        run: bash .github/starter/phone.sh
+      - name: Use the app
+        env: { PLAY: "${{ contains(matrix.new || '', 'play') && '1' || '' }}" }
+        run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          cd "$GITHUB_WORKSPACE" && PYTHONPATH=.github/starter timeout -k 20 4200 python3 .github/starter/walk_${{ matrix.walk }}.py
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/starter/keep.sh "${{ matrix.walk }}-${{ matrix.new || 'starter-settings' }}"
