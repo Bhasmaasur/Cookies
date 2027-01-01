@@ -44,10 +44,10 @@ to this project's gradle.properties.
 > Task :app:parseDebugLocalResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
-> Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
-> Task :app:javaPreCompileDebugUnitTest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
@@ -67,8 +67,8 @@ w: file:///home/runner/work/Cookies/Cookies/app/src/main/java/app/cookies/browse
 
 > Task :app:compileDebugJavaWithJavac
 > Task :app:processDebugJavaRes
-> Task :app:bundleDebugClassesToCompileJar
 > Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
 
 > Task :app:compileDebugUnitTestKotlin
 w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browser/downloads/BrowserDownloadTest.kt:88:51 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
@@ -91,121 +91,105 @@ w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browse
 
 > Task :app:compileDebugUnitTestJavaWithJavac
 > Task :app:processDebugUnitTestJavaRes
-OpenGLRenderer W 01-01 21:13:21  3083  3114 Trying to start new animators on 0x7f1677666450 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:23  3083  3114 Trying to start new animators on 0x7f1677666450 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:23  3083  3114 Trying to start new animators on 0x7f1677666450 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:23  3083  3114 Trying to start new animators on 0x7f16557ca000 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:24  3083  3114 Trying to start new animators on 0x7f1656ab9b90 (UnprojectedRipple) without an animation handle!
 > Task :app:testDebugUnitTest
 
-OpenGLRenderer W 01-01 21:13:25  3083  3114 Trying to start new animators on 0x7f1676127390 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:25  3083  3114 Trying to start new animators on 0x7f1676127390 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:26  3083  3114 Trying to start new animators on 0x7f1676127390 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:26  3083  3114 Trying to start new animators on 0x7f1676127390 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:27  3083  3114 Trying to start new animators on 0x7f165569d8a0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:29  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:30  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:13:31  3083  3114 Trying to start new animators on 0x7f1675f67240 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:24  3756  3787 Trying to start new animators on 0x7f9174039b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:25  3756  3787 Trying to start new animators on 0x7f9174039b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:26  3756  3787 Trying to start new animators on 0x7f9174039b50 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:26  3756  3787 Trying to start new animators on 0x7f9175f23070 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:27  3756  3787 Trying to start new animators on 0x7f9175f83310 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:29  3756  3787 Trying to start new animators on 0x7f917621db60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:29  3756  3787 Trying to start new animators on 0x7f917621db60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:30  3756  3787 Trying to start new animators on 0x7f917621db60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:30  3756  3787 Trying to start new animators on 0x7f917621db60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:35  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:35  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:36  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:37  3756  3787 Trying to start new animators on 0x7f919612f5b0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:51  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:51  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:51  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:51  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:51  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:52  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:52  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:52  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:52  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:52  3893  3924 Trying to start new animators on 0x7f26e900ddb0 (UnprojectedRipple) without an animation handle!
 
 > Task :app:testDebugUnitTest
-
-TabDragTest > overAnEdgeItMovesThere FAILED
-    java.lang.AssertionError: Failed: assertExists.
-    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + EditableText contains 'a.example' (ignoreCase: false))
-    Nodes found:
-    1) Node #80 at (l=24.0, t=16.0, r=776.0, b=116.0)px
-    Focused = 'false'
-    ContentDescription = '[Secure connection]'
-    Text = '[a.example]'
-    Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
-    MergeDescendants = 'true'
-    Has 3 children, 14 siblings
-    2) Node #158 at (l=36.0, t=152.0, r=384.0, b=649.0)px
-    Focused = 'false'
-    Text = '[A, A, a.example]'
-    Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
-    MergeDescendants = 'true'
-    Has 1 child, 2 siblings
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default(SemanticsNodeInteraction.kt:83)
-        at app.cookies.browser.ui.TabDragTest.name(TabDragTest.kt:63)
-        at app.cookies.browser.ui.TabDragTest.page-tuRUvjQ(TabDragTest.kt:65)
-        at app.cookies.browser.ui.TabDragTest.overAnEdgeItMovesThere(TabDragTest.kt:147)
 
 TabDragTest > noBoxRoundTheNameInDark FAILED
-    java.util.NoSuchElementException
-        at app.cookies.browser.ui.TabDragTest.noBoxRoundTheName(TabDragTest.kt:99)
+    java.lang.AssertionError: there's an edge beside the name: 15 across, 15 down
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at app.cookies.browser.ui.TabDragTest.noBoxRoundTheName(TabDragTest.kt:110)
         at app.cookies.browser.ui.TabDragTest.noBoxRoundTheNameInDark(TabDragTest.kt:116)
 
+OpenGLRenderer W 01-01 21:23:54  3893  3924 Trying to start new animators on 0x7f26e887f530 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:54  3893  3924 Trying to start new animators on 0x7f26e887f530 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:54  3893  3924 Trying to start new animators on 0x7f26e887f530 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:54  3893  3924 Trying to start new animators on 0x7f26e887f530 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:54  3893  3924 Trying to start new animators on 0x7f26e887f530 (UnprojectedRipple) without an animation handle!
+
+> Task :app:testDebugUnitTest
+
 TabDragTest > thePageHasAShadowWhileItIsHeld FAILED
-    java.lang.AssertionError: 718 718
+    java.lang.AssertionError: 697 749
         at org.junit.Assert.fail(Assert.java:89)
         at org.junit.Assert.assertTrue(Assert.java:42)
         at app.cookies.browser.ui.TabDragTest.thePageHasAShadowWhileItIsHeld(TabDragTest.kt:126)
 
-TabDragTest > swipedAwayItCloses FAILED
-    java.lang.AssertionError: expected:<[app.cookies.browser.browser.BrowserTab@56f70d5c, app.cookies.browser.browser.BrowserTab@250c7838]> but was:<[app.cookies.browser.browser.BrowserTab@56f70d5c, app.cookies.browser.browser.BrowserTab@788a89f0, app.cookies.browser.browser.BrowserTab@250c7838]>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at app.cookies.browser.ui.TabDragTest.swipedAwayItCloses(TabDragTest.kt:159)
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:56  3893  3924 Trying to start new animators on 0x7f270fc11fe0 (UnprojectedRipple) without an animation handle!
+
+> Task :app:testDebugUnitTest
 
 TabDragTest > noBoxRoundTheNameInLight FAILED
-    java.util.NoSuchElementException
-        at app.cookies.browser.ui.TabDragTest.noBoxRoundTheName(TabDragTest.kt:99)
+    java.lang.AssertionError: there's an edge beside the name: 129 across, 129 down
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at app.cookies.browser.ui.TabDragTest.noBoxRoundTheName(TabDragTest.kt:110)
         at app.cookies.browser.ui.TabDragTest.noBoxRoundTheNameInLight(TabDragTest.kt:115)
 
+OpenGLRenderer W 01-01 21:23:57  3893  3924 Trying to start new animators on 0x7f26ea1e4c60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:57  3893  3924 Trying to start new animators on 0x7f26ea1e4c60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:57  3893  3924 Trying to start new animators on 0x7f26ea1e4c60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:57  3893  3924 Trying to start new animators on 0x7f26ea1e4c60 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:23:57  3893  3924 Trying to start new animators on 0x7f26ea1e4c60 (UnprojectedRipple) without an animation handle!
+
+> Task :app:testDebugUnitTest
+
 TabDragTest > heldOverAnotherItGroupsThem FAILED
-    java.lang.AssertionError: Failed: assertExists.
-    Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + EditableText contains 'a.example' (ignoreCase: false))
-    Nodes found:
-    1) Node #822 at (l=24.0, t=16.0, r=776.0, b=116.0)px
-    Focused = 'false'
-    ContentDescription = '[Secure connection]'
-    Text = '[a.example]'
-    Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
-    MergeDescendants = 'true'
-    Has 3 children, 14 siblings
-    2) Node #900 at (l=36.0, t=152.0, r=384.0, b=649.0)px
-    Focused = 'false'
-    Text = '[A, A, a.example]'
-    Actions = [OnClick, RequestFocus, SetTextSubstitution, ShowTextSubstitution, ClearTextSubstitution, GetTextLayoutResult]
-    MergeDescendants = 'true'
-    Has 1 child, 2 siblings
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
-        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode$default(SemanticsNodeInteraction.kt:83)
-        at app.cookies.browser.ui.TabDragTest.name(TabDragTest.kt:63)
-        at app.cookies.browser.ui.TabDragTest.page-tuRUvjQ(TabDragTest.kt:65)
-        at app.cookies.browser.ui.TabDragTest.heldOverAnotherItGroupsThem(TabDragTest.kt:133)
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertNotNull(Assert.java:713)
+        at org.junit.Assert.assertNotNull(Assert.java:723)
+        at app.cookies.browser.ui.TabDragTest.heldOverAnotherItGroupsThem(TabDragTest.kt:137)
 
-TabDragTest > aTapStillOpensItFromItsPageAndItsName FAILED
-    java.lang.AssertionError: expected:<app.cookies.browser.browser.BrowserTab@574de1f> but was:<app.cookies.browser.browser.BrowserTab@5d676832>
-        at org.junit.Assert.fail(Assert.java:89)
-        at org.junit.Assert.failNotEquals(Assert.java:835)
-        at org.junit.Assert.assertEquals(Assert.java:120)
-        at org.junit.Assert.assertEquals(Assert.java:146)
-        at app.cookies.browser.ui.TabDragTest.aTapStillOpensItFromItsPageAndItsName(TabDragTest.kt:167)
-
-19 tests completed, 7 failed
+19 tests completed, 4 failed
 
 > Task :app:testDebugUnitTest FAILED
 
@@ -218,5 +202,5 @@ Execution failed for task ':app:testDebugUnitTest'.
 * Try:
 > Run with --scan to get full insights.
 
-BUILD FAILED in 3m 15s
-29 actionable tasks: 29 executed
+BUILD FAILED in 4m 49s
+29 actionable tasks: 28 executed, 1 from cache
