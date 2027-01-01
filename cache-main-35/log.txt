@@ -1,0 +1,20 @@
+closed a dialog of the test phone
+== a private tab, before any other page
+tapped Menu [609, 1424, 652, 1467]
+tapped New private tab [237, 676, 453, 713]
+['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
+tapped Search or enter address [231, 129, 689, 166]
+   private {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 1, 'steps': 1}
+   a normal tab, after the private one {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+   loaded again {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+OK   the file comes from the cache
+every page, its copy and cookie: ['2 seen=yes', '1 seen=yes']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Privacy & security [146, 668, 392, 705]
+tapped Clear browsing data now [146, 901, 486, 938]
+tapped Clear [458, 891, 530, 925]
+every page, its copy and cookie: ['2 ', '1 seen=yes']
+   loaded again {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+BAD  the cached file was asked for again 2 2
+BAD  signed out
