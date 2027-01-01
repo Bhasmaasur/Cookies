@@ -1,0 +1,38 @@
+['Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', '[Secure connection]', 'example.com', '[Bookmark]', '[Reload]']
+update question: False message: False same app: True
+01-01 21:36:57.559  1556  1702 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : deferredInstall([brella_feature_split])
+01-01 21:36:57.603  1556  1702 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : deferredInstall([tenoranimation_feature_split])
+01-01 21:36:57.616  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : Initiate binding to the service.
+01-01 21:36:57.701  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : Already connected to the service.
+01-01 21:36:57.701  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : Waiting to bind to the service.
+01-01 21:36:59.513  1556  1556 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.splitinstallservice.SplitInstallService})
+01-01 21:36:59.513  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : linkToDeath
+01-01 21:36:59.988  1556  1571 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : onDeferredInstall
+01-01 21:36:59.988  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : Leaving the connection open for other ongoing calls.
+01-01 21:37:00.028  1556  1571 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : onDeferredInstall
+01-01 21:37:00.028  1556  1823 I PlayCore: UID: [10158]  PID: [1556] SplitInstallService : Unbind from service.
+01-01 21:37:04.739  1849  1917 D HeterodyneSyncer: updateFlag: com.google.android.finsky.regular, 84132530, 3, , P2pAppUpdates__enable_peer_to_peer_app_updates_api
+01-01 21:37:04.926  1849  1917 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 84132530, 0, , InAppUpdates__enable_certificate_check
+01-01 21:37:04.986  1849  1917 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 84132530, 3, , InAppUpdates__enable_multiple_restart_bugfix
+01-01 21:37:04.986  1849  1917 D HeterodyneSyncer: updateFlag: com.google.android.finsky.stable, 84132530, 3, , InAppUpdates__supported_wear_apps
+01-01 21:37:30.870  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateListenerRegistry : registerListener
+01-01 21:37:39.726  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : requestUpdateInfo(io.github.bhasmaasur.cookies.browser.play)
+01-01 21:37:39.730  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Initiate binding to the service.
+01-01 21:37:39.741  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.installservice.DevTriggeredUpdateService})
+01-01 21:37:39.741  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : linkToDeath
+01-01 21:37:39.903  4118  4185 I PlayCore: UID: [10209]  PID: [4118] OnRequestInstallCallback : onRequestInfo
+01-01 21:37:39.911  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Unbind from service.
+01-01 21:38:07.423  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : requestUpdateInfo(io.github.bhasmaasur.cookies.browser.play)
+01-01 21:38:07.423  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Initiate binding to the service.
+01-01 21:38:07.455  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.installservice.DevTriggeredUpdateService})
+01-01 21:38:07.456  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : linkToDeath
+01-01 21:38:07.459  4118  4149 I PlayCore: UID: [10209]  PID: [4118] OnRequestInstallCallback : onRequestInfo
+01-01 21:38:07.459  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Unbind from service.
+01-01 21:38:17.680  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : requestUpdateInfo(io.github.bhasmaasur.cookies.browser.play)
+01-01 21:38:17.680  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Initiate binding to the service.
+01-01 21:38:17.700  4118  4118 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : ServiceConnectionImpl.onServiceConnected(ComponentInfo{com.android.vending/com.google.android.finsky.installservice.DevTriggeredUpdateService})
+01-01 21:38:17.700  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : linkToDeath
+01-01 21:38:17.702  4118  4214 I PlayCore: UID: [10209]  PID: [4118] OnRequestInstallCallback : onRequestInfo
+01-01 21:38:17.702  4118  4358 I PlayCore: UID: [10209]  PID: [4118] AppUpdateService : Unbind from service.
+no crash
