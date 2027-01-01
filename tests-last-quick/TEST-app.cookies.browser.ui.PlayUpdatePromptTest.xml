@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.cookies.browser.ui.PlayUpdatePromptTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2027-01-01T21:49:15.186Z" hostname="runnervmdxvd2" time="14.36">
+  <properties/>
+  <testcase name="someoneWhoDoesntReopenTabsIsToldTheyClose" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="9.292"/>
+  <testcase name="aCancelledDownloadGoesQuietly" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.469"/>
+  <testcase name="theQuestionWaitsForAQuietMoment" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.99"/>
+  <testcase name="laterKeepsTheDownloadedUpdateForAnotherDay" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.693"/>
+  <testcase name="privateTabsAndTorKeepGooglePlayOut" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.439"/>
+  <testcase name="aRestartWaitsForDownloadsAndSaysWhatCloses" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.336"/>
+  <testcase name="aStillNewerVersionIsAskedAboutAtOnce" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.327"/>
+  <testcase name="aDownloadThatFinishedWhileCookiesWasAwayIsPickedUp" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.362"/>
+  <testcase name="noThanksHoldsForADay" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.325"/>
+  <testcase name="withoutGooglePlayNothingHappens" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.188"/>
+  <testcase name="aFailedDownloadIsSaidOnceAndChangesNothing" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.276"/>
+  <testcase name="withNothingNewerNobodyIsAsked" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.285"/>
+  <testcase name="anUpdateIsOfferedFetchedWhileBrowsingAndGoesInOnlyAfterAYes" classname="app.cookies.browser.ui.PlayUpdatePromptTest" time="0.375"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
