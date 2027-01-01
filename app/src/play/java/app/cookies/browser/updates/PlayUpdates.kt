@@ -43,7 +43,6 @@ internal class PlayUpdates(private val play: AppUpdateManager) {
 
     enum class News { STARTED, FAILED }
 
-    private var looking = false
     private var asked = false
     private val listener = InstallStateUpdatedListener { now -> heard(now.installStatus()) }
 
@@ -52,10 +51,7 @@ internal class PlayUpdates(private val play: AppUpdateManager) {
 
     /** Without Google Play, its account or a connection there's no answer, and what was known stands. */
     fun look() {
-        if (looking) return
-        looking = true
         play.appUpdateInfo.addOnCompleteListener { task ->
-            looking = false
             if (!task.isSuccessful) return@addOnCompleteListener
             val info = task.result
             code = info.availableVersionCode()
