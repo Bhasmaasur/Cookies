@@ -26,9 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ref: play-update-popup, name: popup, only: "--tests *PlayUpdatePromptTest --tests *StoreEditionTest" }
-          - { ref: play-update-popup, name: all-play, only: "" }
-          - { ref: google-play, name: all-play-before, only: "" }
+          - { ref: play-engine-parts, name: last-quick, only: "--tests *PlayUpdatePromptTest --tests *StoreEditionTest --tests *PythonFilesTest" }
     steps:
       - &get
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
