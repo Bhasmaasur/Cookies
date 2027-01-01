@@ -1,0 +1,47 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+closed a dialog of the test phone
+['Morning', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+== turn 0 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+[('http://10.0.2.2:8000/wall2.html', 'wall shown')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two"}')]
+== turn 1 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":316.5,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two (ahead)"}')]
+== turn 2 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+[('http://10.0.2.2:8000/wall2.html', 'wall shown')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two"}')]
+== turn 3 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":313.20000000001164,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two (ahead)"}')]
+== turn 4 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+[('http://10.0.2.2:8000/wall2.html', 'wall shown')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two"}')]
+== turn 5 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":313.1000000000349,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two (ahead)"}')]
+== turn 6 [('http://10.0.2.2:8000/wall2.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Wall two"}')]
+[('http://10.0.2.2:8000/wall2.html', 'wall shown')]
+links [('Link to two', 'http://10.0.2.2:8000/two.html')]
+touch Link to two | http://10.0.2.2:8000/two.html target= (388, 1062)
+now: [('http://10.0.2.2:8000/two.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Page two"}')]
+CRASHES: 0

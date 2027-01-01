@@ -1,0 +1,28 @@
+127.0.0.1 - - [01/Jan/2027 07:11:46] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:11:46] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:11:46] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:12:12] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:12:41] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:12:41] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:12:41] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:12:59] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:13:28] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:13:29] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:13:29] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:13:53] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:14:22] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:14:22] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:14:22] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:14:40] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:15:10] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:15:10] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:15:10] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:15:35] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:16:04] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:16:05] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:16:05] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:16:22] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:16:52] "GET /wall2.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 07:16:52] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 07:16:52] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 07:17:17] "GET /two.html HTTP/1.1" 200 -
