@@ -3,13 +3,13 @@ tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-started: False
+tapped Start Downloading [257, 1255, 519, 1292]
+started: True
+   the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-185828686207.txt', '/no_backup/site-answers/17988392560070.json']}
+   the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': ['/cache/site-cookies-185828686207.txt', '/no_backup/site-answers/17988392560070.json']}
    the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
    the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
-   the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
-   the sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
-/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/7ab8394818056ed4081f271794e9ea13
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/0c1669efb47f23e8cea144e3a6a09d07
 
 asked with: ['who=you4711']
 == the phone closes Cookies in the middle of it
@@ -19,23 +19,25 @@ left behind: {'where other apps could read on older phones': [], 'in private sto
 once Cookies has started again: {'where other apps could read on older phones': [], 'in private storage': []}
 the half of a video is still there: video.part
 
-tapped Menu [609, 1424, 652, 1467]
-tapped Downloads [237, 1155, 393, 1192]
-['Downloads', 'No downloads in progress', "Finished files are saved to Downloads/Cookies and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.", '[Back]', '[Download from a link]']
-NOT FOUND Resume ['Downloads', 'No downloads in progress', "Finished files are saved to Downloads/Cookies and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.", '[Back]', '[Download from a link]']
-NOT FOUND Try again ['Downloads', 'No downloads in progress', "Finished files are saved to Downloads/Cookies and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.", '[Back]', '[Download from a link]']
-NOT FOUND Retry ['Downloads', 'No downloads in progress', "Finished files are saved to Downloads/Cookies and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.", '[Back]', '[Download from a link]']
-finished: False
+finished: True
 the sign-in after it: {'where other apps could read on older phones': [], 'in private storage': []}
+total 1256
+-rwxrwx--- 1 u0_a126 media_rw 1279205 2027-01-01 21:34 My clip.mp4
 
 /sdcard/Android/data/io.github.bhasmaasur.cookies.browser.play/files/site/77/video.part
-/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/7ab8394818056ed4081f271794e9ea13
-/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/9b1198a92d9b489fb9b021a4b38e1616
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/0c1669efb47f23e8cea144e3a6a09d07
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/d51b26e0da0574c2c18874affd7d35b0
 
 == one that goes through without a stop
 tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-finished: False
+tapped Start Downloading [257, 1255, 519, 1292]
+finished: True
+the sign-in after it: {'where other apps could read on older phones': [], 'in private storage': []}
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser.play/files/site/77/video.part
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/0c1669efb47f23e8cea144e3a6a09d07
+/data/data/io.github.bhasmaasur.cookies.browser.play/cache/Crash Reports/ANR Variations/9e09074929693d0c21d0ce5571f36f13
+
+
