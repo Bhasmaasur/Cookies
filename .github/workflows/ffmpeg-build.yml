@@ -1,0 +1,28 @@
+# Builds the app's FFmpeg. Temporary here; the script goes with the app.
+name: FFmpeg build
+on:
+  push:
+    branches: [phone-check]
+    paths: ['tools/build-ffmpeg.sh', 'tools/ffmpeg-certificates.patch', '.github/workflows/ffmpeg-build.yml']
+permissions:
+  contents: write
+jobs:
+  ffmpeg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { abi: [arm64-v8a, armeabi-v7a, x86_64] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q nasm meson ninja-build pkg-config > /dev/null
+          V=$(ls "$ANDROID_HOME/ndk" | grep '^27\.' | sort -V | tail -1); echo "NDK $V"
+          mkdir -p out; set -o pipefail
+          ANDROID_NDK="$ANDROID_HOME/ndk/$V" bash tools/build-ffmpeg.sh ${{ matrix.abi }} out/libs 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: "ffmpeg-${{ matrix.abi }}", path: out/libs/, retention-days: 30 }
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/phone/keep.sh "ffmpeg-${{ matrix.abi }}"

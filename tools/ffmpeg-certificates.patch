@@ -1,0 +1,56 @@
+FFmpeg 7.1 only looks at a site's certificate when it's told to, and not at whose it is. Here it always does both, with the
+certificates SSL_CERT_FILE names.
+
+diff --git a/libavformat/tls.h b/libavformat/tls.h
+index 6c6aa01..1d6cfd1 100644
+--- a/libavformat/tls.h
++++ b/libavformat/tls.h
+@@ -46,7 +46,7 @@ typedef struct TLSShared {
+ #define TLS_COMMON_OPTIONS(pstruct, options_field) \
+     {"ca_file",    "Certificate Authority database file", offsetof(pstruct, options_field . ca_file),   AV_OPT_TYPE_STRING, .flags = TLS_OPTFL }, \
+     {"cafile",     "Certificate Authority database file", offsetof(pstruct, options_field . ca_file),   AV_OPT_TYPE_STRING, .flags = TLS_OPTFL }, \
+-    {"tls_verify", "Verify the peer certificate",         offsetof(pstruct, options_field . verify),    AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1, .flags = TLS_OPTFL }, \
++    {"tls_verify", "Verify the peer certificate",         offsetof(pstruct, options_field . verify),    AV_OPT_TYPE_INT, { .i64 = 1 }, 0, 1, .flags = TLS_OPTFL }, \
+     {"cert_file",  "Certificate file",                    offsetof(pstruct, options_field . cert_file), AV_OPT_TYPE_STRING, .flags = TLS_OPTFL }, \
+     {"key_file",   "Private key file",                    offsetof(pstruct, options_field . key_file),  AV_OPT_TYPE_STRING, .flags = TLS_OPTFL }, \
+     {"listen",     "Listen for incoming connections",     offsetof(pstruct, options_field . listen),    AV_OPT_TYPE_INT, { .i64 = 0 }, 0, 1, .flags = TLS_OPTFL }, \
+diff --git a/libavformat/tls_openssl.c b/libavformat/tls_openssl.c
+index 55de4fa..73f5bf9 100644
+--- a/libavformat/tls_openssl.c
++++ b/libavformat/tls_openssl.c
+@@ -280,6 +280,8 @@ static int tls_open(URLContext *h, const char *uri, int flags, AVDictionary **op
+     if (c->ca_file) {
+         if (!SSL_CTX_load_verify_locations(p->ctx, c->ca_file, NULL))
+             av_log(h, AV_LOG_ERROR, "SSL_CTX_load_verify_locations %s\n", ERR_error_string(ERR_get_error(), NULL));
++    } else {
++        SSL_CTX_set_default_verify_paths(p->ctx);
+     }
+     if (c->cert_file && !SSL_CTX_use_certificate_chain_file(p->ctx, c->cert_file)) {
+         av_log(h, AV_LOG_ERROR, "Unable to load cert file %s: %s\n",
+@@ -293,9 +295,7 @@ static int tls_open(URLContext *h, const char *uri, int flags, AVDictionary **op
+         ret = AVERROR(EIO);
+         goto fail;
+     }
+-    // Note, this doesn't check that the peer certificate actually matches
+-    // the requested hostname.
+-    if (c->verify)
++    if (c->verify && !c->listen)
+         SSL_CTX_set_verify(p->ctx, SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT, NULL);
+     p->ssl = SSL_new(p->ctx);
+     if (!p->ssl) {
+@@ -303,6 +303,15 @@ static int tls_open(URLContext *h, const char *uri, int flags, AVDictionary **op
+         ret = AVERROR(EIO);
+         goto fail;
+     }
++    if (c->verify && !c->listen) {
++        int named = c->numerichost ? X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(p->ssl), c->host)
++                                   : SSL_set1_host(p->ssl, c->host);
++        if (!named) {
++            av_log(h, AV_LOG_ERROR, "No name to check the certificate for\n");
++            ret = AVERROR(EIO);
++            goto fail;
++        }
++    }
+ #if OPENSSL_VERSION_NUMBER >= 0x1010000fL
+     p->url_bio_method = BIO_meth_new(BIO_TYPE_SOURCE_SINK, "urlprotocol bio");
+     BIO_meth_set_write(p->url_bio_method, url_bio_bwrite);

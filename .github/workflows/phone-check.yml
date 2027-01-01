@@ -3,6 +3,7 @@ name: Phone check
 on:
   push:
     branches: [phone-check]
+    paths: ['.github/phone/plan.txt']
 permissions:
   contents: write
   actions: read
