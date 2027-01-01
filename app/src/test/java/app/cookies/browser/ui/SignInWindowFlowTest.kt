@@ -223,7 +223,7 @@ class SignInWindowFlowTest {
 
     @Test fun yourAddressIsOfferedInItAndTheQuestionsWait() {
         val tab = start()
-        ui { ctl.accounts.store.add(app.cookies.browser.accounts.AccountProvider.GOOGLE, "sam@gmail.com") }
+        ui { ctl.accounts.store.add(app.cookies.browser.accounts.AccountProvider.GOOGLE, "sam@gmail.com"); ctl.settings.offerAccountEmails = true }
         val wv = open(tab, google)
         val w = ctl.window!!
         page(w, google)
