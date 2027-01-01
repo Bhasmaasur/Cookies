@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: globe-check
+  group: globe-check-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   look:
@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p out
           set -o pipefail
-          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*GlobeTest' --tests '*LooksTest' --tests '*QuietScreenTest' --tests '*PersonalizationTest' 2>&1 | tee out/gradle.txt
+          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*GlobeTest' --tests '*LooksTest' --tests '*QuietScreenTest' --tests '*PersonalizationTest' --tests '*EmptyHomeTest' 2>&1 | tee out/gradle.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
