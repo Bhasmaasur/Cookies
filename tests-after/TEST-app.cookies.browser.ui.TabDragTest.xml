@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="app.cookies.browser.ui.TabDragTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-01T21:29:47.273Z" hostname="runnervmdxvd2" time="12.368">
+<testsuite name="app.cookies.browser.ui.TabDragTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2027-01-01T21:41:06.735Z" hostname="runnervmdxvd2" time="12.14">
   <properties/>
-  <testcase name="overAnEdgeItMovesThere" classname="app.cookies.browser.ui.TabDragTest" time="6.999"/>
-  <testcase name="noBoxRoundTheNameInDark" classname="app.cookies.browser.ui.TabDragTest" time="1.565"/>
-  <testcase name="thePageHasAShadowWhileItIsHeld" classname="app.cookies.browser.ui.TabDragTest" time="1.024"/>
-  <testcase name="swipedAwayItCloses" classname="app.cookies.browser.ui.TabDragTest" time="0.572"/>
-  <testcase name="noBoxRoundTheNameInLight" classname="app.cookies.browser.ui.TabDragTest" time="1.087"/>
-  <testcase name="heldOverAnotherItGroupsThem" classname="app.cookies.browser.ui.TabDragTest" time="0.677"/>
-  <testcase name="aTapStillOpensItFromItsPageAndItsName" classname="app.cookies.browser.ui.TabDragTest" time="0.444"/>
+  <testcase name="theFirstOverTheSecond" classname="app.cookies.browser.ui.TabDragTest" time="12.14"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
