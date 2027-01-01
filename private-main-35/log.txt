@@ -3,71 +3,65 @@ tapped Menu [609, 1424, 652, 1467]
 tapped New private tab [237, 676, 453, 713]
 ['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
 tapped Search or enter address [231, 129, 689, 166]
-['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-the question: ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Download ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-the file is asked for as: []
-notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-Downloads, in front of the private tab: ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-on the list that is kept: nothing
-== the normal tab
-NOT FOUND 2 ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Tabs ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND First visitor ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Tabs ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Normal ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND First visitor ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Menu ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-NOT FOUND Downloads ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
-Downloads, in front of the normal tab: ['Private', '[Back]', 'http://10.0.2.2:8000/two', '[Clear]']
+opened: True
+['[The paper]', 'The paper', 'Second visitor', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]', '[Shields up]', 'Private', 'Not secure', '10.0.2.2']
 the question: ['[Close sheet]', 'Download file?', '1.1 MB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'diary.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
 tapped Download [450, 1405, 593, 1442]
-the same file is asked for as: ['who=guest42', 'who=you4711']
+the file is asked for as: ['who=guest42', 'who=you4711']
 notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
-on the list that is kept: [{"id":17988383811860,"url":"http:\/\/10.0.2.2:8000\/paper","name":"diary.zip","stream":false,"created":1798838381186,"status":"RUNNING","total":1200000,"done":68192,"lock":false,"ref":"http:\/\/10.0.2.2:8000\/two","ua":"Mozilla\/5.0 (Linux; Android 10; K) AppleWebKit\/537.36 (KHTML, like Gecko) Chr
+tapped Menu [609, 1424, 652, 1467]
+tapped Downloads [237, 1155, 393, 1192]
+Downloads, in front of the private tab: ['Downloads', 'diary.zip', '301 KB of 1.1 MB · 14.6 KB/s · 59s left', '[Pause]', '[More]', '[Back]', '[Download from a link]']
+on the list that is kept: [{"id":17988393294880,"url":"http:\/\/10.0.2.2:8000\/paper","name":"diary.zip","stream":false,"created":1798839329488,"status":"RUNNING","total":1200000,"done":328192,"lock":false,"ref":"http:\/\/10.0.2.2:8000\/two","ua":"Mozilla\/5.0 (Linux; Android 10; K) AppleWebKit\/537.36 (KHTML, like Gecko) Ch
+== the normal tab
+tapped 2 [490, 1433, 502, 1458]
+['[Close tab]', '1', 'First visitor', '1', '[Close tab]', '[Private tab]', 'Second visitor', '[More]', '[New tab]', '2', '[Back to page]']
+tapped First visitor [151, 625, 274, 654]
+['[The paper]', 'The paper', 'First visitor', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Downloads [237, 1155, 393, 1192]
+Downloads, in front of the normal tab: ['Downloads', 'diary.zip', '887 KB of 1.1 MB · 24.4 KB/s · 11s left', '[Pause]', '[More]', '[Back]', '[Download from a link]']
+the question: ['[Close sheet]', 'Download file?', '1.1 MB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'diary.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
+tapped Download [450, 1405, 593, 1442]
+the same file is asked for as: ['who=you4711']
+notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
+on the list that is kept: []
 finished: False
 diary.zip: who=you4711
 total 1176
--rwxrwx--- 1 u0_a127 media_rw 1200000 2027-01-01 21:20 diary.zip
+-rwxrwx--- 1 u0_a143 media_rw 1200000 2027-01-01 21:36 diary.zip
 
 notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
 == a video, from the private tab
 tapped 2 [490, 1433, 502, 1458]
-tapped Second visitor [471, 624, 634, 654]
+tapped Second visitor [474, 625, 631, 654]
 ['[The paper]', 'The paper', 'Second visitor', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]', '[Shields up]', 'Private', 'Not secure', '10.0.2.2']
 tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-started: False
+tapped Start Downloading [257, 1255, 519, 1292]
+started: True
 it is asked for as: ['who=you4711']
 the private sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
-the normal one: {'where other apps could read on older phones': [], 'in private storage': []}
-on the list that is kept: []
-/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/e1104517396a6907187081d2f69551ce
+the normal one: {'where other apps could read on older phones': ['/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/17988395875310/known.json'], 'in private storage': ['/cache/site-cookies-438941325641.txt']}
+on the list that is kept: [{"id":17988395875310,"url":"http:\/\/10.0.2.2:8000\/clip.html","name":"My clip","stream":false,"created":1798839587531,"status":"RUNNING","total":1350000,"done":1757,"lock":true,"site":"v:best","opts":{"br":0,"f60":false,"subs":false,"auto":true,"embed":true,"lang":"en","meta":true,"cover":false,"s
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/17988395875310/known.json
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/17988395875310/My clip.f900.mp4
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/17988395875310/My clip.fa-en.mp4.ytdl
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/17988395875310/My clip.fa-en.mp4.part
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/c0890826b84712ab659c2efe2a622647
+/data/data/io.github.bhasmaasur.cookies.browser/cache/site-cookies-438941325641.txt
 
 == the phone closes Cookies
 the private sign-in is in: {'where other apps could read on older phones': [], 'in private storage': []}
-/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/e1104517396a6907187081d2f69551ce
-/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/1c8e2446efeee8e65d600e841820561a
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/02641aac906966591860b8d785dff8df
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/c0890826b84712ab659c2efe2a622647
 
 tapped Menu [609, 1424, 652, 1467]
 tapped Downloads [237, 1155, 393, 1192]
 Downloads: ['Downloads', 'No downloads in progress', "Finished files are saved to Downloads/Cookies and aren't listed here. Tap a file link, long-press any link, or save a video from a page to start one.", '[Back]', '[Download from a link]']
-saved files stay: diary.zip
+saved files stay: My clip.mp4
+diary.zip
 
 
