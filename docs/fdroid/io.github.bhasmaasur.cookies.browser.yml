@@ -20,9 +20,9 @@ RepoType: git
 Repo: https://github.com/Bhasmaasur/Cookies.git
 
 Builds:
-  - versionName: 2.5.0
-    versionCode: 114
-    commit: v2.5.0
+  - versionName: 2.5.1
+    versionCode: 115
+    commit: v2.5.1
     subdir: app
     sudo:
       - apt-get update
@@ -40,5 +40,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: 2.5.0
-CurrentVersionCode: 114
+CurrentVersion: 2.5.1
+CurrentVersionCode: 115
