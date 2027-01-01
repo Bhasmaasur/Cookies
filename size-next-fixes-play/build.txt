@@ -1,7 +1,10 @@
-BUILD SUCCESSFUL in 4m 20s
+BUILD SUCCESSFUL in 4m 50s
 49 actionable tasks: 49 executed
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
 WARNING: We recommend using a newer Android Gradle plugin to use compile SDK version 37.0
 
 This Android Gradle plugin (8.11.1) was tested up to compile SDK version 36.0.
+--
+BUILD SUCCESSFUL in 1m 56s
+26 actionable tasks: 7 executed, 19 up-to-date

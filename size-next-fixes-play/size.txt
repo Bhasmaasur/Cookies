@@ -1,17 +1,17 @@
--rw-r--r-- 1 runner runner 74841285 Jan  1 21:44 app/build/outputs/bundle/release/app-release.aab
+-rw-r--r-- 1 runner runner 74841284 Jan  1 21:50 app/build/outputs/bundle/release/app-release.aab
     51136584 base/lib
     10837331 base/res
      5248870 base/assets
      4274463 BUNDLE-METADATA/com.android.tools.build.obfuscation
      2944387 base/dex
       138198 base/resources.pb
-       66191 base/root
+       66190 base/root
        10909 base/manifest
         7539 BUNDLE-METADATA/com.android.tools.build.profiles
         6263 BUNDLE-METADATA/com.android.tools.build.libraries
          696 BUNDLE-METADATA/com.android.tools
          269 BundleConfig.pb
-74671857 all
+74671856 all
     10096  1970-01-01 00:00   base/lib/arm64-v8a/libandroidx.graphics.path.so
  11173520  1970-01-01 00:00   base/lib/arm64-v8a/libavcodec.so
    359104  1970-01-01 00:00   base/lib/arm64-v8a/libavfilter.so
