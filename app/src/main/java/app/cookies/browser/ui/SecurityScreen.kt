@@ -13,6 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +47,44 @@ internal fun SecurityGroups(controller: BrowserController) {
         }
     }
 }
+
+/**
+ * The lock is off until someone turns it on, and few look for it. So it's offered once: on the home page, when nothing else
+ * is going on, and only on a phone that has a screen lock to ask for.
+ */
+@Composable
+internal fun LockOffer(controller: BrowserController) {
+    val s = controller.settings
+    if (s.appLock || s.lockOffered) return
+    val quiet = controller.resumed && controller.current?.showingHome == true && controller.topScreen == null && controller.sheet == null &&
+        controller.window == null && controller.message == null && !controller.editingAddress && !controller.updateDialogOpen && controller.importPreview == null
+    var show by remember { mutableStateOf(false) }
+    LaunchedEffect(quiet) {
+        if (!quiet) return@LaunchedEffect
+        // Once the home page has come in and lies still.
+        delay(LOCK_OFFER_MS)
+        show = controller.hasScreenLock()
+    }
+    if (!show) return
+    val c = Cookies.colors
+    val no = { s.lockOffered = true; show = false }
+    AlertDialog(
+        logo = true,
+        onDismissRequest = no,
+        title = { Text("Lock Cookies?", color = c.text) },
+        text = {
+            Text(
+                "Then only you can open it, and the accounts you\u2019re signed in to. It asks for your fingerprint, face or screen lock when you open it, " +
+                    "or come back after a minute. You can change this in Settings, under Privacy & security.",
+                color = c.textSecondary,
+            )
+        },
+        confirmButton = { TextButton(onClick = tapped { no(); controller.safety.setAppLock(true) }) { Text("Lock it", color = c.accentStrong) } },
+        dismissButton = { TextButton(onClick = tapped { no() }) { Text("Not now", color = c.textSecondary) } },
+    )
+}
+
+private const val LOCK_OFFER_MS = 1_800L
 
 /** Over everything until your fingerprint, face or screen lock says it's you. Nothing of the browser is drawn under it. */
 @Composable

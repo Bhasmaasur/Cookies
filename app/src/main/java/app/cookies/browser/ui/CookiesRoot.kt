@@ -125,7 +125,7 @@ fun CookiesRoot(controller: BrowserController, onExit: () -> Unit) {
         LocalHapticFeedback provides controller.buzzer,
     ) {
     if (safety.locked) { LockScreen(controller); return@CompositionLocalProvider }
-    if (!controller.inPip) AppUpdateDialog(controller)
+    if (!controller.inPip) { AppUpdateDialog(controller); LockOffer(controller) }
     Box(Modifier.fillMaxSize().background(c.background)) {
       // Everything below is what the menu, messages and tab switcher see through their glass.
       Box(Modifier.fillMaxSize().then(if (recordApp) Modifier.layerBackdrop(appBackdrop) else Modifier)) {

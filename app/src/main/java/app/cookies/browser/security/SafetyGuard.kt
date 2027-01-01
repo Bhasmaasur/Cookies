@@ -230,7 +230,7 @@ class SafetyGuard(private val controller: BrowserController) {
     /** Turning the lock on or off, after the same question. */
     fun setAppLock(on: Boolean) {
         if (on && !controller.hasScreenLock()) { controller.showMessage("Set a screen lock on your phone first (Settings \u203a Security)"); return }
-        val go = { settings.appLock = on; controller.updateSecureWindow() }
+        val go = { settings.appLock = on; if (on) settings.lockOffered = true; controller.updateSecureWindow() }
         if (controller.hasScreenLock()) controller.askScreenLock(if (on) "Lock Cookies" else "Turn off the lock") { go() } else go()
     }
 
