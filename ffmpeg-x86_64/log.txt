@@ -1,4 +1,4 @@
-/tmp/tmp.LWDwSLbql9/lame.tar.gz: OK
+/tmp/tmp.LvhSPW0rkr/lame.tar.gz: OK
 
 == OpenSSL
 
@@ -9,3 +9,146 @@
 == dav1d
 
 == libvpx
+
+== x264
+
+== LAME
+
+== FFmpeg
+Enabled decoders:
+aac                     movtext                 pcm_s8
+aac_latm                mp2                     pcm_u8
+ac3                     mp2float                png
+adpcm_ima_wav           mp3                     srt
+adpcm_ms                mp3float                ssa
+adpcm_swf               mpeg1video              subrip
+alac                    mpeg2video              theora
+amrnb                   mpeg4                   vc1
+amrwb                   msmpeg4v1               vorbis
+apng                    msmpeg4v2               vp3
+ass                     msmpeg4v3               vp6
+bmp                     opus                    vp6a
+dca                     pcm_alaw                vp6f
+eac3                    pcm_f32be               vp8
+flac                    pcm_f32le               vp9
+flv                     pcm_f64le               webp
+gif                     pcm_mulaw               webvtt
+h263                    pcm_s16be               wmapro
+h263p                   pcm_s16le               wmav1
+h264                    pcm_s24be               wmav2
+hevc                    pcm_s24le               wmv1
+libdav1d                pcm_s32be               wmv2
+mjpeg                   pcm_s32le               wmv3
+
+Enabled encoders:
+aac                     libvpx_vp9              png
+ac3                     libx264                 srt
+ass                     mjpeg                   ssa
+flac                    movtext                 subrip
+flv                     mp2                     webvtt
+gif                     mpeg1video              wmav2
+h263                    mpeg4                   wmv2
+libmp3lame              msmpeg4v3               wrapped_avframe
+libopus                 pcm_s16le
+libvpx_vp8              pcm_s24le
+
+Enabled hwaccels:
+
+Enabled parsers:
+aac                     gif                     opus
+aac_latm                h263                    png
+ac3                     h264                    vc1
+amr                     hevc                    vorbis
+av1                     mjpeg                   vp3
+bmp                     mpeg4video              vp8
+dca                     mpegaudio               vp9
+flac                    mpegvideo               webp
+
+Enabled demuxers:
+aac                     ffmetadata              lrc
+ac3                     flac                    m4v
+aiff                    flv                     matroska
+amr                     gif                     mjpeg
+amrnb                   h264                    mov
+amrwb                   hevc                    mp3
+apng                    hls                     mpegps
+asf                     image2                  mpegts
+ass                     image2pipe              mpegvideo
+av1                     image_bmp_pipe          obu
+avi                     image_jpeg_pipe         ogg
+caf                     image_png_pipe          srt
+concat                  image_webp_pipe         vc1
+dash                    ivf                     w64
+dts                     live_flv                wav
+eac3                    loas                    webvtt
+
+Enabled muxers:
+ac3                     ipod                    oga
+adts                    latm                    ogg
+asf                     lrc                     ogv
+ass                     matroska                opus
+avi                     matroska_audio          pcm_s16le
+ffmetadata              mjpeg                   srt
+flac                    mov                     tg2
+flv                     mp2                     tgp
+gif                     mp3                     wav
+h264                    mp4                     webm
+hevc                    mpeg1system             webvtt
+image2                  mpegts
+image2pipe              null
+
+Enabled protocols:
+crypto                  http                    rtmpt
+data                    httpproxy               rtmpts
+fd                      https                   tcp
+ffrtmphttp              pipe                    tls
+file                    rtmp
+hls                     rtmps
+
+Enabled filters:
+aformat                 crop                    scale
+anull                   format                  setdar
+aresample               fps                     setpts
+asetnsamples            hflip                   setsar
+asetpts                 null                    settb
+asettb                  overlay                 split
+asplit                  pad                     transpose
+atrim                   palettegen              trim
+concat                  paletteuse              vflip
+copy                    rotate                  volume
+
+Enabled bsfs:
+aac_adtstoasc           h264_mp4toannexb        pgs_frame_merge
+av1_frame_merge         h264_redundant_pps      remove_extradata
+av1_frame_split         hevc_metadata           setts
+av1_metadata            hevc_mp4toannexb        text2movsub
+dca_core                mjpeg2jpeg              vp9_metadata
+dump_extradata          mov2textsub             vp9_raw_reorder
+eac3_core               mpeg4_unpack_bframes    vp9_superframe
+extract_extradata       null                    vp9_superframe_split
+filter_units            opus_metadata           vvc_mp4toannexb
+h264_metadata           pcm_rechunk
+
+Enabled indevs:
+
+Enabled outdevs:
+
+License: GPL version 3 or later
+
+== What came out
+-rwxr-xr-x 1 runner runner 15881224 Jan  1 20:45 ./libavcodec.so
+-rwxr-xr-x 1 runner runner   401144 Jan  1 20:45 ./libavfilter.so
+-rwxr-xr-x 1 runner runner  7231008 Jan  1 20:45 ./libavformat.so
+-rwxr-xr-x 1 runner runner   912008 Jan  1 20:45 ./libavutil.so
+-rwxr-xr-x 1 runner runner   336920 Jan  1 20:45 ./libffmpeg.so
+-rwxr-xr-x 1 runner runner   226488 Jan  1 20:45 ./libffprobe.so
+-rwxr-xr-x 1 runner runner   140864 Jan  1 20:45 ./libswresample.so
+-rwxr-xr-x 1 runner runner  1048552 Jan  1 20:45 ./libswscale.so
+a2cf11f4e1cb0af982f4fe0599331e6d9cdf70259f4a770992fbc51991e47555  ./libavcodec.so
+4bf0bf1c089958b13b2cecbf6d67b52849e8449f5fa043f8d163d5491481de44  ./libavfilter.so
+977337f84d1847f1e946cb1fc0f543cf7c7951da0e99d05889ff020e1cdaef2f  ./libavformat.so
+e087803ce477ee7196fd57006f17e1b3b7d1f042f91c2a76d988ce61e958ca31  ./libavutil.so
+77b181833b327ea34412e871f44ca136db53c15d8330efff595a5a27feef383a  ./libffmpeg.so
+790dd9e2bfb58af3064be7465887abf45d56be9ac3707113cd13249b6deeba11  ./libffprobe.so
+fda94c2e43c47a3f51845e898e43232538afd7113761a527713b2556daad3047  ./libswresample.so
+5cc7271d89e80766b3940c19cdfa6bffc31257c172563cbedf0f29a5f7d422ab  ./libswscale.so
