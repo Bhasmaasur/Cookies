@@ -1,4 +1,4 @@
-/tmp/tmp.lrvrRtfMy8/lame.tar.gz: OK
+/tmp/tmp.9l0be5jtHR/lame.tar.gz: OK
 
 == OpenSSL
 
@@ -134,3 +134,21 @@ Enabled indevs:
 Enabled outdevs:
 
 License: GPL version 3 or later
+
+== What came out
+-rwxr-xr-x 1 runner runner 8658492 Jan  1 20:44 ./libavcodec.so
+-rwxr-xr-x 1 runner runner  237876 Jan  1 20:44 ./libavfilter.so
+-rwxr-xr-x 1 runner runner 3784436 Jan  1 20:44 ./libavformat.so
+-rwxr-xr-x 1 runner runner  514612 Jan  1 20:44 ./libavutil.so
+-rwxr-xr-x 1 runner runner  236012 Jan  1 20:44 ./libffmpeg.so
+-rwxr-xr-x 1 runner runner  164172 Jan  1 20:44 ./libffprobe.so
+-rwxr-xr-x 1 runner runner   75876 Jan  1 20:44 ./libswresample.so
+-rwxr-xr-x 1 runner runner  369644 Jan  1 20:44 ./libswscale.so
+53aa460b2ec0a0cd717a687ebab7611cb62745bc91cd67e87b486c47d5feb643  ./libavcodec.so
+d7da20ef73345dec75e7f81d3afe01b773999de885709f38744a5766e224e1ec  ./libavfilter.so
+f0087b29d64d2d74fbde95bd43d820e4d7612b54326fe07f43cdf3e31bf3311b  ./libavformat.so
+f96a17de2f8522014e266886ad2c3ce0ee3aaeecef4fdfa4f3d7dc558db55d51  ./libavutil.so
+a9246f4fdff6b672dc4db5664cc881ad1abe383c2ebcd160b6ec473ea37d2945  ./libffmpeg.so
+cc4ce1867be09c3468eeb1ef32e8d47c1931472fa6b9007649f566412709d4d5  ./libffprobe.so
+9e1e457d2beb23f753d134ed46e06277bd8a9b1c357407f56faeacaa481c76f6  ./libswresample.so
+2acedfc0e78ddbb1859c38d4a7d821d271466bb4c677b5fda6773de5f7f5363b  ./libswscale.so
