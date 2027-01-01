@@ -1,0 +1,84 @@
+== lock: a phone without a screen lock
+closed a dialog of the test phone
+offered: False
+Pin set to '1234'
+
+== lock: with one. offered: False
+['Evening', 'To find 15% of a price, add 10% and half of that. For ₹800, that’s ₹80 + ₹40 = ₹120.', 'Everyday maths', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+Lock credential cleared
+
+== sign-in
+['[The paper]', 'The paper', 'Signed in', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Download from a link [237, 1236, 525, 1273]
+tapped Link [140, 563, 498, 653]
+the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+files with the sign-in while it downloads: ['/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Default/HTTP Cache/Cache_Data/b2427e5d5d865f30_0', '/data/data/io.github.bhasmaasur.cookies.browser/files/history.json']
+in the folder other apps could read on older phones: []
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/049db24a1304cacd7ff7424a4faf7910
+
+asked with: ['who=you4711']
+   the phone closes Cookies now
+left behind: ['/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Default/HTTP Cache/Cache_Data/b2427e5d5d865f30_0', '/data/data/io.github.bhasmaasur.cookies.browser/files/history.json']
+started again: ['/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/1/known.json', '/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Default/HTTP Cache/Cache_Data/b2427e5d5d865f30_0', '/data/data/io.github.bhasmaasur.cookies.browser/cache/site-cookies-9.txt', '/data/data/io.github.bhasmaasur.cookies.browser/files/history.json']
+what was downloaded of a video stays: known.json
+video.part
+
+finished: False
+files with the sign-in after it: ['/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/1/known.json', '/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Default/HTTP Cache/Cache_Data/b2427e5d5d865f30_0', '/data/data/io.github.bhasmaasur.cookies.browser/cache/site-cookies-9.txt', '/data/data/io.github.bhasmaasur.cookies.browser/files/history.json']
+
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/1/known.json
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/site/1/video.part
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/049db24a1304cacd7ff7424a4faf7910
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/0c4f9d3a36fd414dd13bedbae8bea91f
+/data/data/io.github.bhasmaasur.cookies.browser/cache/site-cookies-9.txt
+
+== private
+tapped Menu [609, 1424, 652, 1467]
+tapped New private tab [237, 676, 453, 713]
+['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
+tapped Search or enter address [231, 129, 689, 166]
+['[The paper]', 'The paper', 'Signed in', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]', '[Shields up]', 'Private', 'Not secure', '10.0.2.2']
+the question: ['[Close sheet]', 'Download file?', '1.1 MB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'diary.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
+tapped Download [450, 1405, 593, 1442]
+asked with: ['who=guest42', 'who=you4711']
+notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
+tapped Menu [609, 1424, 652, 1467]
+tapped Downloads [237, 1155, 393, 1192]
+Downloads, in the private tab: ['Downloads', 'diary.zip', '692 KB of 1.1 MB · 39.0 KB/s · 12s left', '[Pause]', '[More]', '[Back]', '[Download from a link]']
+on the list that is kept: [{"id":17988368341100,"url":"http:\/\/10.0.2.2:8000\/paper","name":"diary.zip","stream":false,"created":1798836834111,"status":"RUNNING","total":1200000,"done":668192,"lock":false,"ref":"http:\/\/10.0.2.2:8000\/login?who=guest42","ua":"Mozilla\/5.0 (Linux; Android 10; K) AppleWebKit\/537.36 (KHTML, like Gecko) Chrome\/159.0.0.0 Mobile Safari\/537.36","mime":"application\/zip","jobUrl":"http:\/\/10
+/sdcard/Android/data/io.github.bhasmaasur.cookies.browser/files/partial/17988368341100.part
+/data/data/io.github.bhasmaasur.cookies.browser/cache/Crash Reports/ANR Variations/6ef1894d3ddd00e9e1ad9ba505213100
+
+tapped Menu [609, 1424, 652, 1467]
+tapped Download from a link [237, 1236, 525, 1273]
+tapped Link [140, 563, 498, 653]
+the sheet: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+the video is asked for with: ['who=you4711']
+files with a sign-in: ['/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Default/HTTP Cache/Cache_Data/b2427e5d5d865f30_0', '/data/data/io.github.bhasmaasur.cookies.browser/files/history.json'] ['/data/data/io.github.bhasmaasur.cookies.browser/cache/WebView/Profile 1/HTTP Cache/Cache_Data/69c7a6fb0135ce0f_0']
+on the list that is kept: []
+   to the normal tab
+NOT FOUND Tabs ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+NOT FOUND Signed in ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
+NOT FOUND Menu ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+NOT FOUND Downloads ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+NOT FOUND Menu ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+NOT FOUND Downloads ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+NOT FOUND Menu ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+NOT FOUND Downloads ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB', 'Advanced options', 'Download readout', 'Video · Best available · 60 FPS off', 'Start Downloading', 'yt-dlp 2026.12.12 ready', 'Find files', 'WhatsApp Status']
+Downloads, in a normal tab: ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/clip.html\n ', '[Link]', '[Clear the link]', 'My clip', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB']
+tapped Download [450, 1405, 593, 1442]
+the same file in the normal tab is asked for with: ['who=guest42', 'who=you4711']
+notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
+finished: True False
+diary (1).zip: who=you4711
+diary.zip: who=you4711
+total 2352
+-rwxrwx--- 1 u0_a130 media_rw 1200000 2027-01-01 20:58 diary (1).zip
+-rwxrwx--- 1 u0_a130 media_rw 1200000 2027-01-01 20:54 diary.zip
+
+notifications: ['Connect to open Wi‑Fi network', 'Serial console enabled', 'diary.zip']
+
