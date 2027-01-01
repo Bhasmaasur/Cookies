@@ -51,7 +51,7 @@ targetSdkVersion:'37'
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 21:11 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:31 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -70,7 +70,7 @@ Current WebView Update Service state
   Minimum WebView version code: -1
   Number of relros started: 1
   Number of relros finished: 0
-  WebView package dirty: true
+  WebView package dirty: false
   Any WebView package installed: true
   Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
   WebView packages:
@@ -85,9 +85,9 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 21:12:04 up 1 min,  0 users,  load average: 6.60, 2.07, 0.72
-+ adb shell 'dumpsys webviewupdate'
+ 21:32:51 up 1 min,  0 users,  load average: 6.81, 2.46, 0.89
 + grep -q 159.0.8154
++ adb shell 'dumpsys webviewupdate'
 + sleep 1
 + nohup python3 .github/phone/server.py
 + true
