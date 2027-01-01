@@ -1,0 +1,38 @@
+# Tries the Earth on the home page. Temporary, never part of main.
+name: Globe check
+on:
+  push:
+    branches: [home-globe-check]
+permissions:
+  contents: write
+concurrency:
+  group: globe-check
+  cancel-in-progress: true
+jobs:
+  look:
+    if: ${{ !contains(github.event.head_commit.message, 'phone only') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - name: Tests of the Earth
+        run: |
+          mkdir -p out
+          set -o pipefail
+          bash gradlew --no-daemon --max-workers=3 :app:testDebugUnitTest --tests '*GlobeTest' --tests '*LooksTest' --tests '*QuietScreenTest' --tests '*PersonalizationTest' 2>&1 | tee out/gradle.txt
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p out; cp -r app/build/pictures out/ 2>/dev/null || true
+          cp app/build/test-results/testDebugUnitTest/*Globe*.xml out/ 2>/dev/null || true
+          tail -c 60000 out/gradle.txt > out/log.txt; rm -f out/gradle.txt
+          rm -rf /tmp/keep && mkdir /tmp/keep && cp -r out /tmp/keep/ && cd /tmp/keep
+          git init -q -b x && git config user.name build && git config user.email build@localhost && git add -A && git commit -qm "Pictures of the Earth ${GITHUB_SHA::7} [skip ci]"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:refs/heads/home-globe-pictures
