@@ -86,15 +86,28 @@ internal fun OutsideFdroidConsent(
     )
 }
 
+/** Updates are only looked for, and offered, while someone browses normally: not in a private tab, over Tor or behind the lock. */
+internal fun updatesMayAsk(controller: BrowserController) =
+    controller.resumed && !controller.settings.useTor && !controller.safety.locked && !controller.inPip && controller.front?.isPrivate == false
+
+/** Nothing else is open, typed or playing. */
+@Composable
+internal fun quietForUpdates(controller: BrowserController) =
+    !controller.updateDialogOpen &&
+        controller.topScreen == null && controller.sheet == null && controller.window == null &&
+        controller.message == null && controller.fullscreenView == null && !controller.safety.nothingOnTop &&
+        !controller.editingAddress && !controller.findOpen && controller.editingBookmark == null &&
+        controller.importPreview == null && controller.front?.error?.warning == null &&
+        controller.front?.onScreen?.playing != true && WindowInsets.ime.getBottom(LocalDensity.current) == 0
+
 @Composable
 internal fun AppUpdateDialog(controller: BrowserController) {
-    if (BuildConfig.PLAY_BUILD) return
+    if (BuildConfig.PLAY_BUILD) { StoreUpdatePrompt(controller); return }
     val c = Cookies.colors
     val updater = controller.app.updater
     val status = updater.state
     val settings = controller.settings
-    val automatic = controller.resumed && settings.checkAppUpdates && !settings.useTor &&
-        !controller.safety.locked && !controller.inPip && controller.front?.isPrivate == false
+    val automatic = settings.checkAppUpdates && updatesMayAsk(controller)
     val busy = status is UpdateState.Downloading || status is UpdateState.Checking
     val canCheck = automatic && !BuildConfig.DEBUG && !busy && status !is UpdateState.Verified &&
         !controller.updateDialogOpen
@@ -106,12 +119,7 @@ internal fun AppUpdateDialog(controller: BrowserController) {
         is UpdateState.Verified -> status.release.version
         else -> null
     }
-    val unobstructed = automatic && version != null && !controller.updateDialogOpen &&
-        controller.topScreen == null && controller.sheet == null && controller.window == null &&
-        controller.message == null && controller.fullscreenView == null && !controller.safety.nothingOnTop &&
-        !controller.editingAddress && !controller.findOpen && controller.editingBookmark == null &&
-        controller.importPreview == null && controller.front?.error?.warning == null &&
-        controller.front?.onScreen?.playing != true && WindowInsets.ime.getBottom(LocalDensity.current) == 0
+    val unobstructed = automatic && version != null && quietForUpdates(controller)
     val deferred = settings.deferredUpdateVersion
     val deferredAt = settings.deferredUpdateAt
     var showPrompt by remember(version, unobstructed, deferred, deferredAt) { mutableStateOf(false) }

@@ -46,6 +46,9 @@ android {
             sourceSets.getByName(type).manifest.srcFile("src/play/AndroidManifest.xml")
         }
     }
+    // What only Google Play's edition does, and the nothing that stands in for it everywhere else.
+    sourceSets.getByName("main").java.srcDir(if (playBuild) "src/play/java" else "src/direct/java")
+    if (playBuild) sourceSets.getByName("test").java.srcDir("src/testPlay/java")
     namespace = "app.cookies.browser"
     compileSdk = 37
 
@@ -189,6 +192,9 @@ dependencies {
     // Page-link downloads (the VRKA feature): yt-dlp with its own Python, and FFmpeg to join and convert.
     implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+
+    // Google Play's own update popup, under Google's terms. Never in the GitHub and F-Droid editions.
+    if (playBuild) implementation("com.google.android.play:app-update:2.1.0")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
