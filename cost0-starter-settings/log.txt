@@ -1,0 +1,110 @@
+processor model name	: Android virtual processor
+install old Performing Streamed Install
+Success
+== 0 old first start ms 758
+  engine, first start: ['engine ms=591 cpu=407 network=310360 cosmetic=75057 generic=29525 high=58144 lists=23']
+  memory after first start {'total': 128, 'java': 31, 'native': 17}
+   ['update done ok=true changed=23 ms=1985 received=4621725']
+     list ubo-filters.txt true size=1956613
+     list ubo-badware.txt true size=162265
+     list ubo-privacy.txt true size=141551
+     list ubo-quick-fixes.txt true size=91969
+     list ubo-unbreak.txt true size=179303
+     list easylist.txt true size=2296520
+     list easyprivacy.txt true size=1537982
+     list peter-lowe.txt true size=95740
+     list hagezi-pro.txt true size=5599203
+     list hagezi-native-oppo-realme.txt true size=17234
+     list hagezi-native-xiaomi.txt true size=10737
+     list hagezi-native-samsung.txt true size=6713
+     list hagezi-native-huawei.txt true size=6612
+     list hagezi-native-vivo.txt true size=10228
+     list hagezi-native-apple.txt true size=3547
+     list hagezi-native-amazon.txt true size=12609
+     list hagezi-native-tiktok.txt true size=18066
+     list hagezi-native-winoffice.txt true size=14258
+     list hagezi-native-lgwebos.txt true size=16970
+     list easylist-cookies.txt true size=1228424
+     list ubo-annoyances-cookies.txt true size=379921
+     list ubo-annoyances-others.txt true size=408533
+     list topic-app-banners.txt true size=51698
+  engine, after the update: ['engine ms=260 cpu=258 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23']
+  memory after the update {'total': 195, 'java': 96, 'native': 20}
+  again 0 start ms 445 ['engine ms=293 cpu=291 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 122, 'java': 27, 'native': 16}
+  again 1 start ms 507 ['engine ms=374 cpu=370 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 144, 'java': 50, 'native': 17}
+  again 2 start ms 508 ['engine ms=285 cpu=284 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 123, 'java': 28, 'native': 17}
+  again 3 start ms 451 ['engine ms=330 cpu=330 network=316864 cosmetic=74866 generic=29326 high=57886 lists=23'] {'total': 122, 'java': 28, 'native': 16}
+  big page [ready, loaded, first words] ms ['[295,325,824]', '[187,196,300]', '[80,117,400]', '[201,206,188]', '[182,209,348]', '[102,184,520]']
+  files on the phone MB 22	/data/data/io.github.bhasmaasur.cookies.browser/files/filters
+install new Performing Streamed Install
+Success
+== 0 new first start ms 705
+  engine, first start: ['engine ms=557 cpu=401 network=310609 cosmetic=75094 generic=29539 high=58192 lists=57']
+  memory after first start {'total': 128, 'java': 31, 'native': 17}
+   ['update done ok=true changed=51 ms=126790 received=6348466']
+     list ubo-filters.txt true size=1956613
+     list ubo-badware.txt true size=162265
+     list ubo-privacy.txt true size=141551
+     list ubo-quick-fixes.txt true size=91969
+     list ubo-unbreak.txt true size=179303
+     list easylist.txt true size=2296520
+     list easyprivacy.txt true size=1537982
+     list peter-lowe.txt true size=95740
+     list hagezi-pro.txt true size=5599203
+     list hagezi-native-oppo-realme.txt true size=17234
+     list hagezi-native-xiaomi.txt true size=10737
+     list hagezi-native-samsung.txt true size=6713
+     list hagezi-native-huawei.txt true size=6612
+     list hagezi-native-vivo.txt true size=10228
+     list hagezi-native-apple.txt true size=3547
+     list hagezi-native-amazon.txt true size=12609
+     list hagezi-native-tiktok.txt true size=18066
+     list hagezi-native-winoffice.txt true size=14258
+     list hagezi-native-lgwebos.txt true size=16970
+     list easylist-cookies.txt true size=1228424
+     list ubo-annoyances-cookies.txt true size=379921
+     list ubo-annoyances-others.txt true size=408533
+     list topic-app-banners.txt true size=51698
+     list topic-chat.txt true size=9826
+     list topic-newsletter.txt true size=305071
+     list topic-social.txt true size=408450
+     list topic-ar.txt true size=61959
+     list topic-bg.txt true size=49031
+     list topic-zh.txt java.lang.IllegalStateException: HTTP 403 size=0
+     list topic-cs.txt true size=21995
+     list topic-nl.txt java.net.SocketTimeoutException: timeout size=0
+     list topic-et.txt true size=15487
+     list topic-fi.txt true size=73606
+     list topic-fr.txt java.net.SocketTimeoutException: failed to connect to filters.adtidy.org/23.82.138.118 (port 443) from /10.0.2.15 (port 33748) after 20000ms size=0
+     list topic-de.txt true size=283794
+     list topic-el.txt true size=55332
+     list topic-he.txt true size=245181
+     list topic-hu.txt true size=95511
+     list topic-in.txt true size=673458
+     list topic-id.txt true size=320506
+     list topic-it.txt true size=190719
+     list topic-ja.txt java.net.SocketTimeoutException: failed to connect to filters.adtidy.org/23.82.138.118 (port 443) from /10.0.2.15 (port 60084) after 20000ms size=0
+     list topic-ko.txt true size=236232
+     list topic-lv.txt true size=16425
+     list topic-lt.txt true size=54474
+     list topic-mk.txt true size=63212
+     list topic-nordic.txt true size=163181
+     list topic-fa.txt true size=13576
+     list topic-pl.txt true size=345661
+     list topic-ro.txt true size=90915
+     list topic-ru.txt true size=1115428
+     list topic-sl.txt true size=18322
+     list topic-es.txt java.net.SocketTimeoutException: failed to connect to filters.adtidy.org/23.82.138.118 (port 443) from /10.0.2.15 (port 36384) after 20000ms size=0
+     list topic-sv.txt true size=235881
+     list topic-th.txt true size=48312
+     list topic-tr.txt java.net.SocketTimeoutException: failed to connect to filters.adtidy.org/23.82.138.118 (port 443) from /10.0.2.15 (port 59122) after 20000ms size=0
+     list topic-vi.txt true size=52236
+  engine, after the update: ['engine ms=349 cpu=338 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57']
+  memory after the update {'total': 201, 'java': 90, 'native': 30}
+  again 0 start ms 463 ['engine ms=499 cpu=478 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 178, 'java': 83, 'native': 17}
+  again 1 start ms 573 ['engine ms=492 cpu=491 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 163, 'java': 67, 'native': 17}
+  again 2 start ms 520 ['engine ms=521 cpu=489 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 182, 'java': 86, 'native': 17}
+  again 3 start ms 476 ['engine ms=413 cpu=404 network=356019 cosmetic=142374 generic=47481 high=343465 lists=57'] {'total': 165, 'java': 70, 'native': 17}
+  big page [ready, loaded, first words] ms ['[254,301,796]', '[96,185,484]', '[147,191,304]', '[246,269,344]', '[108,202,496]', '[76,166,412]']
+  files on the phone MB 28	/data/data/io.github.bhasmaasur.cookies.browser/files/filters
+
