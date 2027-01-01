@@ -1,2 +1,2 @@
 builds=[]
-walks=[{"walk":"signin","app":"next-fixes","run":"53199489312"},{"walk":"private","app":"next-fixes","run":"53199489312"},{"walk":"signin","app":"next-fixes-play","run":"53199489312"},{"walk":"private","app":"next-fixes-play","run":"53199489312"},{"walk":"signin","app":"main","run":"53192933813"},{"walk":"private","app":"main","run":"53192933813"}]
+walks=[{"walk":"cut","app":"next-fixes","run":"53199489312"},{"walk":"cut","app":"next-fixes-play","run":"53199489312"},{"walk":"cut","app":"main","run":"53192933813"}]
