@@ -16,6 +16,7 @@ F-Droid normally signs apps with its own key. Android can’t install a GitHub A
 | Opt-in updater | `-Pfdroid`, see the [build guide](BUILD.md#f-droid-build) |
 | Opt-in engine updates | Looking for a newer yt-dlp starts off with `-Pfdroid`, and Cookies asks before it contacts GitHub |
 | yt-dlp built from source | [tools/build-ytdlp.sh](../tools/build-ytdlp.sh) |
+| FFmpeg built from source | [tools/build-ffmpeg.sh](../tools/build-ffmpeg.sh) |
 | Store listing | [fastlane/metadata/android/en-US](../fastlane/metadata/android/en-US) |
 | Draft recipe | [docs/fdroid](fdroid) |
 
@@ -29,7 +30,8 @@ F-Droid normally signs apps with its own key. Android can’t install a GitHub A
 
 ## Tell the reviewers
 
-- Python, FFmpeg, QuickJS and Tor arrive as ready-made libraries from Maven Central.
+- Python, QuickJS and Tor arrive as ready-made libraries from Maven Central.
+- FFmpeg is in the repository as Cookies builds it. For versions after 2.5.1, the recipe has to remove `app/src/main/jniLibs` and build it with [build-ffmpeg.sh](../tools/build-ffmpeg.sh). That step isn’t in the draft yet.
 - Peter Lowe’s list isn’t free for commercial use. The recipe declares it as `NonFreeAssets`.
 - Home page quotes come from ZenQuotes and start on. The recipe declares `NonFreeNet`.
 

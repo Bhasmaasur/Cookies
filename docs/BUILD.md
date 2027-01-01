@@ -35,6 +35,18 @@ The Android tests download Robolectric runtimes unless ROBOLECTRIC_DEPENDENCY_DI
 
 Android runs an app's code slowly until it has compiled it, which it does on a night on the charger. The lists in [baselineProfiles](../app/src/main/baselineProfiles) name the code to compile while the app is installed. Android 15 and newer read them from the APK, where `readyReleaseAtInstall` in [the build file](../app/build.gradle.kts) puts them. Older versions get them at the first start. After larger changes, make new lists with [tools/profile](../tools/profile/make.py).
 
+## FFmpeg
+
+The FFmpeg that joins, cuts and converts downloads is in [jniLibs](../app/src/main/jniLibs). It's built from source with [build-ffmpeg.sh](../tools/build-ffmpeg.sh), with only the formats Cookies uses. When FFmpeg publishes a newer 7.1, change its tag and commit in the script, build it on Linux for both kinds of phone, and renew the checksums:
+
+```sh
+sudo apt-get install nasm meson ninja-build pkg-config cmake
+for cpu in arm64-v8a armeabi-v7a; do ANDROID_NDK=/path/to/ndk/27 bash tools/build-ffmpeg.sh $cpu app/src/main/jniLibs/$cpu; done
+(cd app/src/main/jniLibs && sha256sum */*.so) > tools/ffmpeg.sha256
+```
+
+Then change the version in [THIRD_PARTY.md](../licenses/THIRD_PARTY.md), and try joining, music, covers, subtitles and cutting on a phone.
+
 ## F-Droid build
 
 Pass `-Pfdroid` to build the version meant for F-Droid. It has every feature of the GitHub version. The only difference is that update checks start off and ask first. The [F-Droid guide](FDROID.md) has the full steps.

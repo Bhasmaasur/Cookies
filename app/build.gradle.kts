@@ -186,9 +186,9 @@ dependencies {
     // Tor itself, built by the Guardian Project (the makers of Orbot).
     implementation("info.guardianproject:tor-android:0.4.9.18.1")
 
-    // Page-link downloads (the VRKA feature): yt-dlp with its own Python, and FFmpeg to join and convert.
+    // Page-link downloads (the VRKA feature): yt-dlp with its own Python. The FFmpeg that joins and converts is Cookies' own
+    // build (tools/build-ffmpeg.sh, in src/main/jniLibs): the ready-made packages stayed at one with known security problems.
     implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
-    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

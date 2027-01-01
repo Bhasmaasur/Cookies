@@ -2,7 +2,6 @@ package app.cookies.browser.downloads
 
 import android.content.Context
 import android.webkit.CookieManager
-import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -71,8 +70,8 @@ class SiteException(
 /**
  * Page-link downloads, the way VRKA does them: yt-dlp reads the page (YouTube, Instagram,
  * X, Reddit, Vimeo and over a thousand other sites), and FFmpeg joins the video and audio
- * or turns them into an audio file. Both run on the phone, from the youtubedl-android
- * packaging. Nothing goes to any server but the site itself.
+ * or turns them into an audio file. Both run on the phone: Python comes from the youtubedl-android
+ * packaging, FFmpeg from tools/build-ffmpeg.sh. Nothing goes to any server but the site itself.
  */
 class SiteEngine(
     private val context: Context, private val cookies: CookieStore = WebCookies { CookieManager.getInstance() }, private val torProxy: () -> String?,
@@ -113,7 +112,7 @@ class SiteEngine(
     /** Deletes what a run that was cut short left of a sign-in. Once per start of the app, before the engine first runs. */
     fun tidyUp() { runCatching { tidied } }
 
-    /** Unpacks Python, yt-dlp and FFmpeg the first time; a few seconds once, instant after. */
+    /** Unpacks Python and yt-dlp the first time; a few seconds once, instant after. */
     suspend fun ensureReady() {
         if (ready) return
         initLock.withLock {
@@ -123,7 +122,8 @@ class SiteEngine(
                 try {
                     engines.prepare()
                     YoutubeDL.getInstance().init(context)
-                    FFmpeg.getInstance().init(context)
+                    // The one that earlier versions unpacked there.
+                    File(home, "packages/ffmpeg").deleteRecursively()
                     val start = context.resources.openRawResource(app.cookies.browser.R.raw.engine_start).use { it.readBytes() }
                     if (!script.isFile || !script.readBytes().contentEquals(start)) script.writeBytes(start)
                 } catch (e: Throwable) {
@@ -348,7 +348,7 @@ class SiteEngine(
     private fun pythonEnv(): Map<String, String> {
         val python = File(home, "packages/python/usr")
         return mapOf(
-            "LD_LIBRARY_PATH" to "$python/lib:${File(home, "packages/ffmpeg/usr/lib")}", "SSL_CERT_FILE" to "$python/etc/tls/cert.pem",
+            "LD_LIBRARY_PATH" to "$python/lib:$native", "SSL_CERT_FILE" to "$python/etc/tls/cert.pem",
             "PATH" to "${System.getenv("PATH")}:$native", "PYTHONHOME" to "$python", "HOME" to "$python",
             "TMPDIR" to context.cacheDir.absolutePath, "PYTHONDONTWRITEBYTECODE" to "1", "PYTHONUTF8" to "1",
         )
