@@ -16,6 +16,16 @@ The check looks at every ARM64 library, also inside Python’s archive, for devi
 
 The GitHub workflow checks the release target, package name, absence of the APK installer permission and update provider, and alignment of arm64 ELF load segments. Wait for lint to pass as well. The Play edition ignores the GitHub keystore and disables both external updaters. App and bundled media engine updates go through Google Play.
 
+## The update popup
+
+When a newer version is on Google Play, Google Play's own popup offers it inside Cookies, at a quiet moment. The download runs while you browse, and Cookies asks before it restarts. “No thanks” and “Later” hold for a day. It uses Google's [in-app updates library](https://developer.android.com/guide/playcore/in-app-updates) under the [Play Core terms](https://developer.android.com/guide/playcore#license). Only builds with `-Pplay` contain it: its code is in `app/src/play/java`, and every other build gets the empty stand-in from `app/src/direct/java`.
+
+Google Play only offers an update to a copy that came from Google Play, on an account that has the app, and when the new version code is higher. So a version with the popup can first show it for the version after it. To see it earlier, use [internal app sharing](https://developer.android.com/guide/playcore/in-app-updates/test): install one version from its sharing link, upload a second with a higher version code, open that link without installing, then open Cookies.
+
+```sh
+bash gradlew -Pplay :app:testDebugUnitTest --tests '*PlayUpdatePromptTest'
+```
+
 Keep the upload key private and outside the repository. The Play workflow can sign for you: add the keystore as the Actions secret `PLAY_UPLOAD_KEYSTORE` (its base64 text), its password as `PLAY_UPLOAD_PASSWORD`, and `PLAY_UPLOAD_KEY_PASSWORD` only if the key has a different password. The signed bundle is then saved as the `Cookies-Play-signed` artifact. Otherwise, sign the checked bundle with the dedicated Play upload key using JDK jarsigner, verify the signature and compare its public certificate to your backup. Use a higher version code for every subsequent upload. Archive the source revision and R8 mapping for each release.
 
 ## Play Console preparation
@@ -30,10 +40,11 @@ Keep the upload key private and outside the repository. The Play workflow can si
 
 ## Closed test
 
-1. Confirm the Play installation can coexist with the GitHub build. From Settings → About, open the privacy policy and the Play listing. There should be no APK update alert, prompt to allow installs, or separate media engine update button.
+1. Confirm the Play installation can coexist with the GitHub build. From Settings → About, open the privacy policy and the Play listing. There should be no alert about an update from GitHub, prompt to allow installs, or separate media engine update button.
 2. Try regular and private browsing, search, bookmarks, Shields, reading, PDF saving and switching between apps. Check that clearing data removes the records you selected.
 3. Try a permitted file download, a paused and resumed transfer, background playback, switching networks and relaunching after the phone is locked. Include Android 16 and an arm64 phone or emulator with 16 KB pages.
-4. Ask testers to report the phone model, Android and WebView versions, steps, expected result and actual result. Never request private URLs, credentials or personal screenshots.
-5. Keep a dated record of real feedback, fixes and retests. New personal accounts need 12 or more people continuously opted in for at least 14 days before applying for production access. Invite a few extra people in case someone leaves. The clock starts from qualifying opt-ins, not the account registration date.
+4. With a newer version in the closed test, open the older one from the home screen. Google Play's popup should offer the update. Try “No thanks”, then accept it a day later, keep browsing while it downloads, and restart when Cookies asks. Your tabs should come back. Nothing should ask in a private tab, with Tor on or during a video.
+5. Ask testers to report the phone model, Android and WebView versions, steps, expected result and actual result. Never request private URLs, credentials or personal screenshots.
+6. Keep a dated record of real feedback, fixes and retests. New personal accounts need 12 or more people continuously opted in for at least 14 days before applying for production access. Invite a few extra people in case someone leaves. The clock starts from qualifying opt-ins, not the account registration date.
 
 [Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465) · [Foreground service declarations](https://support.google.com/googleplay/android-developer/answer/13392821) · [User data](https://support.google.com/googleplay/android-developer/answer/10144311)
