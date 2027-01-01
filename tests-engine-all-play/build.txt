@@ -1,0 +1,54 @@
+EngineFilesTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.browser.EngineFilesTest.aPhoneWithoutAnEngineIsLeftAlone: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+PrivacyDefaultsTest > freshSettingsEnableDailyChecksAndPreserveOptOuts FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at app.cookies.browser.data.PrivacyDefaultsTest.freshSettingsEnableDailyChecksAndPreserveOptOuts(PrivacyDefaultsTest.kt:29)
+
+MediaHubTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.media.MediaHubTest.closingTheTabEndsIt: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+AdWallTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.AdWallTest.onASiteThatChecksTheyLookAsIfTheyWorked: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+OwnRulesTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.OwnRulesTest.switchedOffItHidesNothing: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+EngineScreensTest > aFailedVideoOffersANewerEngine FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Look for a newer engine' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+--
+EngineScreensTest > settingsShowTheEngineAndANewerOne FAILED
+    java.lang.AssertionError: Action performScrollTo() failed.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Engine 2026.12.12' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+        at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:76)
