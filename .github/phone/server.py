@@ -13,13 +13,15 @@ class H(h.SimpleHTTPRequestHandler):
         with gate: log.write(f'{time.strftime("%H:%M:%S")} {self.path} | {self.headers.get("Cookie")} | {(self.headers.get("User-Agent") or "")[:20]}\n'); log.flush()
         if p=='/nothing': self.send_response(204); self.end_headers(); return
         # A site with a sign-in, a slow file and a slow video.
-        if p=='/login': return self.html('<title>Signed in</title>'+BIG%('/paper','The paper')+'<p>Signed in</p>',('Set-Cookie',f'who={q["who"][0]}; Path=/; HttpOnly; Max-Age=86400'))
+        if p in('/one','/two'):
+            n,who=(('First','you4711') if p=='/one' else ('Second','guest42'))
+            return self.html(f'<title>{n} visitor</title>'+BIG%('/paper','The paper')+f'<p>{n} visitor</p>',('Set-Cookie',f'who={who}; Path=/; HttpOnly; Max-Age=86400'))
         if p=='/clip.html': return self.html('<title>My clip</title>'+LD%'My clip'+'<h1>My clip</h1>')
         if p=='/paper':
             b=((self.headers.get('Cookie') or 'nobody')+'\n').encode(); b=b*(1_200_000//len(b))
             self.send_response(200); self.send_header('Content-Type','application/zip'); self.send_header('Content-Disposition','attachment; filename="diary.zip"'); self.send_header('Content-Length',str(len(b))); self.end_headers()
             try:
-                for i in range(0,len(b),20_000): self.wfile.write(b[i:i+20_000]); time.sleep(.5)
+                for i in range(0,len(b),20_000): self.wfile.write(b[i:i+20_000]); time.sleep(1)
             except OSError: pass
             return
         if p.startswith('/slow/'):

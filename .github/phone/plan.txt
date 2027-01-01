@@ -1,2 +1,2 @@
 builds=["next-fixes","next-fixes-play"]
-walks=[{"walk":"tools","app":"next-fixes"},{"walk":"tools","app":"main","run":"53192933813"},{"walk":"bar","app":"next-fixes-play"}]
+walks=[{"walk":"lock","app":"next-fixes"},{"walk":"signin","app":"next-fixes"},{"walk":"private","app":"next-fixes"},{"walk":"lock","app":"next-fixes-play"},{"walk":"signin","app":"next-fixes-play"},{"walk":"private","app":"next-fixes-play"},{"walk":"signin","app":"main","run":"53192933813"},{"walk":"private","app":"main","run":"53192933813"},{"walk":"tools","app":"next-fixes-play"},{"walk":"bar","app":"next-fixes"}]
