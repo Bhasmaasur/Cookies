@@ -1,0 +1,29 @@
+set -x
+mkdir -p out avd; exec > >(tee out/setup.txt) 2>&1
+export ANDROID_AVD_HOME="$PWD/avd" PATH="$PATH:$ANDROID_HOME/platform-tools"
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+T="$ANDROID_HOME/cmdline-tools/latest/bin"
+"$T/sdkmanager" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;default;x86_64' | sort -u | tail -5
+I="system-images;android-35;default;x86_64"
+(yes || true) | "$T/sdkmanager" emulator platform-tools "build-tools;35.0.0" "$I" > /dev/null
+echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 > /dev/null
+echo "disk.dataPartition.size=8G" >> avd/phone.avd/config.ini
+B=https://commondatastorage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/${ENGINE:-1740027}
+curl -fsS -o /tmp/c.zip $B/chrome-android-desktop.zip && unzip -q -o /tmp/c.zip 'chrome-android-desktop/apks/SystemWebView.apk' -d /tmp/c && rm /tmp/c.zip
+"$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging /tmp/c/chrome-android-desktop/apks/SystemWebView.apk | head -3
+up(){ timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 5; }
+nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 4096 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+up; adb root; sleep 4; adb wait-for-device
+adb shell avbctl disable-verification; adb remount | tail -3; adb reboot; sleep 5; up; adb root; sleep 4; adb wait-for-device; adb remount | tail -3
+adb shell 'cmd webviewupdate; dumpsys webviewupdate; pm path com.android.webview; rm -rf /system/app/webview /product/app/webview /system/product/app/webview; ls /system/app | head -50'
+adb reboot; sleep 5; up; adb root; sleep 3; adb wait-for-device
+adb shell 'pm path com.android.webview; pm uninstall com.android.webview'
+adb install --no-incremental -r -d /tmp/c/chrome-android-desktop/apks/SystemWebView.apk
+adb shell 'cmd webviewupdate set-webview-implementation com.android.webview; dumpsys webviewupdate | head -20'
+keytool -genkeypair -keystore t.p12 -storetype PKCS12 -storepass throwaway -alias t -keyalg RSA -keysize 2048 -dname CN=test -validity 30 2> /dev/null
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks t.p12 --ks-pass pass:throwaway --out signed.apk unsigned.apk
+adb install --no-incremental -r signed.apk
+pip install -q --break-system-packages websocket-client; python3 .github/crash/site.py
+(cd site && nohup python3 -c 'import http.server as h; h.ThreadingHTTPServer(("",8000),h.SimpleHTTPRequestHandler).serve_forever()' > ../out/server.log 2>&1 &)
+adb shell 'dumpsys webviewupdate | grep -i current'
