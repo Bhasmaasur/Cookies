@@ -6,9 +6,9 @@
 + sudo udevadm control --reload-rules
 + sudo udevadm trigger --name-match=kvm
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
-+ tail -12
 + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
 + grep -oE 'system-images;android-[0-9.]+;(default|google_apis);x86_64'
++ tail -12
 + sort -u
 system-images;android-33;google_apis;x86_64
 system-images;android-34;default;x86_64
@@ -51,7 +51,7 @@ targetSdkVersion:'37'
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 20:34 .
+drwxrwxrwx  2 root root 4096 2027-01-01 20:52 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -85,9 +85,9 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 20:35:40 up 1 min,  0 users,  load average: 6.55, 2.36, 0.85
-+ grep -q 159.0.8154
+ 20:53:23 up 1 min,  0 users,  load average: 5.59, 2.00, 0.72
 + adb shell 'dumpsys webviewupdate'
++ grep -q 159.0.8154
 + sleep 1
 + nohup python3 .github/phone/server.py
 + true
