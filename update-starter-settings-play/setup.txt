@@ -8,8 +8,8 @@
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
 + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
 + grep -oE 'system-images;android-[0-9.]+;default;x86_64'
-+ tail -5
 + sort -u
++ tail -5
 system-images;android-34;default;x86_64
 system-images;android-35;default;x86_64
 system-images;android-36;default;x86_64
@@ -44,7 +44,7 @@ targetSdkVersion:'37'
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 20:49 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:42 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -78,7 +78,7 @@ Current WebView Update Service state
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 20:50:22 up 1 min,  0 users,  load average: 6.02, 1.80, 0.63
+ 21:43:18 up 1 min,  0 users,  load average: 3.74, 0.99, 0.34
 + adb shell 'dumpsys webviewupdate'
 + grep -q 159.0.8154
 + sleep 1

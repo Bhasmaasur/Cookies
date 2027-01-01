@@ -1,7 +1,6 @@
 == opened once with 2.5.1, nothing chosen
 install old Performing Streamed Install
 Success
-closed a dialog of the test phone
 before | phone light | brightness 43
 before | phone dark | brightness 43
 tapped Search or enter address [134, 129, 580, 166]
