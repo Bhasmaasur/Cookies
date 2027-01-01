@@ -1,0 +1,2 @@
+FAILED app.cookies.browser.ui.PlayUpdatePromptTest aFailedDownloadIsSaidOnceAndChangesNothing java.lang.AssertionError: expected:<The update didn’t work out> but was:<null>
+tests 14 failed 1 skipped 0

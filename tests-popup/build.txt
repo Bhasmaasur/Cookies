@@ -1,0 +1,21 @@
+PlayUpdatePromptTest > aFailedDownloadIsSaidOnceAndChangesNothing FAILED
+    java.lang.AssertionError: expected:<The update didn’t work out> but was:<null>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at app.cookies.browser.ui.PlayUpdatePromptTest.aFailedDownloadIsSaidOnceAndChangesNothing(PlayUpdatePromptTest.kt:176)
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/Cookies/Cookies/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 3m 58s
+29 actionable tasks: 28 executed, 1 from cache
