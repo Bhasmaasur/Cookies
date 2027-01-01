@@ -7,9 +7,9 @@
 + sudo udevadm trigger --name-match=kvm
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
 + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
-+ sort -u
-+ grep -oE 'system-images;android-[0-9.]+;default;x86_64'
 + tail -5
++ grep -oE 'system-images;android-[0-9.]+;default;x86_64'
++ sort -u
 system-images;android-34;default;x86_64
 system-images;android-35;default;x86_64
 system-images;android-36;default;x86_64
@@ -33,8 +33,8 @@ package: name='com.android.webview' versionCode='815400007' versionName='159.0.8
 sdkVersion:'29'
 targetSdkVersion:'37'
 + up
-+ nohup /usr/local/lib/android/sdk/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect
 + timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
++ nohup /usr/local/lib/android/sdk/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -memory 6144 -cores 4 -gpu swiftshader_indirect
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
 + sleep 5
@@ -45,7 +45,7 @@ restarting adbd as root
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 20:55 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:10 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -79,7 +79,7 @@ Current WebView Update Service state
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size 720x1600; wm density 300; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 20:56:37 up 1 min,  0 users,  load average: 6.51, 2.15, 0.76
+ 21:11:17 up 1 min,  0 users,  load average: 7.48, 2.37, 0.83
 + adb shell 'dumpsys webviewupdate'
 + grep -q 159.0.8154
 + sleep 1
