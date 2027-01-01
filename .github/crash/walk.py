@@ -84,7 +84,38 @@ def go(name,u,links,hold=0,rest=3):
         if check(f'{name}-{l}',b): return True
         say('now:',evaluate(STATE)); shot(name+'-'+re.sub(r'\W+','-',l)[:20])
     return False
-if W=='local':
+A='https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-payment-status-error-2nd-installment-date-and-more-at-cm-kamal-up-gov-in-lb-206931'
+LINKS='''(()=>{const o=[];for(const a of document.querySelectorAll('a[href]')){const r=a.getClientRects()[0];if(!r)continue;const t=a.innerText.trim();if(r.width>50&&r.height>10&&r.top>innerHeight*.2&&r.bottom<innerHeight*.8&&t.length>6)o.push({t:t.slice(0,60),u:a.href,b:a.target,rel:a.rel,x:r.left+Math.min(r.width/2,60),y:r.top+r.height/2,w:innerWidth})}return JSON.stringify(o)})()'''
+def links():
+    r=evaluate(LINKS)
+    for _,v in (r if isinstance(r,list) else []):
+        try: L=json.loads(v or '[]')
+        except Exception: L=[]
+        if L: return L
+    return []
+RULES='''JSON.stringify({rules:[...document.querySelectorAll('script[type=speculationrules]')].map(s=>s.textContent.slice(0,400)),frames:[...document.querySelectorAll('iframe')].map(f=>f.src.slice(0,90)).slice(0,12),pre:document.prerendering,act:(performance.getEntriesByType('navigation')[0]||{}).activationStart,title:document.title.slice(0,70)})'''
+def touch(l,ms=90,dy=0):
+    d=1080/l['w']; x=int(l['x']*d); y=int(l['y']*d)+TOP+dy
+    say('touch',l['t'],'|',l['u'][:110],'target='+l['b'],(x,y)); sh(f'input swipe {x} {y} {x} {y} {ms}')
+TOP=0
+def top():
+    '''Where the page starts on the screen, from the phone's own view tree.'''
+    x=sh('uiautomator dump /sdcard/w.xml >/dev/null; cat /sdcard/w.xml'); m=re.search(r'class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x); return int(m[2]) if m else 130
+if W.startswith('article'):
+    ms={'a':60,'b':140,'c':420}[W[-1]]
+    for turn in range(5):
+        b=pid(); page(A,11+turn); shot('article'); say('== turn',turn,evaluate(RULES))
+        if check('open',b): continue
+        for k in range(5):
+            b=pid(); sh('input swipe 540 1750 540 650 220'); time.sleep(1.6)
+            if check(f'scroll {k}',b): break
+            L=links(); TOP=top(); say('links here:',[(l['t'],l['b'],l['u'][:80]) for l in L][:8],'top',TOP)
+            if not L: continue
+            b=pid(); touch(L[(turn+k)%len(L)],ms); time.sleep(6); shot('after')
+            if check('link',b): break
+            say('now:',evaluate(RULES)); sh('input keyevent 4'); time.sleep(4)
+            if check('back',b): break
+elif W=='local':
     for k in ('none','conservative','moderate','eager','immediate','frames'):
         for hold in (0,350): go(f'{k}-{hold}',H+k+'.html',['Link to two','Link to three','Link to one'],hold)
 else:
