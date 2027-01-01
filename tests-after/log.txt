@@ -45,8 +45,8 @@ to this project's gradle.properties.
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
-> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebug
+> Task :app:processDebugManifestForPackage
 > Task :app:javaPreCompileDebugUnitTest
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
@@ -91,17 +91,38 @@ w: file:///home/runner/work/Cookies/Cookies/app/src/test/java/app/cookies/browse
 
 > Task :app:compileDebugUnitTestJavaWithJavac
 > Task :app:processDebugUnitTestJavaRes
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
-OpenGLRenderer W 01-01 21:41:18  3241  3278 Trying to start new animators on 0x7fcd831d05b0 (UnprojectedRipple) without an animation handle!
+
 > Task :app:testDebugUnitTest
 
-BUILD SUCCESSFUL in 3m 45s
+TabDragTest > theFirstHeldStill FAILED
+    org.junit.ComparisonFailure: options 0 expected:<[true tru]e> but was:<[false fals]e>
+        at org.junit.Assert.assertEquals(Assert.java:117)
+        at app.cookies.browser.ui.TabDragTest.heldStill(TabDragTest.kt:151)
+        at app.cookies.browser.ui.TabDragTest.theFirstHeldStill(TabDragTest.kt:153)
+
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+OpenGLRenderer W 01-01 21:59:50  2947  2984 Trying to start new animators on 0x7f121ab877c0 (UnprojectedRipple) without an animation handle!
+
+> Task :app:testDebugUnitTest FAILED
+
+3 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/Cookies/Cookies/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 2m 39s
 29 actionable tasks: 29 executed
