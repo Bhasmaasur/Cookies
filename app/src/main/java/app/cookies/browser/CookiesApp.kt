@@ -7,8 +7,8 @@ import app.cookies.browser.data.BookmarkStore
 import app.cookies.browser.data.HistoryStore
 import app.cookies.browser.data.QuoteStore
 import app.cookies.browser.data.Settings
-import app.cookies.browser.downloads.CookieStore
 import app.cookies.browser.downloads.DownloadRepository
+import app.cookies.browser.downloads.WebCookies
 import app.cookies.browser.downloads.WebViewCookieJar
 import app.cookies.browser.downloads.Notifications
 import app.cookies.browser.grabber.GrabNet
@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -85,12 +86,11 @@ class CookiesApp : Application() {
         quotes = QuoteStore(this, ownHttp, appScope)
         grabNet = GrabNet(http, { url -> (grabCookies ?: CookieManager.getInstance()).getCookie(url) }, directMedia = { !settings.useTor })
         // Downloads and link checks carry the browser's cookies, host by host, as the browser would.
-        webHttp = http.newBuilder().cookieJar(WebViewCookieJar(object : CookieStore {
-            override fun get(url: String): String? = CookieManager.getInstance().getCookie(url)
-            override fun set(url: String, setCookie: String) = CookieManager.getInstance().setCookie(url, setCookie)
-        })).build()
+        webHttp = http.newBuilder().cookieJar(WebViewCookieJar(WebCookies { CookieManager.getInstance() })).build()
         shields = ShieldsManager(this, settings, appScope, ownHttp)
         site = SiteEngine(this) { tor.socksUrl }
+        // (A download that was cut short, by a flat battery or by Android, may have left something of a sign-in behind.)
+        appScope.launch(Dispatchers.IO) { site.tidyUp() }
         downloads = DownloadRepository(this, settings, appScope, webHttp, site)
         Notifications.createChannels(this)
         shields.start()

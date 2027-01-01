@@ -10,6 +10,18 @@ interface CookieStore {
     fun get(url: String): String?
     /** Stores one Set-Cookie value for [url]. */
     fun set(url: String, setCookie: String)
+    /** The same cookies as [get], each as its site set it ("a=1; domain=.x.com; path=/; secure"); null when this phone's WebView can't tell. */
+    fun whole(url: String): List<String>? = null
+}
+
+/** A WebView's own store: the normal one, or a private tab's. */
+class WebCookies(private val jar: () -> android.webkit.CookieManager) : CookieStore {
+    override fun get(url: String): String? = jar().getCookie(url)
+    override fun set(url: String, setCookie: String) = jar().setCookie(url, setCookie)
+    override fun whole(url: String): List<String>? = runCatching {
+        if (!androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.GET_COOKIE_INFO)) null
+        else androidx.webkit.CookieManagerCompat.getCookieInfo(jar(), url)
+    }.getOrNull()
 }
 
 /**

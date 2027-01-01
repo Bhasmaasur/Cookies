@@ -74,7 +74,9 @@ class SiteException(
  * or turns them into an audio file. Both run on the phone, from the youtubedl-android
  * packaging. Nothing goes to any server but the site itself.
  */
-class SiteEngine(private val context: Context, private val torProxy: () -> String?) : EngineHost {
+class SiteEngine(
+    private val context: Context, private val cookies: CookieStore = WebCookies { CookieManager.getInstance() }, private val torProxy: () -> String?,
+) : EngineHost {
     private val home = File(context.noBackupFilesDir, YoutubeDL.baseName)
     /** Which yt-dlp runs: the app's own, or a newer one that was downloaded. */
     val engines by lazy {
@@ -95,15 +97,29 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     @Volatile private var ready = false
     val isReady: Boolean get() = ready
     private val workDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "site")
+    /**
+     * What a page answered, for the download that follows. It has the sign-in the page was read with in it, so it's only ever in
+     * Cookies' own private storage, outside backups (on Android 10, apps that may read your files could read [workDir] too).
+     */
+    private val answers = File(context.noBackupFilesDir, "site-answers")
+    private val tidied by lazy {
+        for (left in listOf(
+            context.cacheDir.listFiles { f -> f.name.startsWith("site-cookies-") }, answers.listFiles(),
+            // Where earlier versions put it.
+            workDir.listFiles()?.map { File(it, "known.json") }?.filter { it.exists() }?.toTypedArray(),
+        )) left?.forEach { it.delete() }
+    }
+
+    /** Deletes what a run that was cut short left of a sign-in. Once per start of the app, before the engine first runs. */
+    fun tidyUp() { runCatching { tidied } }
 
     /** Unpacks Python, yt-dlp and FFmpeg the first time; a few seconds once, instant after. */
     suspend fun ensureReady() {
         if (ready) return
-        // Copies of cookies earlier versions left behind.
-        runCatching { context.cacheDir.listFiles { f -> f.name.startsWith("site-cookies-") }?.forEach { it.delete() } }
         initLock.withLock {
             if (ready) return
             withContext(Dispatchers.IO) {
+                tidyUp()
                 try {
                     engines.prepare()
                     YoutubeDL.getInstance().init(context)
@@ -263,7 +279,7 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
     private fun fetch(id: Long, url: String, spec: String, connections: Int, options: SiteOptions, ownName: Boolean, speedLimit: Int, onLine: (String) -> Unit, known: String? = null) {
         val dir = dirFor(id).apply { mkdirs() }
         var cookies: File? = null
-        val answer = known?.let { File(dir, "known.json").apply { writeText(it) } }
+        val answer = known?.let { answers.mkdirs(); File(answers, "$id.json").apply { writeText(it) } }
         val req = YoutubeDLRequest(url).apply {
             cookies = common(this, url)
             if (answer != null) addOption("--load-info-json", answer.absolutePath)
@@ -420,18 +436,14 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
 
     /** The browser's cookies for the link's site, so pages you're signed in to work the same here. */
     private fun cookieFile(url: String): File? = runCatching {
-        val raw = cookiesFor(url) ?: return null
-        val uri = URI(url)
-        val host = uri.host ?: return null
-        val file = File(context.cacheDir, "site-cookies-${System.nanoTime()}.txt")
-        file.writeText(netscapeCookies(host, raw, System.currentTimeMillis() / 1000 + 86_400, secure = url.startsWith("https://")))
-        file
-    }.getOrNull()
-
-    /** Never a bank's (this is for video pages). */
-    private fun cookiesFor(url: String): String? = runCatching {
-        if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) null
-        else CookieManager.getInstance().getCookie(url)?.takeIf { it.isNotBlank() }
+        // Never a bank's (this is for video pages).
+        if (app.cookies.browser.CookiesApp.instance.shields.protectedSites.isProtected(app.cookies.browser.browser.UrlUtils.host(url))) return null
+        val host = URI(url).host ?: return null
+        val until = System.currentTimeMillis() / 1000 + 86_400
+        val text = cookies.whole(url)?.let { netscapeCookies(it, host, until) }
+            ?: netscapeCookies(host, cookies.get(url)?.takeIf { it.isNotBlank() } ?: return null, until, secure = url.startsWith("https://"))
+        if (text.count { it == '\n' } < 2) return null
+        File(context.cacheDir, "site-cookies-${System.nanoTime()}.txt").apply { writeText(text) }
     }.getOrNull()
 
     private fun finishedFile(dir: File): File? = dir.listFiles()
@@ -542,7 +554,27 @@ class SiteEngine(private val context: Context, private val torProxy: () -> Strin
         fun isWatchWithList(url: String): Boolean =
             Regex("""(youtube\.com/(watch\?|shorts/)|youtu\.be/[\w-]+)""").containsMatchIn(url)
 
-        /** [secure]: they came over an encrypted connection, and may only go over one. */
+        /**
+         * Each cookie for the servers and the part of the site it's meant for, as in the browser: one that a sign-in page keeps to
+         * itself doesn't go to the rest of the site. [whole] is what [CookieStore.whole] says.
+         */
+        fun netscapeCookies(whole: List<String>, host: String, expiry: Long): String = buildString {
+            append("# Netscape HTTP Cookie File\n")
+            for (c in whole) {
+                val parts = c.split(';').map { it.trim() }
+                fun of(name: String) = parts.drop(1).firstOrNull { it.substringBefore('=').trim().equals(name, true) }?.substringAfter('=', "")?.trim()
+                if ('=' !in parts[0]) continue
+                val name = parts[0].substringBefore('=').trim()
+                val value = parts[0].substringAfter('=').trim()
+                if (name.isEmpty() || (name + value).any { it < ' ' || it == '\u007f' }) continue
+                // With a dot in front it's for the servers under that name too, without one for that server alone.
+                val domain = of("domain")?.lowercase()?.takeIf { it.isNotEmpty() && it.none { ch -> ch <= ' ' } } ?: host
+                val path = of("path")?.takeIf { it.startsWith("/") && it.none { ch -> ch < ' ' } } ?: "/"
+                append(listOf(domain, if (domain.startsWith(".")) "TRUE" else "FALSE", path, if (of("secure") != null) "TRUE" else "FALSE", expiry, name, value).joinToString("\t")).append('\n')
+            }
+        }
+
+        /** For a WebView that only tells names and values. [secure]: they came over an encrypted connection, and may only go over one. */
         fun netscapeCookies(host: String, raw: String, expiry: Long, secure: Boolean = true): String = buildString {
             append("# Netscape HTTP Cookie File\n")
             val domain = "." + host.removePrefix("www.").removePrefix("m.")
