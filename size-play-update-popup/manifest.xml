@@ -1,0 +1,1307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.bhasmaasur.cookies.browser.play"
+    android:versionCode="116"
+    android:versionName="2.5.1" >
+
+    <uses-sdk
+        android:minSdkVersion="29"
+        android:targetSdkVersion="36" />
+
+    <uses-permission android:name="android.permission.INTERNET" /> <!-- Fingerprint, face or screen lock before showing saved passwords. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- While a bank's page or a password shows, other apps' windows can't lie over it (Android 12 and later). -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" /> <!-- Passkeys: a browser asks the password manager for the website that's open, not for itself (Android 14 and later). -->
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- An upload goes on with the screen off (see UploadKeeper). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" /> <!-- Background play: videos and music go on playing when you leave the app. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <!-- Let the app see which apps can open finished downloads. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+
+            <data android:mimeType="*/*" />
+        </intent>
+        <!-- Whether the phone can take a search by voice: the microphone in the address bar. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <permission
+        android:name="io.github.bhasmaasur.cookies.browser.play.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="io.github.bhasmaasur.cookies.browser.play.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+
+    <application
+        android:name="app.cookies.browser.CookiesApp"
+        android:allowBackup="false"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:extractNativeLibs="true"
+        android:fullBackupContent="false"
+        android:icon="@drawable/cookies_app_icon"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@drawable/cookies_app_icon"
+        android:supportsRtl="true"
+        android:taskAffinity=""
+        android:theme="@style/Theme.Cookies" >
+        <activity
+            android:name="app.cookies.browser.CrashReportActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name="app.cookies.browser.MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="true"
+            android:icon="@drawable/cookies_app_icon"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:roundIcon="@drawable/cookies_app_icon"
+            android:supportsPictureInPicture="true"
+            android:windowSoftInputMode="adjustResize" >
+
+            <!-- Can be chosen as the default browser. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.APP_BROWSER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Share a link or text to Cookies to open or download it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Sunflower"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_sunflower_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_sunflower_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Lotus"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_lotus_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_lotus_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Easter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_easter_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_easter_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Eid"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_eid_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_eid_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Halloween"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_halloween_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_halloween_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Gingerbread"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_gingerbread_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_gingerbread_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Paw"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_paw_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_paw_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Kitty"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_kitty_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_kitty_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Clover"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_clover_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_clover_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Cloud"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_cloud_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_cloud_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Moon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_moon_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_moon_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Opal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_opal_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_opal_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Amethyst"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_amethyst_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_amethyst_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Sapphire"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_sapphire_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_sapphire_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Ruby"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_ruby_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_ruby_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Emerald"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_emerald_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_emerald_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Titanium"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_titanium_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_titanium_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Copper"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_copper_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_copper_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Rainbow"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_rainbow_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_rainbow_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Waffle"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_waffle_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_waffle_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Cinnamon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_cinnamon_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_cinnamon_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.JamHeart"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_jamheart_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_jamheart_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Dipped"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_dipped_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_dipped_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Macaron"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_macaron_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_macaron_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Cream"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_cream_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_cream_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Donut"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_donut_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_donut_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Desert"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_desert_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_desert_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Storm"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_storm_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_storm_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Peacock"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_peacock_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_peacock_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Galaxy"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_galaxy_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_galaxy_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Twilight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_twilight_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_twilight_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Sunrise"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_sunrise_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_sunrise_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Chai"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_chai_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_chai_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Cherry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_cherry_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_cherry_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Peach"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_peach_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_peach_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Mango"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_mango_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_mango_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Grove"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_grove"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_grove"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Inferno"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_inferno"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_inferno"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Crescent"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_crescent"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_crescent"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Bhasmaasur"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_bhasmaasur"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_bhasmaasur"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Neon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_neon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_neon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Honey"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_honey"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_honey"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Ghost"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_ghost"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_ghost"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Pirate"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_pirate"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_pirate"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Sakura"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_sakura"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_sakura"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Lava"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_lava"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_lava"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Glacier"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_glacier"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_glacier"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Diwali"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_diwali"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_diwali"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Holi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_holi"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_holi"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Matcha"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_matcha"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_matcha"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Orbit"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_orbit"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_orbit"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.NewYear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_newyear"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_newyear"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Christmas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/biscuit_christmas"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/biscuit_christmas"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Flower"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_flower_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_flower_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Star"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_star_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_star_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Heart"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_heart_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_heart_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Ink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_ink_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_ink_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Paper"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_paper_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_paper_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Silver"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_silver_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_silver_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.RoseGold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_rosegold_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_rosegold_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Gold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_gold_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_gold_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Flame"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_flame_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_flame_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Aurora"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_aurora_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_aurora_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Berry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_berry_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_berry_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Forest"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_forest_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_forest_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Ocean"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_ocean_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_ocean_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Sunset"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_sunset_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_sunset_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Confetti"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_confetti_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_confetti_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Lavender"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_lavender_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_lavender_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Lemon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_lemon_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_lemon_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.RedVelvet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_redvelvet_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_redvelvet_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Blueberry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_blueberry_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_blueberry_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.MintChip"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_mintchip_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_mintchip_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Pistachio"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_pistachio_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_pistachio_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Strawberry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_strawberry_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_strawberry_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.DoubleChoc"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_doublechoc_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_doublechoc_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Clear"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_clear_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_clear_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Midnight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_midnight_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_midnight_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Original"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/cookies_original_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/cookies_original_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Golden"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/glaze_golden_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/glaze_golden_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias> <!-- Only launcher entry points change. Links, shares and active tabs stay on MainActivity. -->
+        <activity-alias
+            android:name="app.cookies.browser.launcher.Classic"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/cookies_app_icon"
+            android:label="@string/app_name"
+            android:roundIcon="@drawable/cookies_app_icon"
+            android:targetActivity="app.cookies.browser.MainActivity" >
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!--
+ Compose would ask Google Play services for a font with the newest emoji at every start. The phone's own emoji do, and while
+             Play services updates itself, Android closes every app that is asking it for something.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="io.github.bhasmaasur.cookies.browser.play.androidx-startup"
+            android:exported="false" >
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <service
+            android:name="app.cookies.browser.downloads.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" /> <!-- Android starts it when a download that waits for Wi-Fi, a connection or its time can go on. -->
+        <service
+            android:name="app.cookies.browser.downloads.DownloadWaiter"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" /> <!-- With Cookies swiped away its pages are gone, and what they were sending with them. -->
+        <service
+            android:name="app.cookies.browser.downloads.UploadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            android:stopWithTask="true" />
+        <service
+            android:name="app.cookies.browser.media.MediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" /> <!-- Tor's own service: nobody else's to start or stop. -->
+        <service
+            android:name="org.torproject.jni.TorService"
+            android:exported="false" />
+
+        <receiver
+            android:name="app.cookies.browser.downloads.DownloadActionReceiver"
+            android:exported="false" />
+
+        <meta-data
+            android:name="com.google.android.gms.version"
+            android:value="@integer/google_play_services_version" />
+
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:directBootAware="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP" >
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+        </receiver> <!-- The activities will be merged into the manifest of the hosting app. -->
+        <activity
+            android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity"
+            android:exported="false"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.PlayCore.Transparent" />
+    </application>
+
+</manifest>
