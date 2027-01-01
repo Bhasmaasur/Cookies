@@ -1,0 +1,38 @@
+== nothing newer: ask: popup=false restarting=false
+== a newer version
+offer: popup=false restarting=false
+Google's popup asked for: ask: popup=true restarting=false
+== no thanks
+refuse: popup=false restarting=false
+asked again after coming back: ask: popup=false restarting=false
+== a still newer one
+offer: popup=false restarting=false
+asked: ask: popup=true restarting=false
+== yes
+accept: popup=false restarting=false
+['Evening', 'आ नो भद्राः क्रतवो यन्तु विश्वतः ।', 'May good ideas reach us from every direction.', '— Rig Veda 1.89.1', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+start: popup=false restarting=false
+browsing meanwhile
+['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', '[Secure connection]', 'example.com', '[Bookmark]', '[Reload]']
+asked to restart too early: False
+== the download ends while Cookies is away
+complete: popup=false restarting=false
+asked to restart: True
+['Update ready', 'Cookies restarts to finish it. Your tabs come back.', 'Later', 'Restart']
+tapped Later [191, 951, 261, 985]
+after Later: False ask: popup=false restarting=false
+again at once: False
+the same app all along: True
+== a day later (the clock put forward)
+Sat Jan  2 22:40:12 UTC 2027 asked to restart: True
+tapped Restart [446, 951, 542, 985]
+restart: ask: popup=false restarting=true
+== a download that fails
+offer: popup=false restarting=false
+ask: popup=true restarting=false
+accept: popup=false restarting=false
+start: popup=false restarting=false
+fail: popup=false restarting=false
+['Evening', 'To find 15% of a price, add 10% and half of that. For ₹800, that’s ₹80 + ₹40 = ₹120.', 'Everyday maths', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', 'The update didn’t work out', 'Google Play']
+afterwards: ['Evening', 'To find 15% of a price, add 10% and half of that. For ₹800, that’s ₹80 + ₹40 = ₹120.', 'Everyday maths', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]']
+no crash
