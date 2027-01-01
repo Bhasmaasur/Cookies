@@ -1,20 +1,48 @@
-21:28:40 GET /in | 
-21:28:40 GET /kept.js | session=sam4711; seen=yes
-21:28:40 GET /favicon.ico | session=sam4711; seen=yes
-21:28:50 GET /in | 
-21:28:50 GET /kept.js | session=sam4711; seen=yes
-21:28:51 GET /favicon.ico | session=sam4711; seen=yes
-21:29:13 GET /login | session=sam4711; seen=yes
-21:29:13 GET /favicon.ico | session=sam4711; seen=yes
-21:29:34 POST /in | session=sam4711; seen=yes
-21:29:48 GET /file | session=sam4711; seen=yes
-21:29:57 GET /file | session=sam4711; seen=yes
-21:29:57 GET /file | session=sam4711; seen=yes
-21:30:05 GET /account | session=sam4711; seen=yes
-21:30:05 GET /favicon.ico | session=sam4711; seen=yes
-21:30:15 GET /other | session=sam4711; seen=yes
-21:30:16 GET /favicon.ico | session=sam4711; seen=yes
-21:30:26 GET /account | session=sam4711; seen=yes
-21:30:26 GET /favicon.ico | session=sam4711; seen=yes
-21:31:15 GET /other | session=sam4711; seen=yes
-21:31:16 GET /favicon.ico | session=sam4711; seen=yes
+21:40:10 GET /in | 
+21:40:10 GET /kept.js | session=sam4711; seen=yes
+21:40:10 GET /favicon.ico | session=sam4711; seen=yes
+21:40:10 GET /sw.js | session=sam4711; seen=yes
+21:40:20 GET /in | 
+21:40:20 GET /kept.js | session=sam4711; seen=yes
+21:40:20 GET /favicon.ico | session=sam4711; seen=yes
+21:40:21 GET /sw.js | session=sam4711; seen=yes
+21:40:42 GET /login | session=sam4711; seen=yes
+21:40:42 GET /favicon.ico | session=sam4711; seen=yes
+21:40:44 GET /sw.js | session=sam4711; seen=yes
+21:41:03 POST /in | session=sam4711; seen=yes
+21:41:04 GET /sw.js | session=sam4711; seen=yes
+21:41:16 GET /file | session=sam4711; seen=yes
+21:41:17 GET /sw.js | session=sam4711; seen=yes
+21:41:24 GET /file | session=sam4711; seen=yes
+21:41:24 GET /file | session=sam4711; seen=yes
+21:41:32 GET /account | session=sam4711; seen=yes
+21:41:33 GET /favicon.ico | session=sam4711; seen=yes
+21:41:34 GET /sw.js | session=sam4711; seen=yes
+21:41:42 GET /other | session=sam4711; seen=yes
+21:41:43 GET /favicon.ico | session=sam4711; seen=yes
+21:41:44 GET /sw.js | session=sam4711; seen=yes
+21:41:52 GET /account | session=sam4711; seen=yes
+21:41:53 GET /favicon.ico | session=sam4711; seen=yes
+21:41:54 GET /sw.js | session=sam4711; seen=yes
+21:43:42 GET /other | session=sam4711; seen=yes
+21:43:42 GET /favicon.ico | session=sam4711; seen=yes
+21:43:44 GET /sw.js | session=sam4711; seen=yes
+21:43:52 GET /other?closed | session=sam4711; seen=yes
+21:43:52 GET /favicon.ico | session=sam4711; seen=yes
+21:43:54 GET /sw.js | session=sam4711; seen=yes
+21:44:28 GET /account?front | session=sam4711; seen=yes
+21:44:28 GET /favicon.ico | session=sam4711; seen=yes
+21:44:30 GET /sw.js | session=sam4711; seen=yes
+21:45:26 GET /account?front | 
+21:45:26 GET /kept.js | 
+21:45:28 GET /sw.js | 
+21:45:33 GET /in | 
+21:45:33 GET /favicon.ico | session=sam4711; seen=yes
+21:45:35 GET /sw.js | session=sam4711; seen=yes
+21:45:44 GET /account | session=sam4711; seen=yes
+21:45:44 GET /favicon.ico | session=sam4711; seen=yes
+21:45:46 GET /sw.js | session=sam4711; seen=yes
+21:47:00 GET /other | 
+21:47:00 GET /kept.js | 
+21:47:00 GET /favicon.ico | 
+21:47:01 GET /sw.js | 

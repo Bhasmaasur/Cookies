@@ -6,10 +6,10 @@
 + sudo udevadm control --reload-rules
 + sudo udevadm trigger --name-match=kvm
 + T=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
-+ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
-+ sort -u
-+ tail -12
 + grep -oE 'system-images;android-[0-9.]+;(default|google_apis);x86_64'
++ sort -u
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
++ tail -12
 system-images;android-33;google_apis;x86_64
 system-images;android-34;default;x86_64
 system-images;android-34;google_apis;x86_64
@@ -51,7 +51,7 @@ targetSdkVersion:'37'
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); echo "own engine in $W"; mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; ls -la $W; setprop sys.boot_completed 0; stop; sleep 3; start'
 own engine in /product/app/webview
 total 12
-drwxrwxrwx  2 root root 4096 2027-01-01 21:26 .
+drwxrwxrwx  2 root root 4096 2027-01-01 21:38 .
 drwxr-xr-x 14 root root 4096 2024-09-13 21:50 ..
 + sleep 8
 + up
@@ -82,10 +82,11 @@ Performing Streamed Install
 Success
 + pip install -q --break-system-packages websocket-client
 + mkdir -p site
-+ adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; wm size ${SIZE:-720x1600}; wm density ${DENSITY:-300}; uptime'
++ adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; for k in window_animation_scale transition_animation_scale animator_duration_scale; do settings put global $k 0; done; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 21:27:50 up 1 min,  0 users,  load average: 6.40, 2.48, 0.91
+ 21:39:23 up 1 min,  0 users,  load average: 3.32, 0.98, 0.34
++ adb shell 'wm size 720x1600; wm density 300'
 + grep -q 159.0.8154
 + adb shell 'dumpsys webviewupdate'
 + echo 'webview --unsafely-treat-insecure-origin-as-secure=http://10.0.2.2:8000'
