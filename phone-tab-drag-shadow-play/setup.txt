@@ -25,6 +25,7 @@ yes: standard output: Broken pipe
 * daemon started successfully
 + sleep 5
 + adb root
+restarting adbd as root
 + sleep 4
 + adb wait-for-device
 + adb shell 'setenforce 0; W=$(pm path com.android.webview | sed "s/package://;s#/[^/]*\.apk##"); mkdir -p /data/local/tmp/nothing; mount -o bind /data/local/tmp/nothing $W || nsenter -m/proc/1/ns/mnt mount -o bind /data/local/tmp/nothing $W; setprop sys.boot_completed 0; stop; sleep 3; start'
@@ -47,5 +48,5 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; wm size 1080x2400; wm density 440; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 22:00:08 up 1 min,  0 users,  load average: 6.88, 2.34, 0.83
+ 22:06:31 up 1 min,  0 users,  load average: 4.89, 1.62, 0.57
 + true
