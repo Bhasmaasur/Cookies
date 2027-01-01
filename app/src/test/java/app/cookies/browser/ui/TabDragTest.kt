@@ -141,6 +141,18 @@ class TabDragTest {
         up()
     }
 
+    private fun heldStill(jitter: Boolean) {
+        start(ThemeMode.LIGHT, "a.example", "b.example", "c.example")
+        val first = ctl.current
+        val from = page("b.example")
+        down(from); wait(700); if (jitter) { compose.onRoot().performTouchInput { moveTo(from + Offset(1f, 1f)) }; idle(50) }
+        up()
+        val options = compose.onAllNodesWithText("Close tab", useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals("options $options", "true true", "${ctl.current == first} ${ctl.sheet == Sheet.Tabs}")
+    }
+    @Test fun theFirstHeldStill() = heldStill(false)
+    @Test fun theFirstHeldWithAFingersJitter() = heldStill(true)
+
     @Test fun overAnEdgeItMovesThere() {
         start(ThemeMode.LIGHT, "a.example", "b.example", "c.example")
         val (a, b, c) = ctl.tabs.toList()

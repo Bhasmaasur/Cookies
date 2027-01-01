@@ -73,35 +73,15 @@ tap('Menu',True); tap('New private tab'); time.sleep(3); shot('private-page'); s
 tabs(); x,y=inside(cards()[0]); sh(f'input tap {x} {y}'); time.sleep(3)
 def many_tabs(): tabs(); time.sleep(1); return cards()
 C=many_tabs(); shot('four-tabs'); say('cards',C,texts())
-def many(theme):
-    C=cards(); x,y=inside(C[-1])
-    def go():
-        hold(x,y,theme+'-private-held'); steps(x,y,x-30,y+560,8); time.sleep(3); shot(theme+'-private-dragged')
-        m('UP',x-30,y+560); time.sleep(3)
-    film(theme+'-private',go); shot(theme+'-private-let-go')
-many('light')
 def order(): return [t for t,d,b in nodes() if t and b[1]>200 and b[3]<2150 and not t.isdigit()]
-# The second over the edge of the first: it moves there.
-say('before moving',order()); C=cards(); x,y=inside(C[1]); X,Y=inside(C[0])
-def go(): hold(x,y); steps(x,y,x,y-230,4); time.sleep(1); steps(x,y-230,X+40,y-230,6); time.sleep(3); shot('light-moved-over-the-edge'); m('UP',X+40,y-230); time.sleep(3)
-go(); shot('light-moved'); say('after moving',order())
 # The third onto the middle of the first: a group.
 say('cards',cards()); C=cards(); x,y=inside(C[2]); X,Y=inside(C[0])
 def go(): hold(x,y); steps(x,y,X,Y+50,1); time.sleep(3); shot('light-over-another'); m('UP',X,Y+50); time.sleep(3)
 go(); shot('light-grouped'); say('grouped',order())
 g=find('Group',last=False); say('group at',g,[x for x in nodes() if 'roup' in x[0]+x[1]])
 # The group's own card, pressed.
-def group(): b=find('iana.org',True); return (b[0]+b[2])//2,b[1]-330
-x,y=group(); say('group card',x,y); tap('More',True); tap('Select tabs'); time.sleep(2); hold(x,y,'light-group-card-pressed'); m('CANCEL',x,y); time.sleep(1); tap('Stop selecting',True); time.sleep(2)
-sh(f'input tap {x} {y}'); time.sleep(4); shot('light-in-the-group'); say('in the group',order())
-C=cards()
-if C:
-    x,y=inside(C[0])
-    def go(): hold(x,y,'light-in-group-held'); steps(x,y,x+100,y+700,10); time.sleep(3); shot('light-in-group-dragged'); m('UP',x+100,y+700); time.sleep(1)
-    go(); shot('light-in-group-let-go')
-sh('input keyevent BACK'); time.sleep(1.5)
 # A long press without moving: the tab's options, as before.
-C=cards(); say('cards',C); x,y=inside(C[-1]); hold(x,y); m('UP',x,y); time.sleep(3); shot('options'); say('options',texts()[:14]); sh('input keyevent BACK'); time.sleep(1.5)
+C=cards(); say('cards',C); x,y=inside(C[-1]); hold(x,y); m('MOVE',x+1,y+1); m('UP',x+1,y+1); time.sleep(3); shot('options'); say('options',texts()[:14]); sh('input keyevent BACK'); time.sleep(1.5)
 # Swiped away: closed.
 C=cards(); x,y=inside(C[-1]); before=len(C); sh(f'input swipe {x+60} {y} {x-330} {y} 220'); time.sleep(3); shot('swiped-away'); say('cards before and after the swipe',before,len(cards()))
 # Dark, with what's left.
