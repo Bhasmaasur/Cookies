@@ -1,0 +1,1 @@
+69bfdc4 A private download goes on as the same visitor when Cookies' window closes
