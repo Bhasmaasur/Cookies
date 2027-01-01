@@ -1,0 +1,117 @@
+arm64-v8a WARNING: linker: Warning: "/data/local/tmp/arm64-v8a/libffmpeg.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)
+CANNOT LINK EXECUTABLE "/data/local/tmp/arm64-v8a/libffmpeg.so": library "libavfilter.so" not found: needed by main executable
+/data/local/tmp/arm64-v8a/libffmpeg.so: ELF shared object, 64-bit LSB arm64, dynamic (/system/bin/linker64), for Android 29, built by NDK r27d (13750724), stripped
+
+== arm64-v8a []
+NO  join  EXIT 1
+NO  join-vp9-opus  EXIT 1
+NO  join-webm  EXIT 1
+NO  join-mkv  EXIT 1
+NO  mp3  EXIT 1
+NO  mp3-320  EXIT 1
+NO  m4a  EXIT 1
+NO  m4a-copy  EXIT 1
+NO  opus  EXIT 1
+NO  opus-copy  EXIT 1
+NO  wav  EXIT 1
+NO  flac  EXIT 1
+NO  wav-from-ogg  EXIT 1
+NO  wav-from-ac3  EXIT 1
+NO  wav-from-flac  EXIT 1
+NO  cut  EXIT 1
+NO  cut-vp9  EXIT 1
+NO  gif  EXIT 1
+NO  cover-webp  EXIT 1
+NO  cover-webp-plain  EXIT 1
+NO  cover-png  EXIT 1
+NO  cover-in-mp4  EXIT 1
+NO  cover-in-mp3  EXIT 1
+NO  subtitles  EXIT 1
+NO  subtitles-in  EXIT 1
+NO  hls  EXIT 1
+NO  dash  EXIT 1
+NO  dash-webm  EXIT 1
+NO  from-hevc  EXIT 1
+NO  from-av1  EXIT 1
+NO  from-vp8  EXIT 1
+NO  from-avi  EXIT 1
+NO  from-flv  EXIT 1
+NO  from-3gp  EXIT 1
+NO  from-wmv  EXIT 1
+NO  from-ts  EXIT 1
+NO  site-with-good-papers refused []
+NO  site-with-own-papers refused []
+NO  site-with-anothers-papers refused []
+NO  site-with-old-papers refused []
+ok  rare box.nut refused: 
+ok  rare cinepak.avi refused: 
+ok  rare frame.dpx refused: 
+ok  rare frame.exr refused: 
+ok  rare huff.mkv refused: 
+ok  rare j2k.mov refused: 
+ok  rare looks-usual.mp4 refused: 
+ok  rare magic.avi refused: 
+ok  rare prores.mov refused: 
+ok  rare real.rm refused: 
+ok  rare sound.tta refused: 
+ok  rare talk.mkv refused: 
+ok  rare ut.mkv refused: 
+arm64-v8a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
+armeabi-v7a CANNOT LINK EXECUTABLE "/data/local/tmp/armeabi-v7a/libffmpeg.so": library "libavfilter.so" not found: needed by main executable
+/data/local/tmp/armeabi-v7a/libffmpeg.so: ELF shared object, 32-bit LSB arm, dynamic (/system/bin/linker), for Android 29, built by NDK r27d (13750724), stripped
+
+== armeabi-v7a []
+NO  join  EXIT 1
+NO  join-vp9-opus  EXIT 1
+NO  join-webm  EXIT 1
+NO  join-mkv  EXIT 1
+NO  mp3  EXIT 1
+NO  mp3-320  EXIT 1
+NO  m4a  EXIT 1
+NO  m4a-copy  EXIT 1
+NO  opus  EXIT 1
+NO  opus-copy  EXIT 1
+NO  wav  EXIT 1
+NO  flac  EXIT 1
+NO  wav-from-ogg  EXIT 1
+NO  wav-from-ac3  EXIT 1
+NO  wav-from-flac  EXIT 1
+NO  cut  EXIT 1
+NO  cut-vp9  EXIT 1
+NO  gif  EXIT 1
+NO  cover-webp  EXIT 1
+NO  cover-webp-plain  EXIT 1
+NO  cover-png  EXIT 1
+NO  cover-in-mp4  EXIT 1
+NO  cover-in-mp3  EXIT 1
+NO  subtitles  EXIT 1
+NO  subtitles-in  EXIT 1
+NO  hls  EXIT 1
+NO  dash  EXIT 1
+NO  dash-webm  EXIT 1
+NO  from-hevc  EXIT 1
+NO  from-av1  EXIT 1
+NO  from-vp8  EXIT 1
+NO  from-avi  EXIT 1
+NO  from-flv  EXIT 1
+NO  from-3gp  EXIT 1
+NO  from-wmv  EXIT 1
+NO  from-ts  EXIT 1
+NO  site-with-good-papers refused []
+NO  site-with-own-papers refused []
+NO  site-with-anothers-papers refused []
+NO  site-with-old-papers refused []
+ok  rare box.nut refused: 
+ok  rare cinepak.avi refused: 
+ok  rare frame.dpx refused: 
+ok  rare frame.exr refused: 
+ok  rare huff.mkv refused: 
+ok  rare j2k.mov refused: 
+ok  rare looks-usual.mp4 refused: 
+ok  rare magic.avi refused: 
+ok  rare prores.mov refused: 
+ok  rare real.rm refused: 
+ok  rare sound.tta refused: 
+ok  rare talk.mkv refused: 
+ok  rare ut.mkv refused: 
+armeabi-v7a not as it should be: ['join', 'join-vp9-opus', 'join-webm', 'join-mkv', 'mp3', 'mp3-320', 'm4a', 'm4a-copy', 'opus', 'opus-copy', 'wav', 'flac', 'wav-from-ogg', 'wav-from-ac3', 'wav-from-flac', 'cut', 'cut-vp9', 'gif', 'cover-webp', 'cover-webp-plain', 'cover-png', 'cover-in-mp4', 'cover-in-mp3', 'subtitles', 'subtitles-in', 'hls', 'dash', 'dash-webm', 'from-hevc', 'from-av1', 'from-vp8', 'from-avi', 'from-flv', 'from-3gp', 'from-wmv', 'from-ts', 'site-with-good-papers', 'site-with-own-papers', 'site-with-anothers-papers', 'site-with-old-papers']
