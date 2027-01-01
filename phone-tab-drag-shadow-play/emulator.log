@@ -27,7 +27,7 @@ INFO         |      Ok: System requirements to run avd: `phone` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
 WARNING      | Failed to open /home/runner/.android/adbkey
 WARNING      | adbkey generation failed
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2342
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2345
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -134,7 +134,7 @@ INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0
 INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAAH2lY6grROalaYktRdppjTHkY7s1M/GrIJEN8aGTc22J2J0BqzUiWUPB92x6U998tIYnW2LVerdDq02fG2PzOjQpahQ71i5GYQUpKdJ1uc4tYYO75SyafQh7N9YUFjDSE9j5Yxn0jVRn5NAzqghMuoxmxyi1LS10qrWwzSeTzmNW/blP9Dx31v4NtHk+A6yT9pEOrYg9FyQckakkxy5tj6j4fVmJnxaaGW9UPymgOMu54GeZ9nouLKW5VIYdNezlrgvtiIX+8lH3zgHkIKqZXRU/zZ3/L+ecdI+0pmSzNhtjmn6tN78CerF7A798xLCiWNMeCv5/LdpBd5XKcXz0CAXxCNnmFqzRJPKMXbsWOoaz+VDRTrtRgQQFcy4nmwd494fE17ohSjruDaKU97Fsulk2agUqT95zOApoRieRcweFKLpmcxrJ8a4SkG4oh1hTUW1y8NqTc3iyiKS4j8KswuXQ5H67MkrtaEp7zhetYth4S2i85/FM+pVylJEBO8Ad3sPb4tSCHHS7Vs1VY7VhK801MF8vgimJ0FI68Pnp06kborI6xIflEpWr/NDZetzXyzSfBr/ctkgStYV2UWwBgS7AcJJeNiC8Kyq0FuC0nlR5jfFqC1n9in1Yxmo/HDQeSseOemDRuWXPLFssW3hIFx1qpc6fsSQE5ZvWIi+rNT5WFESH1gEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAAP9mHCwBZ41Uz2cggbYF30Bde6gJ1CYd7rPZnTiLYLlrWKanA7LF+YP+LM2hVkqs1bjRjFVRsbSivlLdllCdKSh0XAa7LsO8M7GyQBCDPkylb8qN9K8Tb+9TeBqpo1SAVJvgY53U2m9Hh39ndaKYuO5On+lEInZ+N+gpL/P+OO5SAdYYOCL5HYehHZaBF04FyplS/xFN1GrSuQoctjt07zOBG7tdLNLIlMAOHc3pc2feQk1hHSMJGePC90NwuOBeYKRwQCppK/QLHrKWsopNOCuMENlYF1RksshAQsPf3SRFtOvJGS8MOKTIsOtElvgjD9sOANnqerVBTwhQ5b6tgDyHt+iRqrIJwT6RDM2OthoMqFT1rBTsNweQMNidB8u5UbvnMN3OduXmu9/QackJKjCKxHixAD2d1dbXl4QiZyvoE6V7NVeikS4r//xf31Z3e4TFswleLAv73HFyOnxxTGnn9AKDVLYbCV91EiIORqZjUFk0IfC+TaEyLgqfHJASkcSOch2LGSHgrNw8veQ0NlcgmhtEhTMddQ4/i/pueak/5ALRH/VgJSs1+LqVgyyZcFqZSyXlJ7zmA4KvtoqgAa2T7qE+a4KSZP6A4uV0S5QZwBdcQJMErMS8tiVTbwzVA0gynv6OaNd15OSmHDyMAzlz2caumvYB/YJwbHU4doWhACsgiwEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -146,7 +146,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196608
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAH2lY6grROalaYktRdppjTHkY7s1M/GrIJEN8aGTc22J2J0BqzUiWUPB92x6U998tIYnW2LVerdDq02fG2PzOjQpahQ71i5GYQUpKdJ1uc4tYYO75SyafQh7N9YUFjDSE9j5Yxn0jVRn5NAzqghMuoxmxyi1LS10qrWwzSeTzmNW/blP9Dx31v4NtHk+A6yT9pEOrYg9FyQckakkxy5tj6j4fVmJnxaaGW9UPymgOMu54GeZ9nouLKW5VIYdNezlrgvtiIX+8lH3zgHkIKqZXRU/zZ3/L+ecdI+0pmSzNhtjmn6tN78CerF7A798xLCiWNMeCv5/LdpBd5XKcXz0CAXxCNnmFqzRJPKMXbsWOoaz+VDRTrtRgQQFcy4nmwd494fE17ohSjruDaKU97Fsulk2agUqT95zOApoRieRcweFKLpmcxrJ8a4SkG4oh1hTUW1y8NqTc3iyiKS4j8KswuXQ5H67MkrtaEp7zhetYth4S2i85/FM+pVylJEBO8Ad3sPb4tSCHHS7Vs1VY7VhK801MF8vgimJ0FI68Pnp06kborI6xIflEpWr/NDZetzXyzSfBr/ctkgStYV2UWwBgS7AcJJeNiC8Kyq0FuC0nlR5jfFqC1n9in1Yxmo/HDQeSseOemDRuWXPLFssW3hIFx1qpc6fsSQE5ZvWIi+rNT5WFESH1gEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAP9mHCwBZ41Uz2cggbYF30Bde6gJ1CYd7rPZnTiLYLlrWKanA7LF+YP+LM2hVkqs1bjRjFVRsbSivlLdllCdKSh0XAa7LsO8M7GyQBCDPkylb8qN9K8Tb+9TeBqpo1SAVJvgY53U2m9Hh39ndaKYuO5On+lEInZ+N+gpL/P+OO5SAdYYOCL5HYehHZaBF04FyplS/xFN1GrSuQoctjt07zOBG7tdLNLIlMAOHc3pc2feQk1hHSMJGePC90NwuOBeYKRwQCppK/QLHrKWsopNOCuMENlYF1RksshAQsPf3SRFtOvJGS8MOKTIsOtElvgjD9sOANnqerVBTwhQ5b6tgDyHt+iRqrIJwT6RDM2OthoMqFT1rBTsNweQMNidB8u5UbvnMN3OduXmu9/QackJKjCKxHixAD2d1dbXl4QiZyvoE6V7NVeikS4r//xf31Z3e4TFswleLAv73HFyOnxxTGnn9AKDVLYbCV91EiIORqZjUFk0IfC+TaEyLgqfHJASkcSOch2LGSHgrNw8veQ0NlcgmhtEhTMddQ4/i/pueak/5ALRH/VgJSs1+LqVgyyZcFqZSyXlJ7zmA4KvtoqgAa2T7qE+a4KSZP6A4uV0S5QZwBdcQJMErMS8tiVTbwzVA0gynv6OaNd15OSmHDyMAzlz2caumvYB/YJwbHU4doWhACsgiwEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=phone
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -166,15 +166,15 @@ INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6720
 INFO         |   androidboot.verifiedbootstate=orange
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7f3eb0a01000 as it is in the protected range from 0x7f3d30a00000 to 0x7f3eb0c00000
+WARNING: cannnot unmap ptr 0x7f8119a01000 as it is in the protected range from 0x7f7f99a00000 to 0x7f8119c00000
 pc_memory_init: above 4g size: c0000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2342/jwks/18653afd-8699-47ce-9913-28e08edff77c/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2342/jwks/18653afd-8699-47ce-9913-28e08edff77c for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2345/jwks/00153b83-3c86-4314-9a7a-b4e821cc81f0/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2345/jwks/00153b83-3c86-4314-9a7a-b4e821cc81f0 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2342.ini
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2345.ini
 INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Successfully initialized netsim WiFi
 INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
@@ -183,5 +183,17 @@ INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 27042 ms
+INFO         | Boot completed in 24888 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Failed to find ColorBuffer: 227
+ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x5594478e3000 for application:'' engine:'Dawn'.
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+INFO         | Destroyed VkInstance:0x5594478e3000 for application:'' engine:'Dawn'.
