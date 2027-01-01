@@ -1,0 +1,36 @@
+# The Play edition of a branch: its own tests, its bundle and what Google Play asks of it. Nothing is signed. Temporary, never part of main.
+name: Play check
+on:
+  push:
+    branches: [phone-check]
+    paths: ['.github/phone/play.txt']
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: { part: [tests, bundle] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"; echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
+          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+      - run: |
+          cp .github/phone/count.py "$RUNNER_TEMP/"; read -r REF < .github/phone/play.txt
+          git fetch -q --depth 1 origin "$REF" && git checkout -q FETCH_HEAD && git log -1 --oneline
+          python3 tools/check-project.py
+      - if: matrix.part == 'tests'
+        run: bash gradlew --no-daemon --max-workers=3 -Pplay :app:testDebugUnitTest
+      - if: matrix.part == 'bundle'
+        run: |
+          bash gradlew --no-daemon --max-workers=2 -Pplay :app:bundleRelease
+          python3 tools/check-play.py app/build/outputs/bundle/release/app-release.aab
+          ls -la app/build/outputs/bundle/release
+          bash gradlew --no-daemon --max-workers=2 -Pplay :app:lintRelease
+      - if: ${{ always() && matrix.part == 'tests' }}
+        run: python3 "$RUNNER_TEMP/count.py"

@@ -18,7 +18,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
           [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
       - run: |
-          { read -r REF; read -r CLASSES; } < .github/phone/tests.txt
+          cp .github/phone/count.py "$RUNNER_TEMP/"; { read -r REF; read -r CLASSES; } < .github/phone/tests.txt
           git fetch -q --depth 1 origin "$REF" && git checkout -q FETCH_HEAD && git log -1 --oneline
           A=(); for c in $CLASSES; do A+=(--tests "*$c"); done
           bash gradlew --no-daemon --max-workers=3 $([[ "$REF" == *play* ]] && echo -Pplay) :app:testDebugUnitTest "${A[@]}"
+      - if: always()
+        run: python3 "$RUNNER_TEMP/count.py"
