@@ -1,0 +1,51 @@
+127.0.0.1 - - [01/Jan/2027 06:50:06] "GET /none.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:50:07] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:50:07] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:50:21] "GET /two.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:50:46] "GET /none.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:50:47] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:50:47] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:51:02] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:51:27] "GET /conservative.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:51:28] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:51:28] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:51:43] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:52:08] "GET /conservative.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:52:08] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:52:08] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:52:24] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:52:49] "GET /moderate.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:52:50] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:52:50] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:53:05] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:53:30] "GET /moderate.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:53:30] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:53:30] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:53:46] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:54:11] "GET /eager.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:54:12] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:54:12] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:54:27] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:54:52] "GET /eager.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:54:52] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:54:52] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:55:08] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:55:33] "GET /immediate.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:55:34] "GET /one.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:55:34] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:55:34] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:55:34] "GET /three.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:55:34] "GET /four.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:56:14] "GET /immediate.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:56:14] "GET /one.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:56:14] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:56:14] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:56:15] "GET /three.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:56:15] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:56:16] "GET /four.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:56:55] "GET /frames.html HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 06:56:56] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:56:56] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 06:57:11] "GET /two.html HTTP/1.1" 304 -
+127.0.0.1 - - [01/Jan/2027 06:57:36] code 404, message File not found
+127.0.0.1 - - [01/Jan/2027 06:57:36] "GET /favicon.ico HTTP/1.1" 404 -
