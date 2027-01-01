@@ -1,0 +1,5 @@
+["System UI isn't responding", 'Close app', 'Wait']
+NOT FOUND Menu ["System UI isn't responding", 'Close app', 'Wait']
+NOT FOUND Settings ["System UI isn't responding", 'Close app', 'Wait']
+NOT FOUND Customize ["System UI isn't responding", 'Close app', 'Wait']
+NOT FOUND Light ["System UI isn't responding", 'Close app', 'Wait']
