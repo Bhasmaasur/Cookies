@@ -3,8 +3,7 @@ from safe import *
 import media
 media.make(); fresh(); sh('rm -rf /sdcard/Download/Cookies')
 page(H+'/one',8); menu('New private tab'); time.sleep(4); say(texts()[:12])
-tap('Search or enter address') or tap('Search',True); time.sleep(2); sh(f"input text '{H}/two'"); sh('input keyevent 66'); time.sleep(8)
-if find('Open it anyway'): tap('Open it anyway'); time.sleep(6)
+say('opened:',type_address(H+'/two','Second visitor'))
 say(texts()[:12]); m=mark(); mid(); time.sleep(4); say('the question:',texts()[:16]); shot('question'); tap('Download',True); time.sleep(5)
 say('the file is asked for as:',who(m,'/paper')); say('notifications:',shade()); say('Downloads, in front of the private tab:',downloads_page()[:14]); say('on the list that is kept:',kept())
 say('== the normal tab'); tap('2',True) or tap('Tabs'); time.sleep(4); say(texts()[:24]); shot('tabs')

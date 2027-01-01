@@ -21,11 +21,23 @@ def link(u):
     for _ in range(30):
         time.sleep(3); T=texts()
         if any('My clip' in t for t in T) or any('read' in t.lower() and 'could' in t.lower() for t in T): break
-    say('the sheet:',texts()[:30])
+    say('the sheet:',texts()[:30]); typing_done()
     for _ in range(4):
         if find('Start Downloading'): break
-        sh('input swipe 360 1000 360 420 400'); time.sleep(1.5)
+        sh('input swipe 360 1150 360 500 400'); time.sleep(1.5)
     shot('sheet'); ok=tap('Start Downloading'); time.sleep(1); return ok
+def typing_done():
+    '''Puts the keyboard away, if it's there.'''
+    if 'mInputShown=true' in sh('dumpsys input_method'): sh('input keyevent 4'); time.sleep(2)
+def type_address(u,title):
+    for _ in range(3):
+        tap('Search or enter address') or tap('Search',True); time.sleep(3); sh(f"input text '{u}'"); time.sleep(2)
+        for _ in range(3):
+            sh('input keyevent 66'); time.sleep(6)
+            if find('Open it anyway'): tap('Open it anyway'); time.sleep(5)
+            if find(title): return True
+        sh('input keyevent 4'); time.sleep(2)
+    say('NOT OPENED',u); return False
 def wait_for(n,name,t=150):
     end=time.time()+t
     while time.time()<end:
