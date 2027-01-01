@@ -1,0 +1,59 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+["System UI isn't responding", 'Close app', 'Wait']
+== wall 0 [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+now: [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+== wall 1 [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+now: [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+== wall 2 [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+now: [('http://10.0.2.2:8000/wall.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Wall"}')]
+== none-0 [('http://10.0.2.2:8000/none.html', '{"pre":false,"act":0,"rules":[],"title":"None"}')]
+ahead: [('http://10.0.2.2:8000/none.html', 'None false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== none-350 [('http://10.0.2.2:8000/none.html', '{"pre":false,"act":0,"rules":[],"title":"None"}')]
+ahead: [('http://10.0.2.2:8000/none.html', 'None false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== conservative-0 [('http://10.0.2.2:8000/conservative.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"conservative\\"}]}"],"title":"Conservative"}')]
+ahead: [('http://10.0.2.2:8000/conservative.html', 'Conservative false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== conservative-350 [('http://10.0.2.2:8000/conservative.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"conservative\\"}]}"],"title":"Conservative"}')]
+ahead: [('http://10.0.2.2:8000/conservative.html', 'Conservative false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== moderate-0 [('http://10.0.2.2:8000/moderate.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Moderate"}')]
+ahead: [('http://10.0.2.2:8000/moderate.html', 'Moderate false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== moderate-350 [('http://10.0.2.2:8000/moderate.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Moderate"}')]
+ahead: [('http://10.0.2.2:8000/moderate.html', 'Moderate false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== eager-0 [('http://10.0.2.2:8000/eager.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"eager\\"}]}"],"title":"Eager"}')]
+ahead: [('http://10.0.2.2:8000/eager.html', 'Eager false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== eager-350 [('http://10.0.2.2:8000/eager.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"eager\\"}]}"],"title":"Eager"}')]
+ahead: [('http://10.0.2.2:8000/eager.html', 'Eager false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== immediate-0 [('http://10.0.2.2:8000/immediate.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Immediate"}')]
+ahead: [('http://10.0.2.2:8000/immediate.html', 'Immediate false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== immediate-350 [('http://10.0.2.2:8000/immediate.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"immediate\\"}]}"],"title":"Immediate"}')]
+ahead: [('http://10.0.2.2:8000/immediate.html', 'Immediate false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== frames-0 [('http://10.0.2.2:8000/frames.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Frames"}')]
+ahead: [('http://10.0.2.2:8000/frames.html', 'Frames false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+== frames-350 [('http://10.0.2.2:8000/frames.html', '{"pre":false,"act":0,"rules":["{\\"prerender\\":[{\\"where\\":{\\"href_matches\\":\\"/*\\"},\\"eagerness\\":\\"moderate\\"}]}"],"title":"Frames"}')]
+ahead: [('http://10.0.2.2:8000/frames.html', 'Frames false')]
+NOT FOUND Link to two ["System UI isn't responding", 'Close app', 'Wait']
+CRASHES: 0
