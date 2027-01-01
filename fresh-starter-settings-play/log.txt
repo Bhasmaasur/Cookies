@@ -1,0 +1,49 @@
+install new Performing Streamed Install
+Success
+closed a dialog of the test phone
+first start, light phone, brightness 221 ['Evening', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+{'theme_mode': '(not written)', 'search_row': '(not written)', 'passkeys': '(not written)', 'offer_account_emails': '(not written)', 'filter_topics': '(not written)', 'start': '2', 'app_icon': 'Sky'}
+home | phone dark | brightness 62
+home | phone light | brightness 221
+again | phone light | brightness 223
+again {'theme_mode': '(not written)', 'search_row': '(not written)', 'passkeys': '(not written)', 'offer_account_emails': '(not written)', 'filter_topics': '(not written)', 'start': '2', 'app_icon': 'Sky'}
+tapped Search or enter address [134, 129, 580, 166]
+icons above the keyboard: ['[Search once with YouTube]', '[Choose search icons]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Customize [146, 428, 293, 465]
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Search [146, 327, 244, 364]
+['Search', 'Search engine', 'Brave Search', 'Icons above the keyboard', '1', 'Search suggestions', 'What you type goes to Brave Search as you type. Never in private tabs or with Tor on', 'Show history in search', 'List your past searches and visited sites when you tap the address bar', 'Connect to sites early', 'Let Cookies connect to a site as you touch its link or start to search. This can contact a site before you open it. Off in private tabs and Tor.', '[Back]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Accounts & passwords [146, 529, 461, 566]
+['Accounts & passwords', 'Add your accounts', 'Google, Microsoft, Apple, Proton, Tuta, Zoho, Yahoo or any email: sign in to sites in a tap', 'Passwords', '0', 'Passkeys', 'Sites can ask your password manager for a passkey', '[Back]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Shields [146, 769, 246, 806]
+['Shields', 'Ad & tracker blocking', 'Also ad-blocker walls and ads in other languages', 'All on', 'Pop-up & banner blocking', 'Also cookie notices, chat bubbles and newsletters', 'All on', 'Hide distractions', 'YouTube Shorts, AI answers and share buttons', '1 of 4 on', 'Privacy protection', 'HTTPS, third-party cookies and fingerprinting', 'All on', 'Your rules & lists', 'Parts you hid and lists you added', 'Filter lists', '385,703 rules · updated not yet', 'Update', '[Back]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Shields [146, 769, 246, 806]
+tapped Ad & tracker blocking [161, 316, 451, 353]
+['Ad & tracker blocking', 'Block ads & trackers', "uBlock Origin's filter lists, EasyList and EasyPrivacy", 'Hide ad leftovers', 'Clears the empty boxes ads leave behind', 'Get past ad-blocker walls', 'Closes requests to turn off your ad blocker, and hides it from sites that check', 'Block Ads by Languages', 'Arabic', 'Bulgarian', 'Chinese', 'Czech and Slovak', 'Dutch', 'Estonian', 'Finnish', 'French', '[Back]']
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Shields [146, 769, 246, 806]
+tapped Hide distractions [161, 646, 391, 683]
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Shields [146, 769, 246, 806]
+tapped Pop-up & banner blocking [161, 481, 516, 518]
+sites can ask for a passkey: [('https://example.com/', 'function')]
+[('https://example.com/', 'waiting')]
+asked for one with no password manager on the phone: [('https://example.com/', 'NotAllowedError: The operation either timed out or was not allowed. See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.')] ['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', '[Secure connection]', 'example.com', '[Bookmark]', '[Reload]']
+[('https://example.com/', 'NotAllowedError: The operation either timed out or was not allowed. See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.')]
+github [('https://github.com/login', 'Sign in to GitHub · GitHub function')] 5824
+google [('https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&fol', 'Sign in - Google Accounts function')] 5824
+wikipedia [('https://en.wikipedia.org/wiki/Cookie', 'Cookie - Wikipedia')] 5824
+bbc [('https://www.bbc.com/news', 'BBC News - Breaking news, video and the latest top stories from the U.S. and around the world')] 5824
+spiegel [('https://www.spiegel.de/', 'DER SPIEGEL | Online-Nachrichten')] 5824
+
