@@ -34,6 +34,11 @@ def tap(w,exact=False,wait=12,hold=0):
         time.sleep(.7)
     say('NOT FOUND',w,texts()[:30]); return False
 def pid(): return sh(f'pidof {P}').strip().split(' ')[0]
+def calm():
+    for _ in range(5):
+        b=find('Wait',True)
+        if not b: return
+        sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); say('closed a dialog of the test phone'); time.sleep(3)
 crashes=0
 def check(where,before):
     global crashes
@@ -70,7 +75,7 @@ def evaluate(js):
 STATE="JSON.stringify({pre:document.prerendering,act:(performance.getEntriesByType('navigation')[0]||{}).activationStart,rules:[...document.querySelectorAll('script[type=speculationrules]')].map(s=>s.textContent.slice(0,300)),title:document.title})"
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
 say(sh('dumpsys webviewupdate | head -12'))
-start(); shot('start'); say(texts()[:25])
+calm(); start(); calm(); shot('start'); say(texts()[:25])
 for w in ('Skip','Not now','Continue','Start','Done'):
     if find(w,True): tap(w,True); time.sleep(2)
 time.sleep(25)
@@ -115,6 +120,24 @@ if W.startswith('article'):
             if check('link',b): break
             say('now:',evaluate(RULES)); sh('input keyevent 4'); time.sleep(4)
             if check('back',b): break
+elif W in('wall','real'):
+    WALL='''(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#000c';d.innerHTML='<div style="background:#fff;margin:120px 20px;padding:20px"><h2>Ad blocker detected</h2><p>Please disable your ad blocker to continue reading this site.</p><button>I have disabled my ad blocker</button></div>';document.body.append(d);return 'wall shown'})()'''
+    for turn in range(7):
+        sh(f'am force-stop {P}'); sh(f'pm clear {P}'); start(); calm()
+        for w in ('Skip','Not now','Continue','Start','Done'):
+            if find(w,True): tap(w,True); time.sleep(1)
+        b=pid(); page(H+'wall2.html' if W=='wall' else A,14); say('== turn',turn,evaluate(STATE))
+        if W=='real':
+            for _ in range(4):
+                if links(): break
+                sh('input swipe 360 1150 360 560 220'); time.sleep(2)
+        # Turns 0, 2, 4, 6 with the wall, 1, 3, 5 without.
+        if turn%2==0: say(evaluate(WALL)); time.sleep(7)
+        L=links(); TOP=top(); say('links',[(l['t'],l['u'][:80]) for l in L][:5]); shot('before')
+        if check('before',b): continue
+        L=[l for l in L if l['b']!='_blank'] or L
+        if L: touch(L[0],300)
+        time.sleep(7); shot('after'); check('tap',b) or say('now:',evaluate(STATE))
 elif W=='local':
     for turn in range(3):
         sh(f'am force-stop {P}'); start(); time.sleep(20); page(H+'wall.html',16); shot('wall'); say('== wall',turn,evaluate(STATE)); b=pid()

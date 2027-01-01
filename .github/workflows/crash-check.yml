@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        walk: [article-a, article-b, local]
+        walk: [wall, real]
         image: [35]
         app: ${{ fromJSON(contains(github.event.head_commit.message, 'both apps') && '["53100379296","53102507537"]' || '["53100379296"]') }}
     steps:
