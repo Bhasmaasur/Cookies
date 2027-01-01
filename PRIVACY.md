@@ -21,8 +21,13 @@ Keystore. Set a screen lock and enable the option to require it before filling a
 Private tabs use a separate WebView profile where supported. Closing the last
 private tab requests cleanup. A new private session uses a different profile.
 Closing a tab does not remove files you downloaded, text you copied, bookmarks
-you made or records kept by websites and network operators. A shared download
-manager handles saved files. Avoid saving sensitive files from a private session.
+you made or records kept by websites and network operators.
+
+Downloads and links from a private tab use that tab’s cookies, never your normal
+sign-ins. Cookies keeps no record of them on the phone, and the notification and the
+Downloads page say only “Private download” outside your private tabs. One that isn’t
+finished when Cookies is closed is forgotten, with what it had so far. The finished
+file is in **Downloads → Cookies** like any other, where other apps can see it.
 
 ### WhatsApp Status and downloaded files
 
@@ -44,7 +49,7 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 | Profile photos | When you visit a supported account page in a regular tab, Cookies can save a thumbnail labelled with your saved email address. For a Google image on a separate host, it may request the displayed public thumbnail from Google without cookies or a referrer. If you're signed in to Google in Cookies and added that account under **Accounts**, Cookies asks accounts.google.com for your signed-in accounts, as Google's own pages do, and keeps the photo that belongs to the email you saved. This uses the sign-in you already have there. Cookies does not send your email to an avatar directory. Choosing a gallery photo or **Use initials instead** stops syncing that picture. Photos stay out of backups. |
 | Home quotes | Home readings start on. Cookies fetches quotes in batches from ZenQuotes. Sanskrit passages and lessons come with the app. The rotation is saved locally. Turn them off in **Customize → Quotes**. |
 | Passkeys | Off unless you turn them on under **Settings → Accounts & passwords**. When a website then asks for a passkey, Android passes the request and the website’s address to your password manager. Cookies never sees or stores a passkey. |
-| Downloads and media | Pasting a link in **Download from a link**, opening Grabber or starting a download contacts the site and its media hosts. To combine duplicates, Grabber loads the page's pictures again in the size the page shows and compares them on your phone. An original on another site is contacted when you open or download it. The link is read as soon as you paste it, or shortly after you stop typing. Some requests use existing site cookies. Downloads use a shared manager, including from private tabs. The media engine ships with the app. |
+| Downloads and media | Pasting a link in **Download from a link**, opening Grabber or starting a download contacts the site and its media hosts. To combine duplicates, Grabber loads the page's pictures again in the size the page shows and compares them on your phone. An original on another site is contacted when you open or download it. The link is read as soon as you paste it, or shortly after you stop typing. Some requests use existing site cookies. From a private tab they use that tab’s cookies instead, with connections of their own. The media engine ships with the app. |
 | Video engine updates | When **Download from a link** opens, Cookies looks at yt-dlp's release page on GitHub for a newer version, once a day at most. It does so by itself only while **Tell me about new versions** is on in **Settings → Downloads**, and never in private tabs or with Tor. The request carries no cookies and doesn't say which link you pasted. Only tapping **Update** downloads the engine. In F-Droid builds this starts off, and Cookies asks before it contacts GitHub. |
 | Cut out sponsor segments | Off unless you turn it on for a download. The engine then asks sponsor.ajay.app where the segments of a YouTube video are, using a shortened hash of the video's ID. |
 | Tor | Turning this on starts Tor connections. This app does not provide the full protections of Tor Browser. |

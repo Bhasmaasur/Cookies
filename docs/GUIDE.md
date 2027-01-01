@@ -24,7 +24,8 @@
 - **Links open without tracking codes.** Parts of an address that tell a site who you are, such as `fbclid` and `gclid`, are taken off first. Links that lead through a click counter open the page they're meant for.
 - **Websites can't reach your home network.** A page can't look for your router, printer or cameras.
 - **Search suggestions** can send text to your search engine as you type. **Connect to sites early** can contact sites before you open them. Both start on in normal tabs. Turn them off under **Settings → Search**. Past searches and visited sites appear under the address bar only if you turn on **Show history in search** there.
-- **Private tabs** use separate browser storage on supported devices. Downloads, bookmarks and copied text can remain after you close a tab.
+- **Private tabs** use separate browser storage on supported devices. Their downloads don’t use your sign-ins and aren’t named outside them. Saved files, bookmarks and copied text remain after you close a tab.
+- **Lock Cookies:** on a phone with a screen lock, Cookies offers once to open only with your fingerprint, face or screen lock. You can change it under **Settings → Privacy & security**.
 
 See the [privacy guide](../PRIVACY.md) for details about websites, Tor, quotes, crash reports, backups and permissions.
 

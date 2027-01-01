@@ -33,5 +33,5 @@ Versions before 1.30.0 are no longer published here. They used an older key, whi
 
 The browser relies on Android System WebView. Keep both Android and WebView
 updated. Browsing protections reduce exposure but cannot guarantee a site is safe.
-Private browsing separates WebView storage. Explicit downloads, exports, bookmarks
+Private browsing separates WebView storage and the cookies of downloads. Saved files, exports, bookmarks
 and Android clipboard contents can remain after a private session ends.
