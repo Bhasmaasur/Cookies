@@ -25,8 +25,13 @@ Keystore. Set a screen lock and enable the option to require it before filling a
 Private tabs use a separate WebView profile where supported. Closing the last
 private tab requests cleanup. A new private session uses a different profile.
 Closing a tab does not remove files you downloaded, text you copied, bookmarks
-you made or records kept by websites and network operators. A shared download
-manager handles saved files. Pending or failed downloads can keep file addresses, referring pages, custom headers and submitted form fields in local download records. Closing private tabs does not clear these records. Avoid saving sensitive files from a private session.
+you made or records kept by websites and network operators. Pending or failed downloads from normal tabs can keep file addresses, referring pages, custom headers and submitted form fields in local download records.
+
+Downloads and links from a private tab use that tab’s cookies, never your normal
+sign-ins. Cookies keeps no record of them on the phone, and the notification and the
+Downloads page say only “Private download” outside your private tabs. One that isn’t
+finished when Cookies is closed is forgotten, with what it had so far. The finished
+file is in **Downloads → Cookies** like any other, where other apps can see it.
 
 ### WhatsApp Status and downloaded files
 
@@ -48,7 +53,7 @@ Tapping **Save** makes a separate copy in **Downloads → Cookies**. That copy c
 | Profile photos | On supported account pages in regular tabs, Cookies can save a thumbnail linked to your saved email address. For Google accounts added to Cookies, it can automatically check for missing or outdated photos after sign-in or when you return to the app. It uses your existing Google sign-in cookies to ask accounts.google.com which accounts are signed in and matches the returned addresses on your phone. It can fetch the public thumbnail from Google without cookies or a referrer. Choosing a gallery photo or **Use initials instead** stops syncing that picture. Photos stay out of backups. |
 | Home quotes | Home readings start on. Cookies fetches quotes in batches from ZenQuotes. Sanskrit passages and lessons come with the app. The rotation is saved locally. Turn them off in **Customize → Quotes**. |
 | Passkeys | Off unless you turn them on under **Settings → Accounts & passwords**. When a website then asks for a passkey, Android passes the request and the website’s address to your password manager. Cookies never sees or stores a passkey. |
-| Link checks and downloads | **Download from a link** can check an address as soon as you paste it or shortly after you stop typing. The site and its media hosts may receive requests before you start a download. Requests can include site cookies, the referring page address, custom headers and, for downloads started by a form, resubmitted form fields. The shared manager can use and update regular browsing cookies even for downloads started in private tabs. |
+| Link checks and downloads | **Download from a link** can check an address as soon as you paste it or shortly after you stop typing. The site and its media hosts may receive requests before you start a download. Requests can include site cookies, the referring page address, custom headers and, for downloads started by a form, resubmitted form fields. Downloads and links from a private tab use and update only the private tabs’ cookies. |
 | Grabber | Opening Grabber can contact the page’s media hosts to check files and reload images for comparison on your phone. Opening or saving an original can contact another site. |
 | Media playback | Cookies may fetch cover art or a video poster from an address supplied by the page. Android media controls and notifications can show the title, artist, site and artwork. |
 | YouTube and SponsorBlock | You can browse and watch YouTube videos. The Google Play edition blocks YouTube downloads. Checking a link can still contact YouTube, even if the download is refused. In version 115, the **Cut out sponsor segments** option is visible and off by default. The media engine filters out YouTube videos before the SponsorBlock lookup, so selecting this option does not trigger a SponsorBlock request for those videos. |

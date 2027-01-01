@@ -4,19 +4,15 @@ The Google Play edition installs independently as `io.github.bhasmaasur.cookies.
 
 ## Preparing a release
 
-Use the Cookies Play bundle workflow on this branch. The raw Gradle output needs one further step to replace the five 4 KB WebP libraries inside FFmpeg. For a local release on Linux with the Android SDK, Java 17, CMake, Ninja and the NDK available, run the following from the repository root.
+Use the Cookies Play bundle workflow on this branch. For a local release with the Android SDK and Java 17, run the following from the repository root.
 
 ```sh
 bash gradlew -Pplay :app:bundleRelease
-bash tools/build-play-webp.sh
-python3 tools/prepare-play-bundle.py app/build/outputs/bundle/release/app-release.aab play-webp Cookies-play-unsigned.aab
-python3 tools/check-play.py Cookies-play-unsigned.aab
+python3 tools/check-play.py app/build/outputs/bundle/release/app-release.aab
 bash gradlew -Pplay :app:lintRelease
 ```
 
-The assembler checks all ARM64 libraries inside the Python and FFmpeg archives. It includes the notices for [libwebp 1.6.0](https://github.com/webmproject/libwebp/tree/4fa21912338357f89e4fd51cf2368325b59e9bd9) in the bundle.
-
-For the first 2.5.0 candidate, the inputs are the [Android build](https://github.com/Bhasmaasur/Cookies/actions/runs/52903768923) and [WebP build](https://github.com/Bhasmaasur/Cookies/actions/runs/52904610802). The first Android build alone is incomplete. Its raw artifact must go through the assembler before signing. Future Play builds perform this step in the workflow.
+The check looks at every ARM64 library, also inside Python’s archive, for devices with 16 KB pages. FFmpeg is Cookies’ own build and is ready for them (see the [build guide](../docs/BUILD.md#ffmpeg)).
 
 The GitHub workflow checks the release target, package name, absence of the APK installer permission and update provider, and alignment of arm64 ELF load segments. Wait for lint to pass as well. The Play edition ignores the GitHub keystore and disables both external updaters. App and bundled media engine updates go through Google Play.
 

@@ -7,8 +7,6 @@ on:
       - "gradle/**"
       - "*.gradle.kts"
       - "gradle.properties"
-      - "tools/prepare-play-bundle.py"
-      - "tools/build-play-webp.sh"
       - ".github/workflows/google-play.yml"
       - "tools/check-play.py"
   workflow_dispatch:
@@ -46,8 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          bash tools/build-play-webp.sh
-          python3 tools/prepare-play-bundle.py app/build/outputs/bundle/release/app-release.aab play-webp out/Cookies-play-unsigned.aab
+          cp app/build/outputs/bundle/release/app-release.aab out/Cookies-play-unsigned.aab
           python3 tools/check-play.py out/Cookies-play-unsigned.aab
           cp app/build/outputs/mapping/release/mapping.txt out/
           echo "$GITHUB_SHA" > out/revision.txt

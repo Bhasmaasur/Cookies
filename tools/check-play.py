@@ -1,4 +1,5 @@
 """Validate a release bundle before sending it to the owner for signing."""
+from io import BytesIO
 from pathlib import Path
 from sys import argv
 import struct
@@ -10,7 +11,15 @@ def check(condition, message):
         raise SystemExit(message)
 
 def check_native(name, data):
-    # The media library also packages data archives with .so names.
+    # Python's parts come as an archive with a .so name: each library in it counts too.
+    if data.startswith(b"PK"):
+        with ZipFile(BytesIO(data)) as nested:
+            parts = [(n, nested.read(n)) for n in nested.namelist()]
+        parts = [(n, d) for n, d in parts if d.startswith(b"\x7fELF")]
+        check(parts, f"No libraries in {name}")
+        for part, blob in parts:
+            check_native(f"{name}/{part}", blob)
+        return
     if not data.startswith(b"\x7fELF"):
         print("Non-ELF resource:", name)
         return
@@ -49,6 +58,8 @@ def main(file):
             check(forbidden.encode() not in encoded, "Updater remains in bundle: " + forbidden)
         libs = [n for n in bundle.namelist() if n.startswith("base/lib/arm64-v8a/") and n.endswith(".so")]
         check(libs, "Missing arm64 libraries")
+        for part in ("libffmpeg.so", "libffprobe.so", "libavcodec.so", "libpython.so"):
+            check("base/lib/arm64-v8a/" + part in libs, "Missing " + part)
         for lib in libs:
             check_native(lib, bundle.read(lib))
     print("PASS Play package, Android target, update restrictions and native alignment")
