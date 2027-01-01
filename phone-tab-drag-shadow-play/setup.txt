@@ -47,5 +47,5 @@ Success
 + adb shell 'dumpsys webviewupdate | grep -i current; settings put global hide_error_dialogs 1; wm size 1080x2400; wm density 440; uptime'
 Current WebView Update Service state
   Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
- 21:51:51 up 1 min,  0 users,  load average: 7.52, 2.50, 0.89
+ 22:00:08 up 1 min,  0 users,  load average: 6.88, 2.34, 0.83
 + true
