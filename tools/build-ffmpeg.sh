@@ -108,15 +108,15 @@ decoders=$(list <<< "h264 hevc libdav1d vp8 vp9 mpeg1video mpeg2video mpeg4 h263
   aac aac_latm mp2 mp2float mp3 mp3float opus vorbis flac alac ac3 eac3 dca amrnb amrwb wmav1 wmav2 wmapro
   pcm_s8 pcm_u8 pcm_s16le pcm_s16be pcm_s24le pcm_s24be pcm_s32le pcm_s32be pcm_f32le pcm_f32be pcm_f64le pcm_alaw pcm_mulaw adpcm_ms adpcm_ima_wav adpcm_swf
   ass ssa srt subrip webvtt movtext")
-encoders=$(list <<< "libx264 libvpx_vp8 libvpx_vp9 flv h263 mpeg4 gif mjpeg png wrapped_avframe
-  aac ac3 flac libmp3lame libopus pcm_s16le pcm_s24le ass ssa srt subrip webvtt movtext")
-muxers=$(list <<< "ac3 adts ass avi ffmetadata flac flv gif h264 hevc image2 image2pipe ipod latm lrc matroska matroska_audio mjpeg mov mp2 mp3 mp4
-  mpegts null oga ogg ogv opus pcm_s16le srt tg2 tgp wav webm webvtt")
+encoders=$(list <<< "libx264 libvpx_vp8 libvpx_vp9 flv h263 mpeg1video mpeg4 msmpeg4v3 wmv2 gif mjpeg png wrapped_avframe
+  aac ac3 flac mp2 wmav2 libmp3lame libopus pcm_s16le pcm_s24le ass ssa srt subrip webvtt movtext")
+muxers=$(list <<< "ac3 adts asf ass avi ffmetadata flac flv gif h264 hevc image2 image2pipe ipod latm lrc matroska matroska_audio mjpeg mov mp2 mp3 mp4
+  mpeg1system mpegts null oga ogg ogv opus pcm_s16le srt tg2 tgp wav webm webvtt")
 filters=$(list <<< "aformat anull aresample asetnsamples asetpts asettb asplit atrim concat copy crop format fps hflip null overlay pad
   palettegen paletteuse rotate scale setdar setpts setsar settb split transpose trim vflip volume")
 parsers=$(list <<< "aac aac_latm ac3 amr av1 bmp dca flac gif h263 h264 hevc mjpeg mpeg4video mpegaudio mpegvideo opus png vc1 vorbis vp3 vp8 vp9 webp")
 bsfs=$(list <<< "aac_adtstoasc av1_frame_merge av1_frame_split av1_metadata dca_core dump_extradata eac3_core extract_extradata filter_units
-  h264_metadata h264_mp4toannexb h264_redundant_pps hevc_metadata hevc_mp4toannexb mov2textsub mpeg4_unpack_bframes null opus_metadata pcm_rechunk
+  h264_metadata h264_mp4toannexb h264_redundant_pps hevc_metadata hevc_mp4toannexb mjpeg2jpeg mov2textsub mpeg4_unpack_bframes null opus_metadata pcm_rechunk
   remove_extradata setts text2movsub vp9_metadata vp9_raw_reorder vp9_superframe vp9_superframe_split")
 protocols=$(list <<< "crypto data fd file hls http httpproxy https pipe tcp tls rtmp rtmps rtmpt rtmpts")
 cd "$work/ffmpeg"

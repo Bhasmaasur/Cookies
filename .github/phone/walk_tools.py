@@ -5,7 +5,7 @@ from tools_matrix import matrix
 media.make(); media.secure(); adb('push','site/m','/data/local/tmp/',t=300)
 fresh(); H='http://10.0.2.2:8000/m/'
 # The engine unpacks itself when the first link is read.
-sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{H}film.html' -p {P}"); time.sleep(40); shot('link'); say(texts()[:40])
+tap('Menu',True); time.sleep(2); tap('Download from a link'); time.sleep(40); shot('link'); say(texts()[:40])
 B=f'/data/data/{P}/no_backup/youtubedl-android'; say(sh(f'ls -la {B} {B}/packages; du -sh {B}/packages/*'))
 N=sh(f"dirname $(pm path {P} | head -1 | cut -d: -f2)").strip()+'/lib/x86_64'; say(sh(f'ls -la {N}'))
 old='libffmpeg.zip.so' in sh(f'ls {N}'); say('the old FFmpeg' if old else 'the new FFmpeg')

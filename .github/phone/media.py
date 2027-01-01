@@ -53,10 +53,11 @@ TRY=(
  ('wav-from-ogg','-i {m}/a.ogg {o}.wav'),('wav-from-ac3','-i {m}/a.ac3 {o}.wav'),('wav-from-flac','-i {m}/a.flac {o}.wav'),
  ('cut','-ss 3 -t 5 -i {m}/whole.mp4 -c:v libx264 -c:a aac {o}.mp4'),('cut-vp9','-ss 3 -t 3 -i {m}/v9.webm -c:v libvpx-vp9 -deadline realtime -cpu-used 8 {o}.webm'),
  ('gif','-i {m}/whole.mp4 -filter_threads 1 -an -t 4 -vf fps=12,scale=480:480:force_original_aspect_ratio=decrease:flags=lanczos,split[a][b];[a]palettegen=stats_mode=single[p];[b][p]paletteuse=new=1:dither=bayer -loop 0 {o}.gif'),
- ('cover-webp','-i {m}/cover.webp -bsf:v mjpeg2jpeg -update 1 {o}.jpg'),('cover-webp-plain','-i {m}/cover.webp {o}.jpg'),('cover-png','-i {m}/cover.png {o}.jpg'),
+ ('cover-webp','-i {m}/cover.webp -update 1 -bsf:v mjpeg2jpeg {o}.jpg'),('cover-webp-plain','-i {m}/cover.webp {o}.jpg'),('cover-png','-i {m}/cover.png {o}.jpg'),
  ('cover-in-mp4','-i {m}/whole.mp4 -i {m}/cover.png -map 0 -map 1 -c copy -disposition:v:1 attached_pic {o}.mp4'),('cover-in-mp3','-i {m}/a.mp3 -i {m}/cover.png -map 0:a -map 1 -c copy -id3v2_version 3 {o}.mp3'),
  ('subtitles','-i {m}/en.vtt -f srt {o}.srt'),('subtitles-in','-i {m}/whole.mp4 -i {m}/en.vtt -map 0 -map 1 -c copy -c:s mov_text -metadata:s:s:0 language=eng {o}.mp4'),
  ('hls','-i http://10.0.2.2:8000/m/hls/master.m3u8 -c copy {o}.mp4'),('dash','-i http://10.0.2.2:8000/m/dash/m.mpd -c copy {o}.mp4'),('dash-webm','-i http://10.0.2.2:8000/m/dash9/m.mpd -c copy {o}.mkv'),
+ ('to-wmv','-i {m}/old.wmv -t 2 {o}.wmv'),('to-mpg','-i {m}/old.ts -t 2 -f mpeg {o}.mpg'),('cut-webm','-ss 2 -t 2 -i {m}/v9.webm -i {m}/a.webm {o}.webm'),('cut-avi','-ss 1 -t 1 -i {m}/old.avi {o}.avi'),('ts-to-mp4','-i {m}/old.ts -c copy -f mp4 {o}.mp4'),
  *((n,'-i {m}/%s -t 2 -c:v libx264 -preset ultrafast -c:a aac {o}.mp4'%f) for n,f in (('from-hevc','hevc.mp4'),('from-av1','av1.mp4'),('from-vp8','v8.webm'),('from-avi','old.avi'),('from-flv','old.flv'),('from-3gp','old.3gp'),('from-wmv','old.wmv'),('from-ts','old.ts'))),
 )
 SECURE=(('site-with-good-papers','https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8',True),
