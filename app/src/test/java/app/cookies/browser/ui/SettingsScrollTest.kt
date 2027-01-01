@@ -210,6 +210,8 @@ class SettingsScrollTest {
 
     @Test fun dragShadeAndPickHueEvenStartingFromBlack() {
         open()
+        scenario.onActivity { ctl.settings.themeMode = ThemeMode.NIGHT }
+        repeat(60) { frame() }
         enter("Customize")
         compose.onNodeWithText("Always black in Night").assertExists()
         scenario.onActivity { ctl.handleBack(); ctl.settings.themeMode = ThemeMode.LIGHT; ctl.settings.backgroundName = "#000000" }
