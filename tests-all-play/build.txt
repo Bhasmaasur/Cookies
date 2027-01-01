@@ -1,0 +1,142 @@
+EngineFilesTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.browser.EngineFilesTest.aPhoneWithoutAnEngineIsLeftAlone: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+PrivacyDefaultsTest > freshSettingsEnableDailyChecksAndPreserveOptOuts FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at app.cookies.browser.data.PrivacyDefaultsTest.freshSettingsEnableDailyChecksAndPreserveOptOuts(PrivacyDefaultsTest.kt:29)
+
+MediaHubTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.media.MediaHubTest.closingTheTabEndsIt: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+AdWallTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.AdWallTest.onASiteThatChecksTheyLookAsIfTheyWorked: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+OwnRulesTest > initializationError FAILED
+    java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.OwnRulesTest.switchedOffItHidesNothing: Package targetSdkVersion=36 > maxSdkVersion=35
+        at org.robolectric.RobolectricTestRunner.getChildren(RobolectricTestRunner.java:216)
+        at org.junit.runners.ParentRunner.getFilteredChildren(ParentRunner.java:534)
+        at org.junit.runners.ParentRunner.getDescription(ParentRunner.java:400)
+        at org.junit.runners.model.RunnerBuilder.configureRunner(RunnerBuilder.java:81)
+        at org.junit.runners.model.RunnerBuilder.safeRunnerForClass(RunnerBuilder.java:72)
+--
+EngineScreensTest > aFailedVideoOffersANewerEngine FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Look for a newer engine' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+--
+EngineScreensTest > settingsShowTheEngineAndANewerOne FAILED
+    java.lang.AssertionError: Action performScrollTo() failed.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Engine 2026.12.12' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+        at androidx.compose.ui.test.ActionsKt.performScrollTo(Actions.kt:76)
+--
+PlayUpdatePromptTest > aFailedDownloadIsSaidOnceAndChangesNothing FAILED
+    java.lang.AssertionError: expected:<The update didn’t work out> but was:<null>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at app.cookies.browser.ui.PlayUpdatePromptTest.aFailedDownloadIsSaidOnceAndChangesNothing(PlayUpdatePromptTest.kt:176)
+--
+SettingsScrollTest > foldersOpenOnlyTheirOwnSettingsAndReturnToTheList FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Check for updates' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+--
+UpdatePromptTest > offerOpensByItselfAndLaterSurvivesReopeningWithoutStartingADownload FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Update available' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+--
+UpdatePromptTest > optOutPrivateTabTorAndOverlaysDeferTheOfferUntilNormalBrowsing FAILED
+    java.lang.AssertionError: Failed: assertExists.
+    Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Update available' (ignoreCase: false))
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)
+        at androidx.compose.ui.test.SemanticsNodeInteraction.assertExists$default(SemanticsNodeInteraction.kt:124)
+--
+EngineUpdaterTest > troubleIsOnlyMentionedWhenSomebodyAsked FAILED
+    java.lang.AssertionError: expected:<Problem(message=GitHub is busy. Please try again later.)> but was:<Idle>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at app.cookies.browser.updates.EngineUpdaterTest.troubleIsOnlyMentionedWhenSomebodyAsked(EngineUpdaterTest.kt:159)
+--
+EngineUpdaterTest > anOldReleaseCannotPassForANewOne FAILED
+    java.lang.AssertionError: Idle
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at app.cookies.browser.updates.EngineUpdaterTest.nothingChanged(EngineUpdaterTest.kt:101)
+        at app.cookies.browser.updates.EngineUpdaterTest.anOldReleaseCannotPassForANewOne(EngineUpdaterTest.kt:145)
+
+EngineUpdaterTest > earlyVersionsOnlyWhenAskedAndWhenThereIsNoNewerRegularOne FAILED
+    java.lang.ClassCastException: class app.cookies.browser.updates.EngineState$Idle cannot be cast to class app.cookies.browser.updates.EngineState$Available (app.cookies.browser.updates.EngineState$Idle and app.cookies.browser.updates.EngineState$Available are in unnamed module of loader 'app')
+        at app.cookies.browser.updates.EngineUpdaterTest.earlyVersionsOnlyWhenAskedAndWhenThereIsNoNewerRegularOne(EngineUpdaterTest.kt:119)
+
+EngineUpdaterTest > aNewerEngineIsFoundCheckedAndUsed FAILED
+    java.lang.AssertionError: expected:<Available(release=EngineRelease(project=yt-dlp/yt-dlp, version=2026.12.12))> but was:<Idle>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at app.cookies.browser.updates.EngineUpdaterTest.aNewerEngineIsFoundCheckedAndUsed(EngineUpdaterTest.kt:109)
+--
+EngineUpdaterTest > aChangedFileListOrSignatureIsRefused FAILED
+    java.lang.AssertionError: Idle
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at app.cookies.browser.updates.EngineUpdaterTest.nothingChanged(EngineUpdaterTest.kt:101)
+        at app.cookies.browser.updates.EngineUpdaterTest.aChangedFileListOrSignatureIsRefused(EngineUpdaterTest.kt:132)
+
+EngineUpdaterTest > tooBigOrFromElsewhereOrBrokenHere FAILED
+    java.lang.AssertionError: Idle
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at app.cookies.browser.updates.EngineUpdaterTest.nothingChanged(EngineUpdaterTest.kt:101)
+        at app.cookies.browser.updates.EngineUpdaterTest.tooBigOrFromElsewhereOrBrokenHere(EngineUpdaterTest.kt:150)
+
+--
+> Task :app:testDebugUnitTest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/runner/work/Cookies/Cookies/app/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights.
+
+BUILD FAILED in 9m 10s
+29 actionable tasks: 29 executed

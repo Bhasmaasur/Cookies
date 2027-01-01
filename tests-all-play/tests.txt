@@ -1,0 +1,28 @@
+FAILED app.cookies.browser.browser.EngineFilesTest initializationError java.lang.IllegalArgumentException: failed to configure app.cookies.browser.browser.EngineFilesTest.aPhoneWithoutAnEngineIsLeftAlone: Package targetSdkVersion=36 > maxSdkVersion=35
+FAILED app.cookies.browser.shields.OwnRulesTest initializationError java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.OwnRulesTest.switchedOffItHidesNothing: Package targetSdkVersion=36 > maxSdkVersion=35
+FAILED app.cookies.browser.ui.PlayUpdatePromptTest aFailedDownloadIsSaidOnceAndChangesNothing java.lang.AssertionError: expected:<The update didn’t work out> but was:<null>
+FAILED app.cookies.browser.ui.SettingsScrollTest foldersOpenOnlyTheirOwnSettingsAndReturnToTheList java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Check for updates' (ignoreCase: false))
+
+FAILED app.cookies.browser.updates.EngineUpdaterTest troubleIsOnlyMentionedWhenSomebodyAsked java.lang.AssertionError: expected:<Problem(message=GitHub is busy. Please try again later.)> but was:<Idle>
+FAILED app.cookies.browser.updates.EngineUpdaterTest anOldReleaseCannotPassForANewOne java.lang.AssertionError: Idle
+FAILED app.cookies.browser.updates.EngineUpdaterTest earlyVersionsOnlyWhenAskedAndWhenThereIsNoNewerRegularOne java.lang.ClassCastException: class app.cookies.browser.updates.EngineState$Idle cannot be cast to class app.cookies.browser.updates.EngineState$Available (app.cookies.browser.updates.EngineState$Idle and app.cookies.browser.updates.EngineState$Available are in unnamed module of loader 'app')
+FAILED app.cookies.browser.updates.EngineUpdaterTest aNewerEngineIsFoundCheckedAndUsed java.lang.AssertionError: expected:<Available(release=EngineRelease(project=yt-dlp/yt-dlp, version=2026.12.12))> but was:<Idle>
+FAILED app.cookies.browser.updates.EngineUpdaterTest aChangedFileListOrSignatureIsRefused java.lang.AssertionError: Idle
+FAILED app.cookies.browser.updates.EngineUpdaterTest tooBigOrFromElsewhereOrBrokenHere java.lang.AssertionError: Idle
+FAILED app.cookies.browser.shields.AdWallTest initializationError java.lang.IllegalArgumentException: failed to configure app.cookies.browser.shields.AdWallTest.onASiteThatChecksTheyLookAsIfTheyWorked: Package targetSdkVersion=36 > maxSdkVersion=35
+FAILED app.cookies.browser.ui.EngineScreensTest aFailedVideoOffersANewerEngine java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Look for a newer engine' (ignoreCase: false))
+
+FAILED app.cookies.browser.ui.EngineScreensTest settingsShowTheEngineAndANewerOne java.lang.AssertionError: Action performScrollTo() failed.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Engine 2026.12.12' (ignoreCase: false))
+
+FAILED app.cookies.browser.ui.UpdatePromptTest offerOpensByItselfAndLaterSurvivesReopeningWithoutStartingADownload java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Update available' (ignoreCase: false))
+
+FAILED app.cookies.browser.ui.UpdatePromptTest optOutPrivateTabTorAndOverlaysDeferTheOfferUntilNormalBrowsing java.lang.AssertionError: Failed: assertExists.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Text + EditableText contains 'Update available' (ignoreCase: false))
+
+FAILED app.cookies.browser.media.MediaHubTest initializationError java.lang.IllegalArgumentException: failed to configure app.cookies.browser.media.MediaHubTest.closingTheTabEndsIt: Package targetSdkVersion=36 > maxSdkVersion=35
+FAILED app.cookies.browser.data.PrivacyDefaultsTest freshSettingsEnableDailyChecksAndPreserveOptOuts java.lang.AssertionError
+tests 632 failed 17 skipped 2
