@@ -1,1 +1,2 @@
-tests 1 failed 0 skipped 0
+FAILED app.cookies.browser.ui.TabDragTest theFirstHeldStill org.junit.ComparisonFailure: options 0 expected:<[true tru]e> but was:<[false fals]e>
+tests 3 failed 1 skipped 0
