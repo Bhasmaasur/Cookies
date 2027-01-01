@@ -1,2 +1,2 @@
 builds=[]
-walks=[{"walk": "cost", "turn": "0", "run": "53195660464"}, {"walk": "cost", "turn": "1", "run": "53195660464"}, {"walk": "cost", "turn": "2", "run": "53195660464"}]
+walks=[{"walk":"fresh","old":"google-play","new":"starter-settings-play","run":"53196455769"},{"walk":"update","old":"google-play","new":"starter-settings-play","run":"53196455769"}]
