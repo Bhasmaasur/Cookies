@@ -1,0 +1,64 @@
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  Minimum targetSdkVersion: 33
+  Minimum WebView version code: -1
+  Number of relros started: 1
+  Number of relros finished: 1
+  WebView package dirty: false
+  Any WebView package installed: true
+  Preferred WebView package (name, version): (com.android.webview, 159.0.8154.0)
+  WebView packages:
+    Valid package com.android.webview (versionName: 159.0.8154.0, versionCode: 815400007, targetSdkVersion: 37) is  installed/enabled for all users
+
+['Morning', 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥', 'Give your attention to the work. You cannot claim its outcome, and uncertainty need not stop you from acting.', '— Bhagavad Gita 2.47', '[Brave Search]', '[Choose search engine]', 'Search or enter address', '[Accounts]', '[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]']
+== turn 0 [('https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-pay', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":["https://news.google.com/swg/ui/v1/serviceiframe?_=1798786604545&publicationId=publication-"],"pre":false,"act":0,"title":"CM Kamal Yojana Status check kaise kare at cmkamal.up.gov.in: Know 2nd"}')]
+links here: [('BEBO RANI', '', 'https://www.jagranjosh.com/author/bebo-rani')] top 85
+touch BEBO RANI | https://www.jagranjosh.com/author/bebo-rani target= (196, 794)
+now: [('https://www.jagranjosh.com/author/bebo-rani', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":[],"pre":false,"act":0,"title":"Bebo Rani: All Latest Stories, Special Writeups and Articles at Jagran"}')]
+links here: [('Follow Jagran Josh on Google', '_blank', 'https://profile.google.com/cp/Cg0vZy8xMXg4XzlweG14'), ('Add Jagran Josh to Favorites', '', 'https://www.google.com/preferences/favorites?q=jagranjosh')] top 85
+touch Add Jagran Josh to Favorites | https://www.google.com/preferences/favorites?q=jagranjosh target= (483, 977)
+now: [('https://www.google.com/preferences/source?q=jagranjosh', '{"rules":[],"frames":[],"pre":false,"act":0,"title":""}')]
+links here: [('Follow Jagran Josh on Google', '_blank', 'https://profile.google.com/cp/Cg0vZy8xMXg4XzlweG14'), ('Add Jagran Josh to Favorites', '', 'https://www.google.com/preferences/favorites?q=jagranjosh')] top 85
+touch Follow Jagran Josh on Google | https://profile.google.com/cp/Cg0vZy8xMXg4XzlweG14 target=_blank (150, 445)
+now: [('https://profile.google.com/cp/Cg0vZy8xMXg4XzlweG14', '{"rules":[],"frames":[],"pre":false,"act":0,"title":""}')]
+links here: [] top 85
+links here: [('Register for Result Updates', '', 'https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates')] top 85
+touch Register for Result Updates | https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-payment-status-error-2n target= (243, 789)
+now: [('https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-pay', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":["https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed","https://platform.twitter.com/embed/Tweet.html?creatorScreenName=Jagranjosh&dnt=false&embed"],"pre":false,"act":0,"title":"CM Kamal Yojana Status check kaise kare at cmkamal.up.gov.in: Know 2nd"}')]
+== turn 1 TimeoutError('timed out')
+*** CRASH scroll 0 pid 3839 -> 
+
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: io.github.bhasmaasur.cookies.browser
+    Historical Process Exit for uid=10149
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 06:58:20.513 pid=3872 realUid=99000 packageUid=10149 definingUid=10148 user=0
+          process=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 06:58:20.499 pid=3839 realUid=10149 packageUid=10149 definingUid=10149 user=0
+          process=io.github.bhasmaasur.cookies.browser reason=6 (ANR) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=user request after error: Input dispatching timed out (c60030a io.github.bhasmaasur.cookies.browser/app.cookies.browser.launcher.Classic (server) is not responding. Waited 5005ms for MotionEvent(deviceId=-1, eventTime=218337000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (540.0, 1725.0)]), policyFlags=0x6b000000). state=70 bytes trace=/data/system/procexitstore/anr_2027-01-01-06-58-20-266.gz
+
+== turn 2 [('https://www.jagranjosh.com/general-knowledge/cm-kamal-yojana-status-live-updates-check-pay', '{"rules":["{\\n            \\"prerender\\": [{\\n                \\"source\\": \\"document\\",\\n                \\"where\\": {\\n                \\"and\\": [\\n                    { \\"href_matches\\": \\"/*\\" },\\n                    { \\"not\\": {\\"href_matches\\": \\"/logout/*\\"}}\\n                ]\\n                },\\n                \\"eagerness\\": \\"moderate\\"\\n            }]\\n            }"],"frames":["https://news.google.com/swg/ui/v1/serviceiframe?_=1798786720124&publicationId=publication-"],"pre":false,"act":0,"title":"CM Kamal Yojana Status check kaise kare at cmkamal.up.gov.in: Know 2nd"}')]
+links here: [('BEBO RANI', '', 'https://www.jagranjosh.com/author/bebo-rani')] top 85
+touch BEBO RANI | https://www.jagranjosh.com/author/bebo-rani target= (196, 748)
+now: WebSocketTimeoutException('Connection timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 3 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+== turn 4 TimeoutError('timed out')
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+links here: [] top 130
+CRASHES: 1
