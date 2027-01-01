@@ -1,22 +1,73 @@
+closed a dialog of the test phone
 == a private tab, before any other page
 tapped Menu [609, 1424, 652, 1467]
 tapped New private tab [237, 676, 453, 713]
 ['Private tab', '[Brave Search]', '[Choose search engine]', 'Private', 'Search or enter address', '[Home]', '[Bookmarks]', '[Search]', '2', '[Menu]']
 tapped Search or enter address [231, 129, 689, 166]
-   private {}
-['Welcome', '[Home]', '[Bookmarks]', '[Search]', '3', '[Menu]', '[Shields up]', 'Not secure', '10.0.2.2', '[Bookmark]']
-   first page {}
+   private {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 1, 'steps': 1}
+['Welcome', '[Home]', '[Bookmarks]', '[Search]', '3', '[Menu]', '[Shields up]', 'Not secure', 'localhost', '[Bookmark]']
+   first page {'title': 'Welcome ready', 'cookie': 'seen=yes', 'local': 'yes', 'session': 'yes', 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
 == things to keep
 tapped Menu [609, 1424, 652, 1467]
 tapped Bookmark [278, 189, 319, 230]
-['[Close sheet]', 'Save password?', 'For 10.0.2.2, kept encrypted on this phone', 'Username', 'sam', 'Password', '••••••••••••', '[Show password]', "This site isn't secure: others on the network could see what's typed into it.", 'Never here', 'Not now', 'Save']
+['[Close sheet]', 'Save password?', 'For localhost, kept encrypted on this phone', 'Username', 'sam', 'Password', '••••••••••••', '[Show password]', "This site isn't secure: others on the network could see what's typed into it.", 'Never here', 'Not now', 'Save']
 tapped Save [563, 887, 629, 921]
-['[Close sheet]', 'Download file?', '2.9 KB · 10.0.2.2', 'Resumes when the server supports it', 'File name', 'holiday.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
+['[Close sheet]', 'Download file?', '2.9 KB · localhost', 'Resumes when the server supports it', 'File name', 'holiday.zip', 'Now', 'On Wi-Fi', 'In an hour', '1:00\u202fAM', 'Cancel', 'Download']
 tapped Download [450, 1405, 593, 1442]
-   signed in {}
-   another page {}
-   signed in, again {}
-own files: {'files/bookmarks.json': (101, 'f33e690b'), 'files/passwords.enc': (197, 'e90db3e1'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (338, '1ed7bf6d'), 'saved file': 'xrwx--- 1 u0_a145 media_rw 3000 2027-01-01 21:28 holiday.zip'}
+   signed in {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+   another page {'title': 'Other: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+   signed in, again {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+own files: {'files/bookmarks.json': (108, 'd34cb325'), 'files/passwords.enc': (199, '81eab99a'), 'files/downloads.json': (2, '97d170e1'), 'files/accounts.json': None, 'files/history.json': (348, '3275f693'), 'saved file': 'xrwx--- 1 u0_a146 media_rw 3000 2027-01-01 21:40 holiday.zip'}
 BAD  everything is there to begin with ['files/accounts.json']
 OK   a file of the site comes from the cache
 == a closed tab
+   tabs: ['9']
+['New tab', 'New private tab', 'Close this tab']
+tapped Close this tab [365, 1300, 552, 1337]
+   tabs: ['8']
+['New tab', 'New private tab', 'Closed tabs', 'Close this tab']
+OK   there is a closed tab to begin with
+   the page in front {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+kept by the engine, in KB: ['408', '832']
+== everything
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Privacy & security [146, 668, 392, 705]
+tapped Clear browsing data now [146, 901, 486, 938]
+['Clear browsing data?', "This removes cookies, site data, cache and history. You'll be signed out of sites. Downloads stay.", 'Cancel', 'Clear']
+tapped Clear [458, 891, 530, 925]
+['Privacy & security', 'Security', 'Lock Cookies', 'Ask for your fingerprint, face or screen lock when you open it, or come back after a minute', 'What no browser can do: help against an app on this phone that can read the screen, or if you give someone a code yourself. Your bank never asks for a password, PIN or code by phone or message.', 'Privacy', 'Clear data when closing', 'Cookies, cache, site data, history and tabs', 'Clear browsing data now', 'Tor']
+OK   Everything: bookmarks, passwords, downloads and accounts are as they were {}
+OK   Everything: settings are as they were {'last_app_attempt': "('1798839714300', '1798839774344')", 'last_app_check': "('1798839714344', '1798839774464')"}
+OK   the history is gone None
+kept by the engine, in KB: ['388', '684']
+   the page in front, not touched yet {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+BAD  nothing of the site is left {'title': 'Account: Signed in as Sam', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 2, 'steps': 1}
+OK   Back leads nowhere 1
+   tabs: ['9']
+['New tab', 'New private tab', 'Closed tabs', 'Close this tab']
+BAD  no closed tabs
+== the open tab goes on
+reload [633, 129, 671, 167]
+   loaded again {'title': 'Account: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 3, 'steps': 1}
+OK   signed out
+OK   the cached file was asked for again 2 3
+   signed in once more {'title': 'Account: Signed in as Sam', 'cookie': 'seen=yes', 'local': 'yes', 'session': None, 'databases': ['shop'], 'caches': ['shop-v1'], 'workers': 1, 'copy': 3, 'steps': 1}
+OK   signing in works again
+== the private tab
+   tabs: ['11']
+['[Close tab]', 'L', 'Other: Signed in as Sam', '[Close tab]', 'L', 'Account: Signed in as Sam', '[Close tab]', 'L', 'Account: Signed out', '[Close tab]', 'L', 'Welcome ready', '[Close tab]', 'L', 'Account: Signed in as Sam', '[More]', '[New tab]', '11', '[Back to page]']
+== Everything again, then the phone closes Cookies at once
+tapped Menu [609, 1424, 652, 1467]
+tapped Settings [237, 1417, 350, 1454]
+tapped Privacy & security [146, 668, 392, 705]
+tapped Clear browsing data now [146, 901, 486, 938]
+tapped Clear [458, 891, 530, 925]
+tapped Menu [609, 1424, 652, 1467]
+tapped History [237, 912, 336, 949]
+['History', 'No history yet', 'Pages you visit show up here. They stay on this phone.', '[Back]']
+OK   the history stays empty
+   after a restart {'title': 'Other: Signed out', 'cookie': '', 'local': None, 'session': None, 'databases': [], 'caches': ['shop-v1'], 'workers': 1, 'copy': 4, 'steps': 1}
+OK   still signed out
+crashes: none
+BAD: everything is there to begin with; nothing of the site is left; no closed tabs
