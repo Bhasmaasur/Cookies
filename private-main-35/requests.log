@@ -1,0 +1,12 @@
+21:13:33 /one | None | Mozilla/5.0 (Linux; 
+21:13:34 /favicon.ico | who=you4711 | Mozilla/5.0 (Linux; 
+21:14:02 /two | None | Mozilla/5.0 (Linux; 
+21:14:03 /favicon.ico | who=guest42 | Mozilla/5.0 (Linux; 
+21:19:33 /paper | who=guest42 | Mozilla/5.0 (Linux; 
+21:19:41 /paper | who=you4711 | Mozilla/5.0 (Linux; 
+21:19:41 /paper | who=you4711 | Mozilla/5.0 (Linux; 
+21:22:56 /clip.html | who=you4711 | Mozilla/5.0 (Linux; 
+21:22:57 /clip.html | who=you4711 | Mozilla/5.0 (Windows
+21:23:02 /slow/m/hls/master.m3u8 | who=you4711 | Mozilla/5.0 (Windows
+21:23:02 /slow/m/hls/master.m3u8 | who=you4711 | Mozilla/5.0 (Windows
+21:23:02 /slow/m/hls/a.m3u8 | who=you4711 | Mozilla/5.0 (Windows
