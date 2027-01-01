@@ -4,7 +4,7 @@ export ANDROID_AVD_HOME="$PWD/avd" PATH="$PATH:$ANDROID_HOME/platform-tools"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 T="$ANDROID_HOME/cmdline-tools/latest/bin"
-"$T/sdkmanager" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;default;x86_64' | sort -u | tail -5
+"$T/sdkmanager" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;(default|google_apis);x86_64' | sort -u | tail -12
 I="system-images;android-${IMAGE:-35};default;x86_64"
 (yes || true) | "$T/sdkmanager" emulator platform-tools "build-tools;35.0.0" "$I" > /dev/null
 echo no | "$T/avdmanager" create avd -n phone -k "$I" -d pixel_6 > /dev/null

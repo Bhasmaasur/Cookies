@@ -1,0 +1,27 @@
+# The FFmpeg for ARM phones, on a test phone that can run it. Temporary, never part of main.
+name: ARM check
+on:
+  push:
+    branches: [phone-check]
+    paths: ['.github/phone/arm.txt']
+permissions:
+  contents: write
+jobs:
+  arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: { image: [30, 34] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - name: Phone
+        env: { IMAGE: '${{ matrix.image }}' }
+        run: bash .github/phone/arm.sh
+      - run: |
+          export PATH="$PATH:$ANDROID_HOME/platform-tools"
+          timeout -k 20 3000 python3 .github/phone/arm.py
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/phone/keep.sh "arm-${{ matrix.image }}"

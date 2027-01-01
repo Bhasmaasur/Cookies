@@ -1,2 +1,2 @@
-builds=["main","next-fixes"]
-walks=[{"walk":"bar","app":"main"},{"walk":"bar","app":"next-fixes"}]
+builds=["next-fixes"]
+walks=[{"walk":"tools","app":"next-fixes"},{"walk":"tools","app":"main","run":"53192933813"}]

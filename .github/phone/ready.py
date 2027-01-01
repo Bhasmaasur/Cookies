@@ -19,3 +19,10 @@ ed(p,
  ('    override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {\n','    override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {\n        '+T+'"visited $url")\n'),
  ('        if (!request.isForMainFrame) return\n        pageFailed(','        if (!request.isForMainFrame) return\n        '+T+'"failed ${request.url} ${error.description}")\n        pageFailed('),
 )
+
+# Cookies' own FFmpeg, for this kind of phone.
+import os,glob,shutil,subprocess
+if os.path.exists('app/src/main/jniLibs/arm64-v8a/libffmpeg.so'):
+    subprocess.run('git fetch -q --depth 1 origin phone-check-results && git archive FETCH_HEAD ffmpeg-x86_64/libs | tar x -C /tmp',shell=True,check=True)
+    os.makedirs('app/src/main/jniLibs/x86_64',exist_ok=True)
+    for f in glob.glob('/tmp/ffmpeg-x86_64/libs/*.so'): shutil.copy(f,'app/src/main/jniLibs/x86_64/')
