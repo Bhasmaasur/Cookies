@@ -2,7 +2,7 @@
 from common import *
 import sys,statistics as st,urllib.request,websocket
 TOP_='chat newsletter social ar bg zh cs nl et fi fr de el he hu in id it ja ko lv lt mk nordic fa pl ro ru sl es sv th tr vi'.split()
-V={'earlier':'','new':','.join(t+'|1' for t in TOP_),'new without id':','.join(t+('|0' if t=='id' else '|1') for t in TOP_)}
+V={'earlier':'','new':','.join(t+'|1' for t in TOP_),'own language only':'chat|1,newsletter|1,social|1'}
 F=f'/data/data/{P}/shared_prefs/cookies_settings.xml'
 def said(word): return [re.split(r'CkTrace\s*: ',l,maxsplit=1)[-1].strip() for l in adb('logcat','-d','-s','CkTrace:W').splitlines() if re.search(r'CkTrace\s*: ',l) and word in l]
 def choose(v):
@@ -22,7 +22,7 @@ GET="(()=>{const n=performance.getEntriesByType('navigation')[0],c=[...document.
 install('new'); start(); calm(); end=time.time()+280
 while time.time()<end and not said('update done'): time.sleep(5)
 say(said('update done')); time.sleep(8); names=list(V); k=int(sys.argv[1]); names=names[k:]+names[:k]
-for round_ in range(2):
+for round_ in range(1):
     for name in names:
         n0=len(said('engine ms')); choose(V[name]); start(); e=time.time()+30
         while time.time()<e and len(said('engine ms'))<=n0: time.sleep(2)
@@ -30,7 +30,7 @@ for round_ in range(2):
         for slow in (1,5):
             p.ask('Emulation.setCPUThrottlingRate',rate=slow); R=[]
             for _ in range(11):
-                p.ask('Page.reload'); time.sleep(1.2+slow*.45); v=p.ask('Runtime.evaluate',expression=GET,returnByValue=True).get('result',{}).get('value'); R.append(json.loads(v) if v else None)
+                p.ask('Page.reload'); time.sleep(1.6 if slow==1 else 7); v=p.ask('Runtime.evaluate',expression=GET,returnByValue=True).get('result',{}).get('value'); R.append(json.loads(v) if v else None)
             R=[r for r in R[1:] if r]; say(f'  {name} | slowed {slow}x | middle value of {len(R)}: ready',st.median(r[0] for r in R),'loaded',st.median(r[1] for r in R),'first words',st.median(r[2] for r in R),'rules on the page',R[-1][3],'| ready each',[r[0] for r in R])
         p.w.close()
 done()
