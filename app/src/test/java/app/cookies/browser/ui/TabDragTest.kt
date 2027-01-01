@@ -6,7 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
@@ -59,8 +59,8 @@ class TabDragTest {
 
     @After fun close() { runCatching { scenario.close() } }
 
-    /** Where the name of a card stands. */
-    private fun name(text: String): Rect = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+    /** Where the name of a card stands. (The address bar, behind the cards, has it too: at the top.) */
+    private fun name(text: String): Rect = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.maxBy { it.top }
     /** The middle of a card's page: above its name. */
     private fun page(text: String) = name(text).center - Offset(0f, 125.dots)
     private val Int.dots get() = this * 2f
