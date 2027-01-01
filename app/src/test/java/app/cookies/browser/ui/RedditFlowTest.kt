@@ -131,7 +131,7 @@ class RedditFlowTest {
     @Test fun historyIsClearedWithABin() {
         val ctl = start()
         ui { ctl.history.record("https://a.example/", "A page"); ctl.open(app.cookies.browser.Screen.HISTORY) }
-        compose.onNodeWithContentDescription("Clear history").assertExists()
+        compose.onNodeWithContentDescription("Clear browsing data").assertExists()
         picture("history")
     }
 

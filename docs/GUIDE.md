@@ -140,6 +140,7 @@ Cookies checks the signature of yt-dlp's makers and starts the new engine once b
 | Play media outside the browser | Start a video or song, then [switch apps or turn off the screen](#background-play). |
 | Go to the next tab | Slide along the address bar. |
 | Bring back a closed tab | Hold **Tabs** and choose **Closed tabs**. |
+| Clear your history or everything | Choose **••• → History** and tap the bin. **Everything** also clears cookies, site data and cache, so you're signed out of sites. Bookmarks, saved passwords and downloads stay. |
 | Put a page on your home screen | Choose **••• → Add to phone**. |
 | See who was blocked | Tap the shield, then **Who was blocked**. |
 | Play without the internet | On the "You're offline" page, tap **Play while you wait** ([how to play](#play-without-the-internet)). |
