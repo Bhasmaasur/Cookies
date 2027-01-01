@@ -23,7 +23,7 @@ tapped Accounts & passwords [146, 529, 461, 566]
 tapped Menu [609, 1424, 652, 1467]
 tapped Settings [237, 1417, 350, 1454]
 tapped Shields [146, 769, 246, 806]
-['Shields', 'Ad & tracker blocking', 'Also ad-blocker walls and ads in other languages', 'All on', 'Pop-up & banner blocking', 'Also cookie notices, chat bubbles and newsletters', 'All on', 'Hide distractions', 'YouTube Shorts, AI answers and share buttons', '1 of 4 on', 'Privacy protection', 'HTTPS, third-party cookies and fingerprinting', 'All on', 'Your rules & lists', 'Parts you hid and lists you added', 'Filter lists', '385,703 rules · updated not yet', 'Update', '[Back]']
+['Shields', 'Ad & tracker blocking', 'Also ad-blocker walls and ads in other languages', 'On', 'Pop-up & banner blocking', 'Also cookie notices, chat bubbles and newsletters', 'All on', 'Hide distractions', 'YouTube Shorts, AI answers and share buttons', '1 of 4 on', 'Privacy protection', 'HTTPS, third-party cookies and fingerprinting', 'All on', 'Your rules & lists', 'Parts you hid and lists you added', 'Filter lists', '385,703 rules · updated not yet', 'Update', '[Back]']
 tapped Menu [609, 1424, 652, 1467]
 tapped Settings [237, 1417, 350, 1454]
 tapped Shields [146, 769, 246, 806]
@@ -41,9 +41,9 @@ sites can ask for a passkey: [('https://example.com/', 'function')]
 [('https://example.com/', 'waiting')]
 asked for one with no password manager on the phone: [('https://example.com/', 'NotAllowedError: The operation either timed out or was not allowed. See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.')] ['[Home]', '[Bookmarks]', '[Search]', '1', '[Menu]', '[Shields up]', '[Secure connection]', 'example.com', '[Bookmark]', '[Reload]']
 [('https://example.com/', 'NotAllowedError: The operation either timed out or was not allowed. See: https://www.w3.org/TR/webauthn-2/#sctn-privacy-considerations-client.')]
-github [('https://github.com/login', 'Sign in to GitHub · GitHub function')] 5926
-google [('https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&fol', 'Sign in - Google Accounts function')] 5926
-wikipedia [('https://en.wikipedia.org/wiki/Cookie', 'Cookie - Wikipedia')] 5926
-bbc [('https://www.bbc.com/news', 'BBC News - Breaking news, video and the latest top stories from the U.S. and around the world')] 5926
-spiegel [('https://www.spiegel.de/', 'DER SPIEGEL | Online-Nachrichten')] 5926
+github [('https://github.com/login', 'Sign in to GitHub · GitHub function')] 5870
+google [('https://accounts.google.com/v3/signin/identifier?continue=https://accounts.google.com/&fol', 'Sign in - Google Accounts function')] 5870
+wikipedia [('https://en.wikipedia.org/wiki/Cookie', 'Cookie - Wikipedia')] 5870
+bbc [('https://www.bbc.com/news', 'BBC News - Breaking news, video and the latest top stories from the U.S. and around the world')] 5870
+spiegel [('https://www.spiegel.de/', 'DER SPIEGEL | Online-Nachrichten')] 5870
 
