@@ -1,0 +1,22 @@
+install new Performing Streamed Install
+Success
+closed a dialog of the test phone
+['update done ok=true changed=51 ms=129272 received=6348867']
+== new engine ms=930 cpu=905 network=356020 cosmetic=142374 generic=47481 high=343465 lists=57
+  new | slowed 1x | middle value of 10: ready 195.5 loaded 866.0 first words 424.0 rules on the page 6535 | ready each [578, 226, 264, 127, 107, 119, 441, 165, 548, 119]
+  new | slowed 5x | middle value of 10: ready 2306.0 loaded 0.0 first words 606.0 rules on the page 6520 | ready each [3857, 3704, 3794, 908, 4284, 369, 0, 0, 662, 4223]
+== new without id engine ms=791 cpu=765 network=351648 cosmetic=136398 generic=43115 high=142235 lists=56
+  new without id | slowed 1x | middle value of 10: ready 386.5 loaded 505.5 first words 420.0 rules on the page 2604 | ready each [404, 199, 423, 386, 387, 423, 103, 366, 344, 472]
+  new without id | slowed 5x | middle value of 10: ready 2364.0 loaded 2718.5 first words 742.0 rules on the page 2604 | ready each [2312, 2045, 2742, 1963, 2416, 307, 2427, 2474, 721, 2704]
+== earlier engine ms=605 cpu=601 network=316865 cosmetic=74866 generic=29326 high=57886 lists=23
+  earlier | slowed 1x | middle value of 10: ready 240.0 loaded 269.5 first words 396.0 rules on the page 1101 | ready each [283, 264, 107, 228, 221, 183, 272, 246, 244, 236]
+  earlier | slowed 5x | middle value of 10: ready 1160.0 loaded 1541.0 first words 672.0 rules on the page 1101 | ready each [672, 836, 1168, 1152, 1243, 862, 1780, 1407, 1654, 292]
+== new engine ms=1057 cpu=1021 network=356020 cosmetic=142374 generic=47481 high=343465 lists=57
+  new | slowed 1x | middle value of 10: ready 546.5 loaded 873.5 first words 420.0 rules on the page 6535 | ready each [474, 142, 113, 418, 529, 564, 667, 637, 613, 610]
+  new | slowed 5x | middle value of 10: ready 3914.5 loaded 0.0 first words 674.0 rules on the page 6530 | ready each [0, 0, 1702, 4281, 4453, 0, 3850, 3979, 4148, 4246]
+== new without id engine ms=687 cpu=660 network=351648 cosmetic=136398 generic=43115 high=142235 lists=56
+  new without id | slowed 1x | middle value of 10: ready 400.5 loaded 498.5 first words 418.0 rules on the page 2604 | ready each [413, 412, 230, 395, 418, 404, 316, 397, 412, 176]
+  new without id | slowed 5x | middle value of 10: ready 2672.0 loaded 2774.5 first words 716.0 rules on the page 2604 | ready each [2207, 2767, 2673, 2907, 2845, 1347, 2590, 2708, 2601, 2671]
+== earlier engine ms=583 cpu=566 network=316865 cosmetic=74866 generic=29326 high=57886 lists=23
+  earlier | slowed 1x | middle value of 10: ready 106.5 loaded 327.0 first words 462.0 rules on the page 1101 | ready each [106, 192, 97, 107, 172, 87, 94, 92, 127, 247]
+  earlier | slowed 5x | middle value of 10: ready 1335.5 loaded 1699.5 first words 690.0 rules on the page 1101 | ready each [1744, 969, 918, 1587, 1132, 1327, 1355, 1398, 1287, 1344]
