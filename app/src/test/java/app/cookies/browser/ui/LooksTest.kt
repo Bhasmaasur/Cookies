@@ -88,7 +88,7 @@ class LooksTest {
         }
     }
 
-    /** The logo's look is a sky: with the sun by day, and at night with stars. (Its moon is the cookie on the page.) */
+    /** The logo's look is a sky: with the sun by day, and at night with stars. (It has no moon: the Earth is on the page, or the cookie.) */
     @Test fun theLogosSkyIsAnotherOneAtNight() {
         val look = requireNotNull(CookieIcon.STANDARD.look)
         assertEquals(Scene.SKY, look.scene)

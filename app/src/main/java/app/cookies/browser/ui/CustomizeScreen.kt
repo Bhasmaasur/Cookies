@@ -136,7 +136,7 @@ fun LivePreview(toolbarOnTop: Boolean, navButtons: Boolean, name: String, modifi
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.22f)))
         }
         Column(Modifier.fillMaxSize().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            CookieMark(58.dp, breathing = true)
+            Globe(84.dp, turns = false, onPhoto = photo != null)
             Spacer(Modifier.height(12.dp))
             Text(
                 greeting() + if (name.isNotBlank()) ", ${name.trim()}" else "",

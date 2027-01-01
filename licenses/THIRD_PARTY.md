@@ -49,6 +49,10 @@ The other lists under **Settings → Shields → More filters** aren't part of t
 
 The procedural-filter runner in `shields/PageScripts.kt` was written for Cookies from uBlock Origin's public documentation.
 
+## The Earth on the home page
+
+`app/src/main/res/raw/earth` is made by `tools/globe/earth.py` from the land outlines of [Natural Earth](https://www.naturalearthdata.com), which are in the public domain, as packed in the npm package `world-atlas` 2.0.2 (ISC, Copyright 2013-2019 Michael Bostock). The places of the cities were put together for Cookies.
+
 ## Search engine logos
 
 `app/src/main/res/drawable-nodpi/engine_*.png` are rendered from CC0-1.0 SVGs: DuckDuckGo, Brave,
