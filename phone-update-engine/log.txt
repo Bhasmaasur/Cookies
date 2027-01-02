@@ -3,23 +3,23 @@ tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-link read: False
-saved: False
+tapped Start Downloading [257, 819, 519, 856]
+link read: True
+saved: True
 == before the update /data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android:
 total 52
-drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 21:56 .
-drwxrwx--x 4 u0_a149 u0_a149 4096 2027-01-01 21:55 ..
--rw------- 1 u0_a149 u0_a149  200 2027-01-01 21:56 cookies-engine-compiled.json
--rw------- 1 u0_a149 u0_a149 5807 2027-01-01 21:55 cookies-start.py
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:55 packages
-drwx------ 2 u0_a149 u0_a149 4096 2027-01-01 21:56 yt-dlp
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-02 19:14 .
+drwxrwx--x 5 u0_a149 u0_a149 4096 2027-01-02 19:14 ..
+-rw------- 1 u0_a149 u0_a149  200 2027-01-02 19:14 cookies-engine-compiled.json
+-rw------- 1 u0_a149 u0_a149 5807 2027-01-02 19:14 cookies-start.py
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:14 packages
+drwx------ 2 u0_a149 u0_a149 4096 2027-01-02 19:14 yt-dlp
 
 /data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android/packages:
 total 24
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:55 .
-drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 21:56 ..
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:55 python
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:14 .
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-02 19:14 ..
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:14 python
 
 47M	/data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android/packages/python
 49
@@ -32,25 +32,25 @@ tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-link read: False
-seconds until asked to save: 58
-saved again: False
+tapped Start Downloading [257, 803, 519, 840]
+link read: True
+seconds until asked to save: 34
+saved again: True
 == after the update /data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android:
 total 52
-drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 21:56 .
-drwxrwx--x 4 u0_a149 u0_a149 4096 2027-01-01 21:55 ..
--rw------- 1 u0_a149 u0_a149  200 2027-01-01 21:56 cookies-engine-compiled.json
--rw------- 1 u0_a149 u0_a149 5807 2027-01-01 21:55 cookies-start.py
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:59 packages
-drwx------ 2 u0_a149 u0_a149 4096 2027-01-01 21:56 yt-dlp
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-02 19:14 .
+drwxrwx--x 5 u0_a149 u0_a149 4096 2027-01-02 19:14 ..
+-rw------- 1 u0_a149 u0_a149  200 2027-01-02 19:14 cookies-engine-compiled.json
+-rw------- 1 u0_a149 u0_a149 5807 2027-01-02 19:14 cookies-start.py
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:15 packages
+drwx------ 2 u0_a149 u0_a149 4096 2027-01-02 19:14 yt-dlp
 
 /data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android/packages:
 total 32
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:59 .
-drwx------ 4 u0_a149 u0_a149 4096 2027-01-01 21:56 ..
-drwx------ 3 u0_a149 u0_a149 4096 2027-01-01 21:59 python
--rw------- 1 u0_a149 u0_a149    8 2027-01-01 21:59 python.txt
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:15 .
+drwx------ 4 u0_a149 u0_a149 4096 2027-01-02 19:14 ..
+drwx------ 3 u0_a149 u0_a149 4096 2027-01-02 19:15 python
+-rw------- 1 u0_a149 u0_a149    8 2027-01-02 19:15 python.txt
 14302766
 47M	/data/data/io.github.bhasmaasur.cookies.browser.play/no_backup/youtubedl-android/packages/python
 49
@@ -60,10 +60,14 @@ tapped Menu [609, 1424, 652, 1467]
 tapped Download from a link [237, 1236, 525, 1273]
 tapped Link [140, 563, 498, 653]
 ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-NOT FOUND Start Downloading ['[Close sheet]', 'Download from a link', 'Videos, music, photos, GIFs, PDFs or other files', 'http://10.0.2.2:8000/m/film.html\n', '[Link]', '[Clear the link]', 'A test film', '0:12', 'Save as GIF', 'Looping image · No sound · Up to 30 seconds', 'Video', 'Audio', 'Video resolution', 'Best available · 1.3 MB', '360p · 1.3 MB']
-link read again: False
-seconds: 56
-saved a third time: False
+tapped Start Downloading [257, 845, 519, 882]
+link read again: True
+seconds: 35
+saved a third time: True
+total 3768
+-rwxrwx--- 1 u0_a145 media_rw 1279924 2027-01-02 19:15 A test film (1).mp4
+-rwxrwx--- 1 u0_a145 media_rw 1279924 2027-01-02 19:16 A test film (2).mp4
+-rwxrwx--- 1 u0_a145 media_rw 1279924 2027-01-02 19:15 A test film.mp4
 
 no trouble
 no crash
