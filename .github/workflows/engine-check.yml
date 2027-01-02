@@ -9,96 +9,22 @@ permissions:
   actions: read
 env: { GH_TOKEN: "${{ github.token }}" }
 jobs:
-  tests:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 80
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { ref: play-engine-parts, name: engine-quick, only: "--tests *PythonFilesTest --tests *PlayUpdatePromptTest --tests *SiteEngineTest --tests *StoreEditionTest --tests *HowItWorksTest" }
-          - { ref: play-engine-parts, name: engine-all-play, only: "" }
-    steps:
-      - &get
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - &sdk
-        run: |
-          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"; echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;35.0.0" > /dev/null
-          [[ -e "$ANDROID_HOME/platforms/android-37" ]] || ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
-      - &app
-        run: |
-          mkdir -p out; git fetch -q --depth 1 origin "${{ matrix.ref }}" && git rm -rq --cached app tools licenses && rm -rf app tools licenses && git checkout FETCH_HEAD -- app tools licenses && git log -1 --oneline FETCH_HEAD | tee out/revision.txt
-      - run: |
-          set -o pipefail; set -f
-          bash gradlew --no-daemon --max-workers=3 -Pplay :app:testDebugUnitTest ${{ matrix.only }} 2>&1 | tee build.txt
-      - if: always()
-        run: |
-          grep -E "^e: |FAILED|BUILD|What went wrong" -A6 build.txt | head -300 > out/build.txt || true
-          python3 .github/popup/count.py | tee out/tests.txt
-          bash .github/popup/keep.sh "tests-${{ matrix.name }}"
-  size:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 80
-    strategy:
-      fail-fast: false
-      matrix: { ref: [play-engine-parts, next-fixes-play] }
-    steps:
-      - *get
-      - *sdk
-      - *app
-      - run: |
-          set -o pipefail
-          bash gradlew --no-daemon --max-workers=2 -Pplay :app:bundleRelease 2>&1 | tee build.txt
-          A=app/build/outputs/bundle/release/app-release.aab
-          ls -la $A | tee out/size.txt; python3 .github/popup/size.py $A | tee -a out/size.txt; unzip -l $A | grep "base/lib" >> out/size.txt
-          for d in $(unzip -Z1 $A | grep base/dex/); do unzip -p $A $d; done | strings | grep -cE "^L?com/(yausername|fasterxml)/|^Lorg/apache/commons" >> out/size.txt || true
-          python3 tools/check-play.py $A 2>&1 | tail -4 | tee out/check-play.txt
-          bash gradlew --no-daemon --max-workers=2 -Pplay :app:lintRelease 2>&1 | tee -a build.txt
-      - if: always()
-        run: |
-          grep -E "^e: |FAILED|BUILD|What went wrong|Error:" -A6 build.txt | head -300 > out/build.txt || true
-          bash .github/popup/keep.sh "size-${{ matrix.ref }}"
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix: { ref: [play-engine-parts, next-fixes-play] }
-    steps:
-      - *get
-      - *sdk
-      - *app
-      - run: |
-          set -o pipefail
-          python3 .github/phone/ready.py
-          bash gradlew --no-daemon --max-workers=2 -Pplay :app:assembleRelease 2>&1 | tee build.txt
-          cp app/build/outputs/apk/release/app-release-unsigned.apk unsigned.apk; ls -la unsigned.apk
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with: { name: "app-${{ matrix.ref }}", path: "unsigned.apk", retention-days: 1 }
-      - if: failure()
-        run: |
-          grep -E "^e: |FAILED|What went wrong" -A6 build.txt | head -300 > out/build.txt || true
-          bash .github/popup/keep.sh "build-${{ matrix.ref }}"
   phone:
-    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { walk: tools, app: play-engine-parts }
-          - { walk: private, app: play-engine-parts }
           - { walk: update, app: next-fixes-play, after: play-engine-parts }
     steps:
-      - *get
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
       - if: matrix.after
         uses: actions/download-artifact@v4
-        with: { name: "app-${{ matrix.after || 'play-engine-parts' }}", path: later }
+        with: { name: "app-${{ matrix.after || 'play-engine-parts' }}", path: later, run-id: "53204320138", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
-        with: { name: "app-${{ matrix.app }}" }
+        with: { name: "app-${{ matrix.app }}", run-id: "53204320138", github-token: "${{ github.token }}" }
       - name: Phone
         env: { IMAGE: '35' }
         run: |

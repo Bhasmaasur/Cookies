@@ -9,7 +9,7 @@ def link(u,name='A test film'):
         if any(name in t for t in T) or any('could' in t.lower() for t in T): break
     for _ in range(4):
         if find('Start Downloading'): break
-        sh('input swipe 360 1000 360 420 400'); time.sleep(1.5)
+        sh('input swipe 360 780 360 250 500'); time.sleep(1.5)
     shot('sheet'); say(T[:16]); ok=tap('Start Downloading'); time.sleep(1); return ok
 def state(w): say(w,sh(f'ls -la {B} {B}/packages; cat {B}/packages/python.txt; echo; du -sh {B}/packages/python; find {B}/packages/python -type l | wc -l; find {B}/packages/python -type f | wc -l'))
 fresh(); m=mark(); say('link read:',link(H+'/m/film.html')); say('saved:',wait_for(1,'A test film')); state('== before the update')
